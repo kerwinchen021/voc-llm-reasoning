@@ -1,58 +1,35 @@
-# Initial development plan
+# Course project 开发计划
 
-Current progress: fixed-budget baseline code and offline harness tests are
-present. Model/data loading, real inference and optional MATH grading still
-need validation on the target runtime. Ownership below is still a suggestion.
+目标是先得到能运行、能比较的实验，再逐步完成 proposal 的研究内容。
+当前固定预算 baseline 已有代码并通过离线测试，真实模型实验尚未运行。
 
-## Suggested ownership — to be agreed within the team
+## 三人分工
 
-| Member | Initial responsibility |
-| --- | --- |
-| Wenhe Ma | Model/data setup and real inference validation; later checkpoint persistence, four-action execution, and backend resource measurement |
-| Panfeng Jiang | Baseline runner/configuration/logging; later paired rollout generation, value targets, controller training, and uncertainty calibration |
-| Zhuowei Chen | Answer grading and summary validation; later confidence/metacognitive baselines, calibration/regret evaluation, and ablations |
+- **Wenhe Ma：** 模型、数据、固定预算 baseline 与动作执行。
+- **Panfeng Jiang：** 配对 rollouts、动作价值标签与 VoC Controller。
+- **Zhuowei Chen：** 另外两类 baseline、评分、结果比较与消融。
 
-See [the README division of work](../README.md#三人分工建议) for current file
-ownership, first-stage deliverables, and shared interface conventions. Each
-member implements, tests, runs experiments for, and documents their component.
-Review interfaces and end-to-end integration together. These assignments are
-suggested ownership, not commitments already agreed in the proposal.
+每人负责自己的代码和实验，三人共同完成集成、报告和 presentation。
+这是一份建议分工，可以按个人优势互换。
 
-## Milestone 1 — working experimental harness
+## 阶段 1：跑通 baseline
 
-- [ ] Agree on model, prompt, problem-level splits, sample IDs, and output schema.
-- [ ] Define and record token, tool, latency, and controller costs.
-- [ ] Run one real-model problem end to end, including answer finalization.
-- [x] Implement fixed-budget baseline and correctness-checking code; test offline.
-- [ ] Validate actual Qwen3 inference, dataset loading and MATH grading.
-- [ ] Run a small three-budget development smoke test.
-- [ ] Save per-problem outcomes and include failed/invalid answers.
-- [ ] Reproduce the run from a clean environment.
+固定一个模型，先运行一道题，再跑少量 GSM8K 训练题的三档预算实验。
+抽查答案评分，得到一张包含准确率、token 数和耗时的结果表。
 
-## Milestone 2 — action-value learning
+## 阶段 2：跑通 Controller
 
-- [ ] Save exact prefixes and branch repeated STOP/CONTINUE rollouts.
-- [ ] Implement confidence-based early stopping with validation-only tuning.
-- [ ] Define cost-sensitive value labels and within-prefix comparisons.
-- [ ] Train the lightweight controller using regression and ranking losses.
-- [ ] Add uncertainty calibration and budget/state features.
+先实现 STOP / CONTINUE，从同一推理前缀重复采样，构造成本敏感的动作价值标签。
+训练一个简单的 Controller，使用 value regression 和 within-prefix ranking，
+加入剩余预算特征与不确定性校准，再与固定预算 baseline 比较。
 
-## Milestone 3 — complete the proposal's method and comparisons
+## 阶段 3：完成对照与报告
 
-- [ ] Add meaningful, eligible Python/SymPy VERIFY checks.
-- [ ] Add and document the alternative-strategy RESTART action.
-- [ ] Generate repeated paired outcomes for all eligible actions.
-- [ ] Implement the budget-matched metacognitive-control baseline.
-- [ ] Document any simplifications instead of claiming exact reproduction.
+补上有意义的 VERIFY 检查、RESTART 动作和另外两类 baseline。
+在 held-out GSM8K、MATH-500 上报告准确率与总成本、action-value calibration、
+oracle regret，以及验证、反事实训练、预算感知三项消融。
 
-## Milestone 4 — final evaluation
+先做能跑通的简单实现；元认知对照的简化范围和未完成项要在报告中写清楚。
+正式评估前统一模型、评分和成本口径，参数在训练/验证数据上确定。
 
-- [ ] Evaluate on held-out GSM8K and MATH-500 problems.
-- [ ] Report accuracy–total-cost curves including controller overhead.
-- [ ] Report action-value calibration and offline-oracle regret.
-- [ ] Run verification, counterfactual-training, and budget-awareness ablations.
-- [ ] Record uncertainty and failures and write the report jointly.
-
-VERIFY and RESTART are planned scope, not optional omissions. A reduction
-in scope must be agreed and reported. Checked items indicate code/offline
-progress only, not completed research experiments.
+完整研究范围见[proposal 对齐表](PROPOSAL_ALIGNMENT.md)，快速上手见[README](../README.md)。
