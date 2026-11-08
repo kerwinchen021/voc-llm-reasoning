@@ -262,3 +262,18 @@ VERIFY 不总可用，模型也可能提前结束，因此通常实际生成量�
 VM 运行器把 OS 备用关机缩短为 110 分钟，采样超时缩短为 90 分钟。28 项离线测试仍全部通过，shell 语法检查通过。GPU 环境修复仍待库存恢复后验证。
 
 当前阻塞是 Google 返回 ZONE_RESOURCE_POOL_EXHAUSTED / WITH_DETAILS，而非缺少更多 GPU 配额。后续可在其他支持区域重试或待库存恢复；尚未购买其他服务、扩大 GPU 数量或改动组织安全策略。
+
+
+## 2026-11-08：成功获得 T4 Spot 并开始真实采样（运行中）
+
+扩大自动分配范围，按 Compute Engine accelerator-types 实际位置尝试多区域普通/Spot 库存。第 8 次在 **us-east4-a / NVIDIA Tesla T4 / Spot / n1-standard-4** 成功，实例 voc-pilot-search-001，仍使用私有 IP + IAP + 临时 NAT。单张 GPU；分配成功即停止搜索。
+
+随后修复三个实际环境问题：
+
+1. 系统 Python 缺 venv，安装 Ubuntu 官方 python3-venv。
+2. 镜像旧 pip 的 editable 构建报错，先升级 pip/setuptools/wheel，改为普通 wheel 安装。Cloud Shell 对重复上传同名文件自动加 _(1)、_(2) 后缀，曾导致旧运行器重复执行；之后核对实际文件内容并用唯一命名修复包部署。
+3. Transformers chat template 要求 Jinja2>=3.1，而镜像仅有 3.0.3。将 jinja2>=3.1,<4 加入 hf 依赖，云端安装 3.1.6。此前 60 个 checkpoint 均失败、零有效 rollout 的目录另行保存，未混入新数据。
+
+已验证 torch 2.9.1+cu129 / CUDA=True，Tesla T4 15,360MiB 显存，云端 28 个离线测试通过。当前真实采样已有多条 rollout 写入，checkpoint 错误数为零。采用原 20 题/三 checkpoint/重复两次配置，无扩大数据集。此处记录为**运行中**，尚未宣称采样、训练或评估完成。
+
+新增 gcp_cloudshell_find_gpu.sh（多区域普通/Spot 自动选择，成功后再建 NAT）和 gcp_cloudshell_resume_t4.sh（恢复已停止的实验 T4）。云端 2 小时自动 STOP，OS 110 分钟备用关机，采样 90 分钟超时；失败/成功退出均复制结果并停止 VM、删除临时网络。Spot 可能被抢占，结果需实际校验完整性。累计预算仍为 5 美元，最终账单尚未核实。

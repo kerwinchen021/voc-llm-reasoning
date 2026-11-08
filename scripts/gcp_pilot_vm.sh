@@ -21,10 +21,22 @@ if ! "$runtime_python" -m venv --system-site-packages .venv; then
   "$runtime_python" -m venv --system-site-packages .venv
 fi
 source .venv/bin/activate
-python -m pip install -e '.[hf]'
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install '.[hf]'
 python -c 'import torch; print("torch", torch.__version__, "cuda", torch.cuda.is_available()); assert torch.cuda.is_available(), "Refuse CPU fallback on a paid GPU VM"'
 nvidia-smi
 python -m unittest discover -s tests -q
+# Preserve a prior zero-rollout environment failure; never overwrite real samples.
+python - <<'ARCHIVE'
+import json
+from pathlib import Path
+from datetime import datetime, timezone
+path=Path('outputs/pilot-001')
+if path.exists():
+    manifest=json.loads((path/'manifest.json').read_text())
+    assert manifest['status']=='complete_with_errors' and manifest['counts']['states']==0 and manifest['counts']['rollouts']==0, 'Existing samples must be reviewed before a new run'
+    path.rename(path.with_name('pilot-env-failure-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')))
+ARCHIVE
 timeout --signal=INT --kill-after=60s 90m python -u -m voc_controller collect --config configs/controller_pilot.json --output outputs/pilot-001
 python -m voc_controller train --input outputs/pilot-001 --output outputs/controller-pilot-001
 python - <<'PY'
