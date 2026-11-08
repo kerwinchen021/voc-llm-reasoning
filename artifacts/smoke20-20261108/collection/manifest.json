@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "collect",
+  "fixture_only": false,
+  "model": {
+    "backend": "transformers",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "main",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "versions": {
+      "torch": "2.9.1+cu129",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 40960
+  },
+  "run_config": {
+    "name": "controller-gsm8k-pilot",
+    "backend": "hf",
+    "purpose": "development",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "main",
+      "device": "auto",
+      "dtype": "auto",
+      "local_files_only": false
+    },
+    "data": {
+      "source": "gsm8k",
+      "split": "train",
+      "partition": "all",
+      "revision": "main",
+      "limit": 20,
+      "seed": 42,
+      "path": null
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      128,
+      256,
+      512
+    ],
+    "answer_budget": 128,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "controller_pilot_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 768,
+    "step_tokens": 512,
+    "repeats": 2,
+    "actions": [
+      "STOP",
+      "CONTINUE",
+      "VERIFY",
+      "RESTART"
+    ],
+    "remaining_budgets": [
+      768
+    ]
+  },
+  "dataset": {
+    "source": "openai/gsm8k",
+    "resolved_revision": "740312add88f781978c0658806c59bc2815b9866",
+    "fingerprint": "c6f812ae33c9159d",
+    "split": "train",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:train:1458",
+      "gsm8k:train:3620",
+      "gsm8k:train:6312",
+      "gsm8k:train:4833",
+      "gsm8k:train:5032",
+      "gsm8k:train:1914",
+      "gsm8k:train:1258",
+      "gsm8k:train:5173",
+      "gsm8k:train:3457",
+      "gsm8k:train:3341",
+      "gsm8k:train:1740",
+      "gsm8k:train:1770",
+      "gsm8k:train:6698",
+      "gsm8k:train:4207",
+      "gsm8k:train:7373",
+      "gsm8k:train:5862",
+      "gsm8k:train:3248",
+      "gsm8k:train:5189",
+      "gsm8k:train:4307",
+      "gsm8k:train:4225"
+    ]
+  },
+  "git_commit": null,
+  "source_sha256": "162005eef2a999abbfe6568605e23cbf60601d15ce226c03ee482f59dca19805",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "counts": {
+    "states": 20,
+    "rollouts": 120,
+    "checkpoint_errors": 0,
+    "rollout_errors": 0
+  },
+  "collection_wall_s": 2536.703537055
+}

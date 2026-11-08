@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import math
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -196,6 +197,19 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(main(['collect', '--config', config, '--output', str(collection)]), 0)
             items, manifest = targets(collection, .1, 0)
             self.assertEqual(len(items), 30)
+            # Real Linux rollouts must be trainable on macOS despite libm ulps.
+            state_path = collection/'states.jsonl'
+            original_states = state_path.read_text()
+            saved = [json.loads(line) for line in original_states.splitlines()]
+            saved[0]['features'][0] = math.nextafter(saved[0]['features'][0], math.inf)
+            state_path.write_text(''.join(json.dumps(row)+'\n' for row in saved))
+            self.assertEqual(len(targets(collection, .1, 0)[0]), 30)
+            for replacement in (saved[0]['features'][0]+.001, float('nan'), True):
+                saved[0]['features'][0] = replacement
+                state_path.write_text(''.join(json.dumps(row)+'\n' for row in saved))
+                with self.assertRaises(ValueError):
+                    targets(collection, .1, 0)
+            state_path.write_text(original_states)
             trained = root/'trained'
             self.assertEqual(main(['train', '--input', str(collection), '--output', str(trained), '--epochs', '10', '--ensemble', '2']), 0)
             online = configs('test', ['What is 2 + 2? New independent problem'])

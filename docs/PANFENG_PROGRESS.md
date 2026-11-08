@@ -286,3 +286,14 @@ VM 运行器把 OS 备用关机缩短为 110 分钟，采样超时缩短为 90 �
 为了先完成用户要求的 20 题小试跑，新增 controller_smoke20.json：仍是同一随机选择的 20 道 GSM8K train 题、同一冻结 Qwen3-0.6B、同一动作参数和两次重复，仅保留 256-token checkpoint。上限 20 states / 160 rollouts / 87,040 生成 tokens，VERIFY 仅在有可执行等式时开放。这个选择依据运行时长，尚未根据答案准确率选择配置。
 
 新增 gcp_cloudshell_smoke20.sh，恢复同一 T4 并将结果写入 outputs/smoke20-001、controller 写入 outputs/controller-smoke20-001。原始三检查点数据保留，单检查点实验单独记录，不能作为完整多检查点实验结果。运行器支持 VOC_PILOT_CONFIG / VOC_PILOT_OUTPUT，拒绝覆盖已有真实样本。
+
+
+## 2026-11-08 最终状态：20 题真实 GPU 试跑完成
+
+20 题 / 20 状态 / 120 配对 rollout 全部完成，运行错误为 0；采样 42.28 分钟、生成 56,950 tokens。轻量 controller 已在云端训练，并在 macOS CPU 上复现；基础 LLM 权重没有训练。原始数据、模型和完整诊断已保存到 artifacts/smoke20-20261108，详见 [20 题结果报告](PILOT_20_RESULTS.md)。
+
+开发集 STOP 30%、CONTINUE 22.5%、RESTART 20%。88/120 无法评分、89/120 答案达到 128-token 上限；VERIFY 无 eligible 状态。这轮只说明流程跑通，尚未证明算法提升；下一步先解决短答案输出和 VERIFY 覆盖，不直接扩大此数据。
+
+试跑后修复 T4 自动选择仿真 BF16 的问题，以及跨 Linux/macOS 特征最末位浮点差造成的导入失败。30 项测试通过。保存的实验仍标为实际 bfloat16，未混入修复后结果或声称实测加速。
+
+最终核实两台 VM 均 TERMINATED、Router 列表为空、临时导出服务关闭。两个 100GB 启动盘仍保留。累计费用保守估计低于 2 美元；账单仍无用量记录，最终扣款未核实，不代表免费。

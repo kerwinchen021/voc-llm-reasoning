@@ -171,7 +171,15 @@ def targets(directory, penalty, seconds_weight):
     indexed = {s['state_id']: s for s in states}
     for item in states:
         state = State.from_dict(item['state'])
-        if (state.id != item['state_id'] or features(state) != item['features'] or
+        saved = item.get('features')
+        expected = features(state)
+        # Linux/macOS libm can differ by an ulp for log1p. Keep the saved values
+        # for fitting, while rejecting nonfinite, malformed or changed features.
+        feature_match = (isinstance(saved, list) and len(saved) == len(expected) and
+                         all(type(b) in (int, float) and math.isfinite(b) and
+                             math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-12)
+                             for a, b in zip(expected, saved)))
+        if (state.id != item['state_id'] or not feature_match or
                 partition_for(state.question) != item['partition']):
             raise ValueError('State identity, causal features, or question split mismatch')
     groups = {}

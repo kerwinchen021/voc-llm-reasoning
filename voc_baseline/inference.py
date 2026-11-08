@@ -28,6 +28,20 @@ def derived_seed(seed: int, problem_id: str, phase: str) -> int:
     return int.from_bytes(hashlib.sha256(value).digest()[:4], "big")
 
 
+def resolve_dtype(torch, device: str, requested: str) -> str:
+    if requested != "auto":
+        return requested
+    if device == "cpu":
+        return "float32"
+    if device.startswith("cuda"):
+        # The default PyTorch check includes emulation, including on a T4.
+        # Choose BF16 only when the selected GPU supports it natively.
+        with torch.cuda.device(device):
+            if torch.cuda.is_bf16_supported(including_emulation=False):
+                return "bfloat16"
+    return "float16"
+
+
 class HFBackend:
     """Single-device Qwen3 backend. Prefixes are continued as exact token IDs."""
 
@@ -44,9 +58,7 @@ class HFBackend:
         device = config.device
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
-        dtype = config.dtype
-        if dtype == "auto":
-            dtype = "float32" if device == "cpu" else "bfloat16" if device.startswith("cuda") and torch.cuda.is_bf16_supported() else "float16"
+        dtype = resolve_dtype(torch, device, config.dtype)
         self.device = device
         options = dict(revision=config.revision, local_files_only=config.local_files_only, trust_remote_code=False)
         model_config = AutoConfig.from_pretrained(config.id, **options)

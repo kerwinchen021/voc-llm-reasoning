@@ -6,16 +6,39 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 from voc_baseline.config import DataConfig, RunConfig, load_config
 from voc_baseline.cli import main
 from voc_baseline.data import Problem, load_problems, partition_for
 from voc_baseline.grading import extract_answer, grade_answer, numeric_value
-from voc_baseline.inference import FixtureBackend, Generation
+from voc_baseline.inference import FixtureBackend, Generation, resolve_dtype
 from voc_baseline.runner import run, solve, summarize
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class DtypeTests(unittest.TestCase):
+    def test_t4_emulation_does_not_select_bfloat16(self):
+        cuda = SimpleNamespace(
+            device=Mock(return_value=contextlib.nullcontext()),
+            is_bf16_supported=Mock(side_effect=lambda including_emulation=True: including_emulation),
+        )
+        self.assertEqual(resolve_dtype(SimpleNamespace(cuda=cuda), "cuda:0", "auto"), "float16")
+        cuda.is_bf16_supported.assert_called_once_with(including_emulation=False)
+        cuda.device.assert_called_once_with("cuda:0")
+
+    def test_native_bfloat16_and_explicit_override(self):
+        cuda = SimpleNamespace(device=Mock(return_value=contextlib.nullcontext()),
+                               is_bf16_supported=Mock(return_value=True))
+        torch = SimpleNamespace(cuda=cuda)
+        self.assertEqual(resolve_dtype(torch, "cuda:1", "auto"), "bfloat16")
+        self.assertEqual(resolve_dtype(torch, "cuda:1", "float16"), "float16")
+        self.assertEqual(resolve_dtype(torch, "cpu", "auto"), "float32")
+        self.assertEqual(resolve_dtype(torch, "mps", "auto"), "float16")
+        self.assertEqual(cuda.is_bf16_supported.call_count, 1)
 
 
 class AnswerTests(unittest.TestCase):

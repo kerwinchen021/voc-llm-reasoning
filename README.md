@@ -17,12 +17,15 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-The first fixed-budget CoT implementation supports two-stage generation, answer
-grading, and cost logging. Offline tests pass; real-model experiments are still
-pending. A one-decision VoC pipeline now implements paired action rollouts,
-CPU controller training, empirical calibration and online evaluation; only
-fixture/synthetic checks have run. The other two baselines remain to be implemented.
-See [Panfeng progress and GPU handoff](docs/PANFENG_PROGRESS.md).
+A real T4 Spot pilot has completed: **20 GSM8K training questions, 120 paired
+rollouts, and CPU controller training**. Raw data, controller artifacts and
+[the result report](docs/PILOT_20_RESULTS.md) are checked in. This development
+run exposed answer truncation and zero eligible VERIFY states; it does **not**
+demonstrate an accuracy–cost improvement. Independent online evaluation and the
+confidence/metacognitive baselines remain outstanding.
+
+The pipeline supports paired rollouts, empirical calibration and one-decision
+online evaluation. See [Panfeng's full progress log](docs/PANFENG_PROGRESS.md).
 
 ## Quick Start
 
