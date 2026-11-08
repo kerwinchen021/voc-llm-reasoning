@@ -2,7 +2,7 @@
 # Run on the dedicated VM only. Cloud-side max runtime remains the primary guard.
 set -euo pipefail
 cd /opt/voc-pilot
-sudo shutdown -h +170
+sudo shutdown -h +110
 mkdir -p outputs
 trap 'code=$?; printf "%s\n" "$code" > outputs/exit_code.txt; date -u > outputs/finished_at.txt' EXIT
 export HF_HOME=/opt/voc-pilot/.cache/huggingface
@@ -25,7 +25,7 @@ python -m pip install -e '.[hf]'
 python -c 'import torch; print("torch", torch.__version__, "cuda", torch.cuda.is_available()); assert torch.cuda.is_available(), "Refuse CPU fallback on a paid GPU VM"'
 nvidia-smi
 python -m unittest discover -s tests -q
-timeout --signal=INT --kill-after=60s 150m python -u -m voc_controller collect --config configs/controller_pilot.json --output outputs/pilot-001
+timeout --signal=INT --kill-after=60s 90m python -u -m voc_controller collect --config configs/controller_pilot.json --output outputs/pilot-001
 python -m voc_controller train --input outputs/pilot-001 --output outputs/controller-pilot-001
 python - <<'PY'
 import json
