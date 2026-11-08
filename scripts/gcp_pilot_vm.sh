@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Run on the dedicated VM only. Cloud-side max runtime remains the primary guard.
+set -euo pipefail
+cd /opt/voc-pilot
+sudo shutdown -h +170
+mkdir -p outputs
+trap 'code=$?; printf "%s\n" "$code" > outputs/exit_code.txt; date -u > outputs/finished_at.txt' EXIT
+export HF_HOME=/opt/voc-pilot/.cache/huggingface
+export OMP_NUM_THREADS=4
+export TOKENIZERS_PARALLELISM=false
+if [[ -x /opt/pytorch/bin/python ]]; then
+  runtime_python=/opt/pytorch/bin/python
+elif [[ -x /opt/conda/bin/python ]]; then
+  runtime_python=/opt/conda/bin/python
+else
+  runtime_python=python3
+fi
+if ! "$runtime_python" -m venv --system-site-packages .venv; then
+  apt-get update -q
+  apt-get install -y python3-venv
+  "$runtime_python" -m venv --system-site-packages .venv
+fi
+source .venv/bin/activate
+python -m pip install -e '.[hf]'
+python -c 'import torch; print("torch", torch.__version__, "cuda", torch.cuda.is_available()); assert torch.cuda.is_available(), "Refuse CPU fallback on a paid GPU VM"'
+nvidia-smi
+python -m unittest discover -s tests -q
+timeout --signal=INT --kill-after=60s 150m python -u -m voc_controller collect --config configs/controller_pilot.json --output outputs/pilot-001
+python -m voc_controller train --input outputs/pilot-001 --output outputs/controller-pilot-001
+python - <<'PY'
+import json
+from pathlib import Path
+rows = [json.loads(line) for line in Path('outputs/pilot-001/rollouts.jsonl').read_text().splitlines()]
+summary = {a: {'attempts': len(group), 'accuracy': sum(r['correct'] for r in group)/len(group),
+                 'mean_incremental_generated_tokens': sum(r['cost']['generated_tokens'] for r in group)/len(group)}
+           for a in sorted({r['action'] for r in rows}) if (group := [r for r in rows if r['action']==a])}
+Path('outputs/pilot_summary.json').write_text(json.dumps(summary, indent=2)+'\n')
+print(json.dumps(summary, indent=2))
+print('DEVELOPMENT PILOT ONLY: repeated rollouts/checkpoints are not independent test problems.')
+PY

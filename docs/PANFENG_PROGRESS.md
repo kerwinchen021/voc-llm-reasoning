@@ -220,3 +220,25 @@ VERIFY 不总可用，模型也可能提前结束，因此通常实际生成量�
 
 下次先在原 20 题配置上检查真实输出格式、VERIFY 资格覆盖、有效答案率及采样收益分布，
 再决定是否扩大模型/数据或换多预算配置。当前不预先宣称优于固定预算 baseline。
+
+
+## 2026-11-08：首次云端部署与容量阻塞
+
+- 使用学校教育抵扣绑定的项目部署单张 L4 / g2-standard-4，100GB pd-standard。
+- 学校策略禁止 VM 公网 IP；采用私有 IP、IAP SSH 和临时 Cloud NAT，没有修改组织策略。
+- 首次 VM 成功启动并检查 3 小时云端自动 STOP，但在建立 Python venv 时因系统缺少 ensurepip 退出。未加载模型，未采集任何真实题目。
+- 修复运行器：优先查找镜像自带 PyTorch Python；venv 缺失时安装 Ubuntu 官方 python3-venv。此修复已上传，尚未在 GPU 上完成验证。
+- us-central1-a 多次重启、us-central1-b 创建均返回 ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS。备用区创建没有留下第二台实例。
+- 最终通过实例列表确认 voc-pilot-001 为 TERMINATED，临时 router/NAT 已删除。100GB 启动盘仍保留，存在小额持续存储费。
+- 20 题 pilot、controller 真实训练和独立评估均尚未完成；没有准确率或算法改进结论。
+
+### 可复用脚本
+
+- scripts/gcp_pilot_vm.sh：环境准备、CUDA 强制检查、离线测试、20 题采样、轻量 controller 训练和开发集摘要。
+- scripts/gcp_cloudshell_pilot_private.sh：首次部署；仅允许空项目实例列表。
+- scripts/gcp_cloudshell_resume.sh：只允许恢复已停止的 voc-pilot-001；保护已有实验目录，每次使用新结果目录。
+- 两个 Cloud Shell 入口均在退出时停止本次启动的 VM、删除临时 router/NAT，并通过 IAP 复制结果。
+
+这些入口固定为本课程项目；运行前应核对实时价格、抵扣和累计费用。3 小时自动停止是机器时长保护，不是实时账单硬上限；此前实际运行分钟数、网络流量、磁盘费用也应计入用户授权的 5 美元总预算。账单可能延迟，当前未核实最终扣款，不能称费用为零。按已知机器费率，3 小时计算约 2.12 美元，另加磁盘和网络。下一步需要可用的单张 L4 容量，无需扩大模型或申请更多 GPU 配额。
+
+本地重新运行 28 项离线测试，全部通过；shell 脚本通过 bash -n。环境修复尚待真实 VM 验证。
