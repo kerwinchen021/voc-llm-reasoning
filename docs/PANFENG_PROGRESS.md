@@ -1,0 +1,151 @@
+# Panfeng Jiang 工作记录与算力交接
+
+更新：2026-11-08。分支：`panfeng-jiang`。
+
+## 范围与当前结论
+
+负责配对 rollouts、动作价值标签和轻量 VoC Controller。已实现可运行的
+“checkpoint → 配对动作采样 → 离线标签 → CPU 训练 → 在线单次决策评估”流程。
+当前验证全部使用 fixture/合成数据，**尚无真实模型效果结论，也没有完成正式实验**。
+
+原有仓库只有固定预算 CoT baseline；原有 15 个测试通过。本次新增 11 个测试，
+目前共 26 个测试通过。没有修改队友已有 baseline 的推理/评分逻辑。
+
+## 已完成的内容
+
+| 模块 | 位置 | 内容 |
+|---|---|---|
+| 状态与特征 | `voc_controller/state.py` | 保存精确 prompt/reasoning token IDs、文本、预算、种子、成本；稳定 state ID；只提取决策时可见特征 |
+| 动作 | `voc_controller/actions.py` | STOP、CONTINUE、VERIFY、RESTART；资格 mask；同状态共享答案采样种子；异常和未完成成本保留 |
+| 采样与标签 | `voc_controller/pipeline.py` | JSONL 流式写入；重复 rollout；按原题划分 train/validation；成本敏感 Q 均值与样本均值标准误 |
+| 控制器 | `voc_controller/model.py` | 标准化线性 Q 回归；同状态动作 logistic 排序损失；按题 bootstrap 的模型集成；验证残差校准和保守 STOP 回退 |
+| 评估 | `voc_controller/evaluate.py` | 独立题目的在线单次决策；准确率、完整生成成本、控制器耗时、动作频率；验证集采样 oracle regret 和价值误差 |
+| 命令与预算 | `voc_controller/__main__.py`, `budget.py` | collect / train / evaluate / plan；运行配置和来源记录 |
+| 配置 | `configs/controller_*.json` | 20 题 pilot、200 题采样、100 题 GSM8K test 评估 |
+| 测试 | `tests/test_controller.py` | 精确前缀、成本、动作资格、受限算术、无 gold 泄漏、训练、序列化、消融及 CLI 端到端 |
+
+全部实现复用 `voc_baseline` 的数据、模型适配器和评分器。安装包已包含新模块。
+产物默认放 `outputs/`，模型、数据和实验输出不提交到 GitHub。
+
+## 方法定义与边界
+
+- 当前 Q 是执行一个动作、然后强制输出最终答案这一固定后续策略的价值。
+  在线每道题只选择一次动作；尚不是多轮循环控制器。
+- STOP 也需要生成答案，必须计算答案阶段成本。
+- CONTINUE 从完全相同的 token 前缀继续；RESTART 明确重新构造题目提示并要求换策略，
+  重启前已消耗的 checkpoint 成本仍计入在线总成本。
+- VERIFY 只检查最后一个可解析的独立算术等式，例如 `2 + 2 = 5`。
+  使用受限 AST 和有界有理数运算，不运行模型产生的 Python，不支持任意 SymPy 表达式。
+  因而资格覆盖率可能很低；需要先检查真实模型的推理文本。
+- 标签为 `mean(correct - penalty * (new_generated_tokens/1024 + seconds_weight*tool_s))`。
+  新生成成本是从决策点开始的增量。`penalty` 默认 0.1，`seconds_weight` 默认 0。
+  训练前无法测量拟合后控制器的实际开销；在线评估另外记录并计入选定的时间成本。
+  tokens 不是 FLOPs；prefill、重启和输入长度另行记录，耗时包含 prefill。
+- 回归目标和排序目标同时训练。使用决策时可见的长度、数字/等号/换行计数、
+  少量不确定性词计数、终止标记、预算和验证资格；没有 gold、未来正确性或未来耗时输入。
+- 校准使用验证集绝对残差分位数，结合 bootstrap 模型分歧形成区间。
+  这是经验校准，不是严格覆盖率保证；验证报告不是独立测试报告。
+  验证集没有对应动作样本的动作会被屏蔽。
+- 保存题目规范化文本，在线评估拒绝与训练/校准题目重叠；fixture 控制器不能用于真实模型。
+  模型 revision、chat template、采样温度和动作预算必须一致。
+- 不完整或评分错误的采样不能用于训练。无效答案、提前 EOS 保留为失败样本。
+  提前 EOS 的 checkpoint 单独记为错误，不悄悄从报告中删除。
+- 收集的几个 checkpoint 是从同一题目 prompt、同一 seed 分别生成的，不宣称共享 KV cache
+  或复用一条长轨迹。每个 state 内的配对动作则严格使用同一份已保存 token 前缀。
+
+## 消融支持
+
+训练 CLI 提供：
+
+- `--exclude-action VERIFY`：屏蔽验证动作。
+- `--no-budget`：屏蔽 remaining_tokens 输入。
+- `--unpaired`：每个训练状态只保留随机一个动作的标签，移除该状态内的反事实比较与排序。
+  这个消融同时减少标签数量，存在数据量混杂，正式报告必须注明。
+- `--ranking-weight 0`：只移除排序损失，不能把它称作“移除反事实训练”。
+
+默认配置中 remaining_tokens 固定，因此 `--no-budget` 在该配置下不能证明预算感知的收益。
+需要后续增加多预算采样与跨预算训练，才能完成有意义的预算消融。
+
+## 复现命令
+
+Linux GPU 机器上使用 Python 3.11。CUDA 版 PyTorch 应与机器驱动匹配。
+
+```bash
+git clone --branch panfeng-jiang git@github.com:kerwinchen021/voc-llm-reasoning.git
+cd voc-llm-reasoning
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[hf]'
+python -m unittest discover -s tests -v
+python -m voc_controller plan --config configs/controller_pilot.json
+python -m voc_controller collect --config configs/controller_pilot.json --output outputs/pilot-001
+python -m voc_controller train --input outputs/pilot-001 --output outputs/controller-pilot-001
+```
+
+先看 pilot 的 `manifest.json`、`errors.jsonl`、`states.jsonl` 和 `rollouts.jsonl`：
+检查真实模型格式、动作资格比例、评分、运行耗时，以及训练/验证两边是否都有足够题目。
+少量题目可能没有足够资格/动作/验证题，训练会拒绝不满足条件的数据；应扩大开发样本。
+
+pilot 正常后，再运行：
+
+```bash
+python -m voc_controller collect --config configs/controller_collect.json --output outputs/collect-001
+python -m voc_controller train --input outputs/collect-001 --output outputs/controller-001 --penalty 0.1
+```
+
+正式测试之前先在开发数据上确定成本权重、checkpoint、是否使用保守回退和其他超参数。
+评估配置现在是 100 道 GSM8K test，只有在开发方案确定后才运行：
+
+```bash
+python -m voc_controller evaluate --config configs/controller_eval.json --model outputs/controller-001/model.json --output outputs/eval-001
+```
+
+输出目录必须为空。失败运行保留原始文件，重跑请选择新目录；当前没有自动断点恢复。
+训练和评估应使用收集 manifest 记录的 resolved revision，避免可变 `main` 导致版本变化。
+若模型 revision 不一致，评估会拒绝。
+
+## 需要安排的算力
+
+底座冻结，**不做全参数微调、LoRA 或 LLM 训练**。GPU 用于 rollout 推理；
+线性控制器可在普通 CPU 上训练，默认 5 个集成成员，无额外训练库依赖。
+
+建议首轮安排：**单张 NVIDIA RTX 4090 24GB（或同档 GPU），主机 RAM 32GB，
+可用磁盘 50GB，先预留 4 GPU 小时运行 pilot**。这是工程资源请求，尚未实测吞吐。
+不需要多卡或 A100/H100。
+
+模型沿用已有适配器支持的 [Qwen/Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)，
+先验证实验链路。0.6B 能否提供有意义的动作收益，必须由 pilot 判断，不能预先保证。
+
+| 阶段 | 配置 | 最大状态 | 最大 rollouts | 生成 token 上限 |
+|---|---|---:|---:|---:|
+| pilot | 20题 × 3 checkpoints × 2 repeats × 最多4动作 | 60 | 480 | 263,680 |
+| 开发采样 | 200题 × 3 checkpoints × 4 repeats × 最多4动作 | 600 | 9,600 | 5,094,400 |
+
+上限包含 checkpoint 和答案生成，不包含下载、重试和输入 prefill 的时间。
+VERIFY 不总可用，模型也可能提前结束，因此通常实际生成量低于上限。
+
+仅作算术情景：若生成阶段实测为 50–200 tokens/s，则 pilot 生成约 0.37–1.47 小时；
+开发采样约 7.1–28.3 小时，另加大量逐次 prefill 和调度开销。
+这不是本实现的测速。先用 pilot 的 collection_wall_s 再预算完整阶段。
+
+费用 = 实际租用小时 × 平台单价 + 存储费用。可先给 pilot 预留 **10 美元的资源预算**，
+完整首轮开发暂预留 **50 美元**，再按实测调整；这不是完成论文全部实验的费用保证。
+定价参考 [Runpod 官方价格页](https://www.runpod.io/pricing)，查询日期 2026-11-08；
+实际机型、区域、库存和控制台价格为准。本次没有租 GPU 或产生云端费用。
+
+## 到算力阶段后仍需完成的工作
+
+1. 真实模型 pilot、性能/显存测量、抽查评分；必要时调整模型和预算。
+2. 采样真实训练数据，拟合并检验动作价值分布与校准。
+3. 检查轻量模型是否学到比固定预算更好的策略；记录失败结论也属于实验结果。
+4. 与队友的 confidence early stopping、budget-matched metacognitive baseline 集成比较。
+5. 补多预算数据与严格消融、独立 test 的统计区间、MATH-500 配置及正式评估。
+6. 如确有收益，再决定是否扩展多轮控制和更广的 SymPy 验证。
+
+以上是科学验证和后续扩展边界，不应在报告中标成“已完成实验”。
+
+## 版本保存
+
+所有本次源码、配置、测试与本文档提交到 `panfeng-jiang`，推送 GitHub 保存。
+后续每次完成可验证的一批改动继续在该分支提交/推送；实验数据默认保存在运行机器，
+需另行安排持久磁盘或备份，GitHub 代码 push 不等于实验产物备份。

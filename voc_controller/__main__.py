@@ -1,0 +1,82 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+
+from .budget import plan
+from .evaluate import evaluate, offline_report
+from .model import Controller, fit
+from .pipeline import collect, new_output, targets, write_json
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='VoC rollouts, CPU controller fitting, and one-decision evaluation')
+    commands = parser.add_subparsers(dest='command', required=True)
+    planning = commands.add_parser('plan')
+    planning.add_argument('--config', required=True)
+    planning.add_argument('--tokens-per-second', type=float)
+    sampling = commands.add_parser('collect')
+    sampling.add_argument('--config', required=True)
+    sampling.add_argument('--output', required=True)
+    training = commands.add_parser('train')
+    training.add_argument('--input', required=True)
+    training.add_argument('--output', required=True)
+    training.add_argument('--penalty', type=float, default=0.1, help='Cost per 1024 generated tokens')
+    training.add_argument('--seconds-weight', type=float, default=0.0, help='Tool/controller seconds expressed in token-cost units')
+    training.add_argument('--epochs', type=int, default=300)
+    training.add_argument('--ensemble', type=int, default=5)
+    training.add_argument('--learning-rate', type=float, default=0.01)
+    training.add_argument('--ranking-weight', type=float, default=0.2)
+    training.add_argument('--seed', type=int, default=42)
+    training.add_argument('--no-budget', action='store_true')
+    training.add_argument('--unpaired', action='store_true', help='Keep one randomly selected training action per state; removes within-state ranking pairs')
+    training.add_argument('--exclude-action', action='append', choices=['CONTINUE', 'VERIFY', 'RESTART'], default=[])
+    testing = commands.add_parser('evaluate')
+    testing.add_argument('--config', required=True)
+    testing.add_argument('--model', required=True)
+    testing.add_argument('--output', required=True)
+    testing.add_argument('--greedy', action='store_true', help='Disable conservative STOP fallback')
+    args = parser.parse_args(argv)
+    try:
+        if args.command == 'plan':
+            if args.tokens_per_second is not None and not math.isfinite(args.tokens_per_second):
+                raise ValueError('tokens-per-second must be finite')
+            result = plan(args.config, args.tokens_per_second)
+        elif args.command == 'collect':
+            result = collect(args.config, args.output)
+        elif args.command == 'train':
+            if args.epochs <= 0 or args.ensemble < 2:
+                raise ValueError('epochs must be positive; ensemble must be >= 2')
+            if any(not math.isfinite(v) or v < 0 for v in (args.penalty, args.seconds_weight, args.ranking_weight)):
+                raise ValueError('Cost and ranking weights must be finite and nonnegative')
+            if not math.isfinite(args.learning_rate) or not 0 < args.learning_rate <= 0.1:
+                raise ValueError('learning-rate must be in (0, 0.1]')
+            items, manifest = targets(args.input, args.penalty, args.seconds_weight)
+            model, result = fit(items, epochs=args.epochs, ensemble=args.ensemble,
+                                learning_rate=args.learning_rate, ranking_weight=args.ranking_weight,
+                                seed=args.seed, fixture_only=manifest['fixture_only'],
+                                penalty=args.penalty, seconds_weight=args.seconds_weight,
+                                no_budget=args.no_budget, unpaired=args.unpaired, exclude_actions=args.exclude_action)
+            model.artifact['collection_manifest'] = manifest
+            model.artifact['input_sha256'] = {
+                name: hashlib.sha256((Path(args.input)/name).read_bytes()).hexdigest()
+                for name in ('manifest.json', 'states.jsonl', 'rollouts.jsonl')}
+            output = new_output(args.output)
+            write_json(output / 'model.json', model.artifact)
+            write_json(output / 'targets.json', items)
+            result['offline_policy'] = offline_report(model, items)
+            write_json(output / 'training_report.json', result)
+        else:
+            model = Controller(json.loads(Path(args.model).read_text()))
+            result = evaluate(args.config, model, args.output, conservative=not args.greedy)
+        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    except (ValueError, RuntimeError, OSError) as exc:
+        parser.exit(2, f'error: {exc}\n')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

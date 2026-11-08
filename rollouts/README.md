@@ -1,16 +1,13 @@
-# Counterfactual rollouts — planned, not implemented
+# Counterfactual rollouts
 
-At each selected checkpoint, fork eligible actions from the identical
-saved prefix and remaining budget. Run repeated continuations per action
-with recorded random seeds and comparable downstream policies.
+Implementation: `voc_controller/state.py`, `actions.py`, `pipeline.py`.
 
-Save the problem and prefix identifiers, action, eligibility, generated
-answer, offline correctness, and measured incremental/full costs. Pair
-action outcomes within each prefix for value learning and ranking.
+Run `python -m voc_controller collect --config configs/controller_pilot.json --output outputs/pilot-001`.
+Each saved state contains exact token IDs and a stable ID. Eligible actions fork
+from that state, repeat with recorded seeds, and follow a one-action-then-finalize
+terminal policy. STOP/CONTINUE share the saved prefix; VERIFY appends bounded
+arithmetic feedback; RESTART intentionally builds a fresh strategy prompt.
 
-Specify how action-value labels are estimated and how costs are normalized.
-Do not substitute independently regenerated prefixes for the same state.
-
-Ground truth supplies offline labels only. Partition data by original
-problem and keep held-out GSM8K/MATH-500 evaluation problems out of
-controller training and hyperparameter selection.
+Generated tokens, submitted input tokens, inference/tool times and failures are
+retained. Ground truth reaches the offline grader only. Full instructions,
+limitations and compute handoff: [Panfeng progress](../docs/PANFENG_PROGRESS.md).

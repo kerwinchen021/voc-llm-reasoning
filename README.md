@@ -19,7 +19,10 @@ stopping, and budget-matched metacognitive control.
 
 The first fixed-budget CoT implementation supports two-stage generation, answer
 grading, and cost logging. Offline tests pass; real-model experiments are still
-pending. The other two baselines and the Controller remain to be implemented.
+pending. A one-decision VoC pipeline now implements paired action rollouts,
+CPU controller training, empirical calibration and online evaluation; only
+fixture/synthetic checks have run. The other two baselines remain to be implemented.
+See [Panfeng progress and GPU handoff](docs/PANFENG_PROGRESS.md).
 
 ## Quick Start
 
