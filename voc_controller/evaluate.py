@@ -11,28 +11,38 @@ from .pipeline import grade, initialize, utility, write_json
 from .state import checkpoint, eligible
 
 
-def _evaluate(config_path, model, output, conservative=True):
-    config, spec, problems, backend, output, manifest = initialize(config_path, output, 'evaluate')
+def preflight(model, config, spec, problems):
     artifact = model.artifact
-    manifest['controller_sha256'] = hashlib.sha256(json.dumps(artifact, sort_keys=True).encode()).hexdigest()
-    if artifact['fixture_only'] != backend.fixture_only:
+    if artifact['fixture_only'] != (config.backend == 'fixture'):
         raise ValueError('Fixture controller and real inference cannot be mixed')
     source = artifact['collection_manifest']
-    # Budget, sampler and model consistency are required for learned Q semantics.
-    for key in ('step_tokens', 'remaining_tokens'):
-        if spec[key] != source['settings'][key]:
-            raise ValueError(f'Controller budget mismatch: {key}')
+    if spec['remaining_tokens'] not in source['settings'].get('remaining_budgets', [source['settings']['remaining_tokens']]):
+        raise ValueError('Evaluation remaining budget was not collected for training')
+    if spec['remaining_budgets'] != [spec['remaining_tokens']]:
+        raise ValueError('Online evaluation requires a single remaining budget')
+    if spec['step_tokens'] != source['settings']['step_tokens']:
+        raise ValueError('Controller budget mismatch: step_tokens')
+    if spec['checkpoints'][0] not in source['settings']['checkpoints']:
+        raise ValueError('Evaluation checkpoint was not collected for training')
     for key in ('sampling', 'answer_budget'):
-        if manifest['run_config'][key] != source['run_config'][key]:
+        if config.to_dict()[key] != source['run_config'][key]:
             raise ValueError(f'Controller inference mismatch: {key}')
-    for key in ('model_id', 'resolved_revision', 'chat_template_sha256'):
-        if manifest['model'].get(key) != source['model'].get(key):
-            raise ValueError(f'Controller model mismatch: {key}')
     if len(spec['checkpoints']) != 1:
         raise ValueError('Online evaluation requires one preselected checkpoint per problem')
     forbidden = set(artifact['training_questions'] + artifact['validation_questions'])
     if any(' '.join(p.question.split()) in forbidden for p in problems):
         raise ValueError('Evaluation overlaps controller fitting/calibration questions')
+
+
+def _evaluate(config_path, model, output, conservative=True):
+    config, spec, problems, backend, output, manifest = initialize(
+        config_path, output, 'evaluate', preflight=lambda c, s, p: preflight(model, c, s, p))
+    artifact = model.artifact
+    source = artifact['collection_manifest']
+    manifest['controller_sha256'] = hashlib.sha256(json.dumps(artifact, sort_keys=True).encode()).hexdigest()
+    for key in ('model_id', 'resolved_revision', 'chat_template_sha256'):
+        if manifest['model'].get(key) != source['model'].get(key):
+            raise ValueError(f'Controller model mismatch: {key}')
     records = []
     failures = []
     manifest.update(conservative=conservative, controller=artifact['hyperparameters'])

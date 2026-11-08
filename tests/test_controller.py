@@ -5,6 +5,7 @@ import io
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from voc_baseline.data import Problem, partition_for
@@ -13,7 +14,7 @@ from voc_controller.__main__ import main
 from voc_controller.actions import execute
 from voc_controller.budget import plan
 from voc_controller.model import Controller, fit
-from voc_controller.pipeline import targets, utility
+from voc_controller.pipeline import collect, targets, utility
 from voc_controller.state import ACTIONS, State, arithmetic, checkpoint, eligible, features, verification
 
 
@@ -118,7 +119,7 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(prediction, loaded.predict(item['features'], item['eligible']))
         action, _ = loaded.choose(State.from_dict(item['state']), item['eligible'], conservative=False)
         self.assertEqual(action, 'CONTINUE')
-        loaded.artifact['calibration'] = {'STOP': 1., 'CONTINUE': 1.}
+        loaded.artifact['advantage_calibration'] = {'CONTINUE': 1.}
         action, _ = loaded.choose(State.from_dict(item['state']), item['eligible'])
         self.assertEqual(action, 'STOP')
 
@@ -133,6 +134,10 @@ class TrainingTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         self.assertEqual(plan(root/'configs/controller_pilot.json')['max_generated_tokens'], 263680)
         self.assertEqual(plan(root/'configs/controller_collect.json')['max_generated_tokens'], 5094400)
+        multi = plan(root/'configs/controller_multibudget_pilot.json')
+        self.assertEqual(multi['max_generated_tokens'], 279040)
+        self.assertEqual(multi['max_states'], 120)
+        self.assertEqual(multi['max_rollouts'], 600)
 
     def test_leakage_rejected_and_cost_units(self):
         rows = self.items()
@@ -140,6 +145,37 @@ class TrainingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fit(rows)
         self.assertAlmostEqual(utility({'correct': True, 'cost': {'generated_tokens': 1024, 'tool_s': .5}}, .1, 2.), .8)
+
+    def test_paired_uncertainty_cancels_shared_value_error(self):
+        model, _ = fit(self.items(), epochs=80, ensemble=3)
+        # Common offset makes absolute-value calibration poor but leaves the
+        # action difference intact. Selection must use paired differences.
+        model.artifact['calibration'] = {'STOP': 100., 'CONTINUE': 100.}
+        model.artifact['advantage_calibration'] = {'CONTINUE': .05}
+        chosen, _ = model.choose(State.from_dict(self.items()[-1]['state']), ['STOP', 'CONTINUE'])
+        self.assertEqual(chosen, 'CONTINUE')
+
+    def test_multiple_budgets_reuse_checkpoint_and_mask_actions(self):
+        from voc_baseline.config import RunConfig
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            config = RunConfig(answer_budget=8, seeds=[42])
+            spec = {'checkpoints': [8], 'remaining_tokens': 32, 'remaining_budgets': [8, 32],
+                    'step_tokens': 8, 'repeats': 2, 'actions': ['STOP', 'CONTINUE']}
+            backend = Capture()
+            output = Path(directory)
+            manifest = {'status': 'running'}
+            with patch('voc_controller.pipeline.initialize', return_value=(config, spec,
+                       [Problem('p', 'q', '4', 'numeric')], backend, output, manifest)):
+                collect('unused', output)
+            rows = [json.loads(line) for line in (output/'states.jsonl').read_text().splitlines()]
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]['state']['reasoning'], rows[1]['state']['reasoning'])
+            self.assertNotEqual(rows[0]['state_id'], rows[1]['state_id'])
+            self.assertEqual(rows[0]['eligible'], ['STOP'])
+            self.assertEqual(rows[1]['eligible'], ['STOP', 'CONTINUE'])
+            # One checkpoint call plus the two CONTINUE repeats, no re-generation
+            # of checkpoints for different remaining budgets.
+            self.assertEqual(sum(call[3] for call in backend.calls), 3)
 
     def test_cli_end_to_end_fixture_and_online_overlap_guard(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -173,9 +209,19 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(before, (root/'eval'/'manifest.json').read_bytes())
             with self.assertRaises(SystemExit):
                 main(['evaluate', '--config', config, '--model', str(trained/'model.json'), '--output', str(root/'overlap')])
+            # Overlap rejection happens before inference backend initialization.
+            with patch('voc_controller.pipeline.FixtureBackend', side_effect=AssertionError('backend must not load')):
+                with self.assertRaises(SystemExit):
+                    main(['evaluate', '--config', config, '--model', str(trained/'model.json'), '--output', str(root/'preflight')])
             # Missing/duplicate or incomplete outcomes cannot silently become targets.
             path = collection/'rollouts.jsonl'
             lines = path.read_text().splitlines()
+            for change in ({'state_id': 'unknown'}, {'action': 'VERIFY'}, {'repeat': 99}, {'seed': -1}, {'correct': 'false'}, {'fixture_only': False}):
+                altered = [json.loads(line) for line in lines]
+                altered[1].update(change)
+                path.write_text(''.join(json.dumps(row)+'\n' for row in altered))
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    targets(collection, .1, 0)
             path.write_text('\n'.join(lines[:-1])+'\n')
             with self.assertRaises(ValueError):
                 targets(collection, .1, 0)

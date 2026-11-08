@@ -9,7 +9,7 @@ from pathlib import Path
 from .budget import plan
 from .evaluate import evaluate, offline_report
 from .model import Controller, fit
-from .pipeline import collect, new_output, targets, write_json
+from .pipeline import collect, diagnostics, new_output, targets, write_json
 
 
 def main(argv=None):
@@ -67,6 +67,7 @@ def main(argv=None):
             output = new_output(args.output)
             write_json(output / 'model.json', model.artifact)
             write_json(output / 'targets.json', items)
+            result['label_diagnostics'] = diagnostics(items)
             result['offline_policy'] = offline_report(model, items)
             write_json(output / 'training_report.json', result)
         else:

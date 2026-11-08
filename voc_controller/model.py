@@ -46,13 +46,40 @@ class Controller:
             output[action] = {'mean': mean, 'std': sd, 'lower': mean-width, 'upper': mean+width}
         return output
 
+    def advantages(self, values, allowed):
+        """Paired action-minus-STOP predictions cancel shared value errors."""
+        x = self.vector(values)
+        result = {}
+        for action in allowed:
+            if action == 'STOP' or action not in self.artifact['trained_actions']:
+                continue
+            residual = self.artifact.get('advantage_calibration', {}).get(action)
+            if residual is None:
+                continue
+            estimates = [dot(member[action], x)-dot(member['STOP'], x)
+                         for member in self.artifact['members']]
+            mean = sum(estimates)/len(estimates)
+            sd = (sum((v-mean)**2 for v in estimates)/len(estimates))**0.5
+            width = max(1.96*sd, residual)
+            result[action] = {'mean': mean, 'std': sd, 'lower': mean-width, 'upper': mean+width}
+        return result
+
     def choose(self, state, allowed, conservative=True):
-        prediction = self.predict(features(state), allowed)
+        values = features(state)
+        prediction = self.predict(values, allowed)
         if 'STOP' not in prediction:
             raise ValueError('Controller requires a fitted STOP action')
-        action = max(prediction, key=lambda a: prediction[a]['mean'])
-        if conservative and action != 'STOP' and prediction[action]['lower'] <= prediction['STOP']['upper']:
-            action = 'STOP'
+        if not conservative:
+            return max(prediction, key=lambda a: prediction[a]['mean']), prediction
+        if 'advantage_calibration' in self.artifact:
+            advantages = self.advantages(values, allowed)
+            candidates = [a for a in advantages if advantages[a]['lower'] > 0]
+            action = max(candidates, key=lambda a: advantages[a]['mean']) if candidates else 'STOP'
+        else:
+            # Compatibility with previously saved v1 artifacts.
+            action = max(prediction, key=lambda a: prediction[a]['mean'])
+            if action != 'STOP' and prediction[action]['lower'] <= prediction['STOP']['upper']:
+                action = 'STOP'
         return action, prediction
 
 
@@ -94,8 +121,9 @@ def fit(items, *, epochs=300, ensemble=5, learning_rate=0.01, ranking_weight=0.2
                 'training_questions': sorted(train_questions),
                 'validation_questions': sorted({' '.join(r['state']['question'].split()) for r in valid})}
     controller = Controller(artifact)
-    problems = sorted({r['state']['problem_id'] for r in train})
-    by_problem = {p: [r for r in train if r['state']['problem_id'] == p] for p in problems}
+    # Group equivalent questions even when imported data assigns different IDs.
+    problems = sorted(train_questions)
+    by_problem = {p: [r for r in train if ' '.join(r['state']['question'].split()) == p] for p in problems}
     for member in range(ensemble):
         rng = random.Random(seed+member)
         sampled = [row for _ in problems for row in by_problem[rng.choice(problems)]]
@@ -117,9 +145,14 @@ def fit(items, *, epochs=300, ensemble=5, learning_rate=0.01, ranking_weight=0.2
                     delta = row['q'][a]-row['q'][b]
                     if abs(delta) < 1e-8:
                         continue
+                    # Small noisy gaps must not create the same ranking force as
+                    # a clearly separated action pair. No significance claim here.
+                    errors = row.get('standard_error', {})
+                    noise = math.hypot(errors.get(a) or 0., errors.get(b) or 0.)
+                    confidence = abs(delta)/(abs(delta)+noise)
                     sign = 1 if delta > 0 else -1
                     margin = max(-40., min(40., sign*(predictions[a]-predictions[b])))
-                    g = -ranking_weight * sign / (1+math.exp(margin)) / max(1, len(pairs))
+                    g = -ranking_weight * confidence * sign / (1+math.exp(margin)) / max(1, len(pairs))
                     gradients[a] += g
                     gradients[b] -= g
                 for action in active:
@@ -146,5 +179,19 @@ def fit(items, *, epochs=300, ensemble=5, learning_rate=0.01, ranking_weight=0.2
     artifact['trained_actions'] = [a for a in actions if a in artifact['calibration']]
     if 'STOP' not in artifact['trained_actions']:
         raise ValueError('No validation STOP outcomes for calibration')
-    return controller, {'train_states': len(train), 'validation_states': len(valid),
+    artifact['advantage_calibration'] = {}
+    for action in artifact['trained_actions']:
+        if action == 'STOP':
+            continue
+        residuals = []
+        for row in valid:
+            if action in row['q'] and 'STOP' in row['q']:
+                predicted = controller.predict(row['features'], [action, 'STOP'])
+                gap = predicted[action]['mean']-predicted['STOP']['mean']
+                residuals.append(abs(gap-(row['q'][action]-row['q']['STOP'])))
+        if residuals:
+            artifact['advantage_calibration'][action] = quantile(residuals, 0.9)
+    return controller, {'train_questions': len(train_questions),
+                        'advantage_calibration': artifact['advantage_calibration'],
+                        'train_states': len(train), 'validation_states': len(valid),
                         'calibration': metrics, 'note': 'Validation diagnostics; use independent test problems for final claims'}
