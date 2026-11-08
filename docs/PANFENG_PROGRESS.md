@@ -277,3 +277,12 @@ VM 运行器把 OS 备用关机缩短为 110 分钟，采样超时缩短为 90 �
 已验证 torch 2.9.1+cu129 / CUDA=True，Tesla T4 15,360MiB 显存，云端 28 个离线测试通过。当前真实采样已有多条 rollout 写入，checkpoint 错误数为零。采用原 20 题/三 checkpoint/重复两次配置，无扩大数据集。此处记录为**运行中**，尚未宣称采样、训练或评估完成。
 
 新增 gcp_cloudshell_find_gpu.sh（多区域普通/Spot 自动选择，成功后再建 NAT）和 gcp_cloudshell_resume_t4.sh（恢复已停止的实验 T4）。云端 2 小时自动 STOP，OS 110 分钟备用关机，采样 90 分钟超时；失败/成功退出均复制结果并停止 VM、删除临时网络。Spot 可能被抢占，结果需实际校验完整性。累计预算仍为 5 美元，最终账单尚未核实。
+
+
+### 首次实测时长后的试跑配置调整（运行中）
+
+三 checkpoint 配置在 T4 上首题约 7 分钟，得到 18 条真实 rollout，第二题部分采样后主动中断，累计保存 23 条、4 个状态，零 checkpoint 错误。此数据标记 interrupted，不能用于完整训练或宣称 20 题完成。已通过原部署脚本复制到 Cloud Shell。
+
+为了先完成用户要求的 20 题小试跑，新增 controller_smoke20.json：仍是同一随机选择的 20 道 GSM8K train 题、同一冻结 Qwen3-0.6B、同一动作参数和两次重复，仅保留 256-token checkpoint。上限 20 states / 160 rollouts / 87,040 生成 tokens，VERIFY 仅在有可执行等式时开放。这个选择依据运行时长，尚未根据答案准确率选择配置。
+
+新增 gcp_cloudshell_smoke20.sh，恢复同一 T4 并将结果写入 outputs/smoke20-001、controller 写入 outputs/controller-smoke20-001。原始三检查点数据保留，单检查点实验单独记录，不能作为完整多检查点实验结果。运行器支持 VOC_PILOT_CONFIG / VOC_PILOT_OUTPUT，拒绝覆盖已有真实样本。
