@@ -422,3 +422,5 @@ Verify 覆盖 5/20 状态，真实执行 10 次，9/10 正确。相同 5 题上 
 补充部署源码9a68186已上传，包SHA7523eb36e7111e3765d56acd172c52378ee901d45578548cc1586dfbc3432036，两侧一致；仅展开到独立Cloud Shell目录，没有启动第二台GPU或补充任务。另新增后处理合并工具，要求两份结果完整、同模型/评分/推理协议且题目不重叠；逐字节拼接原始JSONL，原文件保持不变，衍生manifest标为补充，写完之前状态为building。图中加入Primary/Supplementary/Pooled角色和每动作重复数，不能把合并分析重标为主终点。fixture图经视觉检查、SVG XML检查通过，不作为实验图上传。
 
 主评测仍未解封时，新增CPU-only CountsOnly/NoVerify两个λ=.1变体，仍只用原70/30题与相同calibration网格；模型与来源指纹在 ablation-models 下。100个训练/校准状态检查通过，NoVerify无法选择Verify，CountsOnly确为counts encoder。后续须在缺少rollouts/summary的states-only目录先封存动作并提交SHA，再做补充离线token对比；不改变24个在线模型，不把本地CPU时间画成VM部署延迟，不宣称补齐多预算或反事实监督量消融。拟合没有增加GPU采样。
+
+补充消融分析脚本按每个原始cohort校验states/choices/model指纹，汇总时要求相同冻结协议和题目去重；输出只含准确率、全生成tokens、λ=.1效用和本地CPUdispatch单列。新增验证用99秒本地dispatch的fixture确认它不会被混进VM延迟，并检查前缀tokens与效用/1024单位。实际消融重放仍等待各cohort的states-only封存提交，尚无测试收益结论。
