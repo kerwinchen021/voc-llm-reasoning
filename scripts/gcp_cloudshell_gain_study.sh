@@ -7,11 +7,15 @@ zone=us-east4-a
 region=us-east4
 router=voc-pilot-router
 mode=${VOC_GAIN_MODE:-study}
-[[ "$mode" == study || "$mode" == extension || "$mode" == refinement ]]
+[[ "$mode" == study || "$mode" == extension || "$mode" == refinement || "$mode" == budget ]]
 cloud_workspace=${VOC_CLOUD_WORKSPACE:-"$HOME/voc-pilot"}
 cd "$cloud_workspace"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
-if [[ "$mode" == refinement ]]; then
+if [[ "$mode" == budget ]]; then
+  result_dir="$cloud_workspace/outputs/gcp-budget-$stamp"
+  remote_workspace="/opt/voc-pilot/budget-sweep-$stamp"
+  output_root=outputs/budget-sweep-001
+elif [[ "$mode" == refinement ]]; then
   result_dir="$cloud_workspace/outputs/gcp-gain-refinement-$stamp"
   remote_workspace="/opt/voc-pilot/gain-refinement-$stamp"
   output_root=outputs/gain-refinement-001
@@ -86,6 +90,9 @@ if [[ "$mode" == extension ]]; then
 fi
 if [[ "$mode" == refinement ]]; then
   sha256sum configs/controller_refinement*.json examples/cohorts/refinement-20261109/{manifest.json,*.jsonl} scripts/train_crossfit_controller.py docs/CROSSFIT_REFINEMENT_PROTOCOL.md >> "$result_dir/frozen_inputs.sha256"
+fi
+if [[ "$mode" == budget ]]; then
+  sha256sum configs/budget_sweep*.json examples/cohorts/budget-sweep-20261109/{manifest.json,*.jsonl} scripts/budget_gain.py scripts/budget_trial.py scripts/run_budget_sweep.py docs/BUDGET_SWEEP_PROTOCOL.md >> "$result_dir/frozen_inputs.sha256"
 fi
 tar --exclude='._*' --exclude='__pycache__' --exclude='*.pyc' -czf "$result_dir/source.tar.gz" SOURCE_COMMIT README.md pyproject.toml voc_baseline voc_controller configs examples tests scripts artifacts
 gcloud compute routers create "$router" --project="$project" --region="$region" --network=default --quiet

@@ -17,6 +17,15 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**New budget sweep prepared:** [registered protocol](docs/BUDGET_SWEEP_PROTOCOL.md).
+The next bounded follow-up measures actual extra-reasoning allowances0/128/512/1536
+with complete4096-token answers, and learns a shared budget-aware marginal-value
+controller. It reuses200 training questions and adds20 fresh training questions;
+held-out12/20 are selected by remaining time before outcomes. Same cumulative
+USD20, no new allocation or claimed performance yet. Original failed endpoints
+remain below.
+
+
 **Refinement complete — training-side CV, no new independent test:**
 100 fresh training questions produced 1,312 additional paired action rollouts.
 The 200-question nested-CV controller shows a visible cost/accuracy exchange:
