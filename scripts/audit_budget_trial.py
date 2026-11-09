@@ -120,6 +120,8 @@ def require_committed_files(paths,commit):
 def audit(root,trainer_path,seal_commit,official_train,official_test,additional=None):
     import pyarrow.parquet as pq
     root=Path(root);trainer_path=Path(trainer_path)
+    trial_path=root.parent/'trial_source.py';commit_path=root.parent/'EXECUTED_SOURCE_COMMIT'
+    executed_commit=commit_path.read_text().strip()
     source=hashlib.sha256()
     for package in ('voc_controller','voc_baseline'):
         for path in sorted(Path(package).glob('*.py')):source.update(path.name.encode()+path.read_bytes())
@@ -127,10 +129,16 @@ def audit(root,trainer_path,seal_commit,official_train,official_test,additional=
     model_paths=[root/'controller.json']+([root/'budget-blind.json'] if (root/'budget-blind.json').exists() else [])
     selection_paths=[root/(p.stem+'-selection.json') for p in model_paths]
     seals=require_committed_files([*model_paths,*selection_paths,root/'controller-registry.json',root/'frozen-evaluation-plan.json',
-        root/'test-config.json',root/'test-data.json',root/'test-data.jsonl',root/'evaluation/states.jsonl',trainer_path],seal_commit)
+        root/'test-config.json',root/'test-data.json',root/'test-data.jsonl',root/'evaluation/states.jsonl',
+        trainer_path,trial_path,commit_path],seal_commit)
+    for path,original in ((trainer_path,'scripts/budget_gain.py'),(trial_path,'scripts/budget_trial.py')):
+        require(path.read_bytes()==subprocess.check_output(['git','show',f'{executed_commit}:{original}']),
+                'Source snapshot differs from recorded executed Git commit')
     plan=json.loads((root/'frozen-evaluation-plan.json').read_text())
     registry=json.loads((root/'controller-registry.json').read_text())
     require(registry['test_outcomes_used'] is False and plan['primary_price']==.1,'Test-dependent selection or changed primary weight')
+    require(plan.get('budget_levels',plan.get('budgets'))==list(BUDGETS) and
+            plan['answer_budget']==4096 and plan['repeats']==2,'Frozen plan intervention grid changed')
     require(plan['test_data_sha256']==digest(root/'test-data.jsonl') and
             plan['test_config_sha256']==digest(root/'test-config.json') and
             plan['test_data_config_sha256']==digest(root/'test-data.json'),'Frozen test config/data seal changed')
@@ -147,6 +155,7 @@ def audit(root,trainer_path,seal_commit,official_train,official_test,additional=
     require({'train':digest(official_train),'test':digest(official_test)}==pinned,'Official pinned parquet bytes changed')
     official={k:pq.read_table(p).to_pylist() for k,p in [('train',official_train),('test',official_test)]}
     m,items,rows,report=audit_collection_budget(root/'evaluation','budget_evaluate')
+    require(m['git_commit']==executed_commit,'Recorded evaluation source commit changed')
     require(m['frozen_controller_sha256']==committed_models['controller.json'],'Evaluation controller mismatch')
     if len(model_paths)==2:require(m['frozen_blind_sha256']==committed_models['budget-blind.json'],'Evaluation ablation mismatch')
     ids=[r['id'] for r in read_jsonl(root/'test-data.jsonl')]
