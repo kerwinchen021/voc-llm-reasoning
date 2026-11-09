@@ -91,7 +91,7 @@ assert len(r['guestAccelerators'])==1 and r['guestAccelerators'][0]['accelerator
 assert int(s['maxRunDuration']['seconds'])<=5400 and s['instanceTerminationAction']=='STOP', 'Runtime guard missing'
 PY
 # Package source only: no .git, local credentials, environments or model caches.
-tar -czf "$result_dir/source.tar.gz" README.md pyproject.toml voc_baseline voc_controller configs examples tests scripts artifacts
+tar --exclude='._*' --exclude='__pycache__' --exclude='*.pyc' -czf "$result_dir/source.tar.gz" README.md pyproject.toml voc_baseline voc_controller configs examples tests scripts artifacts
 for attempt in $(seq 1 20); do
   if gcloud compute ssh "$vm" --project="$project" --zone="$zone" --tunnel-through-iap --quiet --command='true'; then break; fi
   sleep 10
@@ -99,7 +99,7 @@ done
 gcloud compute scp "$result_dir/source.tar.gz" "$vm:~/source.tar.gz" --project="$project" --zone="$zone" --tunnel-through-iap --quiet
 set +e
 gcloud compute ssh "$vm" --project="$project" --zone="$zone" --tunnel-through-iap --quiet \
-  --command="sudo mkdir -p /opt/voc-pilot && sudo tar -xzf ~/source.tar.gz -C /opt/voc-pilot && sudo env VOC_REPEAT_TARGET=$repeat_target VOC_RUN_MINUTES=$run_minutes VOC_GUEST_MINUTES=$guest_minutes bash /opt/voc-pilot/scripts/gcp_extend_vm.sh" \
+  --command="sudo test ! -e /opt/voc-pilot/voc_controller-before-repeat-investment && sudo test ! -e /opt/voc-pilot/voc_baseline-before-repeat-investment && sudo mv /opt/voc-pilot/voc_controller /opt/voc-pilot/voc_controller-before-repeat-investment && sudo mv /opt/voc-pilot/voc_baseline /opt/voc-pilot/voc_baseline-before-repeat-investment && sudo tar -xzf ~/source.tar.gz -C /opt/voc-pilot && sudo env VOC_REPEAT_TARGET=$repeat_target VOC_RUN_MINUTES=$run_minutes VOC_GUEST_MINUTES=$guest_minutes bash /opt/voc-pilot/scripts/gcp_extend_vm.sh" \
   2>&1 | tee "$result_dir/run.log"
 run_code=${PIPESTATUS[0]}
 set -e
