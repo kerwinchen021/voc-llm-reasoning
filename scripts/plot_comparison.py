@@ -21,7 +21,7 @@ import numpy as np
 from voc_controller.compare import summarize
 from voc_controller.pipeline import read_jsonl
 from voc_controller.seal import load_choices
-from voc_controller.tradeoff import _fixed, _replay, randomized_frontier
+from voc_controller.tradeoff import _fixed, _replay, randomized_frontier, break_even
 
 
 LABELS = {'STOP': 'Stop', 'CONTINUE_ELSE_STOP': 'Continue',
@@ -139,6 +139,13 @@ def analysis(directory, samples=20000, preview_fixture=False, secondary=None, tr
         investment = {metric: {'mean_difference': means[name][metric] - means[reference_name][metric],
                                 'bootstrap_95': interval(draws[name][metric] - draws[reference_name][metric])}
                       for metric in ('accuracy', 'full_generated_tokens', 'full_solver_s')}
+        utility_draw = ((draws[name]['accuracy'] - draws[reference_name]['accuracy']) - .1 *
+                        (draws[name]['full_generated_tokens'] - draws[reference_name]['full_generated_tokens'])/1024)
+        investment['utility'] = {
+            'penalty_per_1024_tokens': .1,
+            'mean_difference': (means[name]['accuracy'] - means[reference_name]['accuracy']) - .1 *
+                               (means[name]['full_generated_tokens'] - means[reference_name]['full_generated_tokens'])/1024,
+            'bootstrap_95': interval(utility_draw)}
     training_cost = None
     if training_manifest:
         training = json.loads(Path(training_manifest).read_text())
@@ -147,6 +154,16 @@ def analysis(directory, samples=20000, preview_fixture=False, secondary=None, tr
         training_cost = {key: training[key] for key in ('reused_generated_tokens', 'total_training_generated_tokens', 'extension')}
         training_cost['additional_generated_tokens'] = training['counts']['fresh_generated_tokens']
         training_cost['additional_collection_wall_s'] = training['collection_wall_s']
+        if investment:
+            utility = investment['utility']
+            upfront = .1 * training_cost['additional_generated_tokens']/1024
+            training_cost['utility_amortization_scenario'] = {
+                'penalty': .1, 'offline_token_penalty_reward_units': upfront,
+                'point_estimate_queries': break_even(upfront, utility['mean_difference'], 0.)
+                    if utility['mean_difference'] > 0 else None,
+                'exploratory_lower_gain_queries': break_even(upfront, utility['bootstrap_95']['low'], 0.)
+                    if utility['bootstrap_95']['low'] > 0 else None,
+                'note': 'Conditional token-utility arithmetic at the fixed lambda, not a dollar or equal-accuracy guarantee. Offline CPU fitting and prior failed attempts remain separate.'}
     return {'fixture_preview': manifest['fixture_only'], 'questions': n, 'points': points,
             'secondary_policy': secondary_metadata, 'training_investment_effect': investment,
             'training_acquisition_cost': training_cost,
