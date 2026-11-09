@@ -17,15 +17,16 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-A real T4 Spot pilot has completed: **20 GSM8K training questions, 120 paired
-rollouts, and CPU controller training**. Raw data, controller artifacts and
-[the result report](docs/PILOT_20_RESULTS.md) are checked in. This development
-run exposed answer truncation and zero eligible VERIFY states; it does **not**
-demonstrate an accuracy–cost improvement. Independent online evaluation and the
-confidence/metacognitive baselines remain outstanding.
+Two real T4 Spot development pilots have completed on the same 20 GSM8K
+training questions. The [full-answer + Verify v2 rerun](docs/PILOT_20_V2_RESULTS.md)
+produced **130 paired rollouts, all gradable and EOS-terminated**, and a retrained
+CPU controller. Action accuracies were STOP 75%, CONTINUE 85%, RESTART 70%;
+VERIFY was 90% on only five eligible questions, matching CONTINUE on that subset.
 
-The pipeline supports paired rollouts, empirical calibration and one-decision
-online evaluation. See [Panfeng's full progress log](docs/PANFENG_PROGRESS.md).
+Raw data, controller artifacts and [the first pilot report](docs/PILOT_20_RESULTS.md)
+are checked in. These results do **not** establish independent learned-policy or
+accuracy–cost improvements. Confidence/metacognitive baselines and independent
+online evaluation remain outstanding. See [Panfeng's progress log](docs/PANFENG_PROGRESS.md).
 
 ## Quick Start
 
