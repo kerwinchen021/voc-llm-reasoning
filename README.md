@@ -15,6 +15,51 @@ budget of a frozen LLM. Study whether it improves the accuracy-cost tradeoff.
 The proposal includes three baselines: fixed-budget CoT, confidence-based early
 stopping, and budget-matched metacognitive control.
 
+## MATH-500 fixed-budget pilot
+
+On November 9, 2026, we ran frozen Qwen3-0.6B locally on an Apple GPU (MPS, FP16).
+We selected 10 MATH-500 test questions with seed 42 and ran each question once at
+each reasoning budget. Both budgets allowed up to 4,096 additional tokens for the final answer.
+
+| Reasoning budget | Correct | Total generated tokens | Tokens per question | Total solve time | Seconds per question |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 256 tokens | 8/10 (80%) | 10,041 | 1,004.1 | 287.3 s | 28.7 |
+| 768 tokens | 6/10 (60%) | 16,180 | 1,618.0 | 473.9 s | 47.4 |
+
+Generated tokens include both reasoning and the final answer. Solve time covers both
+generation calls and excludes model loading and grading.
+
+Both budgets answered six questions correctly and missed two. The 256-token budget
+alone solved the remaining two. At 768 tokens, the model gave the wrong value for
+`precalculus/697` and reached the final-answer cap on `intermediate_algebra/776`
+without submitting an answer, which counted as incorrect.
+
+<details>
+<summary>Results for each question</summary>
+
+| MATH-500 test ID | 256 result | Tokens | Seconds | 768 result | Tokens | Seconds |
+| --- | --- | ---: | ---: | --- | ---: | ---: |
+| `precalculus/697` | Correct | 774 | 24.4 | Incorrect | 1,254 | 34.6 |
+| `algebra/101` | Correct | 588 | 15.6 | Correct | 1,071 | 29.8 |
+| `geometry/178` | Correct | 723 | 18.6 | Correct | 1,036 | 27.9 |
+| `precalculus/117` | Incorrect | 1,758 | 51.3 | Incorrect | 1,923 | 57.4 |
+| `precalculus/1105` | Correct | 581 | 15.1 | Correct | 1,016 | 27.9 |
+| `geometry/456` | Correct | 447 | 11.5 | Correct | 1,031 | 28.1 |
+| `algebra/791` | Incorrect | 828 | 22.4 | Incorrect | 1,700 | 48.3 |
+| `number_theory/234` | Correct | 754 | 20.1 | Correct | 1,183 | 32.6 |
+| `precalculus/24313` | Correct | 587 | 15.3 | Correct | 1,102 | 30.6 |
+| `intermediate_algebra/776` | Correct | 3,001 | 92.9 | No final answer | 4,864 | 156.6 |
+
+</details>
+
+To reproduce the pilot from the repository root, use the pinned model and dataset in
+`configs/math500_full_answer_eval.json` and choose a fresh output directory.
+
+```bash
+python -m pip install -e '.[hf,math]'
+python -m voc_baseline --config configs/math500_full_answer_eval.json --limit 10 --output outputs/math500-pilot-10
+```
+
 ## Current Status
 
 For MATH-500 evaluation commands and the counterfactual supervision ablation, see
@@ -57,19 +102,20 @@ points (exploratory 95% interval −15.00 to −0.89). The pooled λ=0 point rea
 69% / 962.80 tokens, but its same-budget +0.67 pp interval is −4.67 to +3.59.
 It is not a replacement primary result or reliable superiority evidence.
 
-**直观看 trade-off：省多少计算，牺牲多少准确率**
+**Accuracy and token use relative to fixed Continue**
 
-下图相对固定 Continue：低成本 λ=.8 **省47.7% tokens、少4.33个百分点准确率**；
-准确率优先 λ=0 **多花3.1% tokens、观察到高.67个百分点**，后者尚无可靠优势。
-该低成本点在150题上全部选择 Stop，与固定 Stop 的准确率和 token 均值相同；
-它说明现有取舍，尚未体现自适应选择的优势。横轴越右越省，纵轴越上越准；
-右上才是同时改善。原始主终点与完整前沿保留在下面。
+Across the 150 pooled questions, λ=.8 used 47.7% fewer generated tokens and
+scored 4.33 percentage points lower than Continue. It chose Stop on all 150
+questions and matched fixed Stop on accuracy and mean generated tokens. At λ=0,
+the controller used 3.1% more tokens and scored 0.67 percentage points higher.
+The uncertainty interval for that gain includes zero. In the figure, moving right
+indicates larger token savings and moving up indicates higher accuracy.
 
-![成本节省与准确率变化：150题补充解释图](artifacts/gain-study-20261109/decision-views/pooled/tradeoff-decisions-zh.png)
+![Token savings and accuracy changes on 150 pooled questions](artifacts/gain-study-20261109/decision-views/pooled/tradeoff-decisions-zh.png)
 
-[主50题解释图](artifacts/gain-study-20261109/decision-views/primary/tradeoff-decisions-zh.png) ·
-[补充100题解释图](artifacts/gain-study-20261109/decision-views/supplementary/tradeoff-decisions-zh.png) ·
-[继续改进控制器的预设方案](docs/CROSSFIT_REFINEMENT_PROTOCOL.md)
+[Primary 50-question results](artifacts/gain-study-20261109/decision-views/primary/tradeoff-decisions-zh.png) ·
+[Supplementary 100-question results](artifacts/gain-study-20261109/decision-views/supplementary/tradeoff-decisions-zh.png) ·
+[Controller refinement protocol](docs/CROSSFIT_REFINEMENT_PROTOCOL.md)
 
 **Primary endpoint: accuracy–cost frontier and accuracy gap at the same budget**
 
@@ -128,9 +174,10 @@ source/seed/completeness audits, reproducible CPU fits, and the next research st
 Both cloud VMs were stopped and temporary NAT/export services removed at that
 study's completion. The completed gain/cost run above also used and stopped the T4 Spot VM; retained boot disks
 still incur storage charges and final billing is pending. Confidence and a
-single-call self-assessment baseline were evaluated in the gain/cost study;
-MATH-500, full metacognitive-search reproduction, genuine multi-budget/multi-step
-control and proposal-wide ablations remain outstanding.
+single-call self-assessment baseline were evaluated in the gain/cost study.
+The full 500-question MATH-500 evaluation and controller comparison remain open,
+along with the metacognitive-search reproduction, multi-budget/multi-step control
+and proposal-wide ablations.
 
 ### Earlier development evidence
 
