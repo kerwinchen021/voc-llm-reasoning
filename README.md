@@ -50,7 +50,9 @@ It is not a replacement primary result or reliable superiority evidence.
 
 下图相对固定 Continue：低成本 λ=.8 **省47.7% tokens、少4.33个百分点准确率**；
 准确率优先 λ=0 **多花3.1% tokens、观察到高.67个百分点**，后者尚无可靠优势。
-横轴越右越省，纵轴越上越准；右上才是同时改善。原始主终点与完整前沿保留在下面。
+该低成本点在150题上全部选择 Stop，与固定 Stop 的准确率和 token 均值相同；
+它说明现有取舍，尚未体现自适应选择的优势。横轴越右越省，纵轴越上越准；
+右上才是同时改善。原始主终点与完整前沿保留在下面。
 
 ![成本节省与准确率变化：150题补充解释图](artifacts/gain-study-20261109/decision-views/pooled/tradeoff-decisions-zh.png)
 

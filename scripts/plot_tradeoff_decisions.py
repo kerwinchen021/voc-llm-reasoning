@@ -8,6 +8,7 @@ on the two axes are not a joint confidence region.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -77,6 +78,7 @@ def analyze(comparison, analysis, samples=20000):
                 np.isclose(c.mean(),reported[name]['full_generated_tokens'],rtol=0,atol=1e-10),
                 'Relative and audited absolute means disagree')
         point={'name':name,'accuracy':float(a.mean()),'generated_tokens':float(c.mean()),
+               'actions':dict(Counter(r['action'] for r in rows)),
                'solo_seconds':float(np.mean([r['full_solver_s'] for r in rows])),
                'cost_saving_percent':float(100*(1-c.mean()/rc.mean())),
                'accuracy_change_pp':float(100*(a-ra).mean())}
@@ -136,6 +138,8 @@ def render(report, output, language='en',font_path=None):
     labels={'low_cost':'省成本 λ=0.8' if zh else 'Low cost λ=0.8',
             'accuracy_first':'准确率优先 λ=0' if zh else 'Accuracy first λ=0',
             'prespecified':'预设主点 λ=0.1' if zh else 'Prespecified λ=0.1'}
+    if cheap.get('actions')=={'STOP':report['questions']}:
+        labels['low_cost']+=' / Stop'
     offsets={'low_cost':(-10,-32),'accuracy_first':(-8,30),'prespecified':(-8,-35)}
     for name,color,key in MODES:
         p=points[name];x=p['cost_saving_percent'];y=p['accuracy_change_pp']
@@ -161,7 +165,7 @@ def render(report, output, language='en',font_path=None):
                  f"Saving {p['cost_saving_percent']:+.1f}% · accuracy {p['accuracy_change_pp']:+.2f} pp"),fontsize=10,color=color)
     fig.text(.065,.125,(f"Continue 参照：{ref['generated_tokens']:.2f} tokens/题，{ref['accuracy']:.2%}，{ref['solo_seconds']:.2f} 秒/题。" if zh else
         f"Continue: {ref['generated_tokens']:.2f} tokens/query, {ref['accuracy']:.2%}, {ref['solo_seconds']:.2f} seconds/query."),fontsize=11)
-    fig.text(.065,.077,('后验解释图，未改变数据或主要终点；不是相对全部基线的优胜证明。灰点保留其他冻结策略。' if zh else
+    fig.text(.065,.077,('事后解释图，未改变主要终点；低成本点若全选 Stop 则明确标注。灰点保留其他冻结策略；未证明优胜。' if zh else
         'Post-hoc explanatory view; endpoints/data unchanged. This is not proof of superiority over all baselines.'),fontsize=9,color='#64748b')
     fig.text(.065,.04,('误差条：20,000次题目bootstrap的边际95%区间，非联合置信区域。完整前沿与不确定性另见原图。' if zh else
         'Bars: marginal 95% paired-question bootstrap; not a joint region. Full frontier/uncertainty remain in the original figures.'),fontsize=9,color='#64748b')
