@@ -424,3 +424,9 @@ Verify 覆盖 5/20 状态，真实执行 10 次，9/10 正确。相同 5 题上 
 主评测仍未解封时，新增CPU-only CountsOnly/NoVerify两个λ=.1变体，仍只用原70/30题与相同calibration网格；模型与来源指纹在 ablation-models 下。100个训练/校准状态检查通过，NoVerify无法选择Verify，CountsOnly确为counts encoder。后续须在缺少rollouts/summary的states-only目录先封存动作并提交SHA，再做补充离线token对比；不改变24个在线模型，不把本地CPU时间画成VM部署延迟，不宣称补齐多预算或反事实监督量消融。拟合没有增加GPU采样。
 
 补充消融分析脚本按每个原始cohort校验states/choices/model指纹，汇总时要求相同冻结协议和题目去重；输出只含准确率、全生成tokens、λ=.1效用和本地CPUdispatch单列。新增验证用99秒本地dispatch的fixture确认它不会被混进VM延迟，并检查前缀tokens与效用/1024单位。实际消融重放仍等待各cohort的states-only封存提交，尚无测试收益结论。
+
+### 主评测生成完成，盲态补充100题已运行
+
+原50题完整完成336条rollout，checkpoint/runtime错误均0，comparison wall 4785.26秒、外层阶段4814.39秒。原始压缩包已下载并验证SHA `7ac40e3891a4e80a71fa03b5c8c78f77a36a60f182766b737fbb294d53a3254e`；只提取manifest和causal states及结束metadata，**没有提取/读取rollouts或summary**。950个已保存的模型动作及50次SelfAssess解析全部复现，预测数值最大差3.41e-13。两个消融各50题选择已在缺少动作结果文件的目录中封存，SHA见 PRIMARY_ABLATION_CHOICE_SEAL.json；仍未计算测试成绩。
+
+主VM正常停止、临时NAT删除后，按预登记规则只读取4个metadata成员。主会话实际8489.355秒；连同之前中断尝试，向上取整累计9651秒。剩余云端guard为19029秒，按公式13763秒可容纳额外100题，而150不满足保守条件。新隔离目录的补充100题于10:31:06 UTC开始，不重新拟合，19个模型原字节及SelfAssess配置均未变。云端STOP仍是同一累计8小时剩余额度，客体截止约15:37 UTC。旧50题单列，最终150题合并只作补充。原始完整实例记录保留在本地ignored outputs，Git只保存脱敏资源/时间元数据。

@@ -23,7 +23,10 @@ questions produced **1,292 paired rollouts**, using **707,278 generated tokens**
 18 new controller artifacts reproduce on the local CPU within **1.21e-14**.
 The original runtime rule froze **50 fresh primary test questions / 24 policy points**.
 The [training artifacts and pre-unblinding seal](artifacts/gain-study-20261109/)
-are saved; test generation is in progress and scores remain uninspected.
+are saved. Primary generation completed **50 questions / 336 paired rollouts**
+with zero runtime/checkpoint errors. A frozen **100-question supplementary**
+evaluation is running under the same cumulative runtime allowance; scores
+remain uninspected. Original primary results will be reported separately.
 The isolated vLLM compatibility probe passed after a compiler-PATH repair;
 previous failed/interrupted GPU time remains charged to the same budget.
 New performance results are pending. The figures will show inference-cost
