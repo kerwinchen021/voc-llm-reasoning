@@ -118,7 +118,10 @@ def render(report, output, language='en',font_path=None):
         'Right means cheaper. Up means more accurate. The trade-off is explicit.'),fontsize=13)
     selected=[points[name] for name,_,_ in MODES]
     xs=[p['cost_saving_percent'] for p in selected];ys=[p['accuracy_change_pp'] for p in selected]
-    xmin=min(-10.,min(xs)-8.);xmax=max(10.,max(xs)+10.)
+    xmin=min(-10.,min(p['cost_saving_bootstrap_95']['low'] for p in selected)-3.,
+             min(p['cost_saving_percent'] for p in report['points'])-3.)
+    xmax=max(10.,max(p['cost_saving_bootstrap_95']['high'] for p in selected)+3.,
+             max(p['cost_saving_percent'] for p in report['points'])+3.)
     ymin=min(-2.,min(p['accuracy_change_bootstrap_95']['low'] for p in selected)-1.5)
     ymax=max(2.,max(p['accuracy_change_bootstrap_95']['high'] for p in selected)+1.5)
     ax.set(xlim=(xmin,xmax),ylim=(ymin,ymax))

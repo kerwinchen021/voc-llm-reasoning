@@ -17,10 +17,12 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Refinement prepared:** the [new training-only Crossfit prototype](artifacts/crossfit-refinement-20261109/)
+**Refinement running:** the [new training-only Crossfit prototype](artifacts/crossfit-refinement-20261109/)
 reduces unstable Restart allocation but saves only2.34% tokens in nested CV,
 below its predeclared10% pilot gate. Fresh100 training questions and a bounded
 collection/refit plan are frozen under the same remaining USD20 allowance.
+The bounded T4 collection started on November9; the pilot remains conditional
+on the frozen training-CV gate and remaining time.
 No new independent test performance is claimed.
 
 
@@ -83,11 +85,14 @@ No reliable verification correction benefit or universal model superiority is
 claimed. [Recent related work](docs/RELATED_WORK_AUDIT.md) already studies
 cost-aware and counterfactual control.
 
-Both cloud VMs are stopped; temporary NAT and download services are removed.
-Current-round allocation including failed attempts was 5.11 GPU hours. Reserving
-USD10 for earlier work plus USD1/hour and USD2 network/storage gives a **USD17.11
-planning envelope**, not a final invoice or billing guarantee. Retained boot
-disks continue to incur storage charges. Further paid experiments have not started.
+The original study stopped both cloud VMs and removed its temporary NAT and
+download services. Its current-round allocation, including failed attempts,
+was5.11 GPU hours (a USD17.11 conservative planning envelope including the
+USD10 prior reserve and USD2 network/storage reserve, not a final invoice).
+The new refinement uses only the remaining cumulative allowance:18391 seconds
+already charged against the28800-second ceiling, with10289 guarded seconds
+for this session after safety reserve. One private T4 is active; automatic
+shutdown and NAT cleanup remain enabled. Retained boot disks incur storage costs.
 
 ### Completed 30-question study
 
