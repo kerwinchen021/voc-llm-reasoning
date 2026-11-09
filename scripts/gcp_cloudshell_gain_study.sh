@@ -15,9 +15,10 @@ printf '%s\n' "$remote_workspace" > "$result_dir/remote_workspace.txt"
 gcloud billing projects describe "$project" --format=json > "$result_dir/billing.json"
 gcloud compute instances list --project="$project" --format=json > "$result_dir/instances_before.json"
 gcloud compute routers list --project="$project" --format=json > "$result_dir/routers_before.json"
-python3 - "$result_dir" <<'PY'
+python3 - "$result_dir" "${VOC_GAIN_PREVIOUS_RESULT:-}" <<'PY'
 import json,sys
 from datetime import datetime
+import math
 from pathlib import Path
 p=Path(sys.argv[1]);b=json.load(open(p/'billing.json'))
 assert b.get('billingEnabled') and b['billingAccountName']=='billingAccounts/01252D-6FE5F9-E06625'
@@ -26,8 +27,24 @@ assert rows and all(r['name'] in ('voc-pilot-001','voc-pilot-search-001') and r[
 assert not json.load(open(p/'routers_before.json'))
 t4=next(r for r in rows if r['name']=='voc-pilot-search-001')
 actual=datetime.fromisoformat(t4['lastStartTimestamp'].replace('Z','+00:00'))
-assert actual==datetime.fromisoformat('2026-11-09T05:01:25.234+00:00'), 'Intervening run: audit cumulative budget first'
+used=0
+if sys.argv[2]:
+ previous=Path(sys.argv[2]);before=json.load(open(previous/'instance_before.json'));after=json.load(open(previous/'instance_after.json'))
+ start=datetime.fromisoformat(before['lastStartTimestamp'].replace('Z','+00:00'))
+ stop=datetime.fromisoformat(after['lastStopTimestamp'].replace('Z','+00:00'))
+ assert after['status']=='TERMINATED' and stop>=start and actual==start, 'Previous session timestamps do not match'
+ earlier=json.load(open(previous/'budget_ledger.json')) if (previous/'budget_ledger.json').exists() else {}
+ used=earlier.get('used_gpu_seconds_before_this_session',0)+math.ceil((stop-start).total_seconds())
+else:
+ assert actual==datetime.fromisoformat('2026-11-09T05:01:25.234+00:00'), 'Intervening run: audit cumulative budget first'
+maximum=28800-used-120
+assert maximum>=3600, 'Insufficient cumulative runtime remains'
+json.dump({'project_total_limit_usd':20,'current_round_planning_usd':10,
+           'used_gpu_seconds_before_this_session':used,'this_session_max_seconds':maximum,
+           'cumulative_current_round_seconds_ceiling':28800,'note':'Includes failed compatibility and interrupted acquisition time.'},open(p/'budget_ledger.json','w'),indent=2)
+(p/'remaining_seconds.txt').write_text(str(maximum)+' '+str(used)+'\n')
 PY
+read -r max_seconds prior_seconds < "$result_dir/remaining_seconds.txt"
 created=false
 router_created=false
 cleanup() {
@@ -48,18 +65,18 @@ tar --exclude='._*' --exclude='__pycache__' --exclude='*.pyc' -czf "$result_dir/
 gcloud compute routers create "$router" --project="$project" --region="$region" --network=default --quiet
 router_created=true
 gcloud compute routers nats create voc-pilot-nat --router="$router" --project="$project" --region="$region" --nat-custom-subnet-ip-ranges=default --auto-allocate-nat-external-ips --quiet
-gcloud compute instances set-scheduling "$vm" --project="$project" --zone="$zone" --max-run-duration=8h --instance-termination-action=STOP --provisioning-model=SPOT --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
+gcloud compute instances set-scheduling "$vm" --project="$project" --zone="$zone" --max-run-duration="${max_seconds}s" --instance-termination-action=STOP --provisioning-model=SPOT --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
 created=true
 gcloud compute instances start "$vm" --project="$project" --zone="$zone" --quiet
 gcloud compute instances describe "$vm" --project="$project" --zone="$zone" --format=json > "$result_dir/instance_before.json"
-deadline=$(python3 - "$result_dir/instance_before.json" <<'PY'
+deadline=$(python3 - "$result_dir/instance_before.json" "$max_seconds" <<'PY'
 import json,sys
 from datetime import datetime
 r=json.load(open(sys.argv[1]));s=r['scheduling']
 assert r['machineType'].endswith('/n1-standard-4') and s['provisioningModel']=='SPOT'
 assert len(r['guestAccelerators'])==1 and r['guestAccelerators'][0]['acceleratorType'].endswith('/nvidia-tesla-t4')
-assert int(s['maxRunDuration']['seconds'])<=28800 and s['instanceTerminationAction']=='STOP'
-print(int(datetime.fromisoformat(r['lastStartTimestamp'].replace('Z','+00:00')).timestamp())+28200)
+assert int(s['maxRunDuration']['seconds'])<=int(sys.argv[2]) and s['instanceTerminationAction']=='STOP'
+print(int(datetime.fromisoformat(r['lastStartTimestamp'].replace('Z','+00:00')).timestamp())+int(sys.argv[2])-600)
 PY
 )
 for attempt in $(seq 1 20); do
@@ -69,7 +86,7 @@ done
 gcloud compute scp "$result_dir/source.tar.gz" "$vm:~/gain-source.tar.gz" --project="$project" --zone="$zone" --tunnel-through-iap --quiet
 set +e
 gcloud compute ssh "$vm" --project="$project" --zone="$zone" --tunnel-through-iap --quiet \
-  --command="sudo mkdir '$remote_workspace' && sudo tar -xzf ~/gain-source.tar.gz -C '$remote_workspace' && sudo env VOC_STUDY_WORKSPACE='$remote_workspace' VOC_DEADLINE_EPOCH='$deadline' bash '$remote_workspace/scripts/gcp_gain_vm.sh'" 2>&1 | tee "$result_dir/run.log"
+  --command="sudo mkdir '$remote_workspace' && sudo tar -xzf ~/gain-source.tar.gz -C '$remote_workspace' && sudo env VOC_STUDY_WORKSPACE='$remote_workspace' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior_seconds' bash '$remote_workspace/scripts/gcp_gain_vm.sh'" 2>&1 | tee "$result_dir/run.log"
 run_code=${PIPESTATUS[0]}
 set -e
 gcloud compute ssh "$vm" --project="$project" --zone="$zone" --tunnel-through-iap --quiet \

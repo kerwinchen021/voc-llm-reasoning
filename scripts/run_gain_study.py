@@ -64,8 +64,11 @@ def choose_test_size(maximum, prefix_rate, seconds_left):
 
 def main():
     ROOT.mkdir(parents=True, exist_ok=False)
+    os.environ['VLLM_NO_USAGE_STATS'] = '1'
+    os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'
     write('budget_guard.json', {'project_total_limit_usd': 20, 'prior_rounds_reserved_usd': 10,
           'current_round_planning_usd': 10, 'current_gpu_seconds_ceiling': 28800,
+          'used_gpu_seconds_before_this_session': int(os.environ.get('VOC_PRIOR_GPU_SECONDS', '0')),
           'runtime_envelope_usd_per_hour': 1, 'current_network_storage_reserve_usd': 2,
           'note': 'Conservative runtime envelope, not a live invoice cap; billing lags.'})
     hf_python = '/opt/voc-pilot/.venv/bin/python'
@@ -76,6 +79,9 @@ def main():
         probe = json.loads((ROOT/'fast_probe.json').read_text())
         fast = probe['compatibility_passed'] and max(probe['batch_sizes']) > 1
     backend, python = ('vllm', fast_python) if fast else ('hf', hf_python)
+    # Compiler tools such as ninja must be visible to spawned engine workers,
+    # not only importable from the absolute interpreter path.
+    os.environ['PATH'] = str(Path(python).parent)+os.pathsep+os.environ['PATH']
     write('backend_choice.json', {'backend': backend, 'basis': 'Compatibility and timing only; no benchmark scores',
                                  'profile_exit_code': code})
     required('offline-tests', [python, '-m', 'unittest', 'discover', '-s', 'tests', '-q'], 120)
