@@ -85,3 +85,10 @@ training labels and models, then saved test states for a pushed Git seal;
 full import follows that seal. Unsafe paths, nonregular/duplicate members and
 any change to an already imported raw file fail. Archived model/trial source
 snapshots come from the recorded deployed Git commit, preservingA/B differences.
+
+The absolute cost/accuracy and solo-latency figures show all four measured fixed
+rules as squares and their best convex-mixture reference as a dashed envelope.
+This is the analytically computed expected performance of mixtures of measured
+rules, not an additional sampled observation or a fitted response curve. It
+prevents a weak line connecting dominated fixed rules from overstating a learned
+controller's advantage. All learned operating points remain at measured means.

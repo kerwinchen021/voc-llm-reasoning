@@ -14,6 +14,7 @@ from matplotlib.ticker import MaxNLocator
 import numpy as np
 
 from scripts.audit_compare_study import digest,require
+from scripts.analyze_budget_trial import mixture_accuracy
 from scripts.budget_gain import BUDGETS,PRICES
 
 INK='#152238';MUTED='#66758c';BLUE='#315efb';TEAL='#009c86';GOLD='#bd8b35';ROSE='#b76b88'
@@ -73,6 +74,16 @@ def annotate_prices(ax,series,xkey,ykey,yscale=1):
 def absolute(ax,points,xkey,xlabel,uncertainty=False):
     for group in groups(points):
         color,marker,label=STYLES[group];series=point_series(points,group)
+        if group=='Fixed':
+            cost=np.asarray([p[xkey] for p in series]);accuracy=np.asarray([p['accuracy'] for p in series])
+            maximum=max(p[xkey] for p in points.values())
+            grid=np.linspace(cost.min(),max(cost.max(),maximum),300)
+            envelope=mixture_accuracy(np.broadcast_to(cost,(len(grid),4)),
+                                      np.broadcast_to(accuracy,(len(grid),4)),grid)
+            ax.plot(grid,100*envelope,color=color,lw=1.1,ls='--',zorder=1)
+            ax.plot(cost,100*accuracy,color=color,marker=marker,ms=6,ls='none',
+                    label='Fixed budgets / mixtures',zorder=2)
+            continue
         ax.plot([p[xkey] for p in series],[100*p['accuracy'] for p in series],
                 color=color,marker=marker,lw=1.65 if group=='BudgetVoC' else 1.1,ms=6,
                 markerfacecolor='white' if group=='BudgetBlind' else color,
@@ -112,9 +123,11 @@ def render_main(report,output):
     ax.set_title('B  What does saving compute cost?',pad=15)
     ax.set(xlabel='Token saving versus Fixed 1536 (%)',ylabel='Accuracy change versus Fixed 1536 (pp)');style(ax)
     fig.legend(handles=[Line2D([],[],color=STYLES[g][0],marker=STYLES[g][1],lw=1.2,
-               markerfacecolor='white' if g=='BudgetBlind' else STYLES[g][0],label=STYLES[g][2]) for g in groups(points)],
+               markerfacecolor='white' if g=='BudgetBlind' else STYLES[g][0],
+               linestyle='--' if g in ('Fixed','BudgetBlind') else '-',
+               label='Fixed budgets / mixtures' if g=='Fixed' else STYLES[g][2]) for g in groups(points)],
                loc='lower center',bbox_to_anchor=(.5,.075),ncol=len(groups(points)),frameon=False,columnspacing=2)
-    fig.text(.065,.025,'Every point is measured. Whiskers in B: paired question-bootstrap 95% intervals at λ = 0, 0.1, 0.8.',
+    fig.text(.065,.025,'Dots: measured policies. Dashed reference: fixed-rule mixtures. Whiskers in B: paired 95% intervals at λ = 0, 0.1, 0.8.',
              color=MUTED,fontsize=8)
     save(fig,output/'tradeoff')
 
@@ -160,6 +173,7 @@ def main():
     render_main(report,output);render_budget_response(report,output);render_latency(report,output)
     (output/'figure-provenance.json').write_text(json.dumps({'analysis_sha256':digest(args.analysis),
         'plot_source_sha256':digest(__file__),'actual_measured_data_only':True,'jitter':False,'curve_fitting':False,
+        'fixed_reference':'Upper accuracy envelope of all mixtures of the four empirical fixed-rule means; no added sampled points.',
         'connections':'Reading guides joining discrete frozen operating points; no interpolation claim',
         'figures':{p.name:digest(p) for p in sorted(output.glob('*')) if p.is_file()}},indent=2)+'\n')
 
