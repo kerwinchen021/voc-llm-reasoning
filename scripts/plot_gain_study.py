@@ -245,15 +245,18 @@ def plot_frontier(report, metric, output):
             x, y = primary[metric], 100*primary['accuracy']
             ax.annotate('', xy=(x, y), xytext=(x, y-100*gap),
                 arrowprops={'arrowstyle': '<->', 'color': '#0f172a', 'lw': 1.3}, zorder=6)
-            ax.annotate(f'Primary λ=0.1\nSame-cost gap {100*gap:+.2f} pp', (x, y),
-                xytext=(12, 28), textcoords='offset points', fontsize=9,
-                arrowprops={'arrowstyle': '-', 'color': '#64748b'},
-                bbox={'boxstyle': 'round,pad=.35', 'fc': 'white', 'ec': '#e2e8f0', 'alpha': .94})
+        label = f'Same-cost gap {100*gap:+.2f} pp' if gap is not None else 'Same-cost gap N/A'
+        ax.annotate('Primary λ=0.1\n'+label, (primary[metric], 100*primary['accuracy']),
+            xytext=(12, 28), textcoords='offset points', fontsize=9,
+            arrowprops={'arrowstyle': '-', 'color': '#64748b'},
+            bbox={'boxstyle': 'round,pad=.35', 'fc': 'white', 'ec': '#e2e8f0', 'alpha': .94})
     gap_groups = {}
+    missing = []
     for p in ours:
         gap = p['same_budget_gap_vs_all_baseline_mixtures'][metric]
         value = gap['mean_accuracy_gap']
         if value is None:
+            missing.append(p['name'].rsplit('_',1)[1])
             continue
         bounds = gap['bootstrap_95']
         gap_ax.errorbar(p[metric], 100*value,
@@ -267,8 +270,11 @@ def plot_frontier(report, metric, output):
         gap_ax.annotate('λ='+',\n'.join(labels), (group['x'],group['y']),
                         xytext=(6, 10+12*(index%2)), textcoords='offset points', fontsize=8)
     gap_ax.axhline(0, color='#475569', lw=1.2)
+    if missing:
+        gap_ax.text(.02,.98,'N/A at λ='+', '.join(missing)+'\nNo baseline meets these measured budgets.',
+                    transform=gap_ax.transAxes,va='top',fontsize=8,color='#64748b')
     gap_ax.set_ylabel('Accuracy above all-baseline mixture frontier (pp)')
-    gap_ax.set_title('B  |  Accuracy gained at the same budget', loc='left', fontsize=12, pad=15)
+    gap_ax.set_title('B  |  Accuracy difference at the same budget', loc='left', fontsize=12, pad=15)
     ax.set_title('A  |  Accuracy and cost of every frozen policy', loc='left', fontsize=12, pad=15)
     ax.set_ylabel('Answer accuracy (%)')
     low = min(p['accuracy'] for p in points)*100

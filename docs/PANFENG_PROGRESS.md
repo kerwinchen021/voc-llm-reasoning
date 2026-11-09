@@ -404,3 +404,5 @@ Verify 覆盖 5/20 状态，真实执行 10 次，9/10 正确。相同 5 题上 
 新增只读 `audit_gain_study.py`，用于完整下载后核对官方pinned parquet评分、token账本、配对seed、训练/测试去重、冻结模型/config指纹，以及保存动作和预测的CPU复现。新增 `diagnose_gain_study.py`，报告保存价值/排序误差、正确口径的相对风险宽度残差、同rollout乐观oracle与留一重复评分诊断；后者不是可部署oracle或必然上界。两项针对评分篡改、token账本和跨重复选择的测试通过。它们不改变运行中的推理或模型选择。
 
 新增 [PAPER_DRAFT.md](PAPER_DRAFT.md) 英文方法初稿，核对三篇原论文并说明各自已涉及效率/预算；将当前方法定位为冻结solver下的单决策、同前缀动作增益/成本学习，明确Stop仍然回答、单次SelfAssess不冒称CoT2-Meta复现，以及尚缺的多预算、多步、MATH-500和消融证据。结果段等待真实审计，不预填优势或发表结论。
+
+前次工程尝试的原始包已下载并核对 SHA-256 `0390a96806e8453e427b6193435a13b3067406969bd38c7a8586a186d43a601b`；4 states / 22 rollouts / interrupted 状态与原始日志完整保存在 `artifacts/gain-study-20261109/interrupted-first-attempt`，带独立文件指纹清单，不进入正式拟合/统计。临时导出HTTP服务已按自己的PID停止，并核实8080无监听。新运行的实际pip依赖版本另存入云端结果目录以供复现。
