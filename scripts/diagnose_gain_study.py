@@ -77,7 +77,7 @@ def diagnose(directory, models_directory):
                 truth=target[a]-target[b];estimate=predictions[a]['mean']-predictions[b]['mean']
                 if abs(truth)>1e-12:ranks.append(.5 if abs(estimate)<=1e-12 else float(truth*estimate>0))
             artifact=artifacts.get(name,{})
-            if artifact.get('family')=='gain_cost_v1':
+            if artifact.get('family')=='gain_cost_v1' and artifact.get('risk_width_scope')!='relative_success_score_penalty_not_utility_interval':
                 reference=artifact['fallback']
                 if reference not in predictions:reference='STOP'
                 for a,prediction in predictions.items():

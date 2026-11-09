@@ -29,6 +29,8 @@ OURS = 'VoC_GainCost_'
 PRIMARY = OURS + 'lambda_0.1'
 METRICS = ('full_generated_tokens', 'full_solver_s')
 QUALITY_TARGETS = (.6, .7, .8)
+ROLE_LABELS={'primary':'Primary','supplementary':'Supplementary',
+             'pooled-supplementary':'Supplementary pooled','followup-pilot':'Follow-up pilot'}
 FAMILIES = {
     'GainCost': ('#2563eb', '*', 'VoC gain/cost (ours)'),
     'Confidence': ('#a16207', '^', 'Learned confidence'),
@@ -237,7 +239,7 @@ def plot_frontier(report, metric, output):
     if report['fixture_preview']:
         title = 'FIXTURE PREVIEW — '+title
     fig.suptitle(title, x=.065, y=.965, ha='left', fontsize=21, fontweight='bold')
-    role={'primary':'Primary','supplementary':'Supplementary','pooled-supplementary':'Supplementary pooled'}[report['analysis_role']]
+    role=ROLE_LABELS[report['analysis_role']]
     fig.text(.065, .91, f"{role} · {report['questions']} held-out questions · {report['paired_repeats_per_action']} repeats/action · frozen policies · full overhead", color='#475569')
     for group, color, ls in ((baseline, '#475569', '--'), (ours, '#2563eb', '-')):
         frontier = hull(group, metric)
@@ -339,7 +341,7 @@ def plot_quality(report, output):
     fig.subplots_adjust(left=.075, right=.98, top=.78, bottom=.22, wspace=.27)
     fig.suptitle(('FIXTURE PREVIEW — ' if report['fixture_preview'] else '')+'Cost needed for the same answer quality',
                  x=.075,y=.96,ha='left',fontsize=20,fontweight='bold')
-    role={'primary':'Primary','supplementary':'Supplementary','pooled-supplementary':'Supplementary pooled'}[report['analysis_role']]
+    role=ROLE_LABELS[report['analysis_role']]
     fig.text(.075,.9,role+' · predeclared accuracy targets · minimum sample-estimated mixture cost · lower is better',color='#475569')
     for ax, metric in zip(axes,METRICS):
         rows = [r for r in report['quality_targets'] if r['cost_metric']==metric]

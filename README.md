@@ -17,6 +17,13 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Refinement prepared:** the [new training-only Crossfit prototype](artifacts/crossfit-refinement-20261109/)
+reduces unstable Restart allocation but saves only2.34% tokens in nested CV,
+below its predeclared10% pilot gate. Fresh100 training questions and a bounded
+collection/refit plan are frozen under the same remaining USD20 allowance.
+No new independent test performance is claimed.
+
+
 The [gain/cost study](docs/GAIN_STUDY_RESULTS.md) is complete: **100 training/calibration
 questions / 1,292 rollouts**, **50 primary test questions / 336 rollouts**, plus
 **100 supplementary questions / 642 rollouts**. Frozen Qwen3-0.6B uses complete

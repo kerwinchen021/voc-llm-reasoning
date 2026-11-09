@@ -7,6 +7,7 @@ export OMP_NUM_THREADS=4
 case "${VOC_GAIN_MODE:-study}" in
   study) output_root=outputs/gain-study-001; runtime_python=/opt/voc-pilot/.venv/bin/python; runtime_module=scripts.run_gain_study ;;
   extension) output_root=outputs/gain-extension-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_gain_extension ;;
+  refinement) output_root=outputs/gain-refinement-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_gain_refinement ;;
   *) exit 2 ;;
 esac
 python3 - <<'PY'

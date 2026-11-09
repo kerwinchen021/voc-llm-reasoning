@@ -107,7 +107,8 @@ def render(report, output, language='en',font_path=None):
     points={p['name']:p for p in report['points']};ref=points[REFERENCE]
     cheap=points[MODES[0][0]];loss=-cheap['accuracy_change_pp']
     fig=plt.figure(figsize=(12.8,8));ax=fig.add_axes([.085,.23,.56,.51])
-    role={'primary':'主评测','supplementary':'补充评测','pooled-supplementary':'补充合并'}[report['role']] if zh else report['role']
+    role={'primary':'主评测','supplementary':'补充评测','pooled-supplementary':'补充合并',
+          'followup-pilot':'后续试跑'}[report['role']] if zh else report['role']
     title=(f"少用 {cheap['cost_saving_percent']:.1f}% tokens，准确率变化 {cheap['accuracy_change_pp']:+.2f} 个百分点"
            if zh else f"{cheap['cost_saving_percent']:.1f}% fewer tokens, {cheap['accuracy_change_pp']:+.2f} pp accuracy")
     fig.text(.065,.94,title,fontsize=22,fontweight='bold')

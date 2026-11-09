@@ -7,11 +7,15 @@ zone=us-east4-a
 region=us-east4
 router=voc-pilot-router
 mode=${VOC_GAIN_MODE:-study}
-[[ "$mode" == study || "$mode" == extension ]]
+[[ "$mode" == study || "$mode" == extension || "$mode" == refinement ]]
 cloud_workspace=${VOC_CLOUD_WORKSPACE:-"$HOME/voc-pilot"}
 cd "$cloud_workspace"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
-if [[ "$mode" == extension ]]; then
+if [[ "$mode" == refinement ]]; then
+  result_dir="$cloud_workspace/outputs/gcp-gain-refinement-$stamp"
+  remote_workspace="/opt/voc-pilot/gain-refinement-$stamp"
+  output_root=outputs/gain-refinement-001
+elif [[ "$mode" == extension ]]; then
   result_dir="$cloud_workspace/outputs/gcp-gain-extension-$stamp"
   remote_workspace="/opt/voc-pilot/gain-extension-$stamp"
   output_root=outputs/gain-extension-001
@@ -79,6 +83,9 @@ trap cleanup EXIT
 sha256sum SOURCE_COMMIT configs/controller_gain*.json examples/cohorts/gain-*/{manifest.json,*.jsonl} > "$result_dir/frozen_inputs.sha256"
 if [[ "$mode" == extension ]]; then
   sha256sum artifacts/gain-study-20261109/PRE_UNBLINDING_SEAL.json artifacts/gain-study-20261109/run/models/*.json >> "$result_dir/frozen_inputs.sha256"
+fi
+if [[ "$mode" == refinement ]]; then
+  sha256sum configs/controller_refinement*.json examples/cohorts/refinement-20261109/{manifest.json,*.jsonl} scripts/train_crossfit_controller.py docs/CROSSFIT_REFINEMENT_PROTOCOL.md >> "$result_dir/frozen_inputs.sha256"
 fi
 tar --exclude='._*' --exclude='__pycache__' --exclude='*.pyc' -czf "$result_dir/source.tar.gz" SOURCE_COMMIT README.md pyproject.toml voc_baseline voc_controller configs examples tests scripts artifacts
 gcloud compute routers create "$router" --project="$project" --region="$region" --network=default --quiet
