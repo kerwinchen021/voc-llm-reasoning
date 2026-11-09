@@ -8,6 +8,7 @@ import unittest
 from scripts.budget_gain import BUDGETS,choose,fit,predictions
 from scripts.budget_trial import run,choices
 from scripts.run_budget_sweep import test_size
+from scripts.run_budget_large import test_size as expanded_size
 from voc_controller.state import State
 
 
@@ -46,6 +47,11 @@ class BudgetSweepTests(unittest.TestCase):
         self.assertEqual(test_size(6000,4000)[0],20)
         self.assertEqual(test_size(3300,4000)[0],12)
         self.assertEqual(test_size(1000,4000)[0],0)
+        self.assertEqual(expanded_size(30000,140),200)
+        self.assertEqual(expanded_size(25000,140),150)
+        self.assertEqual(expanded_size(16000,140),100)
+        self.assertEqual(expanded_size(8000,140),50)
+        self.assertEqual(expanded_size(1000,140),0)
 
     def test_frozen_fixture_trial_pairs_seeds_and_preserves_full_answers(self):
         with tempfile.TemporaryDirectory() as temporary:

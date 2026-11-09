@@ -9,6 +9,7 @@ case "${VOC_GAIN_MODE:-study}" in
   extension) output_root=outputs/gain-extension-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_gain_extension ;;
   refinement) output_root=outputs/gain-refinement-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_gain_refinement ;;
   budget) output_root=outputs/budget-sweep-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_budget_sweep ;;
+  budget_large) output_root=outputs/budget-large-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_budget_large ;;
   *) exit 2 ;;
 esac
 python3 - <<'PY'

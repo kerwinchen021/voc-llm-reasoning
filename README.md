@@ -17,13 +17,14 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**New budget sweep prepared:** [registered protocol](docs/BUDGET_SWEEP_PROTOCOL.md).
-The next bounded follow-up measures actual extra-reasoning allowances0/128/512/1536
-with complete4096-token answers, and learns a shared budget-aware marginal-value
-controller. It reuses200 training questions and adds20 fresh training questions;
-held-out12/20 are selected by remaining time before outcomes. Same cumulative
-USD20, no new allocation or claimed performance yet. Original failed endpoints
-remain below.
+**Budget experiments in progress; revised cumulative limit USD30:**
+[pilotA protocol](docs/BUDGET_SWEEP_PROTOCOL.md) and
+[expanded studyB protocol](docs/BUDGET_LARGE_PROTOCOL.md) were frozen before
+new held-out scores. PilotA retains its originalUSD20 guard. StudyB adds100
+fresh multi-budget training questions and a disjoint200-question test bank,
+with final test size200/150/100/50 chosen by runtime only. A matched-data
+budget-blind ablation accompanies the budget-awareVoC. Existing spending is
+retained; no new performance or U-shape is claimed before actual evaluation.
 
 
 **Refinement complete — training-side CV, no new independent test:**
