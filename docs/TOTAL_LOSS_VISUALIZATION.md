@@ -1,78 +1,116 @@
-# U形图应该表达什么
+# 用实验数据展示推理成本与综合损失
 
-2026-11-09。用户希望更直观地展示推理成本与正确率的取舍。本次只在本地重新绘图，
-没有训练新模型、生成新标签、启动GPU或改变原实验终点。
+2026-11-09。按用户纠正，当前结果展示只使用实际采样数据，概念图已移出README。
+本次没有生成新rollout或启动GPU；从已经完成、封存并审计的实验输出重新计算。
 
-## 纵轴要改为综合损失
+## 三组实验数据分别展示
 
-准确率—推理成本的Pareto前沿不要求呈U形。U形通常适合解释一个统一的目标：
+| 图 | 数据 | 评估模型 | 使用范围 |
+| --- | --- | --- | --- |
+| 主图 | 原50道独立主测试题，336条动作rollout | 原GainCost及冻结基线，共24策略 | 原主评测 |
+| 补充图 | 原100道补充题，642条动作rollout | 完全相同的冻结策略 | 补充分析 |
+| 合并图 | 上述150题，978条动作rollout | 完全相同的冻结策略 | 补充合并，不能替代主终点 |
+| 另列训练图 | 200个训练题的嵌套CV | 新Crossfit控制器及固定规则 | 训练开发结果，不是新独立测试 |
 
-`J = (1 − accuracy) + α × generated_tokens / 1024`
+每个策略点由同一组题目、保存的精确prefix与所选动作结果算出。每合法动作2次采样，先题内平均。
+控制器开销的生成tokens计入，已经花费的检查点计一次。指标不是只统计答案长度。
 
-横轴是推理成本代理，纵轴是综合损失，越低越好。错误损失下降而计算代价增加时，
-两者之和可能出现最低点。是否出现U形、最低点在哪里，取决于真实数据与成本偏好，
-不是trade-off成立的必要条件。tokens并非实际美元账单或完整FLOPs。
+## 原50题独立主评测：实际结果
 
-图中的评估权重α固定为原先注册的主权重.1，所有候选一致。
-它不同于控制器的六个模式λ；不能对每个候选用自己的λ算综合损失，再比较最低点。
-没有为了得到U形选择新权重。
+![原50题独立主评测的全部24个策略](../artifacts/gain-study-20261109/measured-loss-views/primary/measured-heldout-loss-zh.png)
 
-## 真实数据图：10个候选的观测均值
+纵轴统一使用原先注册的主评估权重：
 
-![真实综合损失视图](../artifacts/crossfit-refinement-20261109/total-loss-view/observed-total-loss-zh.png)
+`J = (1 − accuracy) + 0.1 × full_generated_tokens / 1024`
 
-来源是已审计的200题训练侧嵌套CV：六个Crossfit价格点和四个固定规则全部保留。
-每题先平均其重复结果；没有把重复rollout当作独立题目。没有U形拟合、补点、平滑或删除局部起伏。
-虚线只是按成本连接不同候选的阅读辅助，不是连续预算下同一策略的响应曲线。
+越低越好。图中显示`100 × J`，不是准确率。所有24策略用同一个.1，不能用各自的训练λ替换评估权重。
+生成tokens是推理成本代理，不等于实际美元账单或完整FLOPs。
 
-固定Continue的综合损失为.274720，在这些候选的观测均值中最低。
-最好的Crossfit候选λ=.05为.274868，比Continue高约.000147。
-这是描述性均值排序，不是显著性结论或连续最优预算估计。
-右端较高点是固定Restart：其成本和错误率均高于Continue，所以不能把右臂解释成
-“同一策略多算导致退化”的证据。这张图也没有证实VoC超过基线。
+### 主50题的实测对照
 
-| 候选 | 完整tokens/题 | 准确率 | 错误损失 | 固定α计算代价 | 综合损失J |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| STOP | 440.799 | 74.250% | 0.257500 | 0.043047 | 0.300547 |
-| VERIFY | 563.324 | 76.625% | 0.233750 | 0.055012 | 0.288762 |
-| Crossfit λ=0.8 | 601.655 | 76.625% | 0.233750 | 0.058755 | 0.292505 |
-| Crossfit λ=0.4 | 672.555 | 78.375% | 0.216250 | 0.065679 | 0.281929 |
-| Crossfit λ=0.2 | 777.466 | 79.125% | 0.208750 | 0.075924 | 0.284674 |
-| Crossfit λ=0.1 | 843.418 | 80.125% | 0.198750 | 0.082365 | 0.281115 |
-| Crossfit λ=0.05 | 869.048 | 81.000% | 0.190000 | 0.084868 | 0.274868 |
-| Crossfit λ=0 | 879.054 | 80.875% | 0.191250 | 0.085845 | 0.277095 |
-| CONTINUE | 880.337 | 81.125% | 0.188750 | 0.085970 | 0.274720 |
-| RESTART | 970.633 | 78.625% | 0.213750 | 0.094788 | 0.308538 |
+| 策略 | 完整tokens/题 | 准确率 | 综合损失×100 |
+| --- | ---: | ---: | ---: |
+| STOP | 483.61 | 65.000% | 39.723 |
+| VERIFY_ELSE_STOP | 631.44 | 67.000% | 39.166 |
+| CONTINUE_ELSE_STOP | 977.93 | 66.000% | 43.550 |
+| RESTART_ELSE_STOP | 1050.22 | 61.000% | 49.256 |
+| VoC_GainCost_lambda_0.1 | 1008.09 | 61.000% | 48.845 |
+| VoC_GainCost_lambda_0 | 980.90 | 65.000% | 44.579 |
 
-图上纵轴是`100 × J`，使用百分点等价单位，方便读取；底层CSV/JSON保留原始J。
-此图是**事后解释视图，不是新主要终点或独立测试**。
-原准确率—成本前沿、λ=.1的失败门槛和未使用50题均保持不变。
+本组最低**样本均值**：`VERIFY_ELSE_STOP`。完整24点均在CSV与图中，没有删除较差或重合策略。
 
-## 概念图：只解释U形目标
+### 补充100题的实测对照
 
-![概念U形：非实验数据](../artifacts/crossfit-refinement-20261109/total-loss-view/u-shape-concept-zh.png)
+| 策略 | 完整tokens/题 | 准确率 | 综合损失×100 |
+| --- | ---: | ---: | ---: |
+| STOP | 490.61 | 63.500% | 41.291 |
+| VERIFY_ELSE_STOP | 592.38 | 64.500% | 41.285 |
+| CONTINUE_ELSE_STOP | 911.16 | 69.500% | 39.398 |
+| RESTART_ELSE_STOP | 1017.89 | 70.500% | 39.440 |
+| VoC_GainCost_lambda_0.1 | 1004.27 | 70.000% | 39.807 |
+| VoC_GainCost_lambda_0 | 953.75 | 71.000% | 38.314 |
 
-蓝线`E(C)=.45/(C+.35)`，橙线`.12C`，紫线是两者之和。
-C范围为.15至6、单位任意，函数为人工示例。星号来自该示例的解析最小值，
-不代表任何模型的真实最佳token预算。图中已醒目标注“概念示意、不是实验数据”。
-适合用于说明研究动机，不能用作性能结果或论文优胜证据。
-人工函数参数写在`concept-only.json`，不会混入真实结果CSV或JSON。
+本组最低**样本均值**：`VoC_GainCost_lambda_0`。完整24点均在CSV与图中，没有删除较差或重合策略。
 
-## 复现
+### 补充合并150题的实测对照
 
-沿用[CPU复现环境](CROSSFIT_REFINEMENT_REPRODUCIBILITY.md)，从仓库根目录执行。
-输出目录必须不存在。
+| 策略 | 完整tokens/题 | 准确率 | 综合损失×100 |
+| --- | ---: | ---: | ---: |
+| STOP | 488.27 | 64.000% | 40.768 |
+| VERIFY_ELSE_STOP | 605.40 | 65.333% | 40.579 |
+| CONTINUE_ELSE_STOP | 933.42 | 68.333% | 40.782 |
+| RESTART_ELSE_STOP | 1028.67 | 67.333% | 42.712 |
+| VoC_GainCost_lambda_0.1 | 1005.54 | 67.000% | 42.820 |
+| VoC_GainCost_lambda_0 | 962.80 | 69.000% | 40.402 |
+
+本组最低**样本均值**：`VoC_GainCost_lambda_0`。完整24点均在CSV与图中，没有删除较差或重合策略。
+
+## 这些数据是否证明了U形
+
+原主50题中，固定规则依次为Stop39.723、Verify39.166、Continue43.550、Restart49.256，
+可以看到中间点较低的折中。但Stop与Verify间差别很小；该图只画样本均值，不能证明稳定U形或精确最优预算。
+原VoC六个λ的点并没有显示出可靠的U形优势；预设λ=.1结果仍然较差。
+
+虚线只连接四个**不同的固定动作规则**，用作阅读辅助，不是同一策略增加预算的响应曲线。
+全部24个策略保留原始坐标，重合点不抖动，不作U形拟合或平滑。
+不能把Restart的右端上升解释成“同一模型多算就退化”的因果证据。
+
+100题补充和150题合并图也全部给出，未按是否更像U形来选择队列。
+这些组别中VoC λ=0的较低均值仍不足以证明显著优势，不能替代原预设λ=.1终点。
+统计区间和原前沿见[原结果报告](GAIN_STUDY_RESULTS.md)，其负面主结果保持不变。
+
+[补充100题实测图](../artifacts/gain-study-20261109/measured-loss-views/supplementary/measured-heldout-loss-zh.png) ·
+[150题补充合并实测图](../artifacts/gain-study-20261109/measured-loss-views/pooled/measured-heldout-loss-zh.png)
+
+## 新Crossfit控制器的训练验证单独报告
+
+[200题训练侧综合损失图](../artifacts/crossfit-refinement-20261109/total-loss-view/observed-total-loss-zh.png)
+来自新Crossfit的嵌套CV。其最低均值为固定Continue，不应与原主50题中固定Verify的结果混为一谈。
+这批200题没有提供新的独立测试成绩；最后50个预留题仍未使用。
+
+若下一阶段要检验**同一策略随计算预算变化**的U形，需要固定模型、策略、完整答案预算和评估权重，
+预先指定多个推理预算档位，再对相同题目进行配对采样和独立验证。
+答案预算可保持4096，扫描额外推理预算；结果未必呈U形，不能反复调权重或挑样本直到出现。
+当前没有执行这种新预算扫描，也没有为此新增GPU支出。
+
+## 复现真实独立评测图
+
+沿用[CPU复现环境](CROSSFIT_REFINEMENT_REPRODUCIBILITY.md)。输出目录必须不存在。
 
 ```bash
-python -m scripts.plot_total_loss_tradeoff \
-  --input artifacts/crossfit-refinement-20261109/run/crossfit/nested-cv.json \
-  --audit artifacts/crossfit-refinement-20261109/training-audit.json \
-  --training artifacts/gain-study-20261109/run/collection100-r4 \
-             artifacts/crossfit-refinement-20261109/run/collection100-r4 \
-  --output outputs/total-loss-reproduced \
+python -m scripts.plot_heldout_total_loss \
+  --comparison artifacts/gain-study-20261109/run/comparison \
+  --analysis artifacts/gain-study-20261109/analysis-primary/analysis.json \
+  --output outputs/heldout-total-loss-reproduced \
   --font-path '/System/Library/Fonts/Supplemental/Arial Unicode.ttf'
 ```
 
-程序验证CV报告和训练输入的审计哈希，固定原主权重，生成两套PNG/PDF/SVG、真实数值CSV/JSON、
-概念参数JSON。单元测试检查所有模式使用同一评估权重，非法数值直接失败，不移动点来修正图形。
-所有图都是新视图，不改写原始27个运行文件。
+补充100题分别使用`supplementary-run/comparison`与`analysis-supplementary/analysis.json`。
+合并150题先按原合并脚本生成原始副本，再使用对应的`analysis-pooled/analysis.json`；三个队列始终分开。
+脚本只读原始文件，重新检查采样、成员、输入哈希与全部24点均值，验证原冻结策略登记的主权重.1，
+输出PNG/PDF/SVG、24点CSV和来源哈希JSON。不会改写原rollout、summary、主要终点或模型。
+
+## 历史概念附件
+
+此前人工函数图仅保留作历史记录，已移出当前实验结果展示，不作为实验数据。
+训练CV绘图命令现在默认也只生成真实采样点；`--include-concept`只用于明确选择的历史示意复现。

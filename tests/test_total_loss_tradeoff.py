@@ -1,6 +1,7 @@
 import unittest
 
 from scripts.plot_total_loss_tradeoff import scalarized_points
+from scripts.plot_heldout_total_loss import observed_points
 
 
 class TotalLossTests(unittest.TestCase):
@@ -22,6 +23,22 @@ class TotalLossTests(unittest.TestCase):
         for accuracy,cost in ((1.1,100),(.8,-1),(.8,float('nan'))):
             with self.assertRaises(ValueError):
                 scalarized_points({'by_price':{'0.1':{'accuracy':accuracy,'full_generated_tokens':cost}}},[],.1)
+
+    def test_all_measured_policies_survive_coincident_coordinates(self):
+        prices=('0','0.05','0.1','0.2','0.4','0.8')
+        names=['STOP','VERIFY_ELSE_STOP','CONTINUE_ELSE_STOP','RESTART_ELSE_STOP']
+        names += [prefix+'lambda_'+p for prefix in ('VoC_GainCost_','Confidence_','LegacyNewData_') for p in prices]
+        names += ['LegacyFrozen20_lambda_0.1','SelfAssess_lambda_0.1']
+        source={'points':[{'name':n,'accuracy':.8,'generated_tokens':512} for n in names]}
+        points=observed_points(source)
+        self.assertEqual(len(points),24)
+        self.assertEqual({p['name'] for p in points},set(names))
+        self.assertTrue(all(p['generated_tokens']==512 and p['evaluation_weight']==.1 for p in points))
+        for p in points:self.assertAlmostEqual(p['total_loss'],.25)
+
+    def test_partial_measured_policy_set_is_rejected(self):
+        with self.assertRaises(ValueError):
+            observed_points({'points':[{'name':'STOP','accuracy':.8,'generated_tokens':512}]})
 
 
 if __name__=='__main__':unittest.main()

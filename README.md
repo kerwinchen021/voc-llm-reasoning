@@ -33,21 +33,18 @@ so **no new independent test ran; the 50 reserved questions remain unused**.
 
 ![200-question training-side nested-CV trade-off, not independent testing](artifacts/crossfit-refinement-20261109/development-analysis/crossfit-development-zh.png)
 
-**U形视角：纵轴改为综合损失，越低越好**
+**独立实验数据：原50题主评测的综合损失**
 
-`J = (1 − 准确率) + 0.1 × 完整生成tokens / 1024`。所有候选使用同一个预设主权重。
-下图保留真实10点的局部起伏；按成本连线仅辅助阅读。最低观测点是固定Continue，
-右侧上升点来自固定Restart，不是同一策略增加预算的实验，也未证明VoC优胜。
+`J = (1 − 准确率) + 0.1 × 完整生成tokens / 1024`。下图从实际保存的rollout重新计算，
+全部24策略使用同一个原预设主权重。最低样本均值是固定Verify；虚线只连接固定规则，
+不拟合U形，也不代表同一策略增加预算的实验。新Crossfit的200题训练CV与本图分开报告。
 
-![真实10候选的综合损失取舍](artifacts/crossfit-refinement-20261109/total-loss-view/observed-total-loss-zh.png)
+![原50题独立主评测：全部实测策略的综合损失](artifacts/gain-study-20261109/measured-loss-views/primary/measured-heldout-loss-zh.png)
 
-**U形概念示意（人工函数，非实验数据）**
+[补充100题实测图](artifacts/gain-study-20261109/measured-loss-views/supplementary/measured-heldout-loss-zh.png) ·
+[150题补充合并实测图](artifacts/gain-study-20261109/measured-loss-views/pooled/measured-heldout-loss-zh.png) ·
+[数据来源、公式与复现](docs/TOTAL_LOSS_VISUALIZATION.md)
 
-紫线表示错误损失与计算代价之和，用于说明折中目标，不能作为模型效果证据。
-
-![U形概念示意：非实验结果](artifacts/crossfit-refinement-20261109/total-loss-view/u-shape-concept-zh.png)
-
-[两张图的解释、公式与复现](docs/TOTAL_LOSS_VISUALIZATION.md)
 
 
 

@@ -1,4 +1,9 @@
-# Total-loss views: real observations and a separate concept
+# Training-CV total loss and historical explanatory assets
+
+Current experimental presentation uses the [original held-out study](../../gain-study-20261109/measured-loss-views/).
+This directory contains200-question training CV; its historical synthetic assets
+are excluded from experimental result displays. The generator defaults to measured
+points only; `--include-concept` is explicit opt-in for historical reproduction.
 
 - `observed-total-loss-zh.{png,pdf,svg}`: all ten measured development candidates;
   one fixed evaluation weightα=.1, copied from the registered primary price.

@@ -122,7 +122,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input',required=True);parser.add_argument('--audit',required=True)
     parser.add_argument('--training',required=True,nargs='+');parser.add_argument('--output',required=True)
-    parser.add_argument('--font-path',required=True);args=parser.parse_args()
+    parser.add_argument('--font-path',required=True)
+    parser.add_argument('--include-concept',action='store_true',help='Also export the explicitly synthetic historical explanation')
+    args=parser.parse_args()
     source=Path(args.input);report=json.loads(source.read_text());audit=json.loads(Path(args.audit).read_text())
     require(audit['status']=='passed' and audit['independent_test_outcomes_read'] is False and
             audit['questions']==report['questions']==200,'Need the audited development pool')
@@ -134,7 +136,6 @@ def main():
     require(len(points)==10,'Expected all six modes and all four fixed rules')
     destination=Path(args.output);destination.mkdir(parents=True,exist_ok=False)
     observed_figure(report,points,destination,args.font_path)
-    concept=concept_figure(destination,args.font_path)
     result={'role':'post-hoc-training-development-explanation','independent_test_result':False,
         'questions':200,'formula':'J = (1 - accuracy) + evaluation_weight * generated_tokens / 1024',
         'evaluation_weight':report['primary_penalty'],'weight_selected_for_shape':False,
@@ -145,7 +146,9 @@ def main():
     with (destination/'observed-total-loss.csv').open('w',newline='') as handle:
         writer=csv.DictWriter(handle,fieldnames=list(points[0]),lineterminator='\n')
         writer.writeheader();writer.writerows(points)
-    (destination/'concept-only.json').write_text(json.dumps(concept,indent=2)+'\n')
+    if args.include_concept:
+        concept=concept_figure(destination,args.font_path)
+        (destination/'concept-only.json').write_text(json.dumps(concept,indent=2)+'\n')
     print(json.dumps({'points':len(points),'evaluation_weight':report['primary_penalty'],
                       'observed_best':result['observed_best'],'GPU_used':False}))
 
