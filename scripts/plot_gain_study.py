@@ -209,6 +209,23 @@ def style():
         'savefig.facecolor': 'white', 'figure.facecolor': 'white'})
 
 
+def draw_interval(axis, x, bounds, *, scale=1., color='#2563eb', capsize=4, lw=1.2, zorder=4):
+    """Draw the actual percentile bounds even when they exclude the estimate.
+
+    An optimized-frontier bootstrap interval need not contain its point
+    estimate. Anchoring a symmetric errorbar at the interval midpoint avoids
+    clipping a negative error length and silently changing an endpoint.
+    The point estimate is drawn separately by the caller.
+    """
+    if bounds is None:
+        return
+    low, high = scale*bounds['low'], scale*bounds['high']
+    if not np.isfinite([low, high]).all() or low > high:
+        raise ValueError('Need finite ordered interval endpoints')
+    axis.errorbar(x, (low+high)/2, yerr=(high-low)/2, fmt='none',
+                  color=color, capsize=capsize, lw=lw, zorder=zorder)
+
+
 def plot_frontier(report, metric, output):
     style()
     points = report['points']
@@ -240,9 +257,7 @@ def plot_frontier(report, metric, output):
     primary = next((p for p in ours if p['name'] == PRIMARY), None)
     if primary:
         ci = primary['pointwise_bootstrap_95']['accuracy']
-        ax.errorbar(primary[metric], 100*primary['accuracy'],
-            yerr=[[max(0,100*(primary['accuracy']-ci['low']))], [max(0,100*(ci['high']-primary['accuracy']))]],
-            color='#2563eb', capsize=4, lw=1.2, zorder=4)
+        draw_interval(ax, primary[metric], ci, scale=100)
         gap = primary['same_budget_gap_vs_all_baseline_mixtures'][metric]['mean_accuracy_gap']
         if gap is not None:
             x, y = primary[metric], 100*primary['accuracy']
@@ -262,9 +277,9 @@ def plot_frontier(report, metric, output):
             missing.append(p['name'].rsplit('_',1)[1])
             continue
         bounds = gap['bootstrap_95']
-        gap_ax.errorbar(p[metric], 100*value,
-            yerr=None if bounds is None else [[max(0,100*(value-bounds['low']))], [max(0,100*(bounds['high']-value))]],
-            fmt='*', ms=15 if p['name'] == PRIMARY else 11, color='#2563eb', capsize=4, lw=1.2)
+        gap_ax.plot(p[metric], 100*value, '*', ms=15 if p['name'] == PRIMARY else 11,
+                    color='#2563eb', zorder=5)
+        draw_interval(gap_ax, p[metric], bounds, scale=100)
         key = (round(p[metric], 6), round(value, 8))
         group = gap_groups.setdefault(key, {'x':p[metric], 'y':100*value, 'lambdas':[]})
         group['lambdas'].append(p['name'].rsplit('_',1)[1])
@@ -325,9 +340,7 @@ def plot_quality(report, output):
                     continue
                 ax.bar(i+offset,value,width=.31,color=color,alpha=.9,label=label if i==0 else None)
                 bounds=point['bootstrap_95']
-                if bounds:
-                    ax.errorbar(i+offset,value,yerr=[[max(0,value-bounds['low'])],[max(0,bounds['high']-value)]],
-                                fmt='none',color='#334155',capsize=3,lw=1)
+                draw_interval(ax, i+offset, bounds, color='#334155', capsize=3, lw=1)
                 ax.text(i+offset,value+upper*.02,f'{value:.1f}',ha='center',fontsize=9)
             saving=row['saving_fraction']['mean']
             ax.text(i,upper*.9,'Saving N/A' if saving is None else f'Saving {saving*100:+.1f}%',ha='center',fontsize=9)
