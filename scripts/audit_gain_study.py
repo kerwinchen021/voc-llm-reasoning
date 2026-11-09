@@ -79,6 +79,10 @@ def audit(study, training, train_parquet, test_parquet, expected_source_sha256):
         require(manifest['model']['prefix_caching'] is False, 'Cached evaluation timing')
         require('batch_sizes' not in manifest, 'Batched timing cannot be used as solo latency')
     require(len(items)==frozen['test_questions']==completed['test_questions'], 'Frozen test size changed')
+    if frozen.get('supplementary'):
+        require(digest(root/'supplementary-data.jsonl')==frozen['supplementary_data_sha256']==manifest['dataset']['sha256'],
+                'Supplementary data file seal mismatch')
+        require(set(manifest['dataset']['ids'])==set(frozen['planned_test_ids']), 'Supplementary membership changed')
     test_report['grades_reproduced']=check_grades(items,rows,official,'numeric_v2')
     test_questions={' '.join(r['state']['question'].split()) for r in items}
     training_questions=set();training_reports=[]

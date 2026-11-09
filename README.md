@@ -18,14 +18,20 @@ stopping, and budget-matched metacognitive control.
 ## Current Status
 
 An improved gain/cost controller study is now running under the
-[preregistered protocol](docs/GAIN_STUDY_PROTOCOL.md): 100 fresh training/calibration
-questions with four paired rollouts per eligible action, followed by a frozen
-held-out comparison whose size is determined by measured runtime before scoring.
+[preregistered protocol](docs/GAIN_STUDY_PROTOCOL.md). Its 100 fresh training/calibration
+questions produced **1,292 paired rollouts**, using **707,278 generated tokens**;
+18 new controller artifacts reproduce on the local CPU within **1.21e-14**.
+The original runtime rule froze **50 fresh primary test questions / 24 policy points**.
+The [training artifacts and pre-unblinding seal](artifacts/gain-study-20261109/)
+are saved; test generation is in progress and scores remain uninspected.
 The isolated vLLM compatibility probe passed after a compiler-PATH repair;
 previous failed/interrupted GPU time remains charged to the same budget.
 New performance results are pending. The figures will show inference-cost
 frontiers, same-budget accuracy gaps against all baseline mixtures, and
 same-quality costs at 60%, 70%, and 80% accuracy. Training costs are separate.
+A pre-unblinding supplementary plan can add unused questions only if the
+completed primary runtime fits the remaining same cumulative budget. It changes
+no models and keeps the original 50-question primary endpoint separately reported.
 
 ### Completed 30-question study
 

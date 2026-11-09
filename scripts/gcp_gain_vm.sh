@@ -4,6 +4,11 @@ cd "${VOC_STUDY_WORKSPACE:?Missing isolated workspace}"
 export HF_HOME=/opt/voc-pilot/.cache/huggingface
 export TOKENIZERS_PARALLELISM=false
 export OMP_NUM_THREADS=4
+case "${VOC_GAIN_MODE:-study}" in
+  study) output_root=outputs/gain-study-001; runtime_python=/opt/voc-pilot/.venv/bin/python; runtime_module=scripts.run_gain_study ;;
+  extension) output_root=outputs/gain-extension-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_gain_extension ;;
+  *) exit 2 ;;
+esac
 python3 - <<'PY'
 import os,subprocess,time
 minutes=max(1,int((int(os.environ['VOC_DEADLINE_EPOCH'])-time.time())//60))
@@ -11,9 +16,9 @@ subprocess.run(['shutdown','-h','+'+str(minutes)],check=True)
 PY
 finish() {
   code=$?
-  mkdir -p outputs/gain-study-001
-  printf '%s\n' "$code" > outputs/gain-study-001/exit_code.txt
-  date -u > outputs/gain-study-001/finished_at.txt
+  mkdir -p "$output_root"
+  printf '%s\n' "$code" > "$output_root/exit_code.txt"
+  date -u > "$output_root/finished_at.txt"
 }
 trap finish EXIT
-/opt/voc-pilot/.venv/bin/python -u -m scripts.run_gain_study
+"$runtime_python" -u -m "$runtime_module"

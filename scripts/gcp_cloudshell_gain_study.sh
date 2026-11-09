@@ -6,16 +6,26 @@ vm=voc-pilot-search-001
 zone=us-east4-a
 region=us-east4
 router=voc-pilot-router
-cd "$HOME/voc-pilot"
+mode=${VOC_GAIN_MODE:-study}
+[[ "$mode" == study || "$mode" == extension ]]
+cloud_workspace=${VOC_CLOUD_WORKSPACE:-"$HOME/voc-pilot"}
+cd "$cloud_workspace"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
-result_dir="$HOME/voc-pilot/outputs/gcp-gain-$stamp"
-remote_workspace="/opt/voc-pilot/gain-study-$stamp"
+if [[ "$mode" == extension ]]; then
+  result_dir="$cloud_workspace/outputs/gcp-gain-extension-$stamp"
+  remote_workspace="/opt/voc-pilot/gain-extension-$stamp"
+  output_root=outputs/gain-extension-001
+else
+  result_dir="$cloud_workspace/outputs/gcp-gain-$stamp"
+  remote_workspace="/opt/voc-pilot/gain-study-$stamp"
+  output_root=outputs/gain-study-001
+fi
 mkdir -p "$result_dir"
 printf '%s\n' "$remote_workspace" > "$result_dir/remote_workspace.txt"
 gcloud billing projects describe "$project" --format=json > "$result_dir/billing.json"
 gcloud compute instances list --project="$project" --format=json > "$result_dir/instances_before.json"
 gcloud compute routers list --project="$project" --format=json > "$result_dir/routers_before.json"
-python3 - "$result_dir" "${VOC_GAIN_PREVIOUS_RESULT:-}" <<'PY'
+python3 - "$result_dir" "${VOC_GAIN_PREVIOUS_RESULT:-}" "$mode" <<'PY'
 import json,sys
 from datetime import datetime
 import math
@@ -39,6 +49,12 @@ else:
  assert actual==datetime.fromisoformat('2026-11-09T05:01:25.234+00:00'), 'Intervening run: audit cumulative budget first'
 maximum=28800-used-120
 assert maximum>=3600, 'Insufficient cumulative runtime remains'
+if sys.argv[3]=='extension':
+ assert sys.argv[2], 'Supplementary evaluation requires the completed primary run'
+ from scripts.gain_extension import plan
+ extension=plan(sys.argv[2],maximum,'artifacts/gain-study-20261109/PRE_UNBLINDING_SEAL.json')
+ json.dump(extension,open(p/'extension_plan.json','w'),indent=2)
+ print('SCORE_BLIND_EXTENSION_PLANNED questions='+str(extension['questions']),flush=True)
 json.dump({'project_total_limit_usd':20,'current_round_planning_usd':10,
            'used_gpu_seconds_before_this_session':used,'this_session_max_seconds':maximum,
            'cumulative_current_round_seconds_ceiling':28800,'note':'Includes failed compatibility and interrupted acquisition time.'},open(p/'budget_ledger.json','w'),indent=2)
@@ -61,6 +77,9 @@ cleanup() {
 }
 trap cleanup EXIT
 sha256sum SOURCE_COMMIT configs/controller_gain*.json examples/cohorts/gain-*/{manifest.json,*.jsonl} > "$result_dir/frozen_inputs.sha256"
+if [[ "$mode" == extension ]]; then
+  sha256sum artifacts/gain-study-20261109/PRE_UNBLINDING_SEAL.json artifacts/gain-study-20261109/run/models/*.json >> "$result_dir/frozen_inputs.sha256"
+fi
 tar --exclude='._*' --exclude='__pycache__' --exclude='*.pyc' -czf "$result_dir/source.tar.gz" SOURCE_COMMIT README.md pyproject.toml voc_baseline voc_controller configs examples tests scripts artifacts
 gcloud compute routers create "$router" --project="$project" --region="$region" --network=default --quiet
 router_created=true
@@ -84,13 +103,18 @@ for attempt in $(seq 1 20); do
   sleep 10
 done
 gcloud compute scp "$result_dir/source.tar.gz" "$vm:~/gain-source.tar.gz" --project="$project" --zone="$zone" --tunnel-through-iap --quiet
+extension_copy=''
+if [[ "$mode" == extension ]]; then
+  gcloud compute scp "$result_dir/extension_plan.json" "$vm:~/gain-extension-plan.json" --project="$project" --zone="$zone" --tunnel-through-iap --quiet
+  extension_copy=" && sudo cp ~/gain-extension-plan.json '$remote_workspace/extension_plan.json'"
+fi
 set +e
 gcloud compute ssh "$vm" --project="$project" --zone="$zone" --tunnel-through-iap --quiet \
-  --command="sudo mkdir '$remote_workspace' && sudo tar -xzf ~/gain-source.tar.gz -C '$remote_workspace' && sudo env VOC_STUDY_WORKSPACE='$remote_workspace' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior_seconds' bash '$remote_workspace/scripts/gcp_gain_vm.sh'" 2>&1 | tee "$result_dir/run.log"
+  --command="sudo mkdir '$remote_workspace' && sudo tar -xzf ~/gain-source.tar.gz -C '$remote_workspace'$extension_copy && sudo env VOC_STUDY_WORKSPACE='$remote_workspace' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior_seconds' VOC_GAIN_MODE='$mode' bash '$remote_workspace/scripts/gcp_gain_vm.sh'" 2>&1 | tee "$result_dir/run.log"
 run_code=${PIPESTATUS[0]}
 set -e
 gcloud compute ssh "$vm" --project="$project" --zone="$zone" --tunnel-through-iap --quiet \
-  --command="sudo tar -czf /tmp/voc-gain-results.tar.gz -C '$remote_workspace' outputs/gain-study-001 && sudo chmod 644 /tmp/voc-gain-results.tar.gz"
+  --command="sudo tar -czf /tmp/voc-gain-results.tar.gz -C '$remote_workspace' '$output_root' && sudo chmod 644 /tmp/voc-gain-results.tar.gz"
 gcloud compute scp "$vm:/tmp/voc-gain-results.tar.gz" "$result_dir/results.tar.gz" --project="$project" --zone="$zone" --tunnel-through-iap --quiet
 printf '%s\n' "$run_code" > "$result_dir/ssh_exit_code.txt"
 echo "GAIN_RESULTS_SAVED=$result_dir; stopping VM and removing temporary NAT."
