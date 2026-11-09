@@ -17,6 +17,18 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+An improved gain/cost controller study is now running under the
+[preregistered protocol](docs/GAIN_STUDY_PROTOCOL.md): 100 fresh training/calibration
+questions with four paired rollouts per eligible action, followed by a frozen
+held-out comparison whose size is determined by measured runtime before scoring.
+The isolated vLLM compatibility probe passed after a compiler-PATH repair;
+previous failed/interrupted GPU time remains charged to the same budget.
+New performance results are pending. The figures will show inference-cost
+frontiers, same-budget accuracy gaps against all baseline mixtures, and
+same-quality costs at 60%, 70%, and 80% accuracy. Training costs are separate.
+
+### Completed 30-question study
+
 The [30-question independent study and training-investment comparison](docs/TRADEOFF_TEST30_RESULTS.md)
 is complete: **196 held-out action rollouts**, plus **130 additional training
 rollouts** extending the same 20 training/calibration prefixes from two to four
@@ -34,10 +46,12 @@ policies, negative results, original labels and sensitivity results are retained
 
 The report includes standalone PNG/PDF/SVG figures, training-label investment,
 source/seed/completeness audits, reproducible CPU fits, and the next research steps.
-Both cloud VMs are stopped and temporary NAT/export services removed; retained
-boot disks still incur storage charges and final billing is pending. Confidence
-and metacognitive baselines, MATH-500, genuine multi-budget/multi-step control and
-proposal-wide ablations remain outstanding.
+Both cloud VMs were stopped and temporary NAT/export services removed at that
+study's completion. The new run above uses the T4 Spot VM; retained boot disks
+still incur storage charges and final billing is pending. Confidence and a
+single-call self-assessment baseline are now implemented for the new study;
+MATH-500, full metacognitive-search reproduction, genuine multi-budget/multi-step
+control and proposal-wide ablations remain outstanding.
 
 ### Earlier development evidence
 
