@@ -59,7 +59,7 @@ def load_problems(config: DataConfig) -> tuple[list[Problem], dict]:
         raise ValueError("Empty problem ID, question or gold answer")
     if len({p.id for p in problems}) != len(problems):
         raise ValueError("Duplicate problem IDs")
-    if any(p.grader not in {"numeric", "math"} for p in problems):
+    if any(p.grader not in {"numeric", "numeric_v2", "math"} for p in problems):
         raise ValueError("Unknown grader")
     if config.partition != "all":
         problems = [p for p in problems if partition_for(p.question) == config.partition]

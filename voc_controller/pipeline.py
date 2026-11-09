@@ -79,6 +79,7 @@ def initialize(path, output, purpose, preflight=None):
         for file in sorted((Path(__file__).parent.parent / package).glob('*.py')):
             source.update(file.name.encode() + file.read_bytes())
     manifest = {'schema_version': 1, 'status': 'running', 'purpose': purpose,
+                'graders': sorted({p.grader for p in problems}),
                 'verification_protocol': VERIFICATION_PROTOCOL,
                 'fixture_only': backend.fixture_only, 'model': backend.metadata,
                 'run_config': config.to_dict(), 'settings': spec, 'dataset': data,

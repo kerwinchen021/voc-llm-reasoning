@@ -79,6 +79,9 @@ def ensure_graders(graders: set[str]) -> None:
 
 
 def grade_answer(final_text: str, gold: str, grader: str) -> Grade:
+    if grader == 'numeric_v2':
+        from .grading_v2 import grade_surface
+        return grade_surface(final_text, gold)
     prediction = extract_answer(final_text)
     if prediction is None:
         return Grade(False, "invalid_answer", None)
