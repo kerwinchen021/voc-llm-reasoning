@@ -46,7 +46,7 @@ stop_vm() {
 trap stop_vm EXIT
 # Freeze inputs before any GPU starts.
 sha256sum -c scripts/extend20_interventions.sha256
-sha256sum configs/controller_extend20.json artifacts/long20-v2-20261109/collection/{manifest.json,states.jsonl,rollouts.jsonl} > "$result_dir/frozen_inputs.sha256"
+sha256sum configs/controller_extend20*.json artifacts/long20-v2-20261109/collection/{manifest.json,states.jsonl,rollouts.jsonl} > "$result_dir/frozen_inputs.sha256"
 gcloud compute instances describe "$vm" --project="$project" --zone="$zone" --format=json > "$result_dir/prior_instance.json"
 python3 - "$result_dir/prior_instance.json" "$result_dir/budget_guard.json" > "$result_dir/max_seconds.txt" <<'BUDGET'
 import json,sys,math
@@ -59,13 +59,17 @@ assert start==expected and r['status']=='TERMINATED', 'Unexpected preceding run;
 assert stop>=start, 'Stale stop timestamp; wait before auditing the remaining budget'
 spent=math.ceil((stop-start).total_seconds())
 remaining=min(5400,10800-spent-120)
-assert remaining>=4800, 'Insufficient protected time for the repeat extension'
+assert remaining>=3000, 'Insufficient protected time for the repeat extension'
+target=4 if remaining>=4800 else 3
+run_minutes=min(70 if target==4 else 40,remaining//60-15)
+guest_minutes=remaining//60-5
 json.dump({'new_budget_usd':5,'primary_runtime_seconds':spent,'secondary_max_seconds':remaining,
+           'target_repeats':target,'run_minutes':run_minutes,'guest_minutes':guest_minutes,
            'cumulative_gpu_seconds_ceiling':10800,'safety_seconds':120,'noncompute_reserve_usd':2,
            'note':'Time-based envelope at conservative USD1/h; not a real-time invoice cap'},open(sys.argv[2],'w'),indent=2)
-print(remaining)
+print(remaining,target,run_minutes,guest_minutes)
 BUDGET
-max_seconds=$(cat "$result_dir/max_seconds.txt")
+read -r max_seconds repeat_target run_minutes guest_minutes < "$result_dir/max_seconds.txt"
 gcloud compute routers list --project="$project" --format=json > "$result_dir/routers_before.json"
 python3 - "$result_dir/routers_before.json" <<'PY'
 import json,sys
@@ -95,7 +99,7 @@ done
 gcloud compute scp "$result_dir/source.tar.gz" "$vm:~/source.tar.gz" --project="$project" --zone="$zone" --tunnel-through-iap --quiet
 set +e
 gcloud compute ssh "$vm" --project="$project" --zone="$zone" --tunnel-through-iap --quiet \
-  --command='sudo mkdir -p /opt/voc-pilot && sudo tar -xzf ~/source.tar.gz -C /opt/voc-pilot && sudo bash /opt/voc-pilot/scripts/gcp_extend_vm.sh' \
+  --command="sudo mkdir -p /opt/voc-pilot && sudo tar -xzf ~/source.tar.gz -C /opt/voc-pilot && sudo env VOC_REPEAT_TARGET=$repeat_target VOC_RUN_MINUTES=$run_minutes VOC_GUEST_MINUTES=$guest_minutes bash /opt/voc-pilot/scripts/gcp_extend_vm.sh" \
   2>&1 | tee "$result_dir/run.log"
 run_code=${PIPESTATUS[0]}
 set -e

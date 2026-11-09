@@ -248,7 +248,7 @@ def main():
                           markersize=10, label='VoC · 2 repeats'))
     if report['secondary_policy']:
         handles.append(Line2D([], [], marker='D', linestyle='none', color='#7c3aed',
-                              markersize=6, label='VoC · 4 repeats'))
+                              markersize=6, label=f"VoC · {report['secondary_policy']['training_repeats']} repeats"))
     fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(.5, .935),
                ncol=len(handles), frameon=False, fontsize=9, columnspacing=1.2)
     fig.text(.5, .865, 'Attainable policy mixtures: fixed rules dashed · frozen VoC solid',
