@@ -9,6 +9,7 @@ import csv
 import hashlib
 import json
 import random
+from itertools import combinations
 from pathlib import Path
 
 import matplotlib
@@ -32,6 +33,26 @@ def interval(values):
     bounds = np.quantile(values, [.025, .975])
     return {'low': float(bounds[0]), 'high': float(bounds[1]),
             'degenerate': bool(bounds[0] == bounds[1])}
+
+
+def fixed_mixture_envelope(costs, accuracies, budget):
+    """Best input-independent mixture under each sampled budget.
+
+    With one cost constraint, an optimum mixes at most two fixed rules.
+    Columns correspond to joint question-bootstrap samples, not separate trials.
+    NaN explicitly indicates that no fixed rule is feasible at that budget.
+    """
+    best = np.full_like(np.asarray(budget, dtype=float), -np.inf)
+    for cost, accuracy in zip(costs, accuracies):
+        best = np.maximum(best, np.where(cost <= budget + 1e-10, accuracy, -np.inf))
+    for a, b in combinations(range(len(costs)), 2):
+        difference = costs[b] - costs[a]
+        weight = np.divide(budget - costs[a], difference,
+                           out=np.full_like(best, np.nan), where=np.abs(difference) > 1e-10)
+        feasible = (weight >= 0) & (weight <= 1)
+        accuracy = accuracies[a] + weight * (accuracies[b] - accuracies[a])
+        best = np.maximum(best, np.where(feasible, accuracy, -np.inf))
+    return np.where(np.isfinite(best), best, np.nan)
 
 
 def analysis(directory, samples=20000, preview_fixture=False):
@@ -80,6 +101,25 @@ def analysis(directory, samples=20000, preview_fixture=False):
                 'mean': 1 - means[name][metric]/means[reference][metric],
                 'bootstrap_95': interval(1 - draws[name][metric]/draws[reference][metric])}
         points.append(point)
+    fixed_names = [name for name in policies if name in LABELS]
+    for point in points:
+        name = point['name']
+        if name in LABELS:
+            continue
+        point['budget_matched_gap_vs_fixed_mixtures'] = {}
+        for metric in ('full_generated_tokens', 'full_solver_s'):
+            sampled = fixed_mixture_envelope(
+                np.asarray([draws[a][metric] for a in fixed_names]),
+                np.asarray([draws[a]['accuracy'] for a in fixed_names]), draws[name][metric])
+            empirical = fixed_mixture_envelope(
+                np.asarray([[means[a][metric]] for a in fixed_names]),
+                np.asarray([[means[a]['accuracy']] for a in fixed_names]), np.asarray([means[name][metric]]))[0]
+            feasible = np.isfinite(sampled)
+            point['budget_matched_gap_vs_fixed_mixtures'][metric] = {
+                'mean_accuracy_gap': means[name]['accuracy'] - float(empirical) if np.isfinite(empirical) else None,
+                'bootstrap_95': interval(draws[name]['accuracy'] - sampled) if feasible.all() else None,
+                'feasible_resample_fraction': float(feasible.mean()),
+                'note': 'Exploratory gap against a sample-estimated mixture envelope. No interval if any resample lacks a feasible rule; none are silently dropped.'}
     return {'fixture_preview': manifest['fixture_only'], 'questions': n, 'points': points,
             'bootstrap': {'samples': samples, 'seed': 42, 'unit': 'question',
                           'rng': 'Python random.Random(42), NumPy aggregation',
@@ -97,6 +137,12 @@ def draw(ax, points, metric, xlabel):
     ax.plot([p['mean_full_generated_tokens'] for p in frontier],
             [100*p['accuracy'] for p in frontier], '--', color='#94a3b8', lw=1.5,
             label='Input-independent mixtures', zorder=1)
+    learned_frontier = randomized_frontier([
+        {'name': p['name'], 'accuracy': p['accuracy'], 'mean_full_generated_tokens': p[metric]}
+        for p in points if p['name'] not in LABELS])
+    ax.plot([p['mean_full_generated_tokens'] for p in learned_frontier],
+            [100*p['accuracy'] for p in learned_frontier], '-', color='#dc2626', lw=1.7,
+            alpha=.8, label='Mixtures of frozen VoC policies', zorder=2)
     groups = {}
     for point in sorted(points, key=lambda p: p[metric]):
         name = point['name']
@@ -167,7 +213,7 @@ def main():
                           markersize=10, label='Frozen VoC'))
     fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(.5, .935),
                ncol=5, frameon=False, fontsize=9, columnspacing=1.5)
-    fig.text(.5, .865, 'Dashed line: input-independent mixtures of fixed rules',
+    fig.text(.5, .865, 'Attainable policy mixtures: fixed rules dashed · frozen VoC solid',
              ha='center', fontsize=8, color='#64748b')
     fig.text(.5, .025, 'Paired question bootstrap, pointwise 95% intervals. Shared prefix included; full answers allowed.\n'
              'Tokens are a proxy. No smoothing, invented budget points, or simultaneous confidence claims.',
