@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import json
 import math
 import platform
@@ -12,7 +13,7 @@ from pathlib import Path
 from voc_baseline.config import load_config
 from voc_baseline.data import load_problems, partition_for
 from voc_baseline.grading import ensure_graders, grade_answer
-from voc_baseline.inference import FixtureBackend, HFBackend, derived_seed
+from voc_baseline.inference import FixtureBackend, HFBackend, PROMPT, derived_seed
 from .actions import execute
 from .state import ACTIONS, FEATURES, VERIFICATION_PROTOCOL, State, checkpoint, eligible, features
 
@@ -84,6 +85,7 @@ def initialize(path, output, purpose, preflight=None):
         for file in sorted((Path(__file__).parent.parent / package).glob('*.py')):
             source.update(file.name.encode() + file.read_bytes())
     manifest = {'schema_version': 1, 'status': 'running', 'purpose': purpose,
+                'prompt_template': PROMPT, 'versions': {},
                 'graders': sorted({p.grader for p in problems}),
                 'verification_protocol': VERIFICATION_PROTOCOL,
                 'fixture_only': backend.fixture_only, 'model': backend.metadata,
@@ -92,6 +94,8 @@ def initialize(path, output, purpose, preflight=None):
                 'python': platform.python_version(), 'features': FEATURES,
                 'downstream_policy': 'one action, then forced finalization; one decision per problem at evaluation',
                 'cost_convention': 'incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained'}
+    if 'math' in manifest['graders']:
+        manifest['versions']['math-verify'] = importlib.metadata.version('math-verify')
     write_json(output / 'manifest.json', manifest)
     return config, spec, problems, backend, output, manifest
 

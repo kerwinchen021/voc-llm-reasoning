@@ -94,13 +94,13 @@ class Controller:
 
 def fit(items, *, epochs=300, ensemble=5, learning_rate=0.01, ranking_weight=0.2,
         seed=42, fixture_only=False, penalty=0.1, seconds_weight=0.0,
-        no_budget=False, unpaired=False, exclude_actions=()):
+        no_budget=False, unpaired=False, exclude_actions=(), partial_training_labels=False):
     filtered = []
     rng = random.Random(seed)
     for row in items:
         q = {a: v for a, v in row['q'].items() if a not in exclude_actions}
-        if not q or 'STOP' not in q:
-            raise ValueError('Every state must retain STOP')
+        if not q or ('STOP' not in q and not (partial_training_labels and row['partition'] == 'train')):
+            raise ValueError('Each state needs observed labels; full-supervision states must retain STOP')
         if unpaired and row['partition'] == 'train':
             action = rng.choice(list(q))
             q = {action: q[action]}
@@ -129,6 +129,8 @@ def fit(items, *, epochs=300, ensemble=5, learning_rate=0.01, ranking_weight=0.2
                                     'ranking_weight': ranking_weight},
                 'training_questions': sorted(train_questions),
                 'validation_questions': sorted({' '.join(r['state']['question'].split()) for r in valid})}
+    if partial_training_labels:
+        artifact['ablation']['partial_training_labels'] = True
     controller = Controller(artifact)
     # Group equivalent questions even when imported data assigns different IDs.
     problems = sorted(train_questions)

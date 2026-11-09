@@ -87,6 +87,7 @@ class HFBackend:
             "requested_revision": config.revision,
             "resolved_revision": getattr(self.model.config, "_commit_hash", None),
             "device": device, "dtype": dtype,
+            "gpu_name": torch.cuda.get_device_name(device) if device.startswith("cuda") else None,
             "versions": {p: importlib.metadata.version(p) for p in ("torch", "transformers")},
             "chat_template_sha256": hashlib.sha256(self.tokenizer.chat_template.encode()).hexdigest(),
             "context_limit": self.context_limit,

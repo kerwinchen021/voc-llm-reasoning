@@ -42,6 +42,7 @@ class VLLMBackend(HFBackend):
                          'requested_revision': config.revision,
                          'resolved_revision': getattr(model_config, '_commit_hash', config.revision),
                          'device': 'cuda', 'dtype': 'float16',
+                         'gpu_name': torch.cuda.get_device_name(),
                          'versions': {p: importlib.metadata.version(p) for p in ('vllm', 'torch', 'transformers')},
                          'chat_template_sha256': hashlib.sha256(self.tokenizer.chat_template.encode()).hexdigest(),
                          'context_limit': self.context_limit, 'prefix_caching': False,

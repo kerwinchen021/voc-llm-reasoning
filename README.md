@@ -17,6 +17,9 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+For MATH-500 evaluation commands and the counterfactual supervision ablation, see
+[Zhuowei's evaluation guide](docs/ZHUOWEI_EVALUATION.md).
+
 **Refinement complete — training-side CV, no new independent test:**
 100 fresh training questions produced 1,312 additional paired action rollouts.
 The 200-question nested-CV controller shows a visible cost/accuracy exchange:

@@ -18,13 +18,13 @@ This table distinguishes code progress from real-model experimental validation.
 | Fixed-budget CoT baseline | voc_baseline/, configs/ | Matched single-decision Continue rule tested; broader reasoning-budget grid pending |
 | Confidence-based early stopping | voc_controller/gain_model.py, train_gain.py | Learned prefix-success predictor and frozen thresholds evaluated in both new cohorts with full overhead |
 | Budget-matched metacognitive control | voc_controller/meta.py | Fully counted SelfAssess evaluated on150 questions, all control outputs valid; faithful tree-search reproduction pending |
-| Held-out GSM8K and MATH-500 | voc_controller/compare.py | Prior30 plus new primary50/supplementary100 complete; MATH-500 pending |
+| Held-out GSM8K and MATH-500 | voc_controller/compare.py | GSM8K studies complete. MATH-500 baseline, policy evaluation and combined report are available on the evaluation branch. Full MATH-500 results pending. |
 | Accuracy versus total measured inference cost | scripts/plot_comparison.py | Three cohorts have token/solo-latency frontiers, all-baseline matched-budget gaps and60/70/80% equal-quality costs |
 | Count token, tool, and controller costs | voc_controller/compare.py | Input/output tokens, tool time, solver time and VM-measured controller overhead recorded; final dollar billing pending |
 | Action-value calibration | voc_controller/model.py | Empirical calibration plus separately labeled held-out saved-value diagnostics; no coverage guarantee |
 | Regret versus offline rollout oracle | scripts/diagnose_saved_values.py | New saved-value diagnostics separate optimistic same-repeat and leave-one-repeat-out scores; neither treated as deployable oracle |
 | Verification ablation | scripts/gain_ablations.py | NoVerify label/head-removal variant trained and choices sealed before outcomes; secondary offline replay, no reliable utility advantage |
-| Counterfactual-training ablation | evaluation/ | Not run |
+| Counterfactual-training ablation | scripts/zc_counterfactual_ablation.py | Matched-label retrospective GSM8K replay on 30 test questions complete. See [results](ZHUOWEI_COUNTERFACTUAL_ABLATION.md). |
 | Budget-awareness ablation | evaluation/ | Not run |
 | Improvement after accounting for controller overhead | docs/TRADEOFF_TEST30_RESULTS.md | Not established; new prespecified primary point61%/1008.09tokens versus Continue66%/977.93; supplementary results do not replace it |
 

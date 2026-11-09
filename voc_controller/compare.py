@@ -19,6 +19,17 @@ from .state import State, checkpoint, eligible
 from .tradeoff import _fixed, _replay, _summary, paired_comparison, randomized_frontier
 
 
+def comparison_input_hashes(directory):
+    hashes = {}
+    for filename in ("manifest.json", "states.jsonl", "rollouts.jsonl", "errors.jsonl"):
+        digest = hashlib.sha256()
+        with (directory / filename).open("rb") as file:
+            for chunk in iter(lambda: file.read(1024 * 1024), b""):
+                digest.update(chunk)
+        hashes[filename] = digest.hexdigest()
+    return hashes
+
+
 def summarize(directory, bootstrap_samples=20000):
     """Replay recorded choices; this function never trains or chooses new actions."""
     directory = Path(directory)
@@ -31,6 +42,7 @@ def summarize(directory, bootstrap_samples=20000):
     ready = (manifest['status'] == 'complete' and not errors and
              all(r['cost']['complete'] and r['status'] in ('ok', 'invalid_answer', 'premature_eos') for r in raw))
     summary = {'independent_of_fitting_questions': True, 'fixture_only': manifest['fixture_only'],
+               'inputs_sha256': comparison_input_hashes(directory),
                'postprocessing_source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                'score_ready_for_reporting': ready and not manifest['fixture_only'],
                'saved_questions': len(items), 'checkpoint_errors': len(errors),

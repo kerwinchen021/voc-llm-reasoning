@@ -1,0 +1,266 @@
+{
+  "scope": "Post-hoc held-out offline replay of the legacy linear-Q controller",
+  "penalty_per_1024_generated_tokens": 0.1,
+  "model_seed": 42,
+  "allocation_seeds": [
+    11,
+    23,
+    37,
+    53,
+    71
+  ],
+  "train_hashes": {
+    "manifest.json": "a826eef47d4332418330f189b130a1aff9614509565f452cc686b8383d3ad1b8",
+    "states.jsonl": "c758a06e5b3406260ba12620374485d0c8239f1335766d9cfc806aabbb2b588a",
+    "rollouts.jsonl": "51df0e0fa766be1f82bff974f173d7d19bde6fa5a3911a7d963e67b3ec7bd288"
+  },
+  "test_hashes": {
+    "manifest.json": "25e3da59d038245250a13e7439d4cc0b409f21df05714001c88283092d871531",
+    "states.jsonl": "3473d0d4c570028832f783787593903d0649e4387c7b1523bfcc01392b18b0e9",
+    "rollouts.jsonl": "b6ac70b4c6ca31ef690e3b31c52c0e82fba080a1940f190540411dde8e290bcf"
+  },
+  "fitting_questions_available": 13,
+  "shared_calibration_questions": 7,
+  "test_questions": 30,
+  "runs": [
+    {
+      "seed": 11,
+      "paired": {
+        "label_budget": {
+          "prefixes": 4,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "CONTINUE": 16,
+            "VERIFY": 4,
+            "RESTART": 16,
+            "STOP": 12
+          },
+          "training_generated_tokens_with_prefix": 26340
+        },
+        "actions": {
+          "STOP": 27,
+          "CONTINUE": 2,
+          "VERIFY": 1
+        },
+        "accuracy": 0.6333333333333333,
+        "mean_full_tokens": 640.35
+      },
+      "single": {
+        "label_budget": {
+          "prefixes": 12,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "RESTART": 16,
+            "CONTINUE": 16,
+            "VERIFY": 4,
+            "STOP": 12
+          },
+          "training_generated_tokens_with_prefix": 29418
+        },
+        "actions": {
+          "RESTART": 11,
+          "STOP": 17,
+          "VERIFY": 2
+        },
+        "accuracy": 0.6833333333333333,
+        "mean_full_tokens": 751.8
+      }
+    },
+    {
+      "seed": 23,
+      "paired": {
+        "label_budget": {
+          "prefixes": 4,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "STOP": 12,
+            "CONTINUE": 16,
+            "RESTART": 16,
+            "VERIFY": 4
+          },
+          "training_generated_tokens_with_prefix": 27705
+        },
+        "actions": {
+          "STOP": 29,
+          "VERIFY": 1
+        },
+        "accuracy": 0.6166666666666667,
+        "mean_full_tokens": 608.1
+      },
+      "single": {
+        "label_budget": {
+          "prefixes": 12,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "CONTINUE": 16,
+            "RESTART": 16,
+            "STOP": 12,
+            "VERIFY": 4
+          },
+          "training_generated_tokens_with_prefix": 30952
+        },
+        "actions": {
+          "STOP": 28,
+          "RESTART": 1,
+          "CONTINUE": 1
+        },
+        "accuracy": 0.65,
+        "mean_full_tokens": 619.5833333333334
+      }
+    },
+    {
+      "seed": 37,
+      "paired": {
+        "label_budget": {
+          "prefixes": 4,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "STOP": 12,
+            "CONTINUE": 16,
+            "RESTART": 16,
+            "VERIFY": 4
+          },
+          "training_generated_tokens_with_prefix": 28316
+        },
+        "actions": {
+          "STOP": 30
+        },
+        "accuracy": 0.6166666666666667,
+        "mean_full_tokens": 593.0166666666667
+      },
+      "single": {
+        "label_budget": {
+          "prefixes": 12,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "CONTINUE": 16,
+            "STOP": 12,
+            "VERIFY": 4,
+            "RESTART": 16
+          },
+          "training_generated_tokens_with_prefix": 29823
+        },
+        "actions": {
+          "STOP": 29,
+          "VERIFY": 1
+        },
+        "accuracy": 0.6333333333333333,
+        "mean_full_tokens": 608.8833333333333
+      }
+    },
+    {
+      "seed": 53,
+      "paired": {
+        "label_budget": {
+          "prefixes": 4,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "STOP": 16,
+            "CONTINUE": 12,
+            "RESTART": 16,
+            "VERIFY": 4
+          },
+          "training_generated_tokens_with_prefix": 26690
+        },
+        "actions": {
+          "STOP": 30
+        },
+        "accuracy": 0.6166666666666667,
+        "mean_full_tokens": 593.0166666666667
+      },
+      "single": {
+        "label_budget": {
+          "prefixes": 12,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "RESTART": 16,
+            "STOP": 16,
+            "CONTINUE": 12,
+            "VERIFY": 4
+          },
+          "training_generated_tokens_with_prefix": 26742
+        },
+        "actions": {
+          "STOP": 29,
+          "VERIFY": 1
+        },
+        "accuracy": 0.6333333333333333,
+        "mean_full_tokens": 608.8833333333333
+      }
+    },
+    {
+      "seed": 71,
+      "paired": {
+        "label_budget": {
+          "prefixes": 4,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "STOP": 16,
+            "VERIFY": 4,
+            "RESTART": 16,
+            "CONTINUE": 12
+          },
+          "training_generated_tokens_with_prefix": 26510
+        },
+        "actions": {
+          "STOP": 29,
+          "CONTINUE": 1
+        },
+        "accuracy": 0.6166666666666667,
+        "mean_full_tokens": 529.35
+      },
+      "single": {
+        "label_budget": {
+          "prefixes": 12,
+          "state_action_labels": 12,
+          "rollouts": 48,
+          "rollouts_by_action": {
+            "CONTINUE": 12,
+            "RESTART": 16,
+            "STOP": 16,
+            "VERIFY": 4
+          },
+          "training_generated_tokens_with_prefix": 28898
+        },
+        "actions": {
+          "STOP": 29,
+          "CONTINUE": 1
+        },
+        "accuracy": 0.6166666666666667,
+        "mean_full_tokens": 610.25
+      }
+    }
+  ],
+  "paired_minus_single": {
+    "accuracy": {
+      "mean": -0.023333333333333334,
+      "question_bootstrap_95": [
+        -0.04666666666666667,
+        -0.0033333333333333335
+      ]
+    },
+    "tokens": {
+      "mean": -47.11333333333333,
+      "question_bootstrap_95": [
+        -85.93333333333334,
+        -12.5
+      ]
+    },
+    "utility": {
+      "mean": -0.018732421875,
+      "question_bootstrap_95": [
+        -0.04236686197916667,
+        -0.00048242187500000027
+      ]
+    }
+  }
+}
