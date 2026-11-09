@@ -65,6 +65,7 @@ disks remain and continue to incur storage costs.
 
 Private full instance and billing information is excluded. Backbone weights
 are excluded; only lightweight JSON controllers are versioned. See the
+[complete results and next compute estimate](../../docs/GAIN_STUDY_RESULTS.md),
 [protocol](../../docs/GAIN_STUDY_PROTOCOL.md),
 [CPU reproduction guide](../../docs/GAIN_STUDY_REPRODUCIBILITY.md),
 [training-noise diagnostic](../../docs/GAIN_TRAINING_DIAGNOSTICS.md) and

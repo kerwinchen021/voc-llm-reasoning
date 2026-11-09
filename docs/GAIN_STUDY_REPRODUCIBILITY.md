@@ -59,8 +59,8 @@ online generations. Their locally measured dispatch times are not VM latency.
 
 ## After all choices are sealed and generation has ended
 
-The following paths are the final archive layout. Some are populated only
-after the ongoing supplementary run finishes and all seals are committed.
+The following paths are the final archive layout. They are populated in the completed archive; all choices were pushed in
+`fc313e800cb2b2198dd18323e497cd82c70a2cc4` before outcome inspection.
 The commands intentionally fail on missing/incomplete data.
 
 ```bash
@@ -139,8 +139,8 @@ positive utility difference does not imply equal-quality savings.
 
 ## Secondary ablation replay
 
-Set `seal_commit` to the actual pushed commit containing **both cohorts'**
-choice seals, before outcome inspection. Do not invent a placeholder SHA.
+Use the actual pushed commit containing **both cohorts'** choice seals,
+before outcome inspection: `seal_commit=fc313e800cb2b2198dd18323e497cd82c70a2cc4`.
 For the pooled replay:
 
 ```bash

@@ -17,24 +17,58 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-An improved gain/cost controller study is now running under the
-[preregistered protocol](docs/GAIN_STUDY_PROTOCOL.md). Its 100 fresh training/calibration
-questions produced **1,292 paired rollouts**, using **707,278 generated tokens**;
-18 new controller artifacts reproduce on the local CPU within **1.21e-14**.
-The original runtime rule froze **50 fresh primary test questions / 24 policy points**.
-The [training artifacts and pre-unblinding seal](artifacts/gain-study-20261109/)
-are saved. Primary generation completed **50 questions / 336 paired rollouts**
-with zero runtime/checkpoint errors. A frozen **100-question supplementary**
-evaluation is running under the same cumulative runtime allowance; scores
-remain uninspected. Original primary results will be reported separately.
-The isolated vLLM compatibility probe passed after a compiler-PATH repair;
-previous failed/interrupted GPU time remains charged to the same budget.
-New performance results are pending. The figures will show inference-cost
-frontiers, same-budget accuracy gaps against all baseline mixtures, and
-same-quality costs at 60%, 70%, and 80% accuracy. Training costs are separate.
-A pre-unblinding supplementary plan can add unused questions only if the
-completed primary runtime fits the remaining same cumulative budget. It changes
-no models and keeps the original 50-question primary endpoint separately reported.
+The [gain/cost study](docs/GAIN_STUDY_RESULTS.md) is complete: **100 training/calibration
+questions / 1,292 rollouts**, **50 primary test questions / 336 rollouts**, plus
+**100 supplementary questions / 642 rollouts**. Frozen Qwen3-0.6B uses complete
+4096-token final answers. All 2,850 saved lightweight-controller decisions,
+official grading and token/seed/model seals reproduce. There are **24 policy
+points on one backbone**, rather than 24 different LLMs.
+
+**The prespecified λ=0.1 controller did not improve the primary frontier.**
+
+| Evaluation | VoC λ=0.1 accuracy / tokens | Continue accuracy / tokens |
+| --- | ---: | ---: |
+| Primary, 50 questions | 61.00% / 1008.09 | 66.00% / 977.93 |
+| Supplementary, 100 | 70.00% / 1004.27 | 69.50% / 911.17 |
+| Pooled supplementary, 150 | 67.00% / 1005.54 | 68.33% / 933.42 |
+
+The primary same-budget gap against **all baseline mixtures** is −6.00 percentage
+points (exploratory 95% interval −15.00 to −0.89). The pooled λ=0 point reaches
+69% / 962.80 tokens, but its same-budget +0.67 pp interval is −4.67 to +3.59.
+It is not a replacement primary result or reliable superiority evidence.
+
+**Primary endpoint: accuracy–cost frontier and accuracy gap at the same budget**
+
+![Primary 50-question inference trade-off](artifacts/gain-study-20261109/analysis-primary/inference-tradeoff-tokens.png)
+
+**Supplementary pooled analysis: original primary endpoint retained separately**
+
+![Supplementary pooled 150-question inference trade-off](artifacts/gain-study-20261109/analysis-pooled/inference-tradeoff-tokens.png)
+
+**Same-quality costs at predeclared targets**
+
+![Supplementary pooled equal-quality inference costs](artifacts/gain-study-20261109/analysis-pooled/same-quality-cost.png)
+
+At 60% target accuracy the pooled token saving is 0%; 70% and 80% are unreachable
+and remain N/A. All λ points, negative results and infeasible resamples are
+retained. Lines are exploratory test-estimated policy mixtures. Deployment
+cost includes the shared prefix and full control overhead; **training costs
+are separate**. [Measured-latency view](artifacts/gain-study-20261109/analysis-pooled/inference-tradeoff-latency.png),
+[all raw data / PNG / PDF / SVG / CSV](artifacts/gain-study-20261109/),
+[CPU reproduction](docs/GAIN_STUDY_REPRODUCIBILITY.md), and the
+[English manuscript](docs/PAPER_DRAFT.md) are available.
+
+The report includes pre-unblinding CountsOnly/NoVerify replays, saved-value
+ranking/oracle diagnostics, truncation/format failures and research next steps.
+No reliable verification correction benefit or universal model superiority is
+claimed. [Recent related work](docs/RELATED_WORK_AUDIT.md) already studies
+cost-aware and counterfactual control.
+
+Both cloud VMs are stopped; temporary NAT and download services are removed.
+Current-round allocation including failed attempts was 5.11 GPU hours. Reserving
+USD10 for earlier work plus USD1/hour and USD2 network/storage gives a **USD17.11
+planning envelope**, not a final invoice or billing guarantee. Retained boot
+disks continue to incur storage charges. Further paid experiments have not started.
 
 ### Completed 30-question study
 
@@ -56,9 +90,9 @@ policies, negative results, original labels and sensitivity results are retained
 The report includes standalone PNG/PDF/SVG figures, training-label investment,
 source/seed/completeness audits, reproducible CPU fits, and the next research steps.
 Both cloud VMs were stopped and temporary NAT/export services removed at that
-study's completion. The new run above uses the T4 Spot VM; retained boot disks
+study's completion. The completed gain/cost run above also used and stopped the T4 Spot VM; retained boot disks
 still incur storage charges and final billing is pending. Confidence and a
-single-call self-assessment baseline are now implemented for the new study;
+single-call self-assessment baseline were evaluated in the gain/cost study;
 MATH-500, full metacognitive-search reproduction, genuine multi-budget/multi-step
 control and proposal-wide ablations remain outstanding.
 

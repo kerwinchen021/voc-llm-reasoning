@@ -5,28 +5,28 @@ This table distinguishes code progress from real-model experimental validation.
 
 | Proposal commitment | Scaffold location | Implementation status |
 | --- | --- | --- |
-| Freeze an open-weight reasoning LLM | voc_baseline/inference.py | Frozen Qwen3-0.6B development pilots and 30-question held-out comparison complete |
+| Freeze an open-weight reasoning LLM | voc_baseline/inference.py | Frozen Qwen3-0.6B pilots, prior30, primary50 and supplementary100 evaluations complete |
 | Save partial reasoning checkpoints | voc_baseline/runner.py, inference/ | Exact-token API exercised on real 256-token development checkpoints |
-| Fork from identical prefixes | voc_controller/ | Real paired action rollouts saved; repeated 20-question development sample |
+| Fork from identical prefixes | voc_controller/ | Exact-prefix paired rollouts archived: 100 training/calibration and 150 held-out questions in the new study |
 | STOP, CONTINUE, VERIFY, RESTART | inference/, controller/ | All four evaluated in the held-out single-decision paired table; primary frozen policies choose before generation; secondary sealed replay separately labeled |
-| Python/SymPy verification with eligibility | voc_controller/state.py | Arithmetic AST on 5 training / 8 test eligible questions; all checked claims true, no correction benefit established; symbolic checks pending |
-| Repeated outcome-based rollouts | voc_controller/pipeline.py | 260 complete training rollouts from 20 same prefixes; 196 held-out rollouts from 30 new questions |
+| Python/SymPy verification with eligibility | voc_controller/state.py | Bounded rational AST; new study has23 training /39 test eligible states, only1 false test claim; no correction advantage established; symbolic checks pending |
+| Repeated outcome-based rollouts | voc_controller/pipeline.py | New study1292 training rollouts at4 repeats and978 test rollouts at2; older studies preserved |
 | Cost-sensitive action-value targets | voc_controller/pipeline.py | Mean incremental-cost targets and standard errors implemented |
-| Lightweight uncertainty-calibrated controller | voc_controller/model.py | Fitted on 13 / 7 questions with 2- versus 4-repeat labels; held-out comparison complete, no reliable frontier improvement |
+| Lightweight uncertainty-calibrated controller | voc_controller/model.py | New gain/cost and confidence models fitted on70/30 questions; mainλ=.1 fails primary frontier improvement; empirical risk only |
 | Causal state features and remaining budget | voc_controller/state.py | Implemented; multi-budget training experiments pending |
-| Value regression plus within-prefix ranking | voc_controller/model.py | Implemented, fitted on real data, cloud/CPU fit and saved choices reproduced |
+| Value regression plus within-prefix ranking | voc_controller/model.py | Legacy includes regression/ranking; GainCost uses paired difference ridge, without an explicit ranking loss; fits and saved choices reproduced |
 | Fixed-budget CoT baseline | voc_baseline/, configs/ | Matched single-decision Continue rule tested; broader reasoning-budget grid pending |
-| Confidence-based early stopping | voc_controller/gain_model.py, train_gain.py | Implemented learned prefix-success predictor and calibration-selected thresholds; new independent evaluation pending |
-| Budget-matched metacognitive control | voc_controller/meta.py | Fully counted single-call SelfAssess implemented; faithful metacognitive tree-search reproduction remains pending |
-| Held-out GSM8K and MATH-500 | voc_controller/compare.py | 30 unseen GSM8K test questions complete; MATH-500 pending |
-| Accuracy versus total measured inference cost | scripts/plot_comparison.py | Independent token/latency curves with shared prefix, paired intervals and same-budget fixed-mixture comparison complete |
+| Confidence-based early stopping | voc_controller/gain_model.py, train_gain.py | Learned prefix-success predictor and frozen thresholds evaluated in both new cohorts with full overhead |
+| Budget-matched metacognitive control | voc_controller/meta.py | Fully counted SelfAssess evaluated on150 questions, all control outputs valid; faithful tree-search reproduction pending |
+| Held-out GSM8K and MATH-500 | voc_controller/compare.py | Prior30 plus new primary50/supplementary100 complete; MATH-500 pending |
+| Accuracy versus total measured inference cost | scripts/plot_comparison.py | Three cohorts have token/solo-latency frontiers, all-baseline matched-budget gaps and60/70/80% equal-quality costs |
 | Count token, tool, and controller costs | voc_controller/compare.py | Input/output tokens, tool time, solver time and VM-measured controller overhead recorded; final dollar billing pending |
 | Action-value calibration | voc_controller/model.py | Empirical calibration plus separately labeled held-out saved-value diagnostics; no coverage guarantee |
-| Regret versus offline rollout oracle | scripts/diagnose_saved_values.py | Validation and test sampled one-step oracle diagnostics; optimistic oracle bias explicitly retained |
-| Verification ablation | evaluation/ | Not run |
+| Regret versus offline rollout oracle | scripts/diagnose_saved_values.py | New saved-value diagnostics separate optimistic same-repeat and leave-one-repeat-out scores; neither treated as deployable oracle |
+| Verification ablation | scripts/gain_ablations.py | NoVerify label/head-removal variant trained and choices sealed before outcomes; secondary offline replay, no reliable utility advantage |
 | Counterfactual-training ablation | evaluation/ | Not run |
 | Budget-awareness ablation | evaluation/ | Not run |
-| Improvement after accounting for controller overhead | docs/TRADEOFF_TEST30_RESULTS.md | Not established in the independent 30-question study; original and post-hoc scoring both reported |
+| Improvement after accounting for controller overhead | docs/TRADEOFF_TEST30_RESULTS.md | Not established; new prespecified primary point61%/1008.09tokens versus Continue66%/977.93; supplementary results do not replace it |
 
 ## Explicitly proposed engineering choices, not original commitments
 
@@ -56,20 +56,22 @@ precise scope, commands, tests and outstanding experiments.
 
 The new [preregistered study](GAIN_STUDY_PROTOCOL.md) adds paired correctness-gain
 and token-cost heads, fit-only text features and same-data Legacy controls. Its
-100-question/four-repeat training acquisition completed 1292 paired rollouts
-(70 fit / 30 calibration), and all grades and CPU fits reproduce. The primary
-50-question evaluation completed 336 rollouts; a metadata-only timing rule
-selected 100 additional frozen-policy questions under the same cumulative
-budget. No outcome table or scores have been inspected; performance is pending.
+100-question/four-repeat training acquisition completed1292 paired rollouts
+(70 fit /30 calibration), and all grades and CPU fits reproduce. The primary
+50-question evaluation completed336 rollouts; a metadata-only timing rule
+selected100 additional frozen-policy questions, which completed642 rollouts
+under the same cumulative budget. After pushed choice seals, all outcomes were
+audited; the main method did not improve the primary frontier. See the
+[complete results](GAIN_STUDY_RESULTS.md).
 The [methods manuscript draft](PAPER_DRAFT.md) states the one-decision scope,
 prior-work distinctions and outstanding publication evidence. New plotting and
 read-only audit tools cover matched-budget advantages, equal-quality costs,
 saved decisions, pinned grading and noisy oracle diagnostics. These are
-implementation progress, not new experimental results.
+implemented and applied to the completed frozen study.
 
 CountsOnly and NoVerify variants were fitted using only the same training and
-calibration partitions. Primary choices are sealed without outcome files;
-supplementary choices must be sealed and pushed before unblinding. The NoVerify
+calibration partitions. Primary and supplementary choices were sealed without
+outcome files and pushed before unblinding. The NoVerify
 variant is a secondary offline action/label-removal ablation, not evidence that
 an actual GPU collection saved verification costs. It does not complete the
 proposal's counterfactual-supervision or budget-awareness ablations. The

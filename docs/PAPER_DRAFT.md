@@ -1,9 +1,9 @@
 # Counterfactual Action-Value Learning for Inference Cost–Accuracy Trade-offs
 
 Working manuscript, 2026-11-09. Authors: Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
-This is a methods draft. The current independent study is running; its results,
-effect sizes and conclusions must be filled from the audited frozen experiment.
-No superiority or publication outcome is assumed.
+Audited single-backbone study with a 50-question primary endpoint and a
+100-question supplementary cohort. This remains a working manuscript rather
+than a submission-ready claim of general superiority.
 
 ## Abstract draft
 
@@ -19,8 +19,15 @@ same-data value regression, and a single-call LLM self-assessment baseline.
 Evaluation measures complete per-question inference costs, including the shared
 prefix and controller overhead. We report accuracy–cost frontiers, accuracy
 differences at matched budgets, and minimum costs at predeclared accuracy
-targets. **Results pending:** the held-out evaluation determines whether the
-learned allocation improves the measured frontier.
+targets. In the primary 50-question evaluation, the prespecified λ=.1 policy
+achieves 61% accuracy with 1008.09 generated tokens per query, versus 66% and
+977.93 for Continue. Its paired token-utility difference from the same-data
+Legacy controller is −.09091 (95% question-bootstrap interval −.17879 to
+−.01184). A supplementary pooled 150-question analysis gives a small positive
+same-budget gap at λ=0 (+.67 percentage points, interval −4.67 to +3.59), while
+λ=.1 remains below the reference frontier. The experiment does not establish
+a reliable frontier improvement; it identifies weak action ranking and sparse
+verification correction opportunities as priorities for further work.
 
 ## 1. Research question and relation to prior work
 
@@ -177,31 +184,70 @@ confidence, SelfAssess and Continue controls. Utility is correctness minus
 are reported separately. Any amortization scenario must state its assumptions
 and cannot convert a quality loss into a claim of equal-quality savings.
 
-## 6. Results to populate after audit
+## 6. Audited results
 
-Use only the completed archived comparison and its input hashes. Report all
-policy means, the primary paired utility interval, the same-budget gap and
-its interval, equal-quality feasibility and savings, and the measured-latency
-view. Report truncations, invalid outputs, SelfAssess fallback rate, Verify
-eligibility and outcomes separately for true and false claims.
+All 1292 training and 978 test action labels reproduce against the pinned
+official gold. The 2850 saved lightweight-controller choices reproduce from
+the frozen artifacts. Both cohorts remained outcome-blind until their
+secondary choices were pushed in commit `fc313e8`; original raw files remain
+unchanged. Full tables, uncertainty, raw data and figures are linked from the
+[results report](GAIN_STUDY_RESULTS.md) and [archive](../artifacts/gain-study-20261109/).
 
-Calibration diagnostics use saved predictions only. The GainCost risk width
-describes a relative advantage, so coverage must compare relative residuals;
-it cannot be presented as absolute-Q coverage. A sampled oracle using the same
-rollouts for choosing and scoring is optimistic. A separate leave-one-repeat-
-out diagnostic selects using other repeats and scores on the omitted repeat;
-it is not a deployable oracle or a guaranteed upper bound. Keep negative gaps.
+| Cohort | Policy | Accuracy | Generated tokens/query | Solo seconds/query |
+| --- | --- | ---: | ---: | ---: |
+| Primary 50 | GainCost λ=.1 | 61.00% | 1008.09 | 23.02 |
+| Primary 50 | Continue | 66.00% | 977.93 | 22.30 |
+| Primary 50 | Legacy, same data, λ=.1 | 65.00% | 486.75 | 11.11 |
+| Supplementary pooled 150 | GainCost λ=.1 | 67.00% | 1005.54 | 22.47 |
+| Supplementary pooled 150 | Continue | 68.33% | 933.42 | 20.86 |
+| Supplementary pooled 150 | GainCost λ=0 | 69.00% | 962.80 | 21.53 |
 
-If the frontier does not improve reliably, state that result and diagnose
-whether action values are hard to predict, useful alternative actions are
-rare, controller cost offsets gains, or the dataset is too small to distinguish
-them. Further model changes require another untouched evaluation set.
+The primary same-budget gap to all baseline mixtures is −6.00 pp (exploratory
+95% interval −15.00 to −.89). For the pooled λ=.1 point it is −1.33 pp
+(−6.33 to +1.36). The small pooled λ=0 gap +.67 pp (−4.67 to +3.59) does not
+establish an advantage and cannot replace the prespecified primary comparison.
+At the 60% quality target, minimum generated-token costs are identical. The
+primary and pooled cohorts do not reach the 70% or 80% targets. The separate
+100-question supplementary cohort has a 7.31% sample-estimated saving at 70%,
+but only 62.005% of joint bootstrap draws are feasible; its savings interval
+is suppressed under the registered rule.
+
+The main controller selects Restart on 120/150 pooled questions. Its saved
+within-prefix ranking accuracy is 49.02% in the primary cohort and 53.17% in
+the supplementary cohort. These noisy action-target diagnostics suggest that
+allocation generalization, rather than the cost of a small CPU controller
+alone, is a bottleneck. The empirical relative-width coverages are 73.7% and
+74.2%; these are neither absolute-Q coverage nor population guarantees.
+
+Verification is eligible on 39 test prefixes, but only one contains a false
+checked equality. Continue and Verify both succeed on that prefix in both
+repeats. On the 38 true-equality prefixes they succeed in 55/76 and 54/76
+rollouts, respectively. No correction advantage is established. CountsOnly
+and NoVerify supplementary sealed replays give pooled accuracies of 66.00%
+and 68.33%, versus 67.00% for the original; their utility intervals cross
+zero. Local ablation CPU times are excluded from VM latency comparisons.
+
+We retain 21 invalid test answers and all three answer-length truncations.
+All 150 SelfAssess outputs are valid, with 408 extra generated control tokens
+and mean complete control-call time .0785 seconds. Training collection uses
+707278 generated tokens and 3307.69 acquisition seconds; the complete
+18-model fitting suite uses 25.98 CPU seconds. Allocated GPU time, including
+failed attempts and provisioning, is 18391 rounded seconds and is not a
+per-query inference cost or a final dollar invoice.
+
+The same-repeat sampled oracle is optimistic. Leave-one-repeat-out selection
+and scoring yields smaller descriptive gaps but is neither a deployable
+oracle nor a guaranteed upper bound. All further method changes require fresh
+confirmation data; the already unblinded 150 questions are not a new blind test.
 
 ## 7. Remaining evidence before a publication claim
 
 Add held-out replication, more than one backbone, MATH-500 with a fixed grader,
 actual multi-budget/multi-step evaluation, stronger matched-compute search
-baselines, and the proposal's verification/counterfactual/budget ablations.
+baselines, and the remaining counterfactual-supervision/budget-awareness
+ablations. The current NoVerify replay alone does not complete this evidence.
+Add question-only and within-problem controls to separate difficulty routing
+from prefix-specific information, and stabilize calibration-driven selection.
 Choose these follow-ups from an explicit hypothesis rather than by repeatedly
 optimizing the already observed test set. The current project study provides
 an auditable starting point; it does not yet establish general superiority.
