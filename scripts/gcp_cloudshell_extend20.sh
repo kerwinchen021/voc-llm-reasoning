@@ -56,6 +56,7 @@ start=datetime.fromisoformat(r['lastStartTimestamp'].replace('Z','+00:00'))
 stop=datetime.fromisoformat(r['lastStopTimestamp'].replace('Z','+00:00'))
 expected=datetime.fromisoformat('2026-11-09T02:47:42.078+00:00')
 assert start==expected and r['status']=='TERMINATED', 'Unexpected preceding run; audit budget first'
+assert stop>=start, 'Stale stop timestamp; wait before auditing the remaining budget'
 spent=math.ceil((stop-start).total_seconds())
 remaining=min(5400,10800-spent-120)
 assert remaining>=4800, 'Insufficient protected time for the repeat extension'
