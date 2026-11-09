@@ -10,6 +10,7 @@ from .budget import plan
 from .evaluate import evaluate, offline_report
 from .model import Controller, fit
 from .pipeline import collect, diagnostics, new_output, targets, write_json
+from .tradeoff import analyze
 
 
 def main(argv=None):
@@ -39,6 +40,16 @@ def main(argv=None):
     testing.add_argument('--model', required=True)
     testing.add_argument('--output', required=True)
     testing.add_argument('--greedy', action='store_true', help='Disable conservative STOP fallback')
+    tradeoff = commands.add_parser('tradeoff', help='Offline development cost/accuracy frontier and optional CPU fitting')
+    tradeoff.add_argument('--input', required=True)
+    tradeoff.add_argument('--output', required=True)
+    tradeoff.add_argument('--penalties', nargs='+', type=float, default=[0., .05, .1, .2, .4, .8])
+    tradeoff.add_argument('--bootstrap-samples', type=int, default=5000)
+    tradeoff.add_argument('--seed', type=int, default=42)
+    tradeoff.add_argument('--fit-controllers', action='store_true')
+    tradeoff.add_argument('--epochs', type=int, default=300)
+    tradeoff.add_argument('--ensemble', type=int, default=5)
+    tradeoff.add_argument('--deployment-queries', nargs='+', type=int, default=[100, 1000, 10000])
     args = parser.parse_args(argv)
     try:
         if args.command == 'plan':
@@ -70,6 +81,15 @@ def main(argv=None):
             result['label_diagnostics'] = diagnostics(items)
             result['offline_policy'] = offline_report(model, items)
             write_json(output / 'training_report.json', result)
+        elif args.command == 'tradeoff':
+            report = analyze(args.input, args.output, penalties=args.penalties,
+                             bootstrap_samples=args.bootstrap_samples, seed=args.seed,
+                             fit_controllers=args.fit_controllers, epochs=args.epochs,
+                             ensemble=args.ensemble, deployment_queries=args.deployment_queries)
+            result = {k: report[k] for k in ('scope', 'questions', 'fixed_policies',
+                                            'randomized_frontier_names', 'adjacent_frontier_switch_penalties')}
+            result['learned_penalties_fitted'] = len(report['learned_calibration_diagnostics'])
+            result['output'] = str(Path(args.output))
         else:
             model = Controller(json.loads(Path(args.model).read_text()))
             result = evaluate(args.config, model, args.output, conservative=not args.greedy)
