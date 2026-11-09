@@ -26,6 +26,13 @@ with final test size200/150/100/50 chosen by runtime only. A matched-data
 budget-blind ablation accompanies the budget-awareVoC. Existing spending is
 retained; no new performance or U-shape is claimed before actual evaluation.
 
+PilotA has now completed20 held-out questions /160 budget rollouts. Its220-question
+model and640 saved policy decisions are [sealed before unblinding](artifacts/budget-sweep-20261109/).
+StudyB is collecting100 fresh training questions before fitting the320-question
+budget-aware and matched-data budget-blind controllers. All82 tests pass.
+[Audit/statistical methods](docs/BUDGET_ANALYSIS_METHODS.md) ·
+[Active studyB scope and guard](artifacts/budget-large-20261109/)
+
 
 **Refinement complete — training-side CV, no new independent test:**
 100 fresh training questions produced 1,312 additional paired action rollouts.
@@ -36,7 +43,8 @@ These costs are generated-token proxies; this stage has no new solo-latency test
 
 The prespecified λ=.1 point saves only 4.19% and loses 1 pp accuracy; its same-budget
 gap against four fixed-rule mixtures is −.476 pp. The predeclared gate failed,
-so **no new independent test ran; the 50 reserved questions remain unused**.
+so **no new independent test ran at that stage**. Its50 reserved questions
+were unused then; the separately registered pilotA now uses their first20.
 [Full results](docs/CROSSFIT_REFINEMENT_RESULTS.md) ·
 [Raw data / models / CSV](artifacts/crossfit-refinement-20261109/) ·
 [CPU reproduction](docs/CROSSFIT_REFINEMENT_REPRODUCIBILITY.md)

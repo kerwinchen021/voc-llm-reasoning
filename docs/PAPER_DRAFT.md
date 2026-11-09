@@ -268,7 +268,8 @@ results, not a new independent test. The registered primary λ=.1 point reaches
 80.125% / 843.42 tokens versus 81.125% / 880.34 for Continue, a 4.19% token saving and
 1 pp loss. Its same-budget gap versus four fixed-rule mixtures is −.476 pp.
 It fails the predeclared engineering spending gate; no further test was run.
-The 50 remaining bank questions are unused and the original endpoints are retained.
+At that stage the50 remaining bank questions were unused; the original endpoints are retained.
+The separate budget-allocation pilot below subsequently uses their first20.
 Small positive development gaps at λ=.05/.4 do not establish superiority.
 
 All 2,604 official training grades, six final models and 1,200 outer-fold choices
@@ -277,3 +278,53 @@ idle and shutdown. The combined conservative planning envelope is USD18.04,
 not an invoice. See the [refinement report](CROSSFIT_REFINEMENT_RESULTS.md),
 [training-CV figure and CSV](../artifacts/crossfit-refinement-20261109/development-analysis/),
 and [CPU reproduction](CROSSFIT_REFINEMENT_REPRODUCIBILITY.md).
+
+
+## Separately registered actual-budget intervention study (running)
+
+The user then authorized a distinct focused follow-up. At an identical256-token
+prefix, independently execute extra reasoning allowances0,128,512,1536, keeping
+the full-solution prompt and4096-token final-answer allowance unchanged. A naturally
+finished reasoning prefix permits onlyStop. The remaining total allowance5632 is
+constant; candidate continuation allowance is a separate causal model input.
+Neither early truncation of a saved longer rollout nor shorter final-answer
+instructions substitutes for an intervention.
+
+For each candidatebudgetb, learn correctness and token differences relative to
+Stop. Share ridge heads across the state encoding and budget features: normalized
+linear/log budget, numerical-state interactions and budget indicators. Equal
+question weight is divided across the question's nonzero-budget labels. Reuse
+only the observed0/512 outcomes from the previous200 training questions; no
+unobserved intermediate budgets are imputed. Counts/text encoders are fitted
+inside question-grouped5-fold training selection, with ridge10/100/1000 and
+empirical risk0/.1/.25. Selection compares onlyStop/512 at price.1 for every
+question, so new questions with more labels have no extra choice during CV.
+This selection CV is not an unbiased new nested-CV confirmation.
+
+A20-question fresh training pilot produces a220-question controller and20-question
+held-out pilotA. Before anyA test scores were inspected, a separately registered
+expandedB adds100 fresh train items, refits320 questions, and freezes a new200-
+question test bank excluding every previous cohort and the entire original bank.
+A matched-data budget-blind ablation removes the budget inputs/interactions,
+using the same labels and independently selected training-CV grid. It predicts
+the same nonzero-budget value within a state and can chooseStop or the largest
+allowed continuation. Confidence stopping uses the frozen prefix-success head
+and training-selected threshold. These are controllers of one frozen solver,
+not distinctLLMs or faithful reproductions of published search systems.
+
+All6 deployment prices share each model's heads. A has32 frozen policy points;
+B adds24 budget-blind points for56 in total. The primary remains VoCcap1536λ.1
+paired token utility versusFixed512, withFixed1536, budget-blind and confidence
+as additional references. Test size is selected by elapsed-time metadata and
+remaining protected runtime before generation, never by correctness. Policies
+choose before outcomes. Model/plan and saved-choice hashes are pushed before
+unblinding. Repeats are averaged within question, then paired20000-draw
+bootstrap intervals and all four fixed-rule mixtures are reported. Solo latency
+includes the prefix, complete action/finalizer and measured controllerCPU time.
+A/B are kept separate; their results do not replace the earlier primary endpoint.
+
+The experimental scope is one-decisionStop/Continue budget allocation. It adds
+actual multiple-budget evidence and a focused budget-awareness ablation, while
+full four-action multi-step control, counterfactual-supervision ablation, broader
+models/benchmarks and reliable calibration remain outstanding. No new held-out
+performance, stableU-shape or frontier improvement is claimed whileB is running.
