@@ -420,3 +420,5 @@ Verify 覆盖 5/20 状态，真实执行 10 次，9/10 正确。相同 5 题上 
 补充工程实现后56项本地测试通过，Bash语法和Python编译检查通过。新Cloud Shell源码使用独立目录，通过 `VOC_CLOUD_WORKSPACE` 指定，避免覆盖尚在运行的主实验launcher文件；新VM侧也使用独立时间戳目录。训练与推理核心包未修改，规范化SHA仍为6942cb5a…dfe7。补充实际规模与能否运行仍等待主评测结束后的时间/状态核对，不预报其完成或收益。
 
 补充部署源码9a68186已上传，包SHA7523eb36e7111e3765d56acd172c52378ee901d45578548cc1586dfbc3432036，两侧一致；仅展开到独立Cloud Shell目录，没有启动第二台GPU或补充任务。另新增后处理合并工具，要求两份结果完整、同模型/评分/推理协议且题目不重叠；逐字节拼接原始JSONL，原文件保持不变，衍生manifest标为补充，写完之前状态为building。图中加入Primary/Supplementary/Pooled角色和每动作重复数，不能把合并分析重标为主终点。fixture图经视觉检查、SVG XML检查通过，不作为实验图上传。
+
+主评测仍未解封时，新增CPU-only CountsOnly/NoVerify两个λ=.1变体，仍只用原70/30题与相同calibration网格；模型与来源指纹在 ablation-models 下。100个训练/校准状态检查通过，NoVerify无法选择Verify，CountsOnly确为counts encoder。后续须在缺少rollouts/summary的states-only目录先封存动作并提交SHA，再做补充离线token对比；不改变24个在线模型，不把本地CPU时间画成VM部署延迟，不宣称补齐多预算或反事实监督量消融。拟合没有增加GPU采样。
