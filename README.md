@@ -29,7 +29,7 @@ retained; no new performance or U-shape is claimed before actual evaluation.
 PilotA has now completed20 held-out questions /160 budget rollouts. Its220-question
 model and640 saved policy decisions are [sealed before unblinding](artifacts/budget-sweep-20261109/).
 StudyB is collecting100 fresh training questions before fitting the320-question
-budget-aware and matched-data budget-blind controllers. All82 tests pass.
+budget-aware and matched-data budget-blind controllers. All83 tests pass.
 [Audit/statistical methods](docs/BUDGET_ANALYSIS_METHODS.md) ·
 [Active studyB scope and guard](artifacts/budget-large-20261109/)
 

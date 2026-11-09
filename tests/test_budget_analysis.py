@@ -64,6 +64,15 @@ class BudgetAnalysisTests(unittest.TestCase):
 
 
 class BudgetOracleTests(unittest.TestCase):
+    def test_ranking_checks_action_contrasts_within_the_same_prefix(self):
+        from scripts.diagnose_budget_values import ranking_question
+        paired={b:[{'correct':y,'cost':{'generated_tokens':100}}] for b,y in [(0,1),(128,0),(512,0)]}
+        pred={str(b):{'delta_correctness':p,'delta_tokens':0.} for b,p in [(0,0.),(128,.1),(512,.2)]}
+        report=ranking_question(paired,pred)
+        self.assertEqual(report['informative_pairs'],2)
+        self.assertEqual(report['agreement'],0.)
+        self.assertIsNone(ranking_question({0:paired[0]},pred)['agreement'])
+
     def test_oracle_never_selects_using_the_scored_repeat(self):
         from scripts.diagnose_budget_values import oracle_question
         rows=lambda values:[{'repeat':r,'correct':bool(v),'cost':{'generated_tokens':100}}

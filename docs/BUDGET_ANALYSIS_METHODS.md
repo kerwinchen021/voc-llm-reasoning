@@ -92,3 +92,9 @@ This is the analytically computed expected performance of mixtures of measured
 rules, not an additional sampled observation or a fitted response curve. It
 prevents a weak line connecting dominated fixed rules from overstating a learned
 controller's advantage. All learned operating points remain at measured means.
+
+Within-prefix utility ranking compares every pair of available budgets using
+raw predicted gain-minus-token-cost scores at price.1. Observed ties are
+excluded and agreement is averaged within each question before averaging
+questions. Correlated action pairs are not treated as independent binomial
+trials; this is a descriptive diagnostic, not a new significance claim.

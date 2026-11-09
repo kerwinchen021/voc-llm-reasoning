@@ -19,6 +19,24 @@ from voc_controller.pipeline import read_jsonl
 EDGES=np.array([-1.,-.5,-.2,0.,.2,.5,1.000001])
 
 
+def ranking_question(paired,predictions):
+    """Macro within-prefix utility ordering; no pooling correlated pairs as trials."""
+    budgets=sorted(paired);observed={};estimated={}
+    for b,rows in paired.items():
+        observed[b]=sum(float(r['correct'])-PRICE*r['cost']['generated_tokens']/1024 for r in rows)/len(rows)
+        value=predictions[str(b)]
+        estimated[b]=value['delta_correctness']-PRICE*value['delta_tokens']/1024
+    correct=0;informative=0
+    for i,b in enumerate(budgets):
+        for other in budgets[i+1:]:
+            actual=observed[b]-observed[other]
+            if abs(actual)<=1e-12:continue
+            informative+=1
+            correct+=int(np.sign(estimated[b]-estimated[other])==np.sign(actual))
+    return {'informative_pairs':informative,'correct_pairs':correct,
+            'agreement':correct/informative if informative else None}
+
+
 def oracle_question(paired,prefix_tokens):
     budgets=sorted(paired)
     require(all(len(rows)==2 and {r['repeat'] for r in rows}=={0,1} for rows in paired.values()),
@@ -41,9 +59,10 @@ def diagnose(root,audit_path,samples=20000):
     items=sorted(read_jsonl(root/'evaluation/states.jsonl'),key=lambda r:r['state']['question'])
     raw=read_jsonl(root/'evaluation/rollouts.jsonl');grouped={}
     for row in raw:grouped.setdefault(row['state_id'],{}).setdefault(row['budget'],[]).append(row)
-    values={};oracle=[];primary=[]
+    values={};oracle=[];primary=[];rankings=[]
     for item in items:
         paired=grouped[item['state_id']];base=paired[0];policy=item['policies'][PRIMARY]
+        rankings.append(ranking_question(paired,policy['predictions']))
         reference_success=sum(r['correct'] for r in base)/2
         reference_tokens=sum(r['cost']['generated_tokens'] for r in base)/2
         for b,rows in paired.items():
@@ -82,6 +101,12 @@ def diagnose(root,audit_path,samples=20000):
             'difference_vs_primary_bootstrap_95':interval(weights@differences)}
     return {'role':'descriptive follow-up diagnostics; no model selection or replacement endpoint',
         'questions':n,'calibration':calibration,'oracle':diagnostics,'primary_policy':PRIMARY,
+        'within_prefix_utility_ranking':{
+            'questions_with_informative_pairs':sum(r['agreement'] is not None for r in rankings),
+            'informative_pairs':sum(r['informative_pairs'] for r in rankings),
+            'macro_question_agreement':float(np.mean([r['agreement'] for r in rankings if r['agreement'] is not None]))
+                if any(r['agreement'] is not None for r in rankings) else None,
+            'note':'Raw gain-minus-token-cost scores at price.1; excludes observed ties, averages within question first. No independent-pair binomial inference.'},
         'evaluation_price':PRICE,'calibration_warning':'Two-repeat observed contrasts are noisy, not exact conditional values or confidence coverage.',
         'oracle_warning':__doc__,'audit_sha256':digest(audit_path),'source_sha256':digest(__file__)}
 
