@@ -16,8 +16,8 @@ This table distinguishes code progress from real-model experimental validation.
 | Causal state features and remaining budget | voc_controller/state.py | Implemented; multi-budget training experiments pending |
 | Value regression plus within-prefix ranking | voc_controller/model.py | Implemented, fitted on real data, cloud/CPU fit and saved choices reproduced |
 | Fixed-budget CoT baseline | voc_baseline/, configs/ | Matched single-decision Continue rule tested; broader reasoning-budget grid pending |
-| Confidence-based early stopping | baselines/ | Not implemented |
-| Budget-matched metacognitive control | baselines/ | Method choice pending |
+| Confidence-based early stopping | voc_controller/gain_model.py, train_gain.py | Implemented learned prefix-success predictor and calibration-selected thresholds; new independent evaluation pending |
+| Budget-matched metacognitive control | voc_controller/meta.py | Fully counted single-call SelfAssess implemented; faithful metacognitive tree-search reproduction remains pending |
 | Held-out GSM8K and MATH-500 | voc_controller/compare.py | 30 unseen GSM8K test questions complete; MATH-500 pending |
 | Accuracy versus total measured inference cost | scripts/plot_comparison.py | Independent token/latency curves with shared prefix, paired intervals and same-budget fixed-mixture comparison complete |
 | Count token, tool, and controller costs | voc_controller/compare.py | Input/output tokens, tool time, solver time and VM-measured controller overhead recorded; final dollar billing pending |
@@ -51,3 +51,15 @@ learned-policy improvement, multi-step policy, formal calibration
 guarantee, or complete proposal evaluation is claimed. The current evidence and
 publication-oriented next steps are in [the research plan](TRADEOFF_RESEARCH_PLAN.md). See [current progress](PANFENG_PROGRESS.md) for
 precise scope, commands, tests and outstanding experiments.
+
+## 2026-11-09 gain/cost study
+
+The new [preregistered study](GAIN_STUDY_PROTOCOL.md) adds paired correctness-gain
+and token-cost heads, fit-only text features and same-data Legacy controls. Its
+100-question/four-repeat training acquisition is running after the vLLM probe
+passed. Test size is selected by timing before outcomes; performance is pending.
+The [methods manuscript draft](PAPER_DRAFT.md) states the one-decision scope,
+prior-work distinctions and outstanding publication evidence. New plotting and
+read-only audit tools cover matched-budget advantages, equal-quality costs,
+saved decisions, pinned grading and noisy oracle diagnostics. These are
+implementation progress, not new experimental results.
