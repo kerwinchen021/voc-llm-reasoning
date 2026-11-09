@@ -31,7 +31,7 @@ model and640 saved policy decisions are [sealed before unblinding](artifacts/bud
 StudyB has frozen the320-question budget-aware and matched-data budget-blind
 controllers after800 new training rollouts. Its150-question independent primary
 evaluation is running; bothCPU refits and official training grading passed.
-All88 tests pass.
+All90 tests pass.
 [Audit/statistical methods](docs/BUDGET_ANALYSIS_METHODS.md) ·
 [Active studyB scope and guard](artifacts/budget-large-20261109/) ·
 [Conditional frozen tail50 supplement](docs/BUDGET_SUPPLEMENT_PROTOCOL.md)
