@@ -31,6 +31,7 @@ def summarize(directory, bootstrap_samples=20000):
     ready = (manifest['status'] == 'complete' and not errors and
              all(r['cost']['complete'] and r['status'] in ('ok', 'invalid_answer', 'premature_eos') for r in raw))
     summary = {'independent_of_fitting_questions': True, 'fixture_only': manifest['fixture_only'],
+               'postprocessing_source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                'score_ready_for_reporting': ready and not manifest['fixture_only'],
                'saved_questions': len(items), 'checkpoint_errors': len(errors),
                'planned_questions': len(manifest['dataset']['ids']),
@@ -72,9 +73,11 @@ def summarize(directory, bootstrap_samples=20000):
     for name in manifest['frozen_models']:
         policies[name] = _replay(items, outcomes, lambda item, n=name:
                                  (item['policies'][n]['action'], item['policies'][n]['controller_s']))
-    for name, rows in policies.items():
+    # Charge common overhead to every policy before computing ANY paired delta.
+    for rows in policies.values():
         for item, row in zip(items, rows):
             row['full_solver_s'] += item['eligibility_s'] + row['controller_s_cpu']
+    for name, rows in policies.items():
         point = _summary(name, rows)
         point['mean_controller_s'] = point.pop('mean_controller_s_cpu')
         summary['policies'].append(point)

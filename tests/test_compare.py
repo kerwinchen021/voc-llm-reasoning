@@ -46,6 +46,11 @@ class CompareTests(unittest.TestCase):
             self.assertTrue(report['independent_of_fitting_questions'])
             self.assertEqual(len(report['policies']), 5)
             self.assertEqual(report['policies'][0]['accuracy'], .5)  # wrong answers stay in denominator
+            points = {p['name']: p for p in report['policies']}
+            for name, delta in report['paired_vs_continue'].items():
+                self.assertAlmostEqual(delta['full_solver_s']['mean_difference'],
+                                       points[name]['mean_full_solver_s'] -
+                                       points['CONTINUE_ELSE_STOP']['mean_full_solver_s'], places=12)
             self.assertEqual(report, summarize(output))
             with self.assertRaisesRegex(ValueError, 'collection manifest'):
                 targets(output, .1, 0.)  # test outcomes cannot be used as training labels
