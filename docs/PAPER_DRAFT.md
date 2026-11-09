@@ -33,10 +33,16 @@ counted. A cost–accuracy plot alone is not a research contribution.
 | [Knowing When to Quit](https://arxiv.org/html/2604.18419v5) | Estimates continuation value and uses it for dynamic abstention. Its selective-accuracy objective explicitly concerns compute and information. | Our Stop action still produces an answer. We measure correctness across all questions, rather than conditional accuracy after excluding abstentions. We also compare distinct nonterminal actions. |
 | [CoT2-Meta](https://arxiv.org/html/2603.28135v1) | Uses process evaluation and metacognitive search with expansion, pruning, repair, stopping and fallback under shared compute accounting. | We freeze the solver and learn a small controller from offline paired interventions. The current single-call SelfAssess baseline is not a reproduction of this tree-search method. |
 | [CaRT](https://arxiv.org/abs/2510.08517) | Fine-tunes LLM termination behavior using counterfactual trajectory pairs and verbal explanations; studies both efficiency and task success. | Our paired samples fork from the exact same prefix and supervise separate action-value heads without fine-tuning the base LLM. Whether this distinction yields a useful advantage needs experiments. |
+| [SURE-Act](https://arxiv.org/html/2610.24194v1) | Counterfactual environment branches train a frozen-agent controller using outcome regression and within-checkpoint ranking. | This is a close methodological precedent; a different numerical-reasoning action set alone is insufficient novelty. |
+| [MetaCtrl](https://arxiv.org/abs/2609.37304) | Reinforcement learning trains a controller to regulate a frozen reasoner sequentially. | Our present offline, single-decision regressors need evidence of a concrete efficiency advantage. |
+| [Conformal Thinking](https://arxiv.org/abs/2602.03814) | Uses validation-based risk control for compute-efficient stopping. | Our empirical risk penalty is not a comparable formal guarantee. |
 
 The promising claim, if supported, is improved allocation with a small trained
 controller under a measured deployment budget. Comparing raw accuracy against
 published numbers from different models and protocols would not establish it.
+The [related-work audit](RELATED_WORK_AUDIT.md) also motivates question-only
+and within-problem controls from a [recent difficulty-confound study](https://arxiv.org/abs/2609.03436).
+Those controls are future experiments, not already implemented baselines.
 
 ## 2. Controlled one-decision problem
 
