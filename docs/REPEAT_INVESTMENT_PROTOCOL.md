@@ -54,4 +54,4 @@ python3 -m scripts.audit_compare_study \
   --output artifacts/TEST30/analysis/integrity_audit.json
 ```
 
-绘图会调用修正版 summarize 并写入输入目录的 summary，因此使用工作副本，保留云端原始 summary 不变。图表与模型文件只在实际校验后标记完成。
+绘图会调用修正版 summarize 并写入输入目录的 summary，因此使用工作副本，保留云端原始 summary 不变。除部署成本曲线外，另导出 `training_investment.{png,pdf,svg}`，在两个真实标签投入点分别展示测试正确率和每题推理 tokens，不插值成训练规模规律。图表与模型文件只在实际校验后标记完成。

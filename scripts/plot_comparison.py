@@ -235,6 +235,55 @@ def draw(ax, points, metric, xlabel):
     ax.ticklabel_format(axis='x', style='sci', scilimits=(-3, 4), useMathText=True)
 
 
+def draw_investment(report, destination):
+    """Two measured training investments, not a fitted scaling law."""
+    acquisition = report['training_acquisition_cost']
+    secondary = report['secondary_policy']
+    if acquisition is None or secondary is None:
+        return
+    indexed = {p['name']: p for p in report['points']}
+    points = [indexed['VoC_lambda_0.1'], indexed[secondary['name']]]
+    costs = [acquisition['reused_generated_tokens'], acquisition['total_training_generated_tokens']]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.5))
+    for ax, metric, label, factor in zip(
+            axes, ('accuracy', 'full_generated_tokens'),
+            ('Test answer accuracy (%)', 'Test generation tokens per question'), (100., 1.)):
+        for point, cost, color, marker in zip(points, costs, ('#dc2626', '#7c3aed'), ('*', 'D')):
+            value = point[metric]*factor
+            bounds = point['pointwise_bootstrap_95'][metric]
+            ax.errorbar(cost/1000, value,
+                        yerr=[[max(0., value-bounds['low']*factor)],
+                              [max(0., bounds['high']*factor-value)]],
+                        fmt=marker, color=color, markersize=10 if marker == '*' else 7,
+                        capsize=4, linewidth=1.4, label=f"{point['training_repeats']} repeats")
+        ax.set_xlabel('Training-label generation tokens (thousands)', labelpad=9)
+        ax.set_ylabel(label, labelpad=9)
+        ax.spines[['top', 'right']].set_visible(False)
+        ax.grid(alpha=.13)
+        ax.set_xticks([c/1000 for c in costs])
+        ax.set_xlim(costs[0]/1000-(costs[1]-costs[0])/2000,
+                    costs[1]/1000+(costs[1]-costs[0])/2000)
+        if metric == 'accuracy':
+            ax.set_ylim(max(0., min(p['pointwise_bootstrap_95'][metric]['low'] for p in points)*100-5),
+                        min(100., max(p['pointwise_bootstrap_95'][metric]['high'] for p in points)*100+5))
+    axes[0].set_title('Accuracy after additional labels', loc='left', fontsize=11, fontweight='bold')
+    axes[1].set_title('Deployment cost after additional labels', loc='left', fontsize=11, fontweight='bold')
+    title = ('Fixture layout check — not an experiment' if report['fixture_preview'] else
+             f"Training investment · same 20 questions · frozen λ=0.1 · {report['questions']} test questions")
+    fig.suptitle(title, fontsize=12, fontweight='bold', y=.99)
+    handles = [Line2D([], [], marker=m, linestyle='none', color=c, markersize=8,
+                      label=f"{p['training_repeats']} rollout repeats per action")
+               for p, c, m in zip(points, ('#dc2626', '#7c3aed'), ('*', 'D'))]
+    fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(.5, .92), ncol=2, frameon=False)
+    fig.text(.5, .025, 'Two observed investments; no interpolation or scaling-law fit. Pointwise question-bootstrap 95% intervals.\n'
+             'Same training prefixes and fitting algorithm. Label tokens exclude CPU fitting and earlier failed pilots.',
+             ha='center', fontsize=8, color='#64748b')
+    fig.tight_layout(rect=(.01, .12, .99, .82), w_pad=3)
+    for suffix in ('png', 'pdf', 'svg'):
+        fig.savefig(Path(destination)/f'training_investment.{suffix}', dpi=220, bbox_inches='tight')
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', required=True)
@@ -277,6 +326,7 @@ def main():
     for suffix in ('png', 'pdf', 'svg'):
         fig.savefig(destination/f'tradeoff.{suffix}', dpi=220, bbox_inches='tight')
     plt.close(fig)
+    draw_investment(report, destination)
     (destination/'statistical_summary.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
     with (destination/'policy_comparison.csv').open('w', newline='') as handle:
         columns = ('name', 'questions', 'accuracy', 'full_generated_tokens', 'full_solver_s')
