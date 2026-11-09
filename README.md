@@ -37,6 +37,18 @@ points (exploratory 95% interval −15.00 to −0.89). The pooled λ=0 point rea
 69% / 962.80 tokens, but its same-budget +0.67 pp interval is −4.67 to +3.59.
 It is not a replacement primary result or reliable superiority evidence.
 
+**直观看 trade-off：省多少计算，牺牲多少准确率**
+
+下图相对固定 Continue：低成本 λ=.8 **省47.7% tokens、少4.33个百分点准确率**；
+准确率优先 λ=0 **多花3.1% tokens、观察到高.67个百分点**，后者尚无可靠优势。
+横轴越右越省，纵轴越上越准；右上才是同时改善。原始主终点与完整前沿保留在下面。
+
+![成本节省与准确率变化：150题补充解释图](artifacts/gain-study-20261109/decision-views/pooled/tradeoff-decisions-zh.png)
+
+[主50题解释图](artifacts/gain-study-20261109/decision-views/primary/tradeoff-decisions-zh.png) ·
+[补充100题解释图](artifacts/gain-study-20261109/decision-views/supplementary/tradeoff-decisions-zh.png) ·
+[继续改进控制器的预设方案](docs/CROSSFIT_REFINEMENT_PROTOCOL.md)
+
 **Primary endpoint: accuracy–cost frontier and accuracy gap at the same budget**
 
 ![Primary 50-question inference trade-off](artifacts/gain-study-20261109/analysis-primary/inference-tradeoff-tokens.png)
