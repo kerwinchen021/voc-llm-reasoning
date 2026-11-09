@@ -283,10 +283,24 @@ def plot_frontier(report, metric, output):
         key = (round(p[metric], 6), round(value, 8))
         group = gap_groups.setdefault(key, {'x':p[metric], 'y':100*value, 'lambdas':[]})
         group['lambdas'].append(p['name'].rsplit('_',1)[1])
-    for index, group in enumerate(gap_groups.values()):
-        labels = [', '.join(group['lambdas'][j:j+3]) for j in range(0,len(group['lambdas']),3)]
-        gap_ax.annotate('λ='+',\n'.join(labels), (group['x'],group['y']),
-                        xytext=(6, 10+12*(index%2)), textcoords='offset points', fontsize=8)
+    # Separate labels for nearby cost points without jittering measurements.
+    groups = sorted(gap_groups.values(), key=lambda group: group['x'])
+    span = max((group['x'] for group in groups), default=1)-min((group['x'] for group in groups), default=0)
+    clusters = []
+    for group in groups:
+        if not clusters or group['x']-clusters[-1][-1]['x'] > .08*span:
+            clusters.append([])
+        clusters[-1].append(group)
+    midpoint = (min((g['x'] for g in groups), default=0)+max((g['x'] for g in groups), default=1))/2
+    for cluster in clusters:
+        for index, group in enumerate(sorted(cluster, key=lambda group: group['y'])):
+            labels = [', '.join(group['lambdas'][j:j+3]) for j in range(0,len(group['lambdas']),3)]
+            left = group['x'] > midpoint
+            offset = 10 if len(cluster)==1 else 28*(index-(len(cluster)-1)/2)
+            gap_ax.annotate('λ='+',\n'.join(labels), (group['x'],group['y']),
+                xytext=(-8 if left else 8, offset), textcoords='offset points', fontsize=8,
+                ha='right' if left else 'left', va='center',
+                arrowprops={'arrowstyle':'-', 'color':'#94a3b8', 'lw':.6})
     gap_ax.axhline(0, color='#475569', lw=1.2)
     if missing:
         gap_ax.text(.02,.98,'N/A at λ='+', '.join(missing)+'\nNo baseline meets these measured budgets.',

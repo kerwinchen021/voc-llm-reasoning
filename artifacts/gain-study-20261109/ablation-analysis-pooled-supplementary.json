@@ -1,0 +1,171 @@
+{
+  "analysis_role": "supplementary-offline-ablation",
+  "cohort_role": "pooled-supplementary",
+  "supplementary_ablations": true,
+  "questions": 150,
+  "points": [
+    {
+      "name": "VoC_GainCost_lambda_0.1",
+      "accuracy": 0.67,
+      "full_generated_tokens": 1005.5433333333333,
+      "action_counts": {
+        "RESTART": 120,
+        "VERIFY": 28,
+        "STOP": 1,
+        "CONTINUE": 1
+      },
+      "pointwise_bootstrap_95": {
+        "accuracy": {
+          "low": 0.6,
+          "high": 0.7366666666666667,
+          "degenerate": false
+        },
+        "full_generated_tokens": {
+          "low": 968.8030833333332,
+          "high": 1051.6875,
+          "degenerate": false
+        }
+      }
+    },
+    {
+      "name": "Ablation_CountsOnly_lambda_0.1",
+      "accuracy": 0.66,
+      "full_generated_tokens": 1009.7633333333333,
+      "action_counts": {
+        "RESTART": 119,
+        "VERIFY": 31
+      },
+      "pointwise_bootstrap_95": {
+        "accuracy": {
+          "low": 0.59,
+          "high": 0.7266666666666667,
+          "degenerate": false
+        },
+        "full_generated_tokens": {
+          "low": 972.0464999999999,
+          "high": 1056.0475,
+          "degenerate": false
+        }
+      },
+      "paired_vs_original": {
+        "accuracy": {
+          "mean_difference": -0.010000000000000009,
+          "bootstrap_95": {
+            "low": -0.026666666666666727,
+            "high": 0.0,
+            "degenerate": false
+          }
+        },
+        "full_generated_tokens": {
+          "mean_difference": 4.220000000000027,
+          "bootstrap_95": {
+            "low": -6.876999999999998,
+            "high": 16.35008333333346,
+            "degenerate": false
+          }
+        },
+        "token_utility": {
+          "penalty": 0.1,
+          "mean_difference": -0.010412109375000011,
+          "bootstrap_95": {
+            "low": -0.027904337565104124,
+            "high": 0.00029788411458332633,
+            "degenerate": false
+          }
+        }
+      },
+      "changed_choices_vs_original": 11,
+      "local_analysis_cpu_dispatch_mean_s": 0.00015027026180177927
+    },
+    {
+      "name": "Ablation_NoVerify_lambda_0.1",
+      "accuracy": 0.6833333333333333,
+      "full_generated_tokens": 1025.7766666666666,
+      "action_counts": {
+        "RESTART": 148,
+        "STOP": 1,
+        "CONTINUE": 1
+      },
+      "pointwise_bootstrap_95": {
+        "accuracy": {
+          "low": 0.6166666666666667,
+          "high": 0.75,
+          "degenerate": false
+        },
+        "full_generated_tokens": {
+          "low": 990.17,
+          "high": 1071.2168333333334,
+          "degenerate": false
+        }
+      },
+      "paired_vs_original": {
+        "accuracy": {
+          "mean_difference": 0.013333333333333308,
+          "bootstrap_95": {
+            "low": -0.016666666666666607,
+            "high": 0.046666666666666634,
+            "degenerate": false
+          }
+        },
+        "full_generated_tokens": {
+          "mean_difference": 20.23333333333335,
+          "bootstrap_95": {
+            "low": 10.096500000000134,
+            "high": 32.2101666666668,
+            "degenerate": false
+          }
+        },
+        "token_utility": {
+          "penalty": 0.1,
+          "mean_difference": 0.011357421874999973,
+          "bootstrap_95": {
+            "low": -0.018722233072916608,
+            "high": 0.0437737874348958,
+            "degenerate": false
+          }
+        }
+      },
+      "changed_choices_vs_original": 28,
+      "local_analysis_cpu_dispatch_mean_s": 0.000401216105868419
+    }
+  ],
+  "choice_seal_git_commit": "fc313e800cb2b2198dd18323e497cd82c70a2cc4",
+  "cohort_input_sha256": [
+    {
+      "manifest.json": "665f8eab84aa7a9dd5857bd5860ad29e24f6465bec842422176d7a3c17f6f4a1",
+      "states.jsonl": "749ba4cc7e624bfdcbf4fb54dac17d83464ebf4970a34c5f45783b84f5a3966a",
+      "rollouts.jsonl": "d892055e177475d57b132d2cfe71107fb10f330d46bcfcfb77b378f5e63e5387"
+    },
+    {
+      "manifest.json": "b0ead86b0c3106c50fa298f8a6be196da97f18981670cd3fb06b6601ef31ac70",
+      "states.jsonl": "0017e3cd8105b83e66bc1504a495c3da114f960a01d18853222b9a5adf623ebb",
+      "rollouts.jsonl": "7eb261b99eefeac84773f834154e6bd9b5087a9f97b35cdcacf4b17c725b0bdc"
+    }
+  ],
+  "model_registry_sha256": "05b97a1c6db3aec7b20ea71ff5666b480c23603cff580c726462adc99d7931d0",
+  "choice_seals": [
+    {
+      "manifest_sha256": "c9888303e32e93e83e87367048e03ab77799ef58373dd60c2c57b92d72f4a20c",
+      "choices_sha256": "b7bac1024fc32e4c79067fc1da1adb4a5ac8ba77858f99d4b70f94fc3fb37bed"
+    },
+    {
+      "manifest_sha256": "5269237436757f73b33718b940d40cb1f5230cf88e9974e68bf1c902effec94a",
+      "choices_sha256": "5d1e3b34bed617f3991bf7a121dc69b51cd0ecdf93fc4017c85768492f0bb379"
+    },
+    {
+      "manifest_sha256": "2954da6cfbfb9b3f44125a7700d51829314d0844c1007742739aacb24990be20",
+      "choices_sha256": "bbc767152fdf467122f40b27df764b279fd0fca69940403ed7d1e03034f5b563"
+    },
+    {
+      "manifest_sha256": "35862c9257326961a33d293646b7e8c2ee6dbcafe03a861566fd70f5df604edd",
+      "choices_sha256": "8b5f1a02627ad05326a5fa651b031d62fb5838498d0a16bbcca74a3b8f12dd71"
+    }
+  ],
+  "source_sha256": "3728d4ece8ffa1db70f493138e43414d3df664703c239d30debfb49eda2daefe",
+  "bootstrap": {
+    "unit": "paired question after repeat averaging",
+    "samples": 20000,
+    "seed": 42
+  },
+  "note": "Supplementary token-only ablation replay, AFTER choices are committed.\n\nOriginal online policies and their deployment-latency figures stay unchanged.\nDispatch measured on the local analysis CPU is reported separately and is not\ncombined with VM action timings as an apparent VM latency measurement.\n Pointwise exploratory intervals; no simultaneous or population-certainty guarantee. No extra GPU rollouts, test-label fitting or replacement of the primary online result."
+}
