@@ -32,6 +32,10 @@ independent confirmation or reliable superiority evidence.
 - `DOWNLOAD_INTEGRITY.json` and `SHA256SUMS`: exact original archive/file hashes.
 - `prototype100/`: earlier training-only prototype retained separately below.
 
+**Additional explanatory view:** [total loss and separate synthetic U-shape](total-loss-view/).
+The fixed evaluation weight remains .1 for all candidates; no original endpoint
+or outcome changes. [Chinese explanation](../../docs/TOTAL_LOSS_VISUALIZATION.md).
+
 [Protocol](../../docs/CROSSFIT_REFINEMENT_PROTOCOL.md) ·
 [Full Chinese report](../../docs/CROSSFIT_REFINEMENT_RESULTS.md) ·
 [Reproduction](../../docs/CROSSFIT_REFINEMENT_REPRODUCIBILITY.md)

@@ -496,3 +496,13 @@ Verify 覆盖 5/20 状态，真实执行 10 次，9/10 正确。相同 5 题上 
 完整结果见[CROSSFIT_REFINEMENT_RESULTS.md](CROSSFIT_REFINEMENT_RESULTS.md)，
 复现见[CROSSFIT_REFINEMENT_REPRODUCIBILITY.md](CROSSFIT_REFINEMENT_REPRODUCIBILITY.md)。
 下一阶段应研究可靠的配对增益预测与准确率约束控制，再冻结新独立评估；当前未证明推进前沿。
+
+
+## 2026-11-09：增加综合损失与U形解释图
+
+按用户要求增加更直观的U形视角。真实200题开发验证的10个候选均保留，
+统一用原主权重.1计算`1−accuracy+.1*tokens/1024`，不按模式λ变更评估权重。
+观测最低点仍是固定Continue；Restart右臂不被解读为同一策略加预算的因果退化。
+另外独立保存醒目标注非实验数据的人工U形概念图，用于讲解错误损失与计算代价之和。
+没有新训练、采样或GPU费用，也没有替换原始主要终点或失败门槛。
+[图、限制和复现](TOTAL_LOSS_VISUALIZATION.md)。

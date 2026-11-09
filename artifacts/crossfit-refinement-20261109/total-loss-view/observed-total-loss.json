@@ -1,0 +1,143 @@
+{
+  "role": "post-hoc-training-development-explanation",
+  "independent_test_result": false,
+  "questions": 200,
+  "formula": "J = (1 - accuracy) + evaluation_weight * generated_tokens / 1024",
+  "evaluation_weight": 0.1,
+  "weight_selected_for_shape": false,
+  "points": [
+    {
+      "name": "STOP",
+      "family": "Fixed",
+      "controller_lambda": null,
+      "accuracy": 0.7425,
+      "generated_tokens": 440.79875,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.25749999999999995,
+      "weighted_computation_loss": 0.0430467529296875,
+      "total_loss": 0.30054675292968747,
+      "plotted_loss_pp_equivalent": 30.054675292968746
+    },
+    {
+      "name": "VERIFY",
+      "family": "Fixed",
+      "controller_lambda": null,
+      "accuracy": 0.76625,
+      "generated_tokens": 563.32375,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.23375,
+      "weighted_computation_loss": 0.055012084960937506,
+      "total_loss": 0.2887620849609375,
+      "plotted_loss_pp_equivalent": 28.876208496093753
+    },
+    {
+      "name": "Crossfit \u03bb=0.8",
+      "family": "Crossfit",
+      "controller_lambda": 0.8,
+      "accuracy": 0.76625,
+      "generated_tokens": 601.655,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.23375,
+      "weighted_computation_loss": 0.05875537109375,
+      "total_loss": 0.29250537109375,
+      "plotted_loss_pp_equivalent": 29.250537109375003
+    },
+    {
+      "name": "Crossfit \u03bb=0.4",
+      "family": "Crossfit",
+      "controller_lambda": 0.4,
+      "accuracy": 0.78375,
+      "generated_tokens": 672.555,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.21625000000000005,
+      "weighted_computation_loss": 0.06567919921875,
+      "total_loss": 0.28192919921875004,
+      "plotted_loss_pp_equivalent": 28.192919921875003
+    },
+    {
+      "name": "Crossfit \u03bb=0.2",
+      "family": "Crossfit",
+      "controller_lambda": 0.2,
+      "accuracy": 0.79125,
+      "generated_tokens": 777.46625,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.20875,
+      "weighted_computation_loss": 0.0759244384765625,
+      "total_loss": 0.2846744384765625,
+      "plotted_loss_pp_equivalent": 28.46744384765625
+    },
+    {
+      "name": "Crossfit \u03bb=0.1",
+      "family": "Crossfit",
+      "controller_lambda": 0.1,
+      "accuracy": 0.80125,
+      "generated_tokens": 843.4175,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.19874999999999998,
+      "weighted_computation_loss": 0.082364990234375,
+      "total_loss": 0.281114990234375,
+      "plotted_loss_pp_equivalent": 28.111499023437496
+    },
+    {
+      "name": "Crossfit \u03bb=0.05",
+      "family": "Crossfit",
+      "controller_lambda": 0.05,
+      "accuracy": 0.81,
+      "generated_tokens": 869.0475,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.18999999999999995,
+      "weighted_computation_loss": 0.084867919921875,
+      "total_loss": 0.274867919921875,
+      "plotted_loss_pp_equivalent": 27.4867919921875
+    },
+    {
+      "name": "Crossfit \u03bb=0",
+      "family": "Crossfit",
+      "controller_lambda": 0.0,
+      "accuracy": 0.80875,
+      "generated_tokens": 879.05375,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.19125000000000003,
+      "weighted_computation_loss": 0.0858450927734375,
+      "total_loss": 0.2770950927734375,
+      "plotted_loss_pp_equivalent": 27.709509277343752
+    },
+    {
+      "name": "CONTINUE",
+      "family": "Fixed",
+      "controller_lambda": null,
+      "accuracy": 0.81125,
+      "generated_tokens": 880.3375,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.18874999999999997,
+      "weighted_computation_loss": 0.085970458984375,
+      "total_loss": 0.27472045898437497,
+      "plotted_loss_pp_equivalent": 27.472045898437496
+    },
+    {
+      "name": "RESTART",
+      "family": "Fixed",
+      "controller_lambda": null,
+      "accuracy": 0.78625,
+      "generated_tokens": 970.6325,
+      "evaluation_weight": 0.1,
+      "error_loss": 0.21375,
+      "weighted_computation_loss": 0.09478833007812501,
+      "total_loss": 0.30853833007812503,
+      "plotted_loss_pp_equivalent": 30.853833007812504
+    }
+  ],
+  "observed_best": "CONTINUE",
+  "interpretation": "Separate a synthetic U-shaped explanation from observed development losses.\n\nThe observed view uses one fixed evaluation weight, the registered primary\npenalty, for every candidate. Controller mode prices are not evaluation weights.\nAll six Crossfit modes and four fixed rules remain visible, including dominated\nrules. Cost-ordered point connections are reading guides, not a fitted response\nto increasing a single policy's budget. No smoothing or new outcomes are used.\n",
+  "cv_sha256": "a6c8d50b5484e582ffca09960703c5374191f1f48421751f10ea6c949d6c48c6",
+  "audit_sha256": "b83996dfac0e145399e129f79bef019ea8f998a78b01e8103645aba5bd65b748",
+  "input_sha256": {
+    "source0:manifest.json": "341e1e64e6e3808ef89a5c440c34fbafdbb986934acbf059e7c6a308226b4946",
+    "source0:states.jsonl": "efbb0682f42cd823fbf3158cfac366f9afe3d5b0a12b2f9df15771d65bff0956",
+    "source0:rollouts.jsonl": "48742489a9c7816f7515e24b18daba2c0336fd697720e71817addcb221f098fe",
+    "source1:manifest.json": "2511c8721f2222c2ea7404c3781a337a6d1bb5992dde347c9fe7fc1b51096e7f",
+    "source1:states.jsonl": "b8576a4873ecb60d37b12dc774a1453e46f998a876ec3bf5cf155174bcbba0d7",
+    "source1:rollouts.jsonl": "7c6c6986fca4020a61661633888e2caa99944dfb957749fc1a1b6e1509fd3e7e"
+  },
+  "plot_source_sha256": "8e5ab7b6cd5d5db48ad825b66ae34468bace86615734d847bd58adc498a8df02"
+}

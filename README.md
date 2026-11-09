@@ -33,6 +33,23 @@ so **no new independent test ran; the 50 reserved questions remain unused**.
 
 ![200-question training-side nested-CV trade-off, not independent testing](artifacts/crossfit-refinement-20261109/development-analysis/crossfit-development-zh.png)
 
+**U形视角：纵轴改为综合损失，越低越好**
+
+`J = (1 − 准确率) + 0.1 × 完整生成tokens / 1024`。所有候选使用同一个预设主权重。
+下图保留真实10点的局部起伏；按成本连线仅辅助阅读。最低观测点是固定Continue，
+右侧上升点来自固定Restart，不是同一策略增加预算的实验，也未证明VoC优胜。
+
+![真实10候选的综合损失取舍](artifacts/crossfit-refinement-20261109/total-loss-view/observed-total-loss-zh.png)
+
+**U形概念示意（人工函数，非实验数据）**
+
+紫线表示错误损失与计算代价之和，用于说明折中目标，不能作为模型效果证据。
+
+![U形概念示意：非实验结果](artifacts/crossfit-refinement-20261109/total-loss-view/u-shape-concept-zh.png)
+
+[两张图的解释、公式与复现](docs/TOTAL_LOSS_VISUALIZATION.md)
+
+
 
 The [gain/cost study](docs/GAIN_STUDY_RESULTS.md) is complete: **100 training/calibration
 questions / 1,292 rollouts**, **50 primary test questions / 336 rollouts**, plus
