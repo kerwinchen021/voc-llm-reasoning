@@ -21,6 +21,8 @@ def accepted(name,stage):
     path=PurePosixPath(name)
     require(not path.is_absolute() and '..' not in path.parts,'Unsafe archive path')
     if stage=='full':return True
+    if path.parts[0]=='secondary-full-budget':
+        return stage=='choices' and name in ('secondary-full-budget/choices.jsonl','secondary-full-budget/manifest.json')
     if path.parts[0]=='evaluation':return stage=='choices' and name in ('evaluation/states.jsonl','evaluation/manifest.json','evaluation/errors.jsonl')
     if path.parts[0] in ('training20','training100'):return path.name in ('manifest.json','states.jsonl','rollouts.jsonl','errors.jsonl')
     return name in ('controller.json','budget-blind.json','controller-selection.json','budget-blind-selection.json',

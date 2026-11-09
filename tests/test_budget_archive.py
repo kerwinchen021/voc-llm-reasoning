@@ -12,6 +12,10 @@ class BudgetArchiveTests(unittest.TestCase):
         self.assertFalse(accepted('evaluation/states.jsonl','training'))
         self.assertTrue(accepted('evaluation/states.jsonl','choices'))
         self.assertTrue(accepted('evaluation/rollouts.jsonl','full'))
+        self.assertTrue(accepted('secondary-full-budget/choices.jsonl','choices'))
+        self.assertTrue(accepted('secondary-full-budget/manifest.json','choices'))
+        self.assertFalse(accepted('secondary-full-budget/rollouts.jsonl','choices'))
+        self.assertFalse(accepted('secondary-full-budget/choices.jsonl','training'))
         for stage in ('training','choices','full'):
             for name in ('../escape.json','/absolute.json','evaluation/../../escape.json'):
                 with self.assertRaisesRegex(ValueError,'Unsafe'):accepted(name,stage)
