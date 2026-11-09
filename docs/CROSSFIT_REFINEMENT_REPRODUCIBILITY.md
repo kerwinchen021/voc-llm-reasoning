@@ -29,6 +29,8 @@ python -m scripts.audit_crossfit_training \
 python -m scripts.plot_crossfit_development \
   --input artifacts/crossfit-refinement-20261109/run/crossfit/nested-cv.json \
   --audit outputs/crossfit-training-audit-reproduced.json \
+  --training artifacts/gain-study-20261109/run/collection100-r4 \
+             artifacts/crossfit-refinement-20261109/run/collection100-r4 \
   --font-path '/System/Library/Fonts/Supplemental/Arial Unicode.ttf' \
   --output outputs/crossfit-development-reproduced
 ```

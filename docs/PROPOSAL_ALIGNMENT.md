@@ -76,3 +76,14 @@ variant is a secondary offline action/label-removal ablation, not evidence that
 an actual GPU collection saved verification costs. It does not complete the
 proposal's counterfactual-supervision or budget-awareness ablations. The
 [reproduction guide](GAIN_STUDY_REPRODUCIBILITY.md) records these distinctions.
+
+
+## 2026-11-09后续：共享头Crossfit开发阶段
+
+已在不改变冻结LLM/动作/完整回答协议的条件下，补充100个训练题与1312条rollout，
+用200题训练开发池完成嵌套CV及共享头六价格曲线。外层验证完整保留，
+官方评分和CPU重算通过。预设λ=.1支出门槛未通过，没有使用最后50个独立测试题。
+这补充了稳定选型与成本曲线的工程证据；不是新的独立性能结论。
+价格无关经验惩罚不能称为正式Q区间；固定剩余token预算仍不能证明跨预算泛化。
+MATH-500、更强/更多基座与正式反事实、预算感知消融仍待完成。
+[完整后续结果](CROSSFIT_REFINEMENT_RESULTS.md)。

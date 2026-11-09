@@ -1,0 +1,118 @@
+{
+  "status": "passed",
+  "role": "training-development-only",
+  "independent_test_outcomes_read": false,
+  "questions": 200,
+  "collections": [
+    {
+      "sha256": {
+        "manifest.json": "341e1e64e6e3808ef89a5c440c34fbafdbb986934acbf059e7c6a308226b4946",
+        "states.jsonl": "efbb0682f42cd823fbf3158cfac366f9afe3d5b0a12b2f9df15771d65bff0956",
+        "rollouts.jsonl": "48742489a9c7816f7515e24b18daba2c0336fd697720e71817addcb221f098fe"
+      },
+      "questions": 100,
+      "rollouts": 1292,
+      "generated_tokens_including_prefix": 707278,
+      "statuses": {
+        "ok": 1285,
+        "invalid_answer": 7
+      },
+      "answer_finish_reasons": {
+        "eos": 1290,
+        "length": 2
+      },
+      "answer_tokens_mean": 215.0503095975232,
+      "answer_tokens_max": 4096,
+      "verify_eligible_questions": 23,
+      "verification_claims": {
+        "True": 92
+      },
+      "all_expected_pairs_present": true,
+      "seeds_match_declared_derivation": true,
+      "grades_reproduced": 1292
+    },
+    {
+      "sha256": {
+        "manifest.json": "2511c8721f2222c2ea7404c3781a337a6d1bb5992dde347c9fe7fc1b51096e7f",
+        "states.jsonl": "b8576a4873ecb60d37b12dc774a1453e46f998a876ec3bf5cf155174bcbba0d7",
+        "rollouts.jsonl": "7c6c6986fca4020a61661633888e2caa99944dfb957749fc1a1b6e1509fd3e7e"
+      },
+      "questions": 100,
+      "rollouts": 1312,
+      "generated_tokens_including_prefix": 701563,
+      "statuses": {
+        "ok": 1306,
+        "invalid_answer": 6
+      },
+      "answer_finish_reasons": {
+        "eos": 1312
+      },
+      "answer_tokens_mean": 200.9108231707317,
+      "answer_tokens_max": 2314,
+      "verify_eligible_questions": 30,
+      "verification_claims": {
+        "True": 112,
+        "False": 8
+      },
+      "all_expected_pairs_present": true,
+      "seeds_match_declared_derivation": true,
+      "grades_reproduced": 1312
+    }
+  ],
+  "models_reproduced": 6,
+  "nested_cv_choices_reproduced": 1200,
+  "maximum_numeric_difference": 5.070432962384075e-11,
+  "spending_gate": {
+    "passed": false,
+    "checks": {
+      "saving_at_least_10_percent": false,
+      "accuracy_loss_at_most_2_pp": true,
+      "nonnegative_paired_utility": false,
+      "positive_gap_above_fixed_mixtures": false
+    },
+    "outer_cv_primary": {
+      "questions": 200,
+      "accuracy": 0.80125,
+      "full_generated_tokens": 843.4175,
+      "reference_accuracy": 0.81125,
+      "reference_tokens": 880.3375,
+      "accuracy_change_pp": -1.0,
+      "token_saving_percent": 4.193846110156607,
+      "paired_utility_difference": -0.006394531249999999,
+      "empirical_difference_se": 0.009577053087547244,
+      "selection_score_mean_minus_se": -0.015971584337547244,
+      "action_counts": {
+        "CONTINUE": 163,
+        "STOP": 22,
+        "RESTART": 7,
+        "VERIFY": 8
+      }
+    },
+    "matched_budget_gap_vs_four_fixed_mixtures": -0.004759217857269626,
+    "note": "Predeclared engineering spending gate on training-side nested CV; not a statistical guarantee or independent test result."
+  },
+  "primary_penalty": 0.1,
+  "input_sha256": {
+    "source0:manifest.json": "341e1e64e6e3808ef89a5c440c34fbafdbb986934acbf059e7c6a308226b4946",
+    "source0:states.jsonl": "efbb0682f42cd823fbf3158cfac366f9afe3d5b0a12b2f9df15771d65bff0956",
+    "source0:rollouts.jsonl": "48742489a9c7816f7515e24b18daba2c0336fd697720e71817addcb221f098fe",
+    "source1:manifest.json": "2511c8721f2222c2ea7404c3781a337a6d1bb5992dde347c9fe7fc1b51096e7f",
+    "source1:states.jsonl": "b8576a4873ecb60d37b12dc774a1453e46f998a876ec3bf5cf155174bcbba0d7",
+    "source1:rollouts.jsonl": "7c6c6986fca4020a61661633888e2caa99944dfb957749fc1a1b6e1509fd3e7e"
+  },
+  "trainer_sha256": "0813624c9f1c3330120a08fab7c4ad50eacfe0a4c89510a933b9d724433f6bc9",
+  "artifact_sha256": {
+    "crossfit-0.05.json": "2220c34f19e5e3b7ec237421517964519bc95599423fee80c0350a99f0472c04",
+    "crossfit-0.1.json": "b5425a5e066b4668c65aa3b3474b28ac9a04f3242240a4e1c381d2b3e8786f00",
+    "crossfit-0.2.json": "176c8514ad35360cd711dd1ef0ab2a294b25d40c2c99a1edba45f4404ab8ec6b",
+    "crossfit-0.4.json": "4a1f13788223d27f3fd301391458c39c7e2035f5e1cb6280468df1c4490650af",
+    "crossfit-0.8.json": "c11fa30a4391f30395b9ac2275af1112339220e9ac2c358a14bc1a0e71ee7fa6",
+    "crossfit-0.json": "3578ea9adf18eb1b899e8f40aa10a53c2225d5f69c24df051c619009850b994d",
+    "nested-cv.json": "a6c8d50b5484e582ffca09960703c5374191f1f48421751f10ea6c949d6c48c6",
+    "outer-cv-choices.jsonl": "449a5ef207da4a5473bf414a2c5377573ca7e45260733afb263497f5a08d036a",
+    "registry.json": "c05681f27ead6b6ecf6d7aebc4791e05546b45d280b2c8b5543abb56227c065c",
+    "selection.json": "29504b36526f37306dfab8182ffcf0a2ebeb60c99dc10ff1085645a3776b9bab"
+  },
+  "audit_source_sha256": "d0ab5cc5ebc2bf2a5d39d1aeda34ec1203b734e2f73710377976892b93ee21bb",
+  "official_train_parquet_sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d"
+}

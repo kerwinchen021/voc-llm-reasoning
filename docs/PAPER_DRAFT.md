@@ -251,3 +251,29 @@ from prefix-specific information, and stabilize calibration-driven selection.
 Choose these follow-ups from an explicit hypothesis rather than by repeatedly
 optimizing the already observed test set. The current project study provides
 an auditable starting point; it does not yet establish general superiority.
+
+
+## Separately registered post-study development refinement
+
+After the original 150 outcomes had been unblinded, we registered a new training-only
+procedure and 100 fresh official training questions before generating their labels.
+The additional collection produced 1,312 rollouts; the combined 200-question pool
+contains 2,604 rollouts. We fit a fixed-Continue-fallback controller with five outer
+question folds and four inner folds, selecting shared heads and price-independent
+empirical success penalties. All six deployment prices share their encoder/heads.
+
+Outer-CV points at λ=.2/.4/.8 save 11.69%/23.60%/31.66% full generated tokens versus
+Continue, with 2/2.75/4.5 percentage-point accuracy losses. These are development
+results, not a new independent test. The registered primary λ=.1 point reaches
+80.125% / 843.42 tokens versus 81.125% / 880.34 for Continue, a 4.19% token saving and
+1 pp loss. Its same-budget gap versus four fixed-rule mixtures is −.476 pp.
+It fails the predeclared engineering spending gate; no further test was run.
+The 50 remaining bank questions are unused and the original endpoints are retained.
+Small positive development gaps at λ=.05/.4 do not establish superiority.
+
+All 2,604 official training grades, six final models and 1,200 outer-fold choices
+reproduce onCPU. New actual T4 allocation was 3345.214 seconds, including startup,
+idle and shutdown. The combined conservative planning envelope is USD18.04,
+not an invoice. See the [refinement report](CROSSFIT_REFINEMENT_RESULTS.md),
+[training-CV figure and CSV](../artifacts/crossfit-refinement-20261109/development-analysis/),
+and [CPU reproduction](CROSSFIT_REFINEMENT_REPRODUCIBILITY.md).

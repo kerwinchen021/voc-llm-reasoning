@@ -7,6 +7,7 @@ collection and CPU fitting costs belong to the separate experiment ledger.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -18,6 +19,18 @@ from matplotlib.lines import Line2D
 from scripts.audit_compare_study import digest,require
 from scripts.plot_comparison import save_figure
 from scripts.plot_tradeoff_decisions import configure
+from voc_controller.train_gain import load_training
+from voc_controller.tradeoff import mixture_accuracy,randomized_frontier
+
+
+def fixed_points(items):
+    result=[]
+    for action in ('STOP','CONTINUE','VERIFY','RESTART'):
+        observed=[(len(r['state']['reasoning'])+1024*r['observed'][action if action in r['eligible'] else 'STOP'][1],
+                   r['observed'][action if action in r['eligible'] else 'STOP'][0]) for r in items]
+        result.append({'name':action,'mean_full_generated_tokens':sum(r[0] for r in observed)/len(items),
+                       'accuracy':sum(r[1] for r in observed)/len(items)})
+    return result
 
 
 def render(report,output,font_path=None):
@@ -35,6 +48,16 @@ def render(report,output,font_path=None):
     ax=axes[0]
     xs=[r['full_generated_tokens'] for _,r in points];ys=[100*r['accuracy'] for _,r in points]
     ax.plot(xs,ys,'-',color='#94a3b8',lw=2.1)
+    fixed=report.get('fixed_policy_points',[])
+    if fixed:
+        hull=randomized_frontier(fixed)
+        ax.plot([p['mean_full_generated_tokens'] for p in hull],[100*p['accuracy'] for p in hull],
+                '--',color='#475569',lw=1.4,label='固定规则混合' if zh else 'Fixed-rule mixtures')
+        for p in fixed:
+            if p['name']=='CONTINUE':continue
+            ax.scatter(p['mean_full_generated_tokens'],100*p['accuracy'],marker='x',s=65,color='#475569',zorder=5)
+            ax.annotate(p['name'].title(),(p['mean_full_generated_tokens'],100*p['accuracy']),
+                        xytext=(5,9),textcoords='offset points',fontsize=9,color='#475569')
     ax.scatter(ref['reference_tokens'],100*ref['reference_accuracy'],color='#0f172a',s=70,marker='D',label='Continue',zorder=5)
     for price,r in points:
         ax.scatter(r['full_generated_tokens'],100*r['accuracy'],s=70,color=colors[price],zorder=4)
@@ -49,10 +72,13 @@ def render(report,output,font_path=None):
         x=r['token_saving_percent'];y=r['accuracy_change_pp']
         ax.scatter(x,y,s=150 if price==.1 else 65,color=colors[price],
                    marker='*' if price==.1 else 'o',zorder=4)
-    xmin=min(-3,min(r['token_saving_percent'] for _,r in points)-4)
-    xmax=max(10,max(r['token_saving_percent'] for _,r in points)+6)
-    ymin=min(-3,min(r['accuracy_change_pp'] for _,r in points)-1)
-    ymax=max(1,max(r['accuracy_change_pp'] for _,r in points)+1)
+    fixed_relative=[(100*(1-p['mean_full_generated_tokens']/ref['reference_tokens']),
+                      100*(p['accuracy']-ref['reference_accuracy'])) for p in fixed]
+    for x,y in fixed_relative:ax.scatter(x,y,marker='x',s=55,color='#475569',zorder=3)
+    all_x=[r['token_saving_percent'] for _,r in points]+[p[0] for p in fixed_relative]
+    all_y=[r['accuracy_change_pp'] for _,r in points]+[p[1] for p in fixed_relative]
+    xmin=min(-3,min(all_x)-4);xmax=max(10,max(all_x)+6)
+    ymin=min(-3,min(all_y)-1);ymax=max(1,max(all_y)+1)
     ax.set(xlim=(xmin,xmax),ylim=(ymin,ymax));ax.axhline(0,color='#64748b',lw=1);ax.axvline(0,color='#64748b',lw=1)
     ax.axhspan(0,ymax,xmin=(0-xmin)/(xmax-xmin),color='#ecfdf5',zorder=0)
     ax.scatter(0,0,marker='D',color='#0f172a',s=60,zorder=5)
@@ -77,13 +103,35 @@ def render(report,output,font_path=None):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input',required=True);parser.add_argument('--audit',required=True)
+    parser.add_argument('--training',required=True,nargs='+')
     parser.add_argument('--output',required=True);parser.add_argument('--font-path');args=parser.parse_args()
     source=Path(args.input);report=json.loads(source.read_text());audit=json.loads(Path(args.audit).read_text())
     require(audit['status']=='passed' and audit['independent_test_outcomes_read'] is False and
             audit['questions']==report['questions'],'Need matching completed development audit')
     require(audit['artifact_sha256'][source.name]==digest(source),'CV report changed after audit')
+    items,_,hashes=load_training(args.training)
+    require(hashes==audit['input_sha256']==report['input_sha256'],'Fixed references use different training data')
+    report['fixed_policy_points']=fixed_points(items)
+    report['same_budget_gap_pp_vs_four_fixed_mixtures']={p:100*(r['accuracy']-
+        mixture_accuracy(report['fixed_policy_points'],r['full_generated_tokens'])) for p,r in report['by_price'].items()}
     output=Path(args.output);output.mkdir(parents=True,exist_ok=False)
     render(report,output,args.font_path)
+    (output/'development-analysis.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+    reference=report['spending_gate']['outer_cv_primary']
+    rows=[{'policy':f'Crossfit λ={p}','lambda':p,'accuracy_percent':100*r['accuracy'],
+        'tokens_per_question':r['full_generated_tokens'],'saving_vs_continue_percent':r['token_saving_percent'],
+        'accuracy_change_pp':r['accuracy_change_pp'],
+        'gap_vs_fixed_mixture_pp':report['same_budget_gap_pp_vs_four_fixed_mixtures'][p]}
+          for p,r in report['by_price'].items()]
+    rows.extend({'policy':p['name'],'lambda':'','accuracy_percent':100*p['accuracy'],
+        'tokens_per_question':p['mean_full_generated_tokens'],
+        'saving_vs_continue_percent':100*(1-p['mean_full_generated_tokens']/reference['reference_tokens']),
+        'accuracy_change_pp':100*(p['accuracy']-reference['reference_accuracy']),
+        'gap_vs_fixed_mixture_pp':100*(p['accuracy']-mixture_accuracy(report['fixed_policy_points'],p['mean_full_generated_tokens']))}
+          for p in report['fixed_policy_points'])
+    with (output/'development-points.csv').open('w',newline='') as handle:
+        writer=csv.DictWriter(handle,fieldnames=['role',*rows[0]],lineterminator='\n')
+        writer.writeheader();writer.writerows({'role':'training-development-only',**r} for r in rows)
     (output/'figure-provenance.json').write_text(json.dumps({'role':'training-development-only',
         'independent_test_result':False,'cv_sha256':digest(source),'audit_sha256':digest(args.audit),
         'plot_source_sha256':digest(__file__),'questions':report['questions'],

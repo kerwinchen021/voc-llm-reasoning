@@ -17,13 +17,21 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Refinement running:** the [new training-only Crossfit prototype](artifacts/crossfit-refinement-20261109/)
-reduces unstable Restart allocation but saves only2.34% tokens in nested CV,
-below its predeclared10% pilot gate. Fresh100 training questions and a bounded
-collection/refit plan are frozen under the same remaining USD20 allowance.
-The bounded T4 collection started on November9; the pilot remains conditional
-on the frozen training-CV gate and remaining time.
-No new independent test performance is claimed.
+**Refinement complete — training-side CV, no new independent test:**
+100 fresh training questions produced 1,312 additional paired action rollouts.
+The 200-question nested-CV controller shows a visible cost/accuracy exchange:
+λ=.2/.4/.8 save 11.69%/23.60%/31.66% full generated tokens, with 2/2.75/4.5 pp
+lower accuracy than Continue. All six prices share the same model heads.
+These costs are generated-token proxies; this stage has no new solo-latency test.
+
+The prespecified λ=.1 point saves only 4.19% and loses 1 pp accuracy; its same-budget
+gap against four fixed-rule mixtures is −.476 pp. The predeclared gate failed,
+so **no new independent test ran; the 50 reserved questions remain unused**.
+[Full results](docs/CROSSFIT_REFINEMENT_RESULTS.md) ·
+[Raw data / models / CSV](artifacts/crossfit-refinement-20261109/) ·
+[CPU reproduction](docs/CROSSFIT_REFINEMENT_REPRODUCIBILITY.md)
+
+![200-question training-side nested-CV trade-off, not independent testing](artifacts/crossfit-refinement-20261109/development-analysis/crossfit-development-zh.png)
 
 
 The [gain/cost study](docs/GAIN_STUDY_RESULTS.md) is complete: **100 training/calibration
@@ -87,14 +95,13 @@ No reliable verification correction benefit or universal model superiority is
 claimed. [Recent related work](docs/RELATED_WORK_AUDIT.md) already studies
 cost-aware and counterfactual control.
 
-The original study stopped both cloud VMs and removed its temporary NAT and
-download services. Its current-round allocation, including failed attempts,
-was5.11 GPU hours (a USD17.11 conservative planning envelope including the
-USD10 prior reserve and USD2 network/storage reserve, not a final invoice).
-The new refinement uses only the remaining cumulative allowance:18391 seconds
-already charged against the28800-second ceiling, with10289 guarded seconds
-for this session after safety reserve. One private T4 is active; automatic
-shutdown and NAT cleanup remain enabled. Retained boot disks incur storage costs.
+Both project VMs are **TERMINATED**; temporary NAT/router and the download
+service are removed. Refinement used 3345.214 allocated T4 seconds, including
+startup, idle, archiving and shutdown. Combined with earlier current-round work,
+the rounded cumulative allocation is 21737 seconds (6.0381 hours), below 28800.
+The unchanged USD10 earlier-work reserve plus USD1/hour and USD2 network/storage
+reserve gives a **USD18.04 planning envelope**, not an invoice or billing guarantee.
+Retained boot disks continue to incur storage costs. No further GPU run is active.
 
 ### Completed 30-question study
 
