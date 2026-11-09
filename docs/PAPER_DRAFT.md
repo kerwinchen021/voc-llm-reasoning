@@ -72,6 +72,11 @@ same saved prefix, with repeated seeds paired across actions. The resulting
 means are noisy Monte Carlo targets, not exact ground-truth action values.
 Pairing can reduce difference variance when outcomes covary positively; the
 shared seed alone does not guarantee a variance reduction.
+The [training-only noise diagnostic](GAIN_TRAINING_DIAGNOSTICS.md), completed
+before test unblinding, estimates paired/independent utility-contrast variance
+ratios of 1.047 for Continue, .931 for Restart and approximately 1.000 for
+Verify. These noisy four-repeat estimates are descriptive, not significance
+tests or a general variance-reduction guarantee.
 
 Our current experiment has one checkpoint and one remaining budget. It is a
 contextual action-selection study. Multi-step and genuinely budget-adaptive
