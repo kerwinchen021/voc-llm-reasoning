@@ -7,6 +7,7 @@ diagnostic, not an upper bound or a deployable oracle. Negative gaps are kept.
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_right
 from collections import Counter, defaultdict
 from itertools import combinations
 import json
@@ -38,23 +39,62 @@ def rmse(values):
     return math.sqrt(sum(values)/len(values)) if values else None
 
 
+def value_calibration(observations):
+    """Compare predicted Q with mean rollout utility per eligible state/action."""
+    if not observations:
+        return None
+    edges = (0.0, 0.2, 0.4, 0.6, 0.8)
+    groups = [[] for _ in range(len(edges) + 1)]
+    for predicted, observed in observations:
+        if not all(math.isfinite(value) for value in (predicted, observed)):
+            raise ValueError("Nonfinite action-value prediction or target")
+        groups[bisect_right(edges, predicted)].append((predicted, observed))
+    bins = []
+    weighted_gap = 0.0
+    for lower, upper, group in zip((None, *edges), (*edges, None), groups):
+        n = len(group)
+        mean_prediction = sum(p for p, _ in group) / n if n else None
+        mean_observed = sum(q for _, q in group) / n if n else None
+        if n:
+            weighted_gap += n * abs(mean_prediction - mean_observed)
+        bins.append(dict(lower_inclusive=lower, upper_exclusive=upper, state_actions=n,
+                         mean_prediction=mean_prediction, mean_observed_utility=mean_observed))
+    return dict(state_actions=len(observations), bins=bins,
+                mean_absolute_bin_gap=weighted_gap / len(observations))
+
+
 def diagnose(directory, models_directory):
     manifest,items,rows,_=audit_collection(directory,'compare')
-    require(manifest.get('graders')==['numeric_v2'], 'Expected frozen primary grading')
+    math500 = manifest['run_config']['data']['source'] == 'math500'
+    if math500:
+        data = manifest['run_config']['data']
+        require(manifest.get('graders') == ['math'] and data['split'] == 'test'
+                and data['partition'] == 'all' and manifest['run_config']['purpose'] == 'evaluation'
+                and manifest['dataset']['source'] == 'HuggingFaceH4/MATH-500'
+                and data['revision'] and data['revision'] == manifest['dataset']['resolved_revision']
+                and manifest.get('versions', {}).get('math-verify'),
+                'Expected a pinned MATH-500 test comparison with the math grader')
+    else:
+        require(manifest.get('graders')==['numeric_v2'], 'Expected frozen primary grading')
     groups=defaultdict(lambda:defaultdict(list))
     for row in rows:groups[row['state_id']][row['action']].append(row)
     artifacts={}
     for path in Path(models_directory).glob('*.json'):
         artifact=json.loads(path.read_text())
-        if 'policy_name' not in artifact:continue
+        if artifact.get('policy_name') not in manifest['frozen_models']:continue
         name=artifact['policy_name']
         require(digest(path)==manifest['frozen_models'][name]['sha256'],'Diagnostic model seal mismatch')
         artifacts[name]=artifact
+    if math500:
+        for name, spec in manifest['frozen_models'].items():
+            if spec['family'] in ('gain_cost_v1', 'confidence_v1'):
+                require(name in artifacts, f'Missing frozen diagnostic model: {name}')
     reports={}
     for name,spec in manifest['frozen_models'].items():
         penalty=spec['penalty']
         squared=[];p_squared=[];token_squared=[];ranks=[];risk_covered=[]
         optimistic=[];split=[];actions=Counter();reliability=[]
+        value_pairs = []
         for item in items:
             paired={a:sorted(groups[item['state_id']][a],key=lambda r:r['repeat']) for a in item['eligible']}
             values={a:[utility(r,penalty) for r in samples] for a,samples in paired.items()}
@@ -68,6 +108,8 @@ def diagnose(directory, models_directory):
             predictions=saved['predictions']
             for a,prediction in predictions.items():
                 squared.append((prediction['mean']-target[a])**2)
+                if math500:
+                    value_pairs.append((prediction['mean'], target[a]))
                 if 'probability' in prediction:
                     probability=sum(r['correct'] for r in paired[a])/len(paired[a])
                     tokens=sum(r['cost']['generated_tokens'] for r in paired[a])/len(paired[a])
@@ -104,6 +146,8 @@ def diagnose(directory, models_directory):
             'mean_gap_to_same_repeat_optimistic_oracle':sum(optimistic)/len(optimistic),
             'mean_gap_to_leave_one_repeat_out_diagnostic':sum(split)/len(split),
             'stop_probability_reliability_fixed_bins':bins if reliability else None}
+        if math500:
+            reports[name]['action_value_calibration'] = value_calibration(value_pairs)
     return {'scope':__doc__,'models':reports,'diagnostic_source_sha256':digest(__file__),
         'input_sha256':{name:digest(Path(directory)/name) for name in ('manifest.json','states.jsonl','rollouts.jsonl')},
         'note':'No retraining or new test-dependent policy. Oracle and value diagnostics are descriptive, not significance tests. Relative widths are checked against relative residuals, never presented as absolute-Q coverage or population guarantees. Token utility omits common prefix because it cancels in per-question action differences; actual extra control tokens are charged.'}
