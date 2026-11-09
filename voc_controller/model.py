@@ -4,7 +4,7 @@ import math
 import random
 from itertools import combinations
 
-from .state import ACTIONS, FEATURES, features
+from .state import ACTIONS, FEATURES, VERIFICATION_PROTOCOL, features
 
 
 def dot(a, b):
@@ -65,7 +65,9 @@ class Controller:
         return result
 
     def choose(self, state, allowed, conservative=True):
-        values = features(state)
+        source = self.artifact.get('collection_manifest')
+        protocol = source.get('verification_protocol', 1) if source else VERIFICATION_PROTOCOL
+        values = features(state, protocol)
         prediction = self.predict(values, allowed)
         if 'STOP' not in prediction:
             raise ValueError('Controller requires a fitted STOP action')

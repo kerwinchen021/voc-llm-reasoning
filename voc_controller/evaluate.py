@@ -8,7 +8,7 @@ from pathlib import Path
 from voc_baseline.inference import derived_seed
 from .actions import execute
 from .pipeline import grade, initialize, utility, write_json
-from .state import checkpoint, eligible
+from .state import VERIFICATION_PROTOCOL, checkpoint, eligible
 
 
 def preflight(model, config, spec, problems):
@@ -16,6 +16,8 @@ def preflight(model, config, spec, problems):
     if artifact['fixture_only'] != (config.backend == 'fixture'):
         raise ValueError('Fixture controller and real inference cannot be mixed')
     source = artifact['collection_manifest']
+    if source.get('verification_protocol', 1) != VERIFICATION_PROTOCOL:
+        raise ValueError('Verification protocol changed; recollect before online evaluation')
     if spec['remaining_tokens'] not in source['settings'].get('remaining_budgets', [source['settings']['remaining_tokens']]):
         raise ValueError('Evaluation remaining budget was not collected for training')
     if spec['remaining_budgets'] != [spec['remaining_tokens']]:

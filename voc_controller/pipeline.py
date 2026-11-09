@@ -14,7 +14,7 @@ from voc_baseline.data import load_problems, partition_for
 from voc_baseline.grading import ensure_graders, grade_answer
 from voc_baseline.inference import FixtureBackend, HFBackend, derived_seed
 from .actions import execute
-from .state import ACTIONS, FEATURES, State, checkpoint, eligible, features
+from .state import ACTIONS, FEATURES, VERIFICATION_PROTOCOL, State, checkpoint, eligible, features
 
 
 def write_json(path, value):
@@ -79,6 +79,7 @@ def initialize(path, output, purpose, preflight=None):
         for file in sorted((Path(__file__).parent.parent / package).glob('*.py')):
             source.update(file.name.encode() + file.read_bytes())
     manifest = {'schema_version': 1, 'status': 'running', 'purpose': purpose,
+                'verification_protocol': VERIFICATION_PROTOCOL,
                 'fixture_only': backend.fixture_only, 'model': backend.metadata,
                 'run_config': config.to_dict(), 'settings': spec, 'dataset': data,
                 'git_commit': commit, 'source_sha256': source.hexdigest(),
@@ -164,6 +165,8 @@ def targets(directory, penalty, seconds_weight):
     manifest = json.loads((directory / 'manifest.json').read_text())
     if manifest['purpose'] != 'collect' or manifest['status'] != 'complete':
         raise ValueError('Training requires a complete, error-free collection manifest')
+    if manifest.get('verification_protocol', 1) not in (1, VERIFICATION_PROTOCOL):
+        raise ValueError('Unknown verification protocol')
     states = read_jsonl(directory / 'states.jsonl')
     rows = read_jsonl(directory / 'rollouts.jsonl')
     if not states or len({s['state_id'] for s in states}) != len(states):
@@ -172,7 +175,7 @@ def targets(directory, penalty, seconds_weight):
     for item in states:
         state = State.from_dict(item['state'])
         saved = item.get('features')
-        expected = features(state)
+        expected = features(state, manifest.get('verification_protocol', 1))
         # Linux/macOS libm can differ by an ulp for log1p. Keep the saved values
         # for fitting, while rejecting nonfinite, malformed or changed features.
         feature_match = (isinstance(saved, list) and len(saved) == len(expected) and

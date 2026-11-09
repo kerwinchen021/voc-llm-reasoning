@@ -13,6 +13,7 @@ from fractions import Fraction
 from voc_baseline.inference import Generation, derived_seed
 
 ACTIONS = ('STOP', 'CONTINUE', 'VERIFY', 'RESTART')
+VERIFICATION_PROTOCOL = 2
 FEATURES = ('reasoning_tokens', 'remaining_tokens', 'question_chars', 'reasoning_chars',
             'digit_count', 'equal_count', 'newline_count', 'uncertainty_count',
             'ended', 'verification_available')
@@ -86,7 +87,7 @@ def arithmetic(expression):
     return visit(tree.body)
 
 
-def verification(text):
+def verification_v1(text):
     """Check the last eligible standalone equality; never use the gold answer."""
     for line in reversed(text.splitlines()):
         if line.count('=') != 1:
@@ -101,6 +102,65 @@ def verification(text):
     return None
 
 
+def normalize_math(text):
+    """Normalize notation only; unknown functions/variables remain unsupported."""
+    text = text.translate(str.maketrans({'×': '*', '÷': '/', '−': '-', '–': '-'}))
+    for old, new in ((r'\times', '*'), (r'\cdot', '*'), (r'\div', '/'),
+                     (r'\left', ''), (r'\right', ''), (r'\,', ''),
+                     (r'\!', ''), (r'\%', '%'), (r'\(', ''), (r'\)', ''),
+                     (r'\[', ''), (r'\]', '')):
+        text = text.replace(old, new)
+    fraction = re.compile(r'\\(?:dfrac|tfrac|frac)\s*\{([^{}]{1,80})\}\s*\{([^{}]{1,80})\}')
+    for _ in range(8):
+        updated = fraction.sub(r'((\1)/(\2))', text)
+        if updated == text:
+            break
+        text = updated
+    text = re.sub(r'\\boxed\s*\{([^{}]{1,120})\}', r'(\1)', text)
+    text = re.sub(r'(?<=\d),(?=\d{3}(?:\D|$))', '', text)
+    text = re.sub(r'(?<![\w.])(\d+(?:\.\d+)?|\.\d+)\s*%', r'(\1/100)', text)
+    return text.translate(str.maketrans('', '', '$£€'))
+
+
+def verification(text):
+    """Check the last complete numeric equality, including inline/LaTeX claims.
+
+    Only bounded rational AST arithmetic is executed. Prose around a claim may
+    be ignored, but unsupported math must not become a partial numeric claim.
+    """
+    for line in reversed(normalize_math(text).splitlines()):
+        if len(line) > 4096:
+            continue
+        for match in reversed(list(re.finditer('=', line))):
+            before, after = line[:match.start()], line[match.end():]
+            lhs = re.search(r'[\d\s.()+*/-]+$', before)
+            rhs = re.match(r'[\d\s.()+*/-]+', after)
+            if lhs is None or rhs is None:
+                continue
+            left, right = lhs[0].strip(), rhs[0].strip()
+            prefix, suffix = before[:lhs.start()].rstrip(), after[rhs.end():]
+            if not left or not right or '..' in left + right:
+                continue
+            # A sentence period after a decimal is punctuation, not a second dot.
+            right = right.removesuffix('.')
+            if prefix:
+                if prefix[-1] in '^\\[]{}<>!_,' or (prefix[-1].isalnum() and
+                        (not lhs[0][0].isspace() or left[0] in '(+-')):
+                    continue
+            if suffix and (suffix[0] in '^\\[]{}<>!_' or
+                           (suffix[0].isalnum() and not rhs[0][-1].isspace()) or
+                           re.match(r',\s*\d', suffix)):
+                continue
+            try:
+                a, b = arithmetic(left), arithmetic(right)
+                return {'claim': f'{left} = {right}', 'valid': a == b,
+                        'computed_left': str(a), 'claimed_right': str(b),
+                        'parser_version': VERIFICATION_PROTOCOL}
+            except (ValueError, SyntaxError, ZeroDivisionError, OverflowError):
+                continue
+    return None
+
+
 def eligible(state, step, answer_budget, actions=ACTIONS):
     result = ['STOP'] if state.remaining >= answer_budget else []
     if state.finish_reason == 'length' and state.remaining >= step + answer_budget:
@@ -110,10 +170,11 @@ def eligible(state, step, answer_budget, actions=ACTIONS):
     return [a for a in ACTIONS if a in result and a in actions]
 
 
-def features(state):
+def features(state, verification_protocol=VERIFICATION_PROTOCOL):
+    verifier = verification_v1 if verification_protocol == 1 else verification
     text = state.text.lower()
     raw = [len(state.reasoning), state.remaining, len(state.question), len(state.text),
            sum(c.isdigit() for c in text), text.count('='), text.count('\n'),
            sum(text.count(w) for w in ('perhaps', 'maybe', 'uncertain', 'wait', 'mistake')),
-           int(state.finish_reason != 'length'), int(verification(state.text) is not None)]
+           int(state.finish_reason != 'length'), int(verifier(state.text) is not None)]
     return [math.log1p(x) for x in raw]

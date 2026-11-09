@@ -84,8 +84,29 @@ class ActionTests(unittest.TestCase):
         for expression in ('__import__("os")', '2**999999', 'x+1', '[1]', '1/0', '9'*121):
             with self.subTest(expression=expression), self.assertRaises((ValueError, ZeroDivisionError)):
                 arithmetic(expression)
-        self.assertIsNone(verification('x = 4\nThe answer is 2 + 2 = 4.'))
+        self.assertIsNone(verification('x = 4'))
+        self.assertTrue(verification('The answer is 2 + 2 = 4.')['valid'])
         self.assertTrue(verification('1/2 = 0.5')['valid'])
+
+    def test_verify_inline_latex_currency_percent_and_chains(self):
+        for text in (r'Total: $10 + $80 = $90, before the tip.',
+                     r'Check: \(4 \times 20 = 80\).',
+                     r'Half: \frac{1}{2} = 0.5.',
+                     r'Tip: 20\% \times 90 = 18.',
+                     'Revenue: 1,000 × 3 = 3,000 dollars.',
+                     '2 + 2 = 4 = 4'):
+            with self.subTest(text=text):
+                self.assertTrue(verification(text)['valid'])
+        self.assertFalse(verification(r'Tip: $90 × 20% = $0.20.')['valid'])
+        self.assertFalse(verification('2 + 2 = 4 = 5')['valid'])
+
+    def test_verify_does_not_check_partial_unsupported_expressions(self):
+        for text in ('2^3 = 8', '2 ** 3 = 8', 'sqrt(4) = 2',
+                     '3 apples + 2 = 5', 'x + 2 = 5', '2 + x = 5',
+                     '1 + 1 = 2e3', '1,2 = 12', '2 = 2,3',
+                     '__import__("os").system("id") = 0', '1/0 = 0'):
+            with self.subTest(text=text):
+                self.assertIsNone(verification(text))
 
     def test_feature_invariance_to_gold_and_state_roundtrip(self):
         a = checkpoint(Capture(), Problem('p', 'q', '4', 'numeric'), 8, 32, 42)

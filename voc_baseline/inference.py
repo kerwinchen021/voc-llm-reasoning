@@ -10,8 +10,8 @@ from .config import ModelConfig, SamplingConfig
 
 
 PROMPT = (
-    "Solve the following mathematics problem. Reason carefully, then give a concise "
-    "final answer with the answer in \\boxed{{}}.\n\nProblem:\n{question}"
+    "Solve the following mathematics problem. Reason carefully and explain your complete "
+    "solution. End with the final answer in \\boxed{{}}.\n\nProblem:\n{question}"
 )
 
 

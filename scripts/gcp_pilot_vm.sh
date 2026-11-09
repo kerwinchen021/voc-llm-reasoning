@@ -2,7 +2,9 @@
 # Run on the dedicated VM only. Cloud-side max runtime remains the primary guard.
 set -euo pipefail
 cd /opt/voc-pilot
-sudo shutdown -h +110
+run_minutes=${VOC_RUN_MINUTES:-90}
+[[ "$run_minutes" =~ ^[0-9]+$ && "$run_minutes" -le 150 ]] || exit 1
+sudo shutdown -h +$((run_minutes+20))
 mkdir -p outputs
 pilot_config=${VOC_PILOT_CONFIG:-configs/controller_pilot.json}
 data_output=${VOC_PILOT_OUTPUT:-outputs/pilot-001}
@@ -40,7 +42,7 @@ if path.exists():
     assert manifest['status']=='complete_with_errors' and manifest['counts']['states']==0 and manifest['counts']['rollouts']==0, 'Existing samples must be reviewed before a new run'
     path.rename(path.with_name('pilot-env-failure-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')))
 ARCHIVE
-timeout --signal=INT --kill-after=60s 90m python -u -m voc_controller collect --config "$pilot_config" --output "$data_output"
+timeout --signal=INT --kill-after=60s "${run_minutes}m" python -u -m voc_controller collect --config "$pilot_config" --output "$data_output"
 python -m voc_controller train --input "$data_output" --output "$controller_output"
 python - "$data_output" <<'PY'
 import json, sys
