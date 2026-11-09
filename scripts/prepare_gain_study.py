@@ -55,6 +55,9 @@ def main():
     parser.add_argument('--train-parquet', required=True)
     parser.add_argument('--test-parquet', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--fit-count', type=int, default=35)
+    parser.add_argument('--calibration-count', type=int, default=15)
+    parser.add_argument('--test-count', type=int, default=50)
     args = parser.parse_args()
     import pyarrow.parquet as pq
     forbidden = []
@@ -63,10 +66,12 @@ def main():
     for name in inputs:
         forbidden.extend(json.loads(line)['state']['question'] for line in Path(name).read_text().splitlines())
     training, testing = prepare(pq.read_table(args.train_parquet).to_pylist(),
-                                pq.read_table(args.test_parquet).to_pylist(), forbidden)
+                                pq.read_table(args.test_parquet).to_pylist(), forbidden,
+                                train_count=args.fit_count, calibration_count=args.calibration_count,
+                                test_count=args.test_count)
     destination = Path(args.output)
     destination.mkdir(parents=True, exist_ok=True)
-    for name, rows in [('train50.jsonl', training), ('test50.jsonl', testing)]:
+    for name, rows in [(f'train{len(training)}.jsonl', training), (f'test{len(testing)}.jsonl', testing)]:
         path = destination/name
         if path.exists():
             raise ValueError('Refuse to overwrite frozen cohorts')

@@ -12,10 +12,10 @@ import re
 
 import numpy as np
 
-from .state import ACTIONS, FEATURES, State, features, verification
+from .state import ACTIONS, FEATURES, State, features
 
 
-EXTRA = ('claim_true', 'claim_false', 'revision', 'question_total', 'question_each',
+EXTRA = ('fraction_marker', 'unfinished_equation', 'revision', 'question_total', 'question_each',
          'question_difference', 'question_rate', 'question_fraction', 'question_time')
 
 
@@ -24,9 +24,8 @@ def numeric_features(state, family):
     if family == 'counts':
         return values
     question, text = state.question.lower(), state.text.lower()
-    claim = verification(state.text)
-    return values + [int(claim is not None and claim['valid']),
-                     int(claim is not None and not claim['valid']),
+    return values + [int('/' in text or '\\frac' in text),
+                     int(bool(re.search(r'=\s*$', text))),
                      int(any(w in text for w in ('wait', 'mistake', 'alternatively', 'reconsider'))),
                      int(any(w in question for w in ('total', 'together', 'altogether'))),
                      int(any(w in question for w in ('each', 'every', 'per '))),
@@ -96,6 +95,9 @@ class GainCostController:
             raise ValueError('Unknown gain/cost artifact')
         if self.encoder['family'] not in ('counts', 'text'):
             raise ValueError('Unknown feature family')
+        expected = list(FEATURES)+(list(EXTRA) if self.encoder['family'] == 'text' else [])
+        if self.encoder['numeric_names'] != expected:
+            raise ValueError('Feature semantics changed; refit this prototype')
         width = len(self.encoder['mean'])+len(self.encoder['vocabulary'])
         for head in artifact['heads'].values():
             if np.asarray(head['coef']).shape != (2, width) or not np.isfinite(head['coef']).all():

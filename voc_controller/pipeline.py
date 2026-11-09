@@ -75,9 +75,10 @@ def initialize(path, output, purpose, preflight=None):
     else:
         backend = FixtureBackend() if config.backend == 'fixture' else HFBackend(config.model, config.sampling)
     try:
-        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True, stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError):
-        commit = None
+        recorded = Path(__file__).parent.parent/'SOURCE_COMMIT'
+        commit = recorded.read_text().strip() if recorded.exists() else None
     source = hashlib.sha256()
     for package in ('voc_controller', 'voc_baseline'):
         for file in sorted((Path(__file__).parent.parent / package).glob('*.py')):

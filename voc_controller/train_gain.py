@@ -107,7 +107,7 @@ def train_suite(sources, output):
         return sum((model.predictions(State.from_dict(r['state']), ['STOP'])['STOP']['probability']-
                     r['observed']['STOP'][0])**2 for r in validation)/len(validation)
     confidence_base = min(candidates, key=brier)
-    for penalty in (0., .1, .8):
+    for penalty in PENALTIES:
         options = []
         for threshold in (-1., .25, .5, .65, .75, .85, .95, 2.):
             artifact = {**copy.deepcopy(confidence_base), 'family': 'confidence_v1', 'penalty': penalty,
@@ -125,7 +125,7 @@ def train_suite(sources, output):
         model_files.append(name)
     # Same-data legacy regression/ranking baseline isolates data quantity from
     # the new controller design. These remain the original conservative rule.
-    for penalty in (0., .1, .8):
+    for penalty in PENALTIES:
         legacy = []
         for source in sources:
             legacy.extend(targets(source, penalty, 0.)[0])

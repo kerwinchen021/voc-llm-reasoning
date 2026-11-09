@@ -19,6 +19,18 @@ class VersionedGradingTests(unittest.TestCase):
 
 
 class CohortTests(unittest.TestCase):
+    def test_runtime_only_test_size_respects_time_and_count_ceiling(self):
+        from scripts.run_gain_study import choose_test_size
+        previous = 0
+        for seconds in (5000, 10000, 20000, 28000):
+            count, rate = choose_test_size(200, 100., seconds)
+            self.assertLessEqual(count*(6500/rate+3)+1200, seconds)
+            self.assertGreaterEqual(count, previous)
+            previous = count
+        self.assertEqual(choose_test_size(50, 100., 28000)[0], 50)
+        with self.assertRaises(RuntimeError):
+            choose_test_size(200, 10., 100)
+
     def test_membership_disjoint_and_selection_does_not_use_gold(self):
         rows = [{'question': f'Problem {i}: how many apples?', 'answer': f'Work #### {i}'} for i in range(200)]
         tests = [{'question': f'Test problem {i}: how many oranges?', 'answer': f'Work #### {i}'} for i in range(60)]
