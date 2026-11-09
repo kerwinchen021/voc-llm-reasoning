@@ -18,8 +18,11 @@ flagged, not silently treated as a valid incorrect answer.
 Only the final-answer phase is scored. The output format is deliberately
 explicit; inspect invalid answers on validation data before freezing it.
 Multi-seed accuracy is pooled over attempts, not an uncertainty estimate.
-No confidence interval, normalized scalar cost, calibration metric, or
-oracle regret computation has been implemented yet.
+`python -m voc_controller tradeoff` adds paired question-bootstrap development
+intervals, full generated-token frontiers, randomized fixed-policy mixtures,
+cost-weight sweeps and token-only training-cost amortization scenarios.
+Controller calibration and noisy sampled-oracle diagnostics are implemented;
+they have not yet been validated on independent online test problems.
 
 The final project evaluation still requires:
 
@@ -41,4 +44,7 @@ any action/tool differences between methods.
 
 Include every attempted example, counting missing/invalid answers as
 failures rather than silently excluding them. Report parse/runtime errors
-separately. No scores, plots, or empirical claims are included yet.
+separately. Development results and plots are archived under `artifacts/`;
+they are not the final held-out evaluation. See
+[the research plan](../docs/TRADEOFF_RESEARCH_PLAN.md) for evidence requirements,
+cost exclusions and the independence limitations of the calibration replay.

@@ -1,7 +1,8 @@
 # Course project 开发计划
 
 目标是先得到能运行、能比较的实验，再逐步完成 proposal 的研究内容。
-当前固定预算 baseline 与单次决策 Controller 流程已有代码并通过离线测试，真实模型实验尚未运行。
+已完成两轮真实模型 20 题开发实验，以及本地准确率—成本曲线分析；尚未完成独立测试。
+后续以 [面向论文的研究计划](TRADEOFF_RESEARCH_PLAN.md) 为准；以下保留最初的三阶段安排。
 本分支的实现、范围与算力交接见 [Panfeng 工作记录](PANFENG_PROGRESS.md)。
 
 ## 三人分工

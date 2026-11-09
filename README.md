@@ -28,6 +28,20 @@ are checked in. These results do **not** establish independent learned-policy or
 accuracy–cost improvements. Confidence/metacognitive baselines and independent
 online evaluation remain outstanding. See [Panfeng's progress log](docs/PANFENG_PROGRESS.md).
 
+An [offline trade-off analysis](docs/TRADEOFF_RESEARCH_PLAN.md) now includes full
+checkpoint costs, fixed-policy randomized-mixture frontiers, question-bootstrap
+intervals, nine cost-weight controller fits, and training-cost amortization
+scenarios. The promising 7-question calibration replay is **not independent test
+evidence**. Results and standalone plots are in
+[the analysis archive](artifacts/tradeoff-dev20-20261108/). No extra GPU inference
+was run for this analysis.
+
+```bash
+python3 -m voc_controller tradeoff \
+  --input artifacts/long20-v2-20261109/collection \
+  --output outputs/tradeoff-local-001 --fit-controllers
+```
+
 ## Quick Start
 
 Use Python 3.10+; Python 3.11 is recommended. From the project root, run:
@@ -44,8 +58,9 @@ add `--limit 1` to the last command.
 
 The default configuration uses Qwen3-0.6B on 20 GSM8K training problems with
 reasoning budgets of 512 / 1024 / 2048 tokens and up to 128 additional answer
-tokens. These are starting settings to adjust based on available compute
-and validation results.
+tokens. This is a legacy smoke configuration: the pilots found the 128-token
+answer cap inadequate. Use the full-answer 4096-token protocol in
+`configs/controller_long20_v2_data.json` when preparing the next experiments.
 
 Outputs are saved in `outputs/gsm8k-dev-001/`: use `summary.csv` for aggregate
 results and `records.jsonl` for individual outputs. Choose a new output directory
