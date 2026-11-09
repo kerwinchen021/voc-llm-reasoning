@@ -32,7 +32,9 @@ def configure():
 
 
 def save(fig,stem):
-    for ext in ('png','pdf','svg'):fig.savefig(str(stem)+'.'+ext,dpi=300,bbox_inches='tight')
+    for ext in ('png','pdf','svg'):
+        path=Path(str(stem)+'.'+ext);fig.savefig(path,dpi=300,bbox_inches='tight')
+        if ext=='svg':path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines())+'\n')
     plt.close(fig)
 
 
