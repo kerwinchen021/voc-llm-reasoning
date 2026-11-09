@@ -181,12 +181,14 @@ def analyze(directory, samples=20000, fixture_preview=False):
                 'bootstrap_95': interval(utility)}
             paired[name] = delta
     return {'fixture_preview': bool(manifest['fixture_only']), 'questions': n, 'points': points,
+        'paired_repeats_per_action':manifest['settings']['repeats'],
+        'analysis_role':manifest.get('analysis_role','primary'),
         'primary_policy': PRIMARY, 'baseline_names': baselines, 'quality_targets': quality,
         'all_recorded_costs': summary['policies'],
         'prespecified_primary_paired_comparisons': paired,
         'bootstrap': {'samples': samples, 'seed': 42, 'unit': 'question, paired repeats averaged',
             'ordering': 'Sorted normalized question text; shared Python random.Random draws',
-            'note': 'Pointwise descriptive intervals, not simultaneous. Infeasible draws never silently dropped; any infeasibility suppresses interval.'},
+            'note': 'Pointwise descriptive intervals, not simultaneous. Zero-width empirical resampling is not population certainty. Infeasible draws never silently dropped; any infeasibility suppresses interval.'},
         'mixture_note': 'All baseline and candidate hulls are sample-estimated exploratory input-independent mixtures. Test outcomes estimate mixture weights; weights were not selected before deployment.',
         'cost_note': 'Inference only: checkpoint once + chosen action + tools + eligibility + complete controller overhead. Training collection, model loading, idle time and billing separate. Tokens are a proxy; solo measured seconds also shown.',
         'input_sha256': {name: hashlib.sha256((directory/name).read_bytes()).hexdigest()
@@ -218,7 +220,8 @@ def plot_frontier(report, metric, output):
     if report['fixture_preview']:
         title = 'FIXTURE PREVIEW — '+title
     fig.suptitle(title, x=.065, y=.965, ha='left', fontsize=21, fontweight='bold')
-    fig.text(.065, .91, f"{report['questions']} held-out questions · paired action repeats · frozen policies · controller overhead included", color='#475569')
+    role={'primary':'Primary','supplementary':'Supplementary','pooled-supplementary':'Supplementary pooled'}[report['analysis_role']]
+    fig.text(.065, .91, f"{role} · {report['questions']} held-out questions · {report['paired_repeats_per_action']} repeats/action · frozen policies · full overhead", color='#475569')
     for group, color, ls in ((baseline, '#475569', '--'), (ours, '#2563eb', '-')):
         frontier = hull(group, metric)
         ax.plot([p['mean_full_generated_tokens'] for p in frontier], [100*p['accuracy'] for p in frontier],
@@ -246,7 +249,7 @@ def plot_frontier(report, metric, output):
             ax.annotate('', xy=(x, y), xytext=(x, y-100*gap),
                 arrowprops={'arrowstyle': '<->', 'color': '#0f172a', 'lw': 1.3}, zorder=6)
         label = f'Same-cost gap {100*gap:+.2f} pp' if gap is not None else 'Same-cost gap N/A'
-        ax.annotate('Primary λ=0.1\n'+label, (primary[metric], 100*primary['accuracy']),
+        ax.annotate('Prespecified λ=0.1\n'+label, (primary[metric], 100*primary['accuracy']),
             xytext=(12, 28), textcoords='offset points', fontsize=9,
             arrowprops={'arrowstyle': '-', 'color': '#64748b'},
             bbox={'boxstyle': 'round,pad=.35', 'fc': 'white', 'ec': '#e2e8f0', 'alpha': .94})
@@ -283,17 +286,20 @@ def plot_frontier(report, metric, output):
         low = min(low,100*primary['pointwise_bootstrap_95']['accuracy']['low'])
         high = max(high,100*primary['pointwise_bootstrap_95']['accuracy']['high'])
     ax.set_ylim(max(0,low-7), min(100.5, high+8))
-    xlabel = 'Generated tokens per question (full inference)' if metric == 'full_generated_tokens' else 'Measured seconds per question (solo inference)'
+    xlabel = 'Mean generated tokens per question' if metric == 'full_generated_tokens' else 'Mean solo inference time per question (s)'
     for axis in (ax,gap_ax):
         axis.set_xlabel(xlabel, labelpad=10)
         axis.grid(True, alpha=.65, lw=.6)
         axis.set_axisbelow(True)
         axis.margins(x=.1)
+    low_cost,high_cost=min(p[metric] for p in ours),max(p[metric] for p in ours)
+    cost_margin=max(.05*(high_cost-low_cost),.05*max(high_cost,1e-9))
+    gap_ax.set_xlim(low_cost-cost_margin,high_cost+cost_margin)
     handles = [Line2D([],[],linestyle='none',color=c,marker=m,markersize=10 if key=='GainCost' else 7,label=label)
                for key,(c,m,label) in FAMILIES.items() if any(p['family']==key for p in points)]
     fig.legend(handles=handles, loc='lower left', bbox_to_anchor=(.055,.085), ncol=3, frameon=False, fontsize=9)
     fig.text(.065,.04,'Lines: sample-estimated policy mixtures. Shading: region dominated by baseline mixtures. All points, including losses, retained.', fontsize=8,color='#64748b')
-    fig.text(.065,.014,'Bars: pointwise 95% paired question bootstrap; left panel shows the primary point only. Multiple comparisons and mixture selection are exploratory.', fontsize=8,color='#64748b')
+    fig.text(.065,.014,'Bars: pointwise 95% question bootstrap (prespecified point on left); exploratory comparisons. Zero-width intervals do not imply population certainty.', fontsize=8,color='#64748b')
     save_figure(fig, Path(output)/('inference-tradeoff-tokens' if metric == 'full_generated_tokens' else 'inference-tradeoff-latency'))
     plt.close(fig)
 
@@ -304,7 +310,8 @@ def plot_quality(report, output):
     fig.subplots_adjust(left=.075, right=.98, top=.78, bottom=.22, wspace=.27)
     fig.suptitle(('FIXTURE PREVIEW — ' if report['fixture_preview'] else '')+'Cost needed for the same answer quality',
                  x=.075,y=.96,ha='left',fontsize=20,fontweight='bold')
-    fig.text(.075,.9,'Predeclared accuracy targets · minimum cost of sample-estimated mixtures · lower is better',color='#475569')
+    role={'primary':'Primary','supplementary':'Supplementary','pooled-supplementary':'Supplementary pooled'}[report['analysis_role']]
+    fig.text(.075,.9,role+' · predeclared accuracy targets · minimum sample-estimated mixture cost · lower is better',color='#475569')
     for ax, metric in zip(axes,METRICS):
         rows = [r for r in report['quality_targets'] if r['cost_metric']==metric]
         finite = [r[k]['minimum_mean_cost'] for r in rows for k in ('ours','all_baselines') if r[k]['minimum_mean_cost'] is not None]
@@ -327,7 +334,7 @@ def plot_quality(report, output):
         ax.set_xticks(range(len(rows)),[f'{r["target_accuracy"]:.0%} accuracy' for r in rows])
         ax.set_xlim(-.6,len(rows)-.4)
         ax.set_ylim(0,upper)
-        ax.set_ylabel('Generated tokens per question' if metric==METRICS[0] else 'Solo inference seconds per question')
+        ax.set_ylabel('Mean generated tokens per question' if metric==METRICS[0] else 'Mean solo inference seconds per question')
         ax.grid(axis='y',alpha=.65,lw=.6); ax.set_axisbelow(True)
     fig.legend(handles=[Line2D([],[],color='#64748b',lw=9,label='All-baseline mixtures'),
                         Line2D([],[],color='#2563eb',lw=9,label='VoC gain/cost mixtures')],
@@ -343,9 +350,14 @@ def main():
     parser.add_argument('--output',required=True)
     parser.add_argument('--samples',type=int,default=20000)
     parser.add_argument('--fixture-preview',action='store_true')
+    parser.add_argument('--role',choices=('primary','supplementary','pooled-supplementary'))
     args=parser.parse_args()
     destination=Path(args.output); destination.mkdir(parents=True,exist_ok=False)
     report=analyze(args.input,args.samples,args.fixture_preview)
+    if args.role:
+        if report['analysis_role']=='pooled-supplementary' and args.role!='pooled-supplementary':
+            raise ValueError('Cannot relabel a derived pooled analysis as the primary endpoint')
+        report['analysis_role']=args.role
     (destination/'analysis.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     with (destination/'policy-points.csv').open('w',newline='') as handle:
         writer=csv.DictWriter(handle,fieldnames=['name','family','questions','accuracy',*METRICS])

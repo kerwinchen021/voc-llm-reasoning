@@ -115,6 +115,12 @@ solo inference latency. Test generation is sequential with prefix caching off.
 All policy actions are saved before generating any action outcomes for that
 test question. Frozen model/config hashes and test size are recorded first.
 
+The original runtime rule selected a 50-question primary endpoint. A separately
+documented amendment, registered after primary generation began but before any
+test scores were inspected, permits a supplementary unused cohort only when
+its fixed runtime rule fits the remaining same compute allowance. The original
+primary result remains separate; any pooled result is explicitly supplementary.
+
 | Control | Purpose |
 | --- | --- |
 | Four fixed action rules | Determine whether state-dependent allocation helps at all |
@@ -132,6 +138,9 @@ controller call. Input tokens and tool counts are retained separately. Neither
 axis is training cost or the total cost of collecting every counterfactual
 fork. Model loading, idle provisioning, failed attempts and cloud billing are
 reported as separate experiment expenses.
+
+Budget matching concerns mean per-query cost, not a per-query maximum or a
+tail-latency guarantee.
 
 We retain all frozen λ points, including dominated and negative points. Lines
 represent input-independent mixtures of actual measured policies, not smoothed
