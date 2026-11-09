@@ -7,11 +7,15 @@ zone=us-east4-a
 region=us-east4
 router=voc-pilot-router
 mode=${VOC_GAIN_MODE:-study}
-[[ "$mode" == study || "$mode" == extension || "$mode" == refinement || "$mode" == budget || "$mode" == budget_large ]]
+[[ "$mode" == study || "$mode" == extension || "$mode" == refinement || "$mode" == budget || "$mode" == budget_large || "$mode" == budget_supplement ]]
 cloud_workspace=${VOC_CLOUD_WORKSPACE:-"$HOME/voc-pilot"}
 cd "$cloud_workspace"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
-if [[ "$mode" == budget_large ]]; then
+if [[ "$mode" == budget_supplement ]]; then
+  result_dir="$cloud_workspace/outputs/gcp-budget-supplement-$stamp"
+  remote_workspace="/opt/voc-pilot/budget-supplement-$stamp"
+  output_root=outputs/budget-supplement-001
+elif [[ "$mode" == budget_large ]]; then
   result_dir="$cloud_workspace/outputs/gcp-budget-large-$stamp"
   remote_workspace="/opt/voc-pilot/budget-large-$stamp"
   output_root=outputs/budget-large-001
@@ -59,11 +63,17 @@ if sys.argv[2]:
  used=earlier.get('used_gpu_seconds_before_this_session',0)+math.ceil((stop-start).total_seconds())
 else:
  assert actual==datetime.fromisoformat('2026-11-09T05:01:25.234+00:00'), 'Intervening run: audit cumulative budget first'
-expanded=sys.argv[3]=='budget_large'
+expanded=sys.argv[3] in ('budget_large','budget_supplement')
 ceiling=61200 if expanded else 28800
 maximum=ceiling-used-120
 assert maximum>=3600, 'Insufficient cumulative runtime remains'
-if expanded:
+if sys.argv[3]=='budget_supplement':
+ from scripts.budget_supplement import plan
+ supplement=plan(sys.argv[2],maximum)
+ json.dump(supplement,open(p/'budget_supplement_plan.json','w'),indent=2)
+ if not supplement['run']:
+  (p/'skip_gpu.txt').write_text('SUPPLEMENT_NOT_STARTED: '+supplement['reason']+'\n')
+elif expanded:
  import tarfile,hashlib
  assert sys.argv[2], 'Expanded study needs the completed pilot allocation ledger'
  archive=Path(sys.argv[2])/'results.tar.gz'
@@ -91,6 +101,10 @@ json.dump({'project_total_limit_usd':30 if expanded else 20,'current_round_plann
 (p/'remaining_seconds.txt').write_text(str(maximum)+' '+str(used)+'\n')
 PY
 read -r max_seconds prior_seconds < "$result_dir/remaining_seconds.txt"
+if [[ -f "$result_dir/skip_gpu.txt" ]]; then
+  cat "$result_dir/skip_gpu.txt"
+  exit 0
+fi
 created=false
 router_created=false
 cleanup() {
@@ -118,6 +132,9 @@ if [[ "$mode" == budget ]]; then
 fi
 if [[ "$mode" == budget_large ]]; then
   sha256sum configs/budget_large*.json examples/cohorts/budget-large-20261109/{manifest.json,*.jsonl} scripts/budget_gain.py scripts/budget_trial.py scripts/run_budget_large.py docs/BUDGET_LARGE_PROTOCOL.md >> "$result_dir/frozen_inputs.sha256"
+fi
+if [[ "$mode" == budget_supplement ]]; then
+  sha256sum configs/budget_large*.json examples/cohorts/budget-large-20261109/{manifest.json,test200.jsonl} scripts/budget_supplement.py scripts/run_budget_supplement.py scripts/budget_gain.py scripts/budget_trial.py docs/BUDGET_SUPPLEMENT_PROTOCOL.md artifacts/budget-large-20261109/run/{controller.json,budget-blind.json,controller-selection.json,budget-blind-selection.json,frozen-evaluation-plan.json} artifacts/budget-large-20261109/run/training100/{manifest.json,states.jsonl,rollouts.jsonl} >> "$result_dir/frozen_inputs.sha256"
 fi
 tar --exclude='._*' --exclude='__pycache__' --exclude='*.pyc' -czf "$result_dir/source.tar.gz" SOURCE_COMMIT README.md pyproject.toml voc_baseline voc_controller configs examples tests scripts artifacts
 gcloud compute routers create "$router" --project="$project" --region="$region" --network=default --quiet
@@ -150,6 +167,10 @@ fi
 if [[ "$mode" == budget_large ]]; then
   gcloud compute scp "$result_dir/pilot_runtime_reference.json" "$vm:~/budget-pilot-reference.json" --project="$project" --zone="$zone" --tunnel-through-iap --quiet
   extension_copy=" && sudo cp ~/budget-pilot-reference.json '$remote_workspace/pilot_runtime_reference.json'"
+fi
+if [[ "$mode" == budget_supplement ]]; then
+  gcloud compute scp "$result_dir/budget_supplement_plan.json" "$vm:~/budget-supplement-plan.json" --project="$project" --zone="$zone" --tunnel-through-iap --quiet
+  extension_copy=" && sudo cp ~/budget-supplement-plan.json '$remote_workspace/budget_supplement_plan.json'"
 fi
 set +e
 gcloud compute ssh "$vm" --project="$project" --zone="$zone" --tunnel-through-iap --quiet \

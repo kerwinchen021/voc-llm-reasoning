@@ -43,7 +43,9 @@ def style(ax):
 
 
 def headers(fig,title,report):
-    fig.text(.065,.975,'VALUE OF COMPUTATION / HELD-OUT EVALUATION',fontsize=8,color=BLUE,weight='bold',va='top')
+    masthead='VALUE OF COMPUTATION / HELD-OUT EVALUATION'
+    if 'supplementary' in report['role']:masthead+=' / SUPPLEMENTARY'
+    fig.text(.065,.975,masthead,fontsize=8,color=BLUE,weight='bold',va='top')
     fig.text(.065,.928,title,fontsize=20,weight='semibold',va='top')
     fig.text(.065,.866,f"Frozen Qwen3-0.6B  ·  GSM8K, n = {report['questions']}  ·  2 paired rollouts per budget",
              fontsize=10,color=MUTED,va='top')
@@ -173,6 +175,7 @@ def main():
     render_main(report,output);render_budget_response(report,output);render_latency(report,output)
     (output/'figure-provenance.json').write_text(json.dumps({'analysis_sha256':digest(args.analysis),
         'matplotlib_version':matplotlib.__version__,
+        'analysis_role':report['role'],
         'plot_source_sha256':digest(__file__),'actual_measured_data_only':True,'jitter':False,'curve_fitting':False,
         'fixed_reference':'Upper accuracy envelope of all mixtures of the four empirical fixed-rule means; no added sampled points.',
         'connections':'Reading guides joining discrete frozen operating points; no interpolation claim',

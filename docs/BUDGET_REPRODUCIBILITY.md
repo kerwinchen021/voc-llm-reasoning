@@ -49,7 +49,7 @@ studyB source is4ef05a939b5326de9baa3baf43ed09d913e680c0. The former trainer mus
 remain separate because the latter adds matched-data budget-blind fitting.
 PilotA choices/models were pushed in c5a458f before its outcomes were extracted.
 B's actual seal commit is recorded in its finalAUDIT.json. NoA test scores were
-used to design/tuneB, and A remained blind throughB's model/plan freeze.
+used to design/tuneB, and The workflow keepsA blind untilB's model/plan freeze.
 
 For example, import a downloadedB archive's choices **before** its outcomes:
 

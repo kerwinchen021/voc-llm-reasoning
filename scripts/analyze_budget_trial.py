@@ -77,13 +77,44 @@ def replay(items,rows):
     return keys,names,data,records
 
 
-def analyze(root,audit_path,samples=20000):
+def require_supplement_pair(primary,supplement):
+    require(primary['status']==supplement['status']=='passed' and
+            primary['test']['questions']==150 and supplement['test']['questions']==50 and
+            primary['test_role'].startswith('expanded-followup-primary') and
+            supplement['test_role']=='preplanned-budget-supplementary-tail50',
+            'Only the registered150 primary plus50 supplement can be pooled')
+    require(primary['model_sha256']==supplement['model_sha256'] and
+            set(primary['model_sha256'])=={'controller.json','budget-blind.json'} and
+            primary['training_questions']==supplement['training_questions']==320,
+            'Pooling requires identical frozen models and training groups')
+
+
+def analyze(root,audit_path,samples=20000,supplement_root=None,supplement_audit=None):
     root=Path(root);audit=json.loads(Path(audit_path).read_text())
     require(audit['status']=='passed' and audit['raw_files_rewritten'] is False,'Require passed read-only audit')
     require(type(samples) is int and samples>0,'Need positive bootstrap sample count')
     for name,sha in audit['test']['sha256'].items():require(digest(root/'evaluation'/name)==sha,'Audited raw data changed')
     items=read_jsonl(root/'evaluation/states.jsonl');rows=read_jsonl(root/'evaluation/rollouts.jsonl')
+    role=audit['test_role'];raw_hashes=audit['test']['sha256'];audit_hash=digest(audit_path)
+    seal=audit['pre_unblinding_commit'];cohort_questions=[len(items)]
+    require(bool(supplement_root)==bool(supplement_audit),'Need both supplementary paths')
+    if supplement_root:
+        secondary=json.loads(Path(supplement_audit).read_text());require_supplement_pair(audit,secondary)
+        for name,sha in secondary['test']['sha256'].items():
+            require(digest(Path(supplement_root)/'evaluation'/name)==sha,'Audited supplement changed')
+        additional_items=read_jsonl(Path(supplement_root)/'evaluation/states.jsonl')
+        additional_rows=read_jsonl(Path(supplement_root)/'evaluation/rollouts.jsonl')
+        require(not {i['state_id'] for i in items}&{i['state_id'] for i in additional_items},'Overlapping pooled states')
+        items+=additional_items;rows+=additional_rows
+        role='pooled-budget-supplementary-200';cohort_questions.append(len(additional_items))
+        raw_hashes={'primary':raw_hashes,'supplement':secondary['test']['sha256']}
+        audit_hash={'primary':audit_hash,'supplement':digest(supplement_audit)}
+        seal=[seal,secondary['pre_unblinding_commit']]
+    primary_endpoint='supplementary' not in role
     keys,names,data,records=replay(items,rows);n=len(keys);means=data.mean(axis=0)
+    if supplement_root:
+        tail_ids={i['state_id'] for i in additional_items}
+        for record in records:record['cohort']='supplementary-tail50' if record['state_id'] in tail_ids else 'original-primary150'
     # Shared multinomial question weights preserve all policy/outcome correlations.
     weights=np.random.default_rng(42).multinomial(n,np.full(n,1/n),size=samples)/n
     boot=np.einsum('bn,npm->bpm',weights,data,optimize=True)
@@ -113,7 +144,7 @@ def analyze(root,audit_path,samples=20000):
                           *(['BudgetBlind_cap_1536_lambda_0.1'] if 'BudgetBlind_cap_1536_lambda_0.1' in names else [])):
             r=names.index(reference);da=data[:,j,0]-data[:,r,0];dt=data[:,j,1]-data[:,r,1]
             utility=da-PRICE*dt/1024;ub=boot[:,j,0]-boot[:,r,0]-PRICE*(boot[:,j,1]-boot[:,r,1])/1024
-            contrasts.append({'policy':name,'reference':reference,'primary':name==PRIMARY and reference=='Fixed_512',
+            contrasts.append({'policy':name,'reference':reference,'primary':primary_endpoint and name==PRIMARY and reference=='Fixed_512',
                 'utility_difference':float(utility.mean()),'utility_difference_bootstrap_95':interval(ub),
                 'accuracy_difference_pp':float(100*da.mean()),
                 'accuracy_difference_pp_bootstrap_95':interval(100*(boot[:,j,0]-boot[:,r,0])),
@@ -121,8 +152,11 @@ def analyze(root,audit_path,samples=20000):
                 'generated_tokens_difference_bootstrap_95':interval(boot[:,j,1]-boot[:,r,1]),
                 'solo_seconds_difference':float(means[j,2]-means[r,2]),
                 'solo_seconds_difference_bootstrap_95':interval(boot[:,j,2]-boot[:,r,2])})
-    return {'role':audit['test_role'],'questions':n,'repeats_per_budget':2,'policy_count':len(points),
+    return {'role':role,'primary_endpoint':primary_endpoint,'source_cohort_questions':cohort_questions,
+        'questions':n,'repeats_per_budget':2,'policy_count':len(points),
         'points':points,'contrasts':contrasts,'primary_policy':PRIMARY,'primary_reference':'Fixed_512',
+        'pooling_note':('Original150 primary retained; tail50 and pooled200 are runtime-conditioned supplementary descriptions, not a replacement primary endpoint.'
+                        if supplement_root else None),
         'evaluation_price':PRICE,'primary_utility':'accuracy - .1 * full_generated_tokens / 1024',
         'latency_accounting':'prefix_wall_s + selected solo solver_s + measured controller_s; no batch training timings',
         'token_accounting':'prefix + continuation + complete final answer; no brevity prompt or post-hoc truncation',
@@ -131,8 +165,8 @@ def analyze(root,audit_path,samples=20000):
             'scope':'Question-sampling uncertainty; two saved rollout seeds, not all model randomness'},
         'analysis_environment':{'python':platform.python_version(),'numpy':np.__version__},
         'mixture_note':'All four fixed rules and every two-rule mixture at <=the policy mean token cost. Infeasible draws retained; CI null unless all feasible.',
-        'raw_input_sha256':audit['test']['sha256'],'audit_sha256':digest(audit_path),
-        'pre_unblinding_commit':audit['pre_unblinding_commit'],'analysis_source_sha256':digest(__file__),
+        'raw_input_sha256':raw_hashes,'audit_sha256':audit_hash,
+        'pre_unblinding_commit':seal,'analysis_source_sha256':digest(__file__),
         'synthetic_or_smoothed_points':False,'test_selected_operating_point':False},records
 
 
@@ -149,7 +183,9 @@ def export(report,records,destination):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('study','audit','output'):parser.add_argument('--'+name,required=True)
-    args=parser.parse_args();report,records=analyze(args.study,args.audit);export(report,records,args.output)
+    parser.add_argument('--supplement-study');parser.add_argument('--supplement-audit')
+    args=parser.parse_args();report,records=analyze(args.study,args.audit,
+        supplement_root=args.supplement_study,supplement_audit=args.supplement_audit);export(report,records,args.output)
     print(json.dumps({k:report[k] for k in ('questions','policy_count','primary_policy')}))
 
 

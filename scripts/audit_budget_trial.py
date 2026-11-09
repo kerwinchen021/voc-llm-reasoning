@@ -162,7 +162,19 @@ def audit(root,trainer_path,seal_commit,official_train,official_test,additional=
     require(ids==plan['planned_ids_before_seed42_shuffle'],'Frozen cohort order changed')
     bank=Path('examples/cohorts/budget-large-20261109/test200.jsonl' if len(model_paths)==2
               else 'examples/cohorts/budget-sweep-20261109/reserved-test50.jsonl')
-    require(ids==[r['id'] for r in read_jsonl(bank)][:plan['test_questions']],'Test differs from registered bank prefix')
+    offset=plan.get('bank_offset',0)
+    if offset:
+        parent=Path('artifacts/budget-large-20261109/run/frozen-evaluation-plan.json')
+        parent_plan=json.loads(parent.read_text())
+        require(len(model_paths)==2 and offset==150 and plan['test_questions']==50 and
+                plan['parent_primary_questions']==parent_plan['test_questions']==150 and
+                plan['role']=='preplanned-budget-supplementary-tail50' and
+                plan['training_reused_without_refitting'] is True and
+                plan['primary_scores_read'] is False,'Unregistered supplementary offset')
+        require(plan['parent_models']==committed_models==parent_plan['models'] and
+                plan['parent_plan_sha256']==digest(parent),'Supplement changed its parent model or plan')
+    require(ids==[r['id'] for r in read_jsonl(bank)][offset:offset+plan['test_questions']],
+            'Test differs from registered bank slice')
     if len(model_paths)==2:require(plan['bank_sha256']==digest(bank),'Registered test bank changed')
     random.Random(42).shuffle(ids)
     require(ids==m['dataset']['ids'] and m['dataset']['sha256']==plan['test_data_sha256'] and
@@ -192,6 +204,7 @@ def audit(root,trainer_path,seal_commit,official_train,official_test,additional=
     maximum=0.;models=[]
     for path in model_paths:
         model=json.loads(path.read_text())
+        require(model['solver_model']==m['model'],'Frozen inference backend settings or versions changed')
         require(model['source_sha256']==digest(trainer_path),'Executed trainer snapshot changed')
         if len(model_paths)==2:
             reproduced,selection=frozen.train(training_root,additional,budget_aware=path.name=='controller.json')

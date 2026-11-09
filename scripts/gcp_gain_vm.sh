@@ -10,6 +10,7 @@ case "${VOC_GAIN_MODE:-study}" in
   refinement) output_root=outputs/gain-refinement-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_gain_refinement ;;
   budget) output_root=outputs/budget-sweep-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_budget_sweep ;;
   budget_large) output_root=outputs/budget-large-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_budget_large ;;
+  budget_supplement) output_root=outputs/budget-supplement-001; runtime_python=/opt/voc-pilot/.venv-vllm0112/bin/python; runtime_module=scripts.run_budget_supplement ;;
   *) exit 2 ;;
 esac
 python3 - <<'PY'

@@ -25,7 +25,8 @@ def accepted(name,stage):
     if path.parts[0] in ('training20','training100'):return path.name in ('manifest.json','states.jsonl','rollouts.jsonl','errors.jsonl')
     return name in ('controller.json','budget-blind.json','controller-selection.json','budget-blind-selection.json',
         'controller-registry.json','frozen-evaluation-plan.json','test-config.json','test-data.json','test-data.jsonl',
-        'completed.json','budget_guard.json','pilot_runtime_reference.json','current_phase.json') or name.endswith('-phase.json')
+        'completed.json','budget_guard.json','pilot_runtime_reference.json','supplement-parent-plan.json',
+        'current_phase.json') or name.endswith('-phase.json')
 
 
 def immutable_write(path,content):

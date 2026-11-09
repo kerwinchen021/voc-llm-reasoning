@@ -98,3 +98,11 @@ raw predicted gain-minus-token-cost scores at price.1. Observed ties are
 excluded and agreement is averaged within each question before averaging
 questions. Correlated action pairs are not treated as independent binomial
 trials; this is a descriptive diagnostic, not a new significance claim.
+
+The conditional tail50 [supplement](BUDGET_SUPPLEMENT_PROTOCOL.md) reuses exactlyB's
+models and training data. Pooling is accepted only for the original150 primary
+plus50 tail, identical model hashes and320 training groups, with disjoint state
+and question identities. Pooled contrasts are explicitly not marked primary;
+figures saySUPPLEMENTARY and per-questionCSV retains each source cohort.
+The original primary endpoint remains unchanged. Runtime-conditioned extension
+intervals have no adaptive-stopping guarantee.
