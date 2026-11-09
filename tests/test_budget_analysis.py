@@ -63,4 +63,18 @@ class BudgetAnalysisTests(unittest.TestCase):
         check(rows[:-1],'Missing paired')
 
 
+class BudgetOracleTests(unittest.TestCase):
+    def test_oracle_never_selects_using_the_scored_repeat(self):
+        from scripts.diagnose_budget_values import oracle_question
+        rows=lambda values:[{'repeat':r,'correct':bool(v),'cost':{'generated_tokens':100}}
+                            for r,v in enumerate(values)]
+        report=oracle_question({0:rows([1,0]),128:rows([0,1])},256)
+        cost=.1*356/1024
+        self.assertAlmostEqual(report['optimistic_same_sample_mean_utility'],.5-cost)
+        self.assertAlmostEqual(report['leave_one_repeat_out_utility'],-cost)
+        self.assertEqual(report['leave_one_repeat_out_budgets'],[128,0])
+        with self.assertRaisesRegex(ValueError,'two complete'):
+            oracle_question({0:rows([1])},256)
+
+
 if __name__=='__main__':unittest.main()

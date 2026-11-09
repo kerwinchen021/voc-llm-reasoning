@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "budget_evaluate",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "budget-sweep-frozen-followup-test",
+    "backend": "vllm",
+    "purpose": "evaluation",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": true
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "test",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/budget-sweep-20261109T203024Z/outputs/budget-sweep-001/test-data.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "test-data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 2,
+    "actions": [
+      "STOP",
+      "CONTINUE"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/budget-sweep-20261109T203024Z/outputs/budget-sweep-001/test-data.jsonl",
+    "sha256": "bcc0918db4afde0fc40cb2e92b0c4ed3ff0e88cf7e9d4d194c1e6ed7c955b7ca",
+    "split": "test",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:test:661",
+      "gsm8k:test:893",
+      "gsm8k:test:640",
+      "gsm8k:test:518",
+      "gsm8k:test:1316",
+      "gsm8k:test:515",
+      "gsm8k:test:459",
+      "gsm8k:test:1090",
+      "gsm8k:test:256",
+      "gsm8k:test:1037",
+      "gsm8k:test:1288",
+      "gsm8k:test:150",
+      "gsm8k:test:1126",
+      "gsm8k:test:608",
+      "gsm8k:test:290",
+      "gsm8k:test:230",
+      "gsm8k:test:664",
+      "gsm8k:test:1167",
+      "gsm8k:test:53",
+      "gsm8k:test:246"
+    ]
+  },
+  "git_commit": "2421938176a69356693f034d1d9fca89a5baa3c1",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "budget_levels": [
+    0,
+    128,
+    512,
+    1536
+  ],
+  "timing_scope": "single_request_solo_no_prefix_cache",
+  "budget_order": "cyclic by problem index; repeat0 then1",
+  "frozen_controller_sha256": "a817b7563cfb0fc1a762b07ff9e2deb1af6b30696db48c63e00ba7e1b1b98bd8",
+  "counts": {
+    "states": 20,
+    "rollouts": 160,
+    "checkpoint_errors": 0,
+    "rollout_errors": 0
+  },
+  "wall_s": 2293.3831802510003
+}

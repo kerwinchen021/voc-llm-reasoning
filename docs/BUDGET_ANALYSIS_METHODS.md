@@ -69,3 +69,19 @@ held-out questions. They are never pooled as one new primary endpoint. The old
 50/100/150-question results and failedCrossfit gate remain visible. A larger cap
 lets an adaptive controller choose a smaller action, so a useful adaptive loss
 curve may flatten; aU-shape is not a required finding or a proof of improvement.
+
+## Descriptive diagnostics and staged imports
+
+The optional `diagnose_budget_values.py` reports paired correctness-difference
+prediction bias, MSE, fixed-bin calibration and token-differenceMAE. These are
+noisy two-repeat targets, not a calibration guarantee. It separately reports an
+optimistic oracle selected on the same two-repeat means and a leave-one-repeat-
+out selector evaluated on the other repeat. Neither is deployable or a new
+primary endpoint. These diagnostics do not retrain or choose any policy.
+
+`import_budget_archive.py` has explicit training, choices and full stages.
+Training/choices stages reject held-out rollout/summary files. They import
+training labels and models, then saved test states for a pushed Git seal;
+full import follows that seal. Unsafe paths, nonregular/duplicate members and
+any change to an already imported raw file fail. Archived model/trial source
+snapshots come from the recorded deployed Git commit, preservingA/B differences.

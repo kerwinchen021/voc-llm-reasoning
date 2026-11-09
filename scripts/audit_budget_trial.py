@@ -120,6 +120,10 @@ def require_committed_files(paths,commit):
 def audit(root,trainer_path,seal_commit,official_train,official_test,additional=None):
     import pyarrow.parquet as pq
     root=Path(root);trainer_path=Path(trainer_path)
+    source=hashlib.sha256()
+    for package in ('voc_controller','voc_baseline'):
+        for path in sorted(Path(package).glob('*.py')):source.update(path.name.encode()+path.read_bytes())
+    require(source.hexdigest()==CORE_SHA,'Local CPU inference/helper source differs from frozen core')
     model_paths=[root/'controller.json']+([root/'budget-blind.json'] if (root/'budget-blind.json').exists() else [])
     selection_paths=[root/(p.stem+'-selection.json') for p in model_paths]
     seals=require_committed_files([*model_paths,*selection_paths,root/'controller-registry.json',root/'frozen-evaluation-plan.json',
@@ -136,12 +140,21 @@ def audit(root,trainer_path,seal_commit,official_train,official_test,additional=
     completed=json.loads((root/'completed.json').read_text())
     require(completed['status']=='complete' and completed['pilot_performed'] and
             completed['test_questions']==plan['test_questions'],'Run failed or test was skipped')
+    require((root/'exit_code.txt').read_text().strip()=='0','Nonzero guest exit')
+    phases=[json.loads(p.read_text()) for p in root.glob('*-phase.json')]
+    require(phases and all(p['exit_code']==0 for p in phases),'Failed protected phase')
+    pinned=json.loads(Path('examples/cohorts/budget-large-20261109/manifest.json').read_text())['official_parquet_sha256']
+    require({'train':digest(official_train),'test':digest(official_test)}==pinned,'Official pinned parquet bytes changed')
     official={k:pq.read_table(p).to_pylist() for k,p in [('train',official_train),('test',official_test)]}
     m,items,rows,report=audit_collection_budget(root/'evaluation','budget_evaluate')
     require(m['frozen_controller_sha256']==committed_models['controller.json'],'Evaluation controller mismatch')
     if len(model_paths)==2:require(m['frozen_blind_sha256']==committed_models['budget-blind.json'],'Evaluation ablation mismatch')
     ids=[r['id'] for r in read_jsonl(root/'test-data.jsonl')]
     require(ids==plan['planned_ids_before_seed42_shuffle'],'Frozen cohort order changed')
+    bank=Path('examples/cohorts/budget-large-20261109/test200.jsonl' if len(model_paths)==2
+              else 'examples/cohorts/budget-sweep-20261109/reserved-test50.jsonl')
+    require(ids==[r['id'] for r in read_jsonl(bank)][:plan['test_questions']],'Test differs from registered bank prefix')
+    if len(model_paths)==2:require(plan['bank_sha256']==digest(bank),'Registered test bank changed')
     random.Random(42).shuffle(ids)
     require(ids==m['dataset']['ids'] and m['dataset']['sha256']==plan['test_data_sha256'] and
             len(items)==plan['test_questions'],'Frozen test membership changed')
@@ -150,7 +163,13 @@ def audit(root,trainer_path,seal_commit,official_train,official_test,additional=
     training=[];questions=set()
     for directory in [*map(Path,OLD_SOURCES),training_root,*([Path(additional)] if additional else [])]:
         if directory in map(Path,OLD_SOURCES):tm,ti,tr,ta=audit_collection(directory,'collect')
-        else:tm,ti,tr,ta=audit_collection_budget(directory,'budget_train')
+        else:
+            tm,ti,tr,ta=audit_collection_budget(directory,'budget_train')
+            cohort=Path('examples/cohorts/budget-large-20261109/train100.jsonl' if directory.name=='training100'
+                        else 'examples/cohorts/budget-sweep-20261109/train20.jsonl')
+            expected_ids=[r['id'] for r in read_jsonl(cohort)];random.Random(42).shuffle(expected_ids)
+            require(tm['dataset']['sha256']==digest(cohort) and tm['dataset']['ids']==expected_ids,
+                    'Training differs from registered cohort')
         require(tm['source_sha256']==CORE_SHA and tm['graders']==['numeric_v2'],'Training inference/grading changed')
         for k in ('model_id','resolved_revision','chat_template_sha256','dtype'):
             require(tm['model'][k]==m['model'][k],'Solver differs between train and test')
