@@ -28,14 +28,15 @@ def canonical_state(row):
     return State.from_dict({**row,'remaining':5632})
 
 
-def design(state,encoder,budget):
+def design(state,encoder,budget,budget_aware=True):
     x=encode(canonical_state(state),encoder)
+    if not budget_aware:return x
     b=budget/1536
     return np.concatenate((x,[b,np.log1p(budget)/np.log1p(1536)],x[:len(encoder['mean'])]*b,
                            [float(budget==v) for v in BUDGETS[1:]]))
 
 
-def training_items(new_collection):
+def training_items(new_collection,additional_collection=None):
     old,manifests,hashes=load_training(OLD_SOURCES)
     items=[]
     for row in old:
@@ -67,28 +68,33 @@ def training_items(new_collection):
     require(len({r['question_key'] for r in items})==len(items),'Duplicate training question groups')
     for name in ('manifest.json','states.jsonl','rollouts.jsonl'):
         hashes['budget_train:'+name]=digest(root/name)
+    if additional_collection:
+        additional,additional_hashes=training_items(additional_collection)
+        items.extend(additional[len(old):])
+        hashes.update({'additional:'+k:v for k,v in additional_hashes.items() if k.startswith('budget_train:')})
+        require(len({r['question_key'] for r in items})==len(items),'Duplicate extended training question')
     return items,hashes
 
 
-def fit(items,family,alpha):
+def fit(items,family,alpha,budget_aware=True):
     encoder=fit_encoder([canonical_state(r['state']) for r in items],family)
     xs=[];ys=[];weights=[]
     for row in items:
         for b,(p,c) in row['observed'].items():
             if b:
-                xs.append(design(row['state'],encoder,b));p0,c0=row['observed'][0]
+                xs.append(design(row['state'],encoder,b,budget_aware));p0,c0=row['observed'][0]
                 ys.append([p-p0,c-c0]);weights.append(1/(len(row['observed'])-1))
     stop_x=np.asarray([encode(canonical_state(r['state']),encoder) for r in items])
     stop_y=np.asarray([r['observed'][0] for r in items])
     return {'encoder':encoder,'gain_head':ridge(np.asarray(xs),np.asarray(ys),alpha,weights),
             'stop_head':ridge(stop_x,stop_y,alpha,np.ones(len(items))),
-            'family':'budget_gain_v1','ridge_alpha':alpha,'risk':0.,'widths':{}}
+            'family':'budget_gain_v1','ridge_alpha':alpha,'risk':0.,'widths':{},'budget_aware':budget_aware}
 
 
 def predictions(model,state):
     out={0:{'delta_correctness':0.,'delta_tokens':0.}}
     for b in BUDGETS[1:]:
-        p,c=predict_head(model['gain_head'],design(state,model['encoder'],b))
+        p,c=predict_head(model['gain_head'],design(state,model['encoder'],b,model.get('budget_aware',True)))
         out[b]={'delta_correctness':float(np.clip(p,-1,1)),
                 'delta_tokens':float(np.clip(c*1024,-4096,5632))}
     return out
@@ -115,8 +121,8 @@ def paired_metrics(items,chosen):
             'incremental_tokens':float(np.mean(cost))}
 
 
-def train(new_collection):
-    items,hashes=training_items(new_collection)
+def train(new_collection,additional_collection=None,budget_aware=True):
+    items,hashes=training_items(new_collection,additional_collection)
     order=sorted(range(len(items)),key=lambda i:hashlib.sha256(('budget42:'+items[i]['question_key']).encode()).hexdigest())
     folds=[order[j::5] for j in range(5)]
     records=[];best=None;cache={}
@@ -124,7 +130,7 @@ def train(new_collection):
         for alpha in (10.,100.,1000.):
             oof=[None]*len(items);stop_p=[None]*len(items)
             for held in folds:
-                held_set=set(held);model=fit([r for i,r in enumerate(items) if i not in held_set],family,alpha)
+                held_set=set(held);model=fit([r for i,r in enumerate(items) if i not in held_set],family,alpha,budget_aware)
                 for i in held:
                     oof[i]=predictions(model,items[i]['state'])
                     stop_p[i]=float(np.clip(predict_head(model['stop_head'],encode(canonical_state(items[i]['state']),model['encoder']))[0],0,1))
@@ -142,7 +148,7 @@ def train(new_collection):
                 records.append(record);key=(metrics['selection_score'],-metrics['incremental_tokens'],risk,alpha,family=='counts')
                 if best is None or key>best[0]:
                     best=(key,record,copy.deepcopy(widths));cache={'oof':oof,'stop_probability':stop_p}
-    selected=best[1];model=fit(items,selected['feature_family'],selected['ridge_alpha'])
+    selected=best[1];model=fit(items,selected['feature_family'],selected['ridge_alpha'],budget_aware)
     model.update(risk=selected['risk'],widths=best[2])
     thresholds=[]
     for threshold in (0.,.5,.65,.75,.85,.95,1.1):
@@ -158,7 +164,7 @@ def train(new_collection):
     collection_manifest=json.loads((Path(new_collection)/'manifest.json').read_text())
     model['solver_model']=collection_manifest['model']
     model['sampling']=collection_manifest['run_config']['sampling']
-    report={'training_questions':len(items),'selection_grid':records,'selected':selected,
+    report={'training_questions':len(items),'budget_aware':budget_aware,'selection_grid':records,'selected':selected,
             'confidence_grid':thresholds,'fold_question_keys':[[items[i]['question_key'] for i in f] for f in folds],
             'cv_role':'training-selection CV; not independent confirmation and not a new nested-CV estimate',
             'test_outcomes_used':False,'input_sha256':hashes}
@@ -169,7 +175,8 @@ if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--collection',required=True);parser.add_argument('--output',required=True);parser.add_argument('--report',required=True)
-    args=parser.parse_args();model,report=train(args.collection)
+    parser.add_argument('--additional-collection');parser.add_argument('--budget-blind',action='store_true')
+    args=parser.parse_args();model,report=train(args.collection,args.additional_collection,not args.budget_blind)
     for name,value in ((args.output,model),(args.report,report)):
         with Path(name).open('x') as handle:handle.write(json.dumps(value,indent=2,allow_nan=False)+'\n')
     print(json.dumps({'training_questions':report['training_questions'],'selected':report['selected'],'test_outcomes_used':False}))

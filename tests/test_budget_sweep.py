@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from scripts.budget_gain import BUDGETS,choose,fit,predictions
-from scripts.budget_trial import run
+from scripts.budget_trial import run,choices
 from scripts.run_budget_sweep import test_size
 from voc_controller.state import State
 
@@ -22,6 +22,17 @@ def toy_model():
 
 
 class BudgetSweepTests(unittest.TestCase):
+    def test_budget_blind_ablation_has_no_budget_features_and_uses_same_caps(self):
+        aware=toy_model();blind=dict(aware)
+        state=State('test','Question?',(1,2),(3,)*256,'reasoning','length',5632,42,0.,0.)
+        items=[{'state':state.to_dict(),'observed':{0:[.4,.2],128:[.45,.35],512:[.7,.8],1536:[.75,1.2]}} for _ in range(6)]
+        blind.update(fit(items,'counts',100.,False))
+        values=predictions(blind,state.to_dict())
+        self.assertEqual(values[128],values[512]);self.assertEqual(values[512],values[1536])
+        result=choices(aware,state,list(BUDGETS),blind)
+        self.assertEqual(len(result),56)
+        for policy in result.values():self.assertLessEqual(policy['budget'],policy['cap'])
+
     def test_gain_cost_tradeoff_and_hard_caps(self):
         values={0:{'delta_correctness':0.,'delta_tokens':0.},128:{'delta_correctness':.05,'delta_tokens':200},
                 512:{'delta_correctness':.15,'delta_tokens':500},1536:{'delta_correctness':.18,'delta_tokens':1500}}

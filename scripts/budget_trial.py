@@ -17,7 +17,7 @@ from voc_controller.state import checkpoint
 from voc_baseline.inference import derived_seed
 
 
-def choices(model,state,available):
+def choices(model,state,available,blind=None):
     saved={}
     for cap in BUDGETS:
         permitted=[b for b in available if b<=cap]
@@ -32,11 +32,20 @@ def choices(model,state,available):
         b=0 if probability>=model['confidence_threshold'] else max(permitted)
         saved[f'Confidence_cap_{cap}']={'budget':b,'controller_s':time.perf_counter()-start,'cap':cap,
                                       'stop_probability':probability}
+        if blind:
+            for price in PRICES:
+                start=time.perf_counter();values=predictions(blind,state.to_dict())
+                b=choose(values,available,cap,price,blind['risk'],blind['widths'])
+                saved[f'BudgetBlind_cap_{cap}_lambda_{price:g}']={'budget':b,'controller_s':time.perf_counter()-start,
+                                                               'predictions':values,'cap':cap,'price':price}
     return saved
 
 
-def run(config_path,output,mode,model_path=None):
+def run(config_path,output,mode,model_path=None,blind_path=None):
     model=json.loads(Path(model_path).read_text()) if model_path else None
+    blind=json.loads(Path(blind_path).read_text()) if blind_path else None
+    if blind:require(set(blind['training_questions'])==set(model['training_questions']) and not blind['budget_aware'],
+                     'Budget-blind ablation must use identical training questions')
     def preflight(config,spec,problems):
         require(spec['repeats']==2 and spec['checkpoints']==[256] and config.answer_budget==4096 and
                 spec['remaining_tokens']==5632,'Budget protocol changed')
@@ -55,6 +64,7 @@ def run(config_path,output,mode,model_path=None):
         timing_scope='training_batch_context' if mode=='train' else 'single_request_solo_no_prefix_cache',
         budget_order='cyclic by problem index; repeat0 then1',
         frozen_controller_sha256=digest(model_path) if model_path else None)
+    if blind:manifest['frozen_blind_sha256']=digest(blind_path)
     counts={'states':0,'rollouts':0,'checkpoint_errors':0,'rollout_errors':0};started=time.perf_counter()
     write_json(destination/'manifest.json',manifest)
     def intervention(adapter,state,budget,repeat,problem):
@@ -73,7 +83,7 @@ def run(config_path,output,mode,model_path=None):
                         errors.write(json.dumps({'problem_id':problem.id,'error':str(exc)})+'\n');errors.flush();counts['checkpoint_errors']+=1
                         continue
                     available=list(BUDGETS) if state.finish_reason=='length' else [0]
-                    policies=choices(model,state,available) if model else {}
+                    policies=choices(model,state,available,blind) if model else {}
                     states.write(json.dumps({'state_id':state.id,'state':state.to_dict(),'available_budgets':available,
                                              'policies':policies,'fixture_only':backend.fixture_only})+'\n');states.flush();counts['states']+=1
                     order=available[index%len(available):]+available[:index%len(available)]
@@ -109,7 +119,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',required=True);parser.add_argument('--output',required=True)
     parser.add_argument('--mode',choices=('train','test'),required=True);parser.add_argument('--model')
-    args=parser.parse_args();run(args.config,args.output,args.mode,args.model)
+    parser.add_argument('--blind-model')
+    args=parser.parse_args();run(args.config,args.output,args.mode,args.model,args.blind_model)
 
 
 if __name__=='__main__':main()
