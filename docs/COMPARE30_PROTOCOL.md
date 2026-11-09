@@ -28,7 +28,7 @@
 
 150 分钟采样超时、170 分钟 OS 备用关机、180 分钟云端最大运行时间 STOP，完成或失败后停止实例并删除临时 Router/NAT。新轮按每小时 1 美元的保守运行预算预留最多 3 美元，另留 2 美元覆盖存储/网络等；这是基于时间的保守规划，**不是实时账单硬上限**。账单仍滞后，若实际价格或配置超出此规划则不启动。
 
-价格依据为官方 [GPU pricing](https://cloud.google.com/products/compute/gpus-pricing)、[VM pricing](https://cloud.google.com/products/compute/pricing)、[NAT pricing](https://cloud.google.com/nat/pricing)。GPU 与 CPU/内存、磁盘分别收费；Public NAT 还收取每实例/小时、IP/小时与处理流量费用。当前准备复用已安装环境及模型缓存，避免大规模重新下载。不会自动追加第二次 GPU 运行。
+价格依据为官方 [GPU pricing](https://cloud.google.com/products/compute/gpus-pricing)、[VM pricing](https://cloud.google.com/products/compute/pricing)、[NAT pricing](https://cloud.google.com/nat/pricing)。GPU 与 CPU/内存、磁盘分别收费；Public NAT 还收取每实例/小时、IP/小时与处理流量费用。当前准备复用已安装环境及模型缓存，避免大规模重新下载。初始版本仅安排一次运行；在尚未查看测试分数时另行登记了 [训练投入对照](REPEAT_INVESTMENT_PROTOCOL.md)，它仍受同一新增 5 美元、两次累计 3 小时的限制，具体门槛见补充协议。
 
 ## 本地验证与执行
 

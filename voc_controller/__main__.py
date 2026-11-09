@@ -12,6 +12,8 @@ from .model import Controller, fit
 from .pipeline import collect, diagnostics, new_output, targets, write_json
 from .tradeoff import analyze
 from .compare import compare, summarize
+from .extend import extend
+from .seal import seal_choices
 
 
 def main(argv=None):
@@ -57,6 +59,14 @@ def main(argv=None):
     comparison.add_argument('--output', required=True)
     rescore = commands.add_parser('summarize-comparison', help='Summarize recorded frozen choices without inference or fitting')
     rescore.add_argument('--input', required=True)
+    extension = commands.add_parser('extend', help='Add training rollout repeats to immutable saved prefixes')
+    extension.add_argument('--config', required=True)
+    extension.add_argument('--parent', required=True)
+    extension.add_argument('--output', required=True)
+    sealing = commands.add_parser('seal-choices', help='Commit secondary choices without reading test outcomes')
+    sealing.add_argument('--comparison', required=True)
+    sealing.add_argument('--model', required=True)
+    sealing.add_argument('--output', required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == 'plan':
@@ -101,6 +111,10 @@ def main(argv=None):
             result = compare(args.config, args.models, args.output)
         elif args.command == 'summarize-comparison':
             result = summarize(args.input)
+        elif args.command == 'extend':
+            result = extend(args.config, args.parent, args.output)
+        elif args.command == 'seal-choices':
+            result = seal_choices(args.comparison, args.model, args.output)
         else:
             model = Controller(json.loads(Path(args.model).read_text()))
             result = evaluate(args.config, model, args.output, conservative=not args.greedy)
