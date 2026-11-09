@@ -24,7 +24,7 @@ STYLES={'Fixed':(INK,'s','Fixed budget'), 'BudgetVoC':(BLUE,'o','Budget-aware Vo
 
 def configure():
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.titlesize':12,
-        'axes.labelsize':10,'axes.titleweight':'semibold','axes.titlelocation':'left',
+        'axes.labelsize':10,'axes.titleweight':'bold','axes.titlelocation':'left',
         'text.color':INK,'axes.labelcolor':INK,'axes.edgecolor':'#d8dfe8',
         'xtick.color':MUTED,'ytick.color':MUTED,'axes.spines.top':False,'axes.spines.right':False,
         'axes.linewidth':.8,'figure.facecolor':'white','savefig.facecolor':'white',
@@ -47,8 +47,9 @@ def style(ax):
 def headers(fig,title,report):
     masthead='VALUE OF COMPUTATION / HELD-OUT EVALUATION'
     if 'supplementary' in report['role']:masthead+=' / SUPPLEMENTARY'
+    elif report['questions']<=20:masthead+=' / PILOT'
     fig.text(.065,.975,masthead,fontsize=8,color=BLUE,weight='bold',va='top')
-    fig.text(.065,.928,title,fontsize=20,weight='semibold',va='top')
+    fig.text(.065,.928,title,fontsize=20,weight='bold',va='top')
     fig.text(.065,.866,f"Frozen Qwen3-0.6B  ·  GSM8K, n = {report['questions']}  ·  2 paired rollouts per budget",
              fontsize=10,color=MUTED,va='top')
 
@@ -66,10 +67,13 @@ def groups(points):
 
 def annotate_prices(ax,series,xkey,ykey,yscale=1):
     # Collisions remain at their actual coordinates; consolidate labels, never jitter data.
-    labels=defaultdict(list)
+    labels=defaultdict(list);coordinates={}
     for price,row in zip(PRICES,series):
-        if price in (0.,.1,.8):labels[(round(row[xkey],8),round(yscale*row[ykey],8))].append(f'{price:g}')
-    for index,((x,y),values) in enumerate(labels.items()):
+        if price in (0.,.1,.8):
+            key=(round(row[xkey],2 if xkey=='full_solo_seconds' else 8),round(yscale*row[ykey],8))
+            labels[key].append(f'{price:g}');coordinates.setdefault(key,(row[xkey],yscale*row[ykey]))
+    for index,(key,values) in enumerate(labels.items()):
+        x,y=coordinates[key]
         text='λ = '+', '.join(values)
         ax.annotate(text,(x,y),xytext=(7,10 if index%2==0 else -17),textcoords='offset points',
                     color=BLUE,fontsize=8,annotation_clip=True)
@@ -98,10 +102,10 @@ def absolute(ax,points,xkey,xlabel,uncertainty=False):
         ax.plot(x,[100*p['accuracy']]*2,color=BLUE,alpha=.4,lw=2,zorder=1)
         ax.plot([p[xkey]]*2,100*np.array(y),color=BLUE,alpha=.4,lw=2,zorder=1)
     annotate_prices(ax,point_series(points,'BudgetVoC'),xkey,'accuracy',100)
-    for b,offset in ((0,(-5,-17)),(1536,(5,9))):
+    for b,offset in ((0,(-5,-17)),(1536,(-8,-25))):
         p=points[f'Fixed_{b}'];ax.annotate(f'Fixed {b}',(p[xkey],100*p['accuracy']),
             xytext=offset,textcoords='offset points',fontsize=8,color=INK,
-            ha='right' if b==0 else 'left')
+            ha='right')
     ax.set(xlabel=xlabel,ylabel='Answer accuracy (%)');style(ax)
 
 

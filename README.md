@@ -31,10 +31,22 @@ model and640 saved policy decisions are [sealed before unblinding](artifacts/bud
 StudyB has frozen the320-question budget-aware and matched-data budget-blind
 controllers after800 new training rollouts. Its150-question independent primary
 evaluation is running; bothCPU refits and official training grading passed.
-All86 tests pass.
+All88 tests pass.
 [Audit/statistical methods](docs/BUDGET_ANALYSIS_METHODS.md) ·
 [Active studyB scope and guard](artifacts/budget-large-20261109/) ·
 [Conditional frozen tail50 supplement](docs/BUDGET_SUPPLEMENT_PROTOCOL.md)
+
+
+**20-question pilotA: measured loss contours (not the ongoing150-question result).**
+The220-questionVoC atλ=.1 matches fixed1536:77.5% /1329.85 tokens. Its low-cost
+mode saves65.5% tokens and observes70% accuracy; paired accuracy uncertainty is
+wide and no adaptive advantage is established. Background contours show the
+fixed evaluation loss `Jα=(1−accuracy)+α*tokens/1024`, α=.1; markers are experiments.
+[Full pilot results](docs/BUDGET_PILOT_RESULTS.md) ·
+[Preference sensitivity](artifacts/budget-sweep-20261109/contours/loss-contours-preference-sensitivity.png) ·
+[Vector PDF](artifacts/budget-sweep-20261109/contours/loss-contours.pdf)
+
+![Measured pilotA accuracy/cost with analytic equal-loss contours](artifacts/budget-sweep-20261109/contours/loss-contours.png)
 
 
 **Refinement complete — training-side CV, no new independent test:**
