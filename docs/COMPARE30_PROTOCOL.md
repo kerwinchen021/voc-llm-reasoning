@@ -39,6 +39,12 @@ bash -n scripts/gcp_cloudshell_compare30.sh scripts/gcp_compare_vm.sh
 bash scripts/gcp_cloudshell_compare30.sh
 # Local CPU summary from downloaded results; no new inference:
 python3 -m voc_controller summarize-comparison --input PATH/outputs/compare30-001
+# After a completed, error-free real comparison; local CPU only:
+python3 -m pip install -e '.[analysis]'
+python3 -m scripts.plot_comparison \
+  --input PATH/outputs/compare30-001 --output outputs/compare30-figures
 ```
 
 Cloud Shell/VM 日志、模型哈希、源文件指纹、原始输出、最终停止状态和费用限制一并归档；每阶段及时提交并 push 到自己的分支。
+
+正式图导出 PNG、PDF、SVG，展示全生成 tokens 与含控制器的实测延迟两种横轴，全部固定策略及三个冻结 VoC 点均保留。误差线按题目配对重采样；图表脚本与评估报告的准确率差区间自动核对。不平滑或虚构中间预算点。布局检查使用带有醒目标识的本地 fixture，不能当作研究结果。

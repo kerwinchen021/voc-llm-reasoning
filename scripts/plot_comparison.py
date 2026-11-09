@@ -1,0 +1,188 @@
+"""Publication-style frozen-policy curves with paired question uncertainty.
+
+Only plots completed comparison data. Never smooths or invents budget points.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import random
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+import numpy as np
+
+from voc_controller.compare import summarize
+from voc_controller.pipeline import read_jsonl
+from voc_controller.tradeoff import _fixed, _replay, randomized_frontier
+
+
+LABELS = {'STOP': 'Stop', 'CONTINUE_ELSE_STOP': 'Continue',
+          'VERIFY_ELSE_STOP': 'Verify if eligible', 'RESTART_ELSE_STOP': 'Restart'}
+COLORS = {'STOP': '#64748b', 'CONTINUE_ELSE_STOP': '#2563eb',
+          'VERIFY_ELSE_STOP': '#0d9488', 'RESTART_ELSE_STOP': '#a16207'}
+
+
+def interval(values):
+    bounds = np.quantile(values, [.025, .975])
+    return {'low': float(bounds[0]), 'high': float(bounds[1]),
+            'degenerate': bool(bounds[0] == bounds[1])}
+
+
+def analysis(directory, samples=20000, preview_fixture=False):
+    directory = Path(directory)
+    summary = summarize(directory, bootstrap_samples=samples)
+    manifest = json.loads((directory/'manifest.json').read_text())
+    if not summary['score_ready_for_reporting'] and not (
+            preview_fixture and manifest['fixture_only'] and manifest['status'] == 'complete'):
+        raise ValueError('Refuse final plots from incomplete, failed or non-experimental data')
+    items = read_jsonl(directory/'states.jsonl')
+    outcomes = {}
+    for row in read_jsonl(directory/'rollouts.jsonl'):
+        outcomes.setdefault((row['state_id'], row['action']), []).append(row)
+    policies = _fixed(items, outcomes)
+    for name in manifest['frozen_models']:
+        policies[name] = _replay(items, outcomes, lambda item, n=name:
+                                 (item['policies'][n]['action'], item['policies'][n]['controller_s']))
+    for rows in policies.values():
+        for item, row in zip(items, rows):
+            row['full_solver_s'] += item['eligibility_s'] + row['controller_s_cpu']
+    n = len(items)
+    rng = random.Random(42)
+    indices = np.asarray([rng.choices(range(n), k=n) for _ in range(samples)])
+    means, draws = {}, {}
+    for name, rows in policies.items():
+        means[name], draws[name] = {}, {}
+        for metric in ('accuracy', 'full_generated_tokens', 'full_solver_s'):
+            values = np.asarray([row[metric] for row in rows], dtype=float)
+            means[name][metric] = float(values.mean())
+            draws[name][metric] = values[indices].mean(axis=1)
+    reference = 'CONTINUE_ELSE_STOP'
+    points = []
+    for name in policies:
+        point = {'name': name, 'questions': n, **means[name],
+                 'pointwise_bootstrap_95': {m: interval(v) for m, v in draws[name].items()}}
+        point['accuracy_difference_vs_continue'] = {
+            'mean': means[name]['accuracy'] - means[reference]['accuracy'],
+            'bootstrap_95': interval(draws[name]['accuracy'] - draws[reference]['accuracy'])}
+        if name in summary['paired_vs_continue']:
+            expected = summary['paired_vs_continue'][name]['accuracy']['bootstrap_95']
+            actual = point['accuracy_difference_vs_continue']['bootstrap_95']
+            if not all(np.isclose(actual[k], expected[k], atol=1e-12) for k in ('low', 'high')):
+                raise ValueError('Plot and evaluation paired accuracy intervals disagree')
+        for metric in ('full_generated_tokens', 'full_solver_s'):
+            point['saving_fraction_vs_continue_' + metric] = {
+                'mean': 1 - means[name][metric]/means[reference][metric],
+                'bootstrap_95': interval(1 - draws[name][metric]/draws[reference][metric])}
+        points.append(point)
+    return {'fixture_preview': manifest['fixture_only'], 'questions': n, 'points': points,
+            'bootstrap': {'samples': samples, 'seed': 42, 'unit': 'question',
+                          'rng': 'Python random.Random(42), NumPy aggregation',
+                          'note': 'Pointwise descriptive intervals, not simultaneous bands. Zero-width resampling is not population certainty.'},
+            'input_sha256': {name: hashlib.sha256((directory/name).read_bytes()).hexdigest()
+                             for name in ('manifest.json', 'states.jsonl', 'rollouts.jsonl')},
+            'plot_source_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+
+
+def draw(ax, points, metric, xlabel):
+    fixed = [p for p in points if p['name'] in LABELS]
+    frontier = randomized_frontier([
+        {'name': p['name'], 'accuracy': p['accuracy'], 'mean_full_generated_tokens': p[metric]}
+        for p in fixed])
+    ax.plot([p['mean_full_generated_tokens'] for p in frontier],
+            [100*p['accuracy'] for p in frontier], '--', color='#94a3b8', lw=1.5,
+            label='Input-independent mixtures', zorder=1)
+    groups = {}
+    for point in sorted(points, key=lambda p: p[metric]):
+        name = point['name']
+        learned = name not in LABELS
+        color = '#dc2626' if learned else COLORS[name]
+        bounds = point['pointwise_bootstrap_95']
+        x, y = point[metric], point['accuracy']*100
+        xerr = [[max(0., x-bounds[metric]['low'])], [max(0., bounds[metric]['high']-x)]]
+        yerr = [[max(0., y-100*bounds['accuracy']['low'])], [max(0., 100*bounds['accuracy']['high']-y)]]
+        ax.errorbar(x, y, xerr=xerr, yerr=yerr, fmt='none', color=color,
+                    alpha=.25, capsize=2.5, lw=1., zorder=2)
+        ax.scatter(x, y, color=color, marker='*' if learned else 'o',
+                   s=145 if learned else 48, edgecolors='white', linewidths=.65, zorder=4 if learned else 3)
+        precision = 1 if metric == 'full_generated_tokens' else (6 if x < 1 else 2)
+        key = (round(x, precision), round(y, 3))
+        group = groups.setdefault(key, {'x': x, 'y': y, 'names': []})
+        group['names'].append(name)
+    offsets = [(10, 20), (-12, -23), (12, -39)]
+    for index, group in enumerate(groups.values()):
+        x, y, names = group['x'], group['y'], group['names']
+        lambdas = [name.rsplit('_', 1)[1] for name in names if name not in LABELS]
+        if not lambdas:
+            continue
+        labels = ['$\\lambda$=' + ', '.join(lambdas)]
+        offset = offsets[index % len(offsets)]
+        ax.annotate('\n'.join(labels), (x, y), xytext=offset, textcoords='offset points',
+                    ha='left' if offset[0] > 0 else 'right', va='center', fontsize=8,
+                    color='#b91c1c' if lambdas else '#334155',
+                    bbox={'boxstyle': 'round,pad=.25', 'fc': 'white', 'ec': 'none', 'alpha': .85},
+                    arrowprops={'arrowstyle': '-', 'color': '#cbd5e1', 'lw': .6})
+    low = min(p['pointwise_bootstrap_95']['accuracy']['low'] for p in points)*100
+    high = max(p['pointwise_bootstrap_95']['accuracy']['high'] for p in points)*100
+    ax.set_ylim(max(0., low-7), min(100.5, high+7))
+    ax.set_xlabel(xlabel, labelpad=9)
+    ax.set_ylabel('Answer accuracy (%)', labelpad=8)
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.grid(alpha=.13)
+    ax.margins(x=.25)
+    ax.locator_params(axis='x', nbins=5)
+    ax.ticklabel_format(axis='x', style='sci', scilimits=(-3, 4), useMathText=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--input', required=True)
+    parser.add_argument('--output', required=True)
+    parser.add_argument('--bootstrap-samples', type=int, default=20000)
+    parser.add_argument('--preview-fixture', action='store_true')
+    args = parser.parse_args()
+    if args.bootstrap_samples <= 0:
+        raise ValueError('bootstrap samples must be positive')
+    report = analysis(args.input, args.bootstrap_samples, args.preview_fixture)
+    destination = Path(args.output)
+    destination.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 10,
+                         'pdf.fonttype': 42, 'svg.fonttype': 'none'})
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.5))
+    draw(axes[0], report['points'], 'full_generated_tokens', 'Mean total generated tokens per question')
+    draw(axes[1], report['points'], 'full_solver_s', 'Mean measured solver latency per question (s)')
+    axes[0].set_title('Generation cost', loc='left', fontweight='bold', fontsize=11)
+    axes[1].set_title('Measured latency, including controller', loc='left', fontweight='bold', fontsize=11)
+    title = ('Fixture layout check — not an experiment' if report['fixture_preview'] else
+             f"GSM8K · {report['questions']} unseen questions · frozen Qwen3-0.6B")
+    fig.suptitle(title, fontsize=14, fontweight='bold', y=.98)
+    handles = [Line2D([], [], marker='o', linestyle='none', color=COLORS[name],
+                      markersize=6, label=LABELS[name]) for name in LABELS]
+    handles.append(Line2D([], [], marker='*', linestyle='none', color='#dc2626',
+                          markersize=10, label='Frozen VoC'))
+    fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(.5, .935),
+               ncol=5, frameon=False, fontsize=9, columnspacing=1.5)
+    fig.text(.5, .865, 'Dashed line: input-independent mixtures of fixed rules',
+             ha='center', fontsize=8, color='#64748b')
+    fig.text(.5, .025, 'Paired question bootstrap, pointwise 95% intervals. Shared prefix included; full answers allowed.\n'
+             'Tokens are a proxy. No smoothing, invented budget points, or simultaneous confidence claims.',
+             ha='center', fontsize=8, color='#64748b')
+    fig.tight_layout(rect=(.01, .10, .99, .83), w_pad=3)
+    for suffix in ('png', 'pdf', 'svg'):
+        fig.savefig(destination/f'tradeoff.{suffix}', dpi=220, bbox_inches='tight')
+    plt.close(fig)
+    (destination/'statistical_summary.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
+    with (destination/'policy_comparison.csv').open('w', newline='') as handle:
+        columns = ('name', 'questions', 'accuracy', 'full_generated_tokens', 'full_solver_s')
+        writer = csv.DictWriter(handle, fieldnames=columns, extrasaction='ignore', lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(report['points'])
+
+
+if __name__ == '__main__':
+    main()
