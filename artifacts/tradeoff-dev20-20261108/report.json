@@ -1,0 +1,1986 @@
+{
+  "schema_version": 1,
+  "independent_test": false,
+  "scope": "Development action replay; learned results reuse calibration outcomes, not independent evaluation.",
+  "fixture_only": false,
+  "questions": 20,
+  "analysis_settings": {
+    "penalties": [
+      0.0,
+      0.025,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.4,
+      0.8
+    ],
+    "fit_controllers": true,
+    "epochs": 300,
+    "ensemble": 5,
+    "seed": 42,
+    "deployment_queries": [
+      100,
+      1000,
+      10000
+    ]
+  },
+  "analysis_source_sha256": {
+    "tradeoff.py": "d71102eb018e991a0d9536f501489237d2746577f08b144b3d40ca9867b9fe48",
+    "model.py": "7cfc52036034e1179d4f3db01d6a5b5d520dd8bbc9dbd8bf37173384a66fdc0f",
+    "pipeline.py": "d17637a225bbb68eaf82606a31b95f04bf593507f6e3f9448174a4bbc3900279",
+    "state.py": "ee0482d8b08758e3692f97722a0685232bde443f5df3d76358da2fddac6a4a60"
+  },
+  "input_sha256": {
+    "manifest.json": "2e8e42592fa19956a2aad728c5476cc1e485afb1b192206b95c024b192ea2c8a",
+    "states.jsonl": "c758a06e5b3406260ba12620374485d0c8239f1335766d9cfc806aabbb2b588a",
+    "rollouts.jsonl": "f97baaa40d8e559784636e4d29e2e10aacd833d66a5f12f58b63cc94467267fa"
+  },
+  "cost_definition": {
+    "primary_proxy": "Full generated tokens, including shared checkpoint once per question.",
+    "penalty_unit": "Accuracy reward per 1024 generated tokens; tool seconds weight is zero.",
+    "raw_costs": "Input tokens, measured solver seconds, tool calls and tool seconds reported separately.",
+    "controller_overhead": "CPU dispatch timing is separate; not interchangeable with GPU deployment latency.",
+    "exclusions": "Model loading, failed prior runs, downloads, idle provisioning, storage, dollar billing and routing eligibility overhead."
+  },
+  "offline_label_collection": {
+    "generated_tokens": 74578,
+    "wall_s": 3378.275763921,
+    "complete_training_dollar_cost": null
+  },
+  "fixed_policies": [
+    {
+      "name": "STOP",
+      "questions": 20,
+      "accuracy": 0.75,
+      "mean_full_generated_tokens": 452.0,
+      "mean_full_input_tokens_submitted": 450.5,
+      "mean_full_solver_s": 20.527173459550024,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "mean_controller_s_cpu": 0.0,
+      "action_counts_questions": {
+        "STOP": 20
+      }
+    },
+    {
+      "name": "CONTINUE_ELSE_STOP",
+      "questions": 20,
+      "accuracy": 0.85,
+      "mean_full_generated_tokens": 917.75,
+      "mean_full_input_tokens_submitted": 1235.225,
+      "mean_full_solver_s": 41.650826370925,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "mean_controller_s_cpu": 0.0,
+      "action_counts_questions": {
+        "CONTINUE": 20
+      }
+    },
+    {
+      "name": "VERIFY_ELSE_STOP",
+      "questions": 20,
+      "accuracy": 0.775,
+      "mean_full_generated_tokens": 555.8,
+      "mean_full_input_tokens_submitted": 658.975,
+      "mean_full_solver_s": 25.17532788305001,
+      "mean_tool_calls": 0.25,
+      "mean_tool_s": 5.158660000290638e-05,
+      "mean_controller_s_cpu": 0.0,
+      "action_counts_questions": {
+        "STOP": 15,
+        "VERIFY": 5
+      }
+    },
+    {
+      "name": "RESTART_ELSE_STOP",
+      "questions": 20,
+      "accuracy": 0.7,
+      "mean_full_generated_tokens": 977.15,
+      "mean_full_input_tokens_submitted": 822.25,
+      "mean_full_solver_s": 44.31497363327499,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "mean_controller_s_cpu": 0.0,
+      "action_counts_questions": {
+        "RESTART": 20
+      }
+    }
+  ],
+  "pareto_names": [
+    "STOP",
+    "VERIFY_ELSE_STOP",
+    "CONTINUE_ELSE_STOP"
+  ],
+  "randomized_frontier_names": [
+    "STOP",
+    "VERIFY_ELSE_STOP",
+    "CONTINUE_ELSE_STOP"
+  ],
+  "adjacent_frontier_switch_penalties": [
+    {
+      "lower_cost_policy": "STOP",
+      "higher_accuracy_policy": "VERIFY_ELSE_STOP",
+      "penalty_per_1024_tokens": 0.24662813102119494
+    },
+    {
+      "lower_cost_policy": "VERIFY_ELSE_STOP",
+      "higher_accuracy_policy": "CONTINUE_ELSE_STOP",
+      "penalty_per_1024_tokens": 0.2121840033153749
+    }
+  ],
+  "paired_vs_stop": {
+    "CONTINUE_ELSE_STOP": {
+      "accuracy": {
+        "mean_difference": 0.1,
+        "bootstrap_95": {
+          "low": -0.025,
+          "high": 0.25,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": 465.75,
+        "bootstrap_95": {
+          "low": 409.748125,
+          "high": 515.4756249999999,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": 21.123652911374982,
+        "bootstrap_95": {
+          "low": 18.52287915886874,
+          "high": 23.414242035578674,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "VERIFY_ELSE_STOP": {
+      "accuracy": {
+        "mean_difference": 0.025,
+        "bootstrap_95": {
+          "low": 0.0,
+          "high": 0.075,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": 103.8,
+        "bootstrap_95": {
+          "low": 27.8,
+          "high": 192.37812499999973,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": 4.648154423499986,
+        "bootstrap_95": {
+          "low": 1.27624489559999,
+          "high": 8.62933478059998,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "RESTART_ELSE_STOP": {
+      "accuracy": {
+        "mean_difference": -0.05,
+        "bootstrap_95": {
+          "low": -0.2,
+          "high": 0.1,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": 525.15,
+        "bootstrap_95": {
+          "low": 506.749375,
+          "high": 543.125,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": 23.787800173724968,
+        "bootstrap_95": {
+          "low": 22.877488425459994,
+          "high": 24.666946645508073,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "unit": "question, after averaging paired rollout repeats",
+    "samples": 20000,
+    "seed": 42,
+    "note": "Exploratory development intervals; no simultaneous or adaptive-selection guarantee."
+  },
+  "fixed_penalty_sweep": [
+    {
+      "penalty": 0.0,
+      "best_fixed_policy": "CONTINUE_ELSE_STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    },
+    {
+      "penalty": 0.025,
+      "best_fixed_policy": "CONTINUE_ELSE_STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    },
+    {
+      "penalty": 0.05,
+      "best_fixed_policy": "CONTINUE_ELSE_STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    },
+    {
+      "penalty": 0.1,
+      "best_fixed_policy": "CONTINUE_ELSE_STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    },
+    {
+      "penalty": 0.15,
+      "best_fixed_policy": "CONTINUE_ELSE_STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    },
+    {
+      "penalty": 0.2,
+      "best_fixed_policy": "CONTINUE_ELSE_STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    },
+    {
+      "penalty": 0.25,
+      "best_fixed_policy": "STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    },
+    {
+      "penalty": 0.4,
+      "best_fixed_policy": "STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    },
+    {
+      "penalty": 0.8,
+      "best_fixed_policy": "STOP",
+      "sampled_oracle_optimistic": {
+        "name": "SAMPLED_ORACLE",
+        "questions": 20,
+        "accuracy": 0.9,
+        "mean_full_generated_tokens": 559.775,
+        "mean_full_input_tokens_submitted": 598.125,
+        "mean_full_solver_s": 25.46609681407501,
+        "mean_tool_calls": 0.0,
+        "mean_tool_s": 0.0,
+        "mean_controller_s_cpu": 0.0,
+        "action_counts_questions": {
+          "CONTINUE": 3,
+          "RESTART": 1,
+          "STOP": 16
+        }
+      }
+    }
+  ],
+  "learned_calibration_diagnostics": [
+    {
+      "penalty": 0.0,
+      "cpu_fit_s": 0.1526447080541402,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.859175007920614,
+          "VERIFY": 0.36476280416355933,
+          "RESTART": 0.9719100866622594
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.33648576322891455,
+            "rmse": 0.40748880456594344,
+            "absolute_residual_q90": 0.7251616632524911
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.33568146034360496,
+            "rmse": 0.39268400281325444,
+            "absolute_residual_q90": 0.7242522885972611
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.4264968528880895,
+            "rmse": 0.5671732269044912,
+            "absolute_residual_q90": 0.8003763840124998
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.5813553316564786,
+            "rmse": 0.6403499225168113,
+            "absolute_residual_q90": 1.0649330027989754
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 642.1428571428571,
+          "mean_full_input_tokens_submitted": 786.0,
+          "mean_full_solver_s": 29.138068452999985,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00014250602440110275,
+          "action_counts_questions": {
+            "CONTINUE": 2,
+            "STOP": 4,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": 0.02586426902766048,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1387.922857142857
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 716.7208571428571
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 649.6006571428571
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 337,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 740.7142857142857,
+          "mean_full_input_tokens_submitted": 980.8571428571429,
+          "mean_full_solver_s": 33.62402066464283,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00011251204913215978,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 2,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": -0.0012269577337600257,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1486.4942857142855
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 815.2922857142856
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 748.1720857142857
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 608,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    },
+    {
+      "penalty": 0.025,
+      "cpu_fit_s": 0.17257425002753735,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.889464902095967,
+          "VERIFY": 0.30375615212610285,
+          "RESTART": 0.9038028456253933
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.31821614494295697,
+            "rmse": 0.4145507239132275,
+            "absolute_residual_q90": 0.8288767214206891
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.3427791261610352,
+            "rmse": 0.39795510298611014,
+            "absolute_residual_q90": 0.724251234022802
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.41444997605912465,
+            "rmse": 0.5613501220886116,
+            "absolute_residual_q90": 0.7930595069923675
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.5732052761580887,
+            "rmse": 0.6233046315711516,
+            "absolute_residual_q90": 0.9947347016389556
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 536.4285714285714,
+          "mean_full_input_tokens_submitted": 569.2857142857143,
+          "mean_full_solver_s": 24.4874445483571,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.00014230981469154358,
+          "action_counts_questions": {
+            "CONTINUE": 1,
+            "STOP": 6
+          },
+          "gap_vs_fixed_randomized_frontier": 0.054918628163097005,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1282.2085714285713
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 611.0065714285714
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 543.8863714285715
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 228,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 740.7142857142857,
+          "mean_full_input_tokens_submitted": 980.8571428571429,
+          "mean_full_solver_s": 33.62402066464283,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00011207758715110166,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 2,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": -0.0012269577337600257,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1486.4942857142855
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 815.2922857142856
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 748.1720857142857
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 608,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    },
+    {
+      "penalty": 0.05,
+      "cpu_fit_s": 0.17194766690954566,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.8780143930677728,
+          "VERIFY": 0.2973169424787412,
+          "RESTART": 0.9053256588637876
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.31918881358718965,
+            "rmse": 0.4158480792130536,
+            "absolute_residual_q90": 0.8315971351831846
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.3419120224991174,
+            "rmse": 0.39829997122532107,
+            "absolute_residual_q90": 0.7224081196308755
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.40911999073630007,
+            "rmse": 0.5579351681320531,
+            "absolute_residual_q90": 0.7884779813183783
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.5726191415008259,
+            "rmse": 0.6231153325886117,
+            "absolute_residual_q90": 0.9959689353770699
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 536.4285714285714,
+          "mean_full_input_tokens_submitted": 569.2857142857143,
+          "mean_full_solver_s": 24.4874445483571,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.00015604772072817598,
+          "action_counts_questions": {
+            "CONTINUE": 1,
+            "STOP": 6
+          },
+          "gap_vs_fixed_randomized_frontier": 0.054918628163097005,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1282.2085714285713
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 611.0065714285714
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 543.8863714285715
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 228,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 740.7142857142857,
+          "mean_full_input_tokens_submitted": 980.8571428571429,
+          "mean_full_solver_s": 33.62402066464283,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00012449417928499834,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 2,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": -0.0012269577337600257,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1486.4942857142855
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 815.2922857142856
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 748.1720857142857
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 608,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    },
+    {
+      "penalty": 0.1,
+      "cpu_fit_s": 0.22897845786064863,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.8551202585733123,
+          "VERIFY": 0.2844423415543397,
+          "RESTART": 0.9083948086118109
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.3211262459720925,
+            "rmse": 0.4184465459229894,
+            "absolute_residual_q90": 0.8370460317262908
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.34016657139864154,
+            "rmse": 0.3992497679052185,
+            "absolute_residual_q90": 0.718709375908092
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.39846686158738487,
+            "rmse": 0.5512107606485627,
+            "absolute_residual_q90": 0.7793309618534336
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.5714395851612322,
+            "rmse": 0.6227559515815754,
+            "absolute_residual_q90": 0.9984191670932423
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 536.4285714285714,
+          "mean_full_input_tokens_submitted": 569.2857142857143,
+          "mean_full_solver_s": 24.4874445483571,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.00017514888064137528,
+          "action_counts_questions": {
+            "CONTINUE": 1,
+            "STOP": 6
+          },
+          "gap_vs_fixed_randomized_frontier": 0.054918628163097005,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1282.2085714285713
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 611.0065714285714
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 543.8863714285715
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 228,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 740.7142857142857,
+          "mean_full_input_tokens_submitted": 980.8571428571429,
+          "mean_full_solver_s": 33.62402066464283,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00012849999724754265,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 2,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": -0.0012269577337600257,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1486.4942857142855
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 815.2922857142856
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 748.1720857142857
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 608,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    },
+    {
+      "penalty": 0.15,
+      "cpu_fit_s": 0.39563258294947445,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.8322181648215708,
+          "VERIFY": 0.2715698792559649,
+          "RESTART": 0.9115049766072936
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.32305250610851466,
+            "rmse": 0.4210459066170687,
+            "absolute_residual_q90": 0.8424943814785019
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.3413420944928224,
+            "rmse": 0.4005449348962022,
+            "absolute_residual_q90": 0.7149919051982916
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.3878236724892489,
+            "rmse": 0.5446323035837772,
+            "absolute_residual_q90": 0.7702071778394712
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.5702523827391338,
+            "rmse": 0.622424749925797,
+            "absolute_residual_q90": 1.0008494934621495
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 536.4285714285714,
+          "mean_full_input_tokens_submitted": 569.2857142857143,
+          "mean_full_solver_s": 24.4874445483571,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.00014910710576389517,
+          "action_counts_questions": {
+            "CONTINUE": 1,
+            "STOP": 6
+          },
+          "gap_vs_fixed_randomized_frontier": 0.054918628163097005,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1282.2085714285713
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 611.0065714285714
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 543.8863714285715
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 228,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 740.7142857142857,
+          "mean_full_input_tokens_submitted": 980.8571428571429,
+          "mean_full_solver_s": 33.62402066464283,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00012208930482821806,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 2,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": -0.0012269577337600257,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1486.4942857142855
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 815.2922857142856
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 748.1720857142857
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 608,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    },
+    {
+      "penalty": 0.2,
+      "cpu_fit_s": 0.17706104181706905,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.8092872148965673,
+          "VERIFY": 0.2586959614844171,
+          "RESTART": 0.9146681422057066
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.32496673791249125,
+            "rmse": 0.4236411792318572,
+            "absolute_residual_q90": 0.8479284515348631
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.3476705076493564,
+            "rmse": 0.40218325280220396,
+            "absolute_residual_q90": 0.7112530706629779
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.3839175920097323,
+            "rmse": 0.5382064262549028,
+            "absolute_residual_q90": 0.761109108096087
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.5690599616027632,
+            "rmse": 0.6221247393064727,
+            "absolute_residual_q90": 1.0032650637110236
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 536.4285714285714,
+          "mean_full_input_tokens_submitted": 569.2857142857143,
+          "mean_full_solver_s": 24.4874445483571,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0001468691708786147,
+          "action_counts_questions": {
+            "CONTINUE": 1,
+            "STOP": 6
+          },
+          "gap_vs_fixed_randomized_frontier": 0.054918628163097005,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1282.2085714285713
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 611.0065714285714
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 543.8863714285715
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 228,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 740.7142857142857,
+          "mean_full_input_tokens_submitted": 980.8571428571429,
+          "mean_full_solver_s": 33.62402066464283,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00011671417658882482,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 2,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": -0.0012269577337600257,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1486.4942857142855
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 815.2922857142856
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 748.1720857142857
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 608,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    },
+    {
+      "penalty": 0.25,
+      "cpu_fit_s": 0.1713417919818312,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.811682088791081,
+          "VERIFY": 0.24581688671609103,
+          "RESTART": 0.917896872859653
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.32686796680852587,
+            "rmse": 0.42622726457264437,
+            "absolute_residual_q90": 0.8533341271018804
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.3539894693206963,
+            "rmse": 0.4041619065944557,
+            "absolute_residual_q90": 0.7074899805506829
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.38546792556401954,
+            "rmse": 0.5319401116235499,
+            "absolute_residual_q90": 0.7520395566478314
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.5678647067781938,
+            "rmse": 0.6218588936758512,
+            "absolute_residual_q90": 1.0056709140941873
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 536.4285714285714,
+          "mean_full_input_tokens_submitted": 569.2857142857143,
+          "mean_full_solver_s": 24.4874445483571,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.00014107727578708103,
+          "action_counts_questions": {
+            "CONTINUE": 1,
+            "STOP": 6
+          },
+          "gap_vs_fixed_randomized_frontier": 0.054918628163097005,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1282.2085714285713
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 611.0065714285714
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 543.8863714285715
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 228,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 740.7142857142857,
+          "mean_full_input_tokens_submitted": 980.8571428571429,
+          "mean_full_solver_s": 33.62402066464283,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00011473225562700204,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 2,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": -0.0012269577337600257,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1486.4942857142855
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 815.2922857142856
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 748.1720857142857
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 608,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    },
+    {
+      "penalty": 0.4,
+      "cpu_fit_s": 0.17362312506884336,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.8251389869072701,
+          "VERIFY": 0.20710877162299934,
+          "RESTART": 0.9281146043237983
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.3324818675769503,
+            "rmse": 0.43387599503960095,
+            "absolute_residual_q90": 0.8692289239397399
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.37290650901505645,
+            "rmse": 0.41210442425039084,
+            "absolute_residual_q90": 0.6960213093690726
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.3902354458358402,
+            "rmse": 0.5141743375069102,
+            "absolute_residual_q90": 0.7250362017548988
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.5642856660483927,
+            "rmse": 0.6212961398500413,
+            "absolute_residual_q90": 1.0128799222810754
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 536.4285714285714,
+          "mean_full_input_tokens_submitted": 569.2857142857143,
+          "mean_full_solver_s": 24.4874445483571,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0001464704317705972,
+          "action_counts_questions": {
+            "CONTINUE": 1,
+            "STOP": 6
+          },
+          "gap_vs_fixed_randomized_frontier": 0.054918628163097005,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1282.2085714285713
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 611.0065714285714
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 543.8863714285715
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 228,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 740.7142857142857,
+          "mean_full_input_tokens_submitted": 980.8571428571429,
+          "mean_full_solver_s": 33.62402066464283,
+          "mean_tool_calls": 0.14285714285714285,
+          "mean_tool_s": 3.566749999858335e-05,
+          "mean_controller_s_cpu": 0.00011904161822582995,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 2,
+            "VERIFY": 1
+          },
+          "gap_vs_fixed_randomized_frontier": -0.0012269577337600257,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1486.4942857142855
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 815.2922857142856
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 748.1720857142857
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 608,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    },
+    {
+      "penalty": 0.8,
+      "cpu_fit_s": 0.17304112506099045,
+      "training": {
+        "train_questions": 13,
+        "advantage_calibration": {
+          "CONTINUE": 0.855942099194445,
+          "VERIFY": 0.10238959648689433,
+          "RESTART": 0.962584259469782
+        },
+        "train_states": 13,
+        "validation_states": 7,
+        "calibration": {
+          "STOP": {
+            "states": 7,
+            "mae": 0.3464753554326165,
+            "rmse": 0.45220444180699254,
+            "absolute_residual_q90": 0.9055960900184957
+          },
+          "CONTINUE": {
+            "states": 7,
+            "mae": 0.42341584104072816,
+            "rmse": 0.4472916987574437,
+            "absolute_residual_q90": 0.6631930362772946
+          },
+          "VERIFY": {
+            "states": 2,
+            "mae": 0.4043631537431741,
+            "rmse": 0.47602619571633076,
+            "absolute_residual_q90": 0.6555431268760586
+          },
+          "RESTART": {
+            "states": 7,
+            "mae": 0.555246423112616,
+            "rmse": 0.6220968135349609,
+            "absolute_residual_q90": 1.032986180822895
+          }
+        },
+        "note": "Validation diagnostics; use independent test problems for final claims"
+      },
+      "fixed_policies_same_questions": [
+        {
+          "name": "STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 7
+          }
+        },
+        {
+          "name": "CONTINUE_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 863.5714285714286,
+          "mean_full_input_tokens_submitted": 1186.0714285714287,
+          "mean_full_solver_s": 39.168700914142846,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "CONTINUE": 7
+          }
+        },
+        {
+          "name": "VERIFY_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 568.3571428571429,
+          "mean_full_input_tokens_submitted": 664.2857142857143,
+          "mean_full_solver_s": 25.825137217071415,
+          "mean_tool_calls": 0.2857142857142857,
+          "mean_tool_s": 6.578114284496093e-05,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "STOP": 5,
+            "VERIFY": 2
+          }
+        },
+        {
+          "name": "RESTART_ELSE_STOP",
+          "questions": 7,
+          "accuracy": 0.9285714285714286,
+          "mean_full_generated_tokens": 996.1428571428571,
+          "mean_full_input_tokens_submitted": 820.0,
+          "mean_full_solver_s": 45.048960618999935,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.0,
+          "action_counts_questions": {
+            "RESTART": 7
+          }
+        }
+      ],
+      "policies": [
+        {
+          "name": "VoC_CONSERVATIVE",
+          "questions": 7,
+          "accuracy": 0.7857142857142857,
+          "mean_full_generated_tokens": 476.35714285714283,
+          "mean_full_input_tokens_submitted": 449.0,
+          "mean_full_solver_s": 21.75586287514282,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.00013865450663225993,
+          "action_counts_questions": {
+            "STOP": 7
+          },
+          "gap_vs_fixed_randomized_frontier": 0.0,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1222.1371428571429
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 550.9351428571429
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 483.81494285714285
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": false,
+            "arithmetic_break_even_queries_vs_continue": null,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        },
+        {
+          "name": "VoC_GREEDY",
+          "questions": 7,
+          "accuracy": 0.8571428571428571,
+          "mean_full_generated_tokens": 710.5,
+          "mean_full_input_tokens_submitted": 886.7142857142857,
+          "mean_full_solver_s": 32.32351144399996,
+          "mean_tool_calls": 0.0,
+          "mean_tool_s": 0.0,
+          "mean_controller_s_cpu": 0.00011436315253376961,
+          "action_counts_questions": {
+            "CONTINUE": 4,
+            "STOP": 3
+          },
+          "gap_vs_fixed_randomized_frontier": 0.007077092208327529,
+          "token_amortization_scenario": {
+            "upfront_label_tokens": 74578,
+            "deployment_counts": [
+              {
+                "queries": 100,
+                "generated_tokens_per_query_including_labels": 1456.28
+              },
+              {
+                "queries": 1000,
+                "generated_tokens_per_query_including_labels": 785.078
+              },
+              {
+                "queries": 10000,
+                "generated_tokens_per_query_including_labels": 717.9578
+              }
+            ],
+            "continue_accuracy_met_on_calibration_only": true,
+            "arithmetic_break_even_queries_vs_continue": 488,
+            "note": "Token scenario only; calibration quality is not independently established. CPU fitting and other study costs remain separate."
+          }
+        }
+      ]
+    }
+  ]
+}
