@@ -56,10 +56,21 @@ precise scope, commands, tests and outstanding experiments.
 
 The new [preregistered study](GAIN_STUDY_PROTOCOL.md) adds paired correctness-gain
 and token-cost heads, fit-only text features and same-data Legacy controls. Its
-100-question/four-repeat training acquisition is running after the vLLM probe
-passed. Test size is selected by timing before outcomes; performance is pending.
+100-question/four-repeat training acquisition completed 1292 paired rollouts
+(70 fit / 30 calibration), and all grades and CPU fits reproduce. The primary
+50-question evaluation completed 336 rollouts; a metadata-only timing rule
+selected 100 additional frozen-policy questions under the same cumulative
+budget. No outcome table or scores have been inspected; performance is pending.
 The [methods manuscript draft](PAPER_DRAFT.md) states the one-decision scope,
 prior-work distinctions and outstanding publication evidence. New plotting and
 read-only audit tools cover matched-budget advantages, equal-quality costs,
 saved decisions, pinned grading and noisy oracle diagnostics. These are
 implementation progress, not new experimental results.
+
+CountsOnly and NoVerify variants were fitted using only the same training and
+calibration partitions. Primary choices are sealed without outcome files;
+supplementary choices must be sealed and pushed before unblinding. The NoVerify
+variant is a secondary offline action/label-removal ablation, not evidence that
+an actual GPU collection saved verification costs. It does not complete the
+proposal's counterfactual-supervision or budget-awareness ablations. The
+[reproduction guide](GAIN_STUDY_REPRODUCIBILITY.md) records these distinctions.

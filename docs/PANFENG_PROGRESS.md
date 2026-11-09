@@ -430,3 +430,5 @@ Verify 覆盖 5/20 状态，真实执行 10 次，9/10 正确。相同 5 题上 
 原50题完整完成336条rollout，checkpoint/runtime错误均0，comparison wall 4785.26秒、外层阶段4814.39秒。原始压缩包已下载并验证SHA `7ac40e3891a4e80a71fa03b5c8c78f77a36a60f182766b737fbb294d53a3254e`；只提取manifest和causal states及结束metadata，**没有提取/读取rollouts或summary**。950个已保存的模型动作及50次SelfAssess解析全部复现，预测数值最大差3.41e-13。两个消融各50题选择已在缺少动作结果文件的目录中封存，SHA见 PRIMARY_ABLATION_CHOICE_SEAL.json；仍未计算测试成绩。
 
 主VM正常停止、临时NAT删除后，按预登记规则只读取4个metadata成员。主会话实际8489.355秒；连同之前中断尝试，向上取整累计9651秒。剩余云端guard为19029秒，按公式13763秒可容纳额外100题，而150不满足保守条件。新隔离目录的补充100题于10:31:06 UTC开始，不重新拟合，19个模型原字节及SelfAssess配置均未变。云端STOP仍是同一累计8小时剩余额度，客体截止约15:37 UTC。旧50题单列，最终150题合并只作补充。原始完整实例记录保留在本地ignored outputs，Git只保存脱敏资源/时间元数据。
+
+新增 [CPU复现指南](GAIN_STUDY_REPRODUCIBILITY.md)，给出固定版本官方gold、只读审计、原始数据与分析副本分离、主/补充/合并曲线及两项封存消融的具体命令。指南明确20,000次题目bootstrap、不可达目标N/A、混合权重的探索性性质、训练费用和部署费用分开，以及局部CPU dispatch不能冒充VM延迟。该文档不启动收费资源；实际结果仍待补充评测结束后统一解封。
