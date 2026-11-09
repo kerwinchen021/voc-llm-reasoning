@@ -30,6 +30,16 @@ COLORS = {'STOP': '#64748b', 'CONTINUE_ELSE_STOP': '#2563eb',
           'VERIFY_ELSE_STOP': '#0d9488', 'RESTART_ELSE_STOP': '#a16207'}
 
 
+def save_figure(fig, stem):
+    for suffix in ('png', 'pdf', 'svg'):
+        path = Path(str(stem)+'.'+suffix)
+        fig.savefig(path, dpi=220, bbox_inches='tight')
+        if suffix == 'svg':
+            # Keep XML newlines (path-coordinate separators) while avoiding
+            # Matplotlib's trailing spaces in version-controlled SVG exports.
+            path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines())+'\n')
+
+
 def interval(values):
     bounds = np.quantile(values, [.025, .975])
     return {'low': float(bounds[0]), 'high': float(bounds[1]),
@@ -275,12 +285,11 @@ def draw_investment(report, destination):
                       label=f"{p['training_repeats']} rollout repeats per action")
                for p, c, m in zip(points, ('#dc2626', '#7c3aed'), ('*', 'D'))]
     fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(.5, .92), ncol=2, frameon=False)
-    fig.text(.5, .025, 'Two observed investments; no interpolation or scaling-law fit. Pointwise question-bootstrap 95% intervals.\n'
+    fig.text(.5, .025, 'Frozen strict scoring. Two investments; no interpolated scaling law. Pointwise question-bootstrap 95% intervals.\n'
              'Same training prefixes and fitting algorithm. Label tokens exclude CPU fitting and earlier failed pilots.',
              ha='center', fontsize=8, color='#64748b')
     fig.tight_layout(rect=(.01, .12, .99, .82), w_pad=3)
-    for suffix in ('png', 'pdf', 'svg'):
-        fig.savefig(Path(destination)/f'training_investment.{suffix}', dpi=220, bbox_inches='tight')
+    save_figure(fig, Path(destination)/'training_investment')
     plt.close(fig)
 
 
@@ -319,12 +328,11 @@ def main():
                ncol=len(handles), frameon=False, fontsize=9, columnspacing=1.2)
     fig.text(.5, .865, 'Attainable policy mixtures: fixed rules dashed · frozen VoC solid',
              ha='center', fontsize=8, color='#64748b')
-    fig.text(.5, .025, 'Paired question bootstrap, pointwise 95% intervals. Shared prefix included; full answers allowed.\n'
-             'Tokens are a proxy. No smoothing, invented budget points, or simultaneous confidence claims.',
+    fig.text(.5, .025, 'Frozen strict numeric scoring; format-sensitivity audit reported separately. Pointwise question-bootstrap 95% intervals.\n'
+             'Shared prefix and controller included. Tokens are a proxy; mixture lines show attainable randomization.',
              ha='center', fontsize=8, color='#64748b')
     fig.tight_layout(rect=(.01, .10, .99, .83), w_pad=3)
-    for suffix in ('png', 'pdf', 'svg'):
-        fig.savefig(destination/f'tradeoff.{suffix}', dpi=220, bbox_inches='tight')
+    save_figure(fig, destination/'tradeoff')
     plt.close(fig)
     draw_investment(report, destination)
     (destination/'statistical_summary.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')

@@ -17,6 +17,30 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+The [30-question independent study and training-investment comparison](docs/TRADEOFF_TEST30_RESULTS.md)
+is complete: **196 held-out action rollouts**, plus **130 additional training
+rollouts** extending the same 20 training/calibration prefixes from two to four
+repeats. All runs completed without runtime errors. Models and test choices were
+sealed before inspecting scores, with a pre-unblinding registry pushed to this branch.
+
+The new λ=0.1 controller uses **29.3% fewer generated tokens than Continue**, but
+its original-score accuracy is **63.3% versus 71.7%**. A separately labeled post-hoc
+numeric-format audit gives **68.3% versus 73.3%**; its same-budget advantage over
+fixed-rule mixtures is +1.60 percentage points with a −2.95 to +4.48 exploratory
+95% interval. **A reliable frontier improvement has not been established.** All
+policies, negative results, original labels and sensitivity results are retained.
+
+![Frozen strict-scoring accuracy–cost comparison](artifacts/compare30-20261109/analysis/tradeoff.png)
+
+The report includes standalone PNG/PDF/SVG figures, training-label investment,
+source/seed/completeness audits, reproducible CPU fits, and the next research steps.
+Both cloud VMs are stopped and temporary NAT/export services removed; retained
+boot disks still incur storage charges and final billing is pending. Confidence
+and metacognitive baselines, MATH-500, genuine multi-budget/multi-step control and
+proposal-wide ablations remain outstanding.
+
+### Earlier development evidence
+
 Two real T4 Spot development pilots have completed on the same 20 GSM8K
 training questions. The [full-answer + Verify v2 rerun](docs/PILOT_20_V2_RESULTS.md)
 produced **130 paired rollouts, all gradable and EOS-terminated**, and a retrained
@@ -25,8 +49,8 @@ VERIFY was 90% on only five eligible questions, matching CONTINUE on that subset
 
 Raw data, controller artifacts and [the first pilot report](docs/PILOT_20_RESULTS.md)
 are checked in. These results do **not** establish independent learned-policy or
-accuracy–cost improvements. Confidence/metacognitive baselines and independent
-online evaluation remain outstanding. See [Panfeng's progress log](docs/PANFENG_PROGRESS.md).
+accuracy–cost improvements. The independent follow-up above did not confirm the
+promising calibration replay. See [Panfeng's progress log](docs/PANFENG_PROGRESS.md).
 
 An [offline trade-off analysis](docs/TRADEOFF_RESEARCH_PLAN.md) now includes full
 checkpoint costs, fixed-policy randomized-mixture frontiers, question-bootstrap

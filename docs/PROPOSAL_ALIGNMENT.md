@@ -5,28 +5,28 @@ This table distinguishes code progress from real-model experimental validation.
 
 | Proposal commitment | Scaffold location | Implementation status |
 | --- | --- | --- |
-| Freeze an open-weight reasoning LLM | voc_baseline/inference.py | Two real frozen Qwen3-0.6B development pilots complete |
+| Freeze an open-weight reasoning LLM | voc_baseline/inference.py | Frozen Qwen3-0.6B development pilots and 30-question held-out comparison complete |
 | Save partial reasoning checkpoints | voc_baseline/runner.py, inference/ | Exact-token API exercised on real 256-token development checkpoints |
 | Fork from identical prefixes | voc_controller/ | Real paired action rollouts saved; repeated 20-question development sample |
-| STOP, CONTINUE, VERIFY, RESTART | inference/, controller/ | Four actions exercised in single-decision pilots; independent online evaluation pending |
-| Python/SymPy verification with eligibility | voc_controller/state.py | Verify v2 arithmetic AST exercised on 5 eligible questions; no natural incorrect claims checked; broader symbolic checks pending |
-| Repeated outcome-based rollouts | voc_controller/pipeline.py | 130 complete paired real rollouts in full-answer pilot |
+| STOP, CONTINUE, VERIFY, RESTART | inference/, controller/ | All four evaluated in the held-out single-decision paired table; primary frozen policies choose before generation; secondary sealed replay separately labeled |
+| Python/SymPy verification with eligibility | voc_controller/state.py | Arithmetic AST on 5 training / 8 test eligible questions; all checked claims true, no correction benefit established; symbolic checks pending |
+| Repeated outcome-based rollouts | voc_controller/pipeline.py | 260 complete training rollouts from 20 same prefixes; 196 held-out rollouts from 30 new questions |
 | Cost-sensitive action-value targets | voc_controller/pipeline.py | Mean incremental-cost targets and standard errors implemented |
-| Lightweight uncertainty-calibrated controller | voc_controller/model.py | CPU-fitted on 13 real training questions / 7 calibration questions; independent validation pending |
+| Lightweight uncertainty-calibrated controller | voc_controller/model.py | Fitted on 13 / 7 questions with 2- versus 4-repeat labels; held-out comparison complete, no reliable frontier improvement |
 | Causal state features and remaining budget | voc_controller/state.py | Implemented; multi-budget training experiments pending |
-| Value regression plus within-prefix ranking | voc_controller/model.py | Implemented and checked on synthetic data |
-| Fixed-budget CoT baseline | voc_baseline/, configs/ | Code present; complete held-out matched comparison pending |
+| Value regression plus within-prefix ranking | voc_controller/model.py | Implemented, fitted on real data, cloud/CPU fit and saved choices reproduced |
+| Fixed-budget CoT baseline | voc_baseline/, configs/ | Matched single-decision Continue rule tested; broader reasoning-budget grid pending |
 | Confidence-based early stopping | baselines/ | Not implemented |
 | Budget-matched metacognitive control | baselines/ | Method choice pending |
-| Held-out GSM8K and MATH-500 | evaluation/ | Not run |
-| Accuracy versus total measured inference cost | voc_baseline/runner.py | Development token-proxy frontier and question-bootstrap intervals implemented; independent full-cost curves pending |
-| Count token, tool, and controller costs | voc_baseline/runner.py | Raw token/tool/solver costs logged; offline CPU controller timing separate; deployment overhead not yet established |
-| Action-value calibration | voc_controller/model.py | Empirical validation residual calibration and error diagnostics implemented |
-| Regret versus offline rollout oracle | voc_controller/evaluate.py | Validation sampled one-step oracle diagnostics implemented |
+| Held-out GSM8K and MATH-500 | voc_controller/compare.py | 30 unseen GSM8K test questions complete; MATH-500 pending |
+| Accuracy versus total measured inference cost | scripts/plot_comparison.py | Independent token/latency curves with shared prefix, paired intervals and same-budget fixed-mixture comparison complete |
+| Count token, tool, and controller costs | voc_controller/compare.py | Input/output tokens, tool time, solver time and VM-measured controller overhead recorded; final dollar billing pending |
+| Action-value calibration | voc_controller/model.py | Empirical calibration plus separately labeled held-out saved-value diagnostics; no coverage guarantee |
+| Regret versus offline rollout oracle | scripts/diagnose_saved_values.py | Validation and test sampled one-step oracle diagnostics; optimistic oracle bias explicitly retained |
 | Verification ablation | evaluation/ | Not run |
 | Counterfactual-training ablation | evaluation/ | Not run |
 | Budget-awareness ablation | evaluation/ | Not run |
-| Improvement after accounting for controller overhead | README.md | Research goal, not a result |
+| Improvement after accounting for controller overhead | docs/TRADEOFF_TEST30_RESULTS.md | Not established in the independent 30-question study; original and post-hoc scoring both reported |
 
 ## Explicitly proposed engineering choices, not original commitments
 
@@ -45,7 +45,9 @@ now implements exact-token checkpoints, paired rollouts, incremental Q labels,
 a regression/ranking controller ensemble, empirical calibration, single-decision
 online evaluation and validation-set sampled-oracle regret. VERIFY is limited
 to bounded arithmetic equalities. Two real 20-question development pilots and a local accuracy–cost sweep have run.
-No independent learned-policy improvement, multi-step policy, formal calibration
+The held-out follow-up and same-prefix repeat-investment study are in
+[the 30-question results report](TRADEOFF_TEST30_RESULTS.md). No independent
+learned-policy improvement, multi-step policy, formal calibration
 guarantee, or complete proposal evaluation is claimed. The current evidence and
 publication-oriented next steps are in [the research plan](TRADEOFF_RESEARCH_PLAN.md). See [current progress](PANFENG_PROGRESS.md) for
 precise scope, commands, tests and outstanding experiments.
