@@ -134,7 +134,11 @@ def run(config: RunConfig, output: Path) -> dict:
         if problem.grader == "numeric":
             numeric_value(problem.answer)
     setup_start = time.perf_counter()
-    backend = FixtureBackend() if config.backend == "fixture" else HFBackend(config.model, config.sampling)
+    if config.backend == 'vllm':
+        from .vllm_backend import VLLMBackend
+        backend = VLLMBackend(config.model, config.sampling)
+    else:
+        backend = FixtureBackend() if config.backend == "fixture" else HFBackend(config.model, config.sampling)
     setup_s = time.perf_counter() - setup_start
     output.mkdir(parents=True, exist_ok=True)
     config_dict = config.to_dict()

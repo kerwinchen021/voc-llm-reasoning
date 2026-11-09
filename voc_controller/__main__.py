@@ -25,6 +25,9 @@ def main(argv=None):
     sampling = commands.add_parser('collect')
     sampling.add_argument('--config', required=True)
     sampling.add_argument('--output', required=True)
+    batched = commands.add_parser('collect-batched', help='Batched vLLM training labels; not deployment timing')
+    batched.add_argument('--config', required=True)
+    batched.add_argument('--output', required=True)
     training = commands.add_parser('train')
     training.add_argument('--input', required=True)
     training.add_argument('--output', required=True)
@@ -60,6 +63,7 @@ def main(argv=None):
     comparison.add_argument('--config', required=True)
     comparison.add_argument('--models', nargs='+', required=True)
     comparison.add_argument('--output', required=True)
+    comparison.add_argument('--self-assess', action='store_true', help='Counted, single-call metacognitive action baseline')
     rescore = commands.add_parser('summarize-comparison', help='Summarize recorded frozen choices without inference or fitting')
     rescore.add_argument('--input', required=True)
     extension = commands.add_parser('extend', help='Add training rollout repeats to immutable saved prefixes')
@@ -78,6 +82,9 @@ def main(argv=None):
             result = plan(args.config, args.tokens_per_second)
         elif args.command == 'collect':
             result = collect(args.config, args.output)
+        elif args.command == 'collect-batched':
+            from .collect_batch import collect_batched
+            result = collect_batched(args.config, args.output)
         elif args.command == 'train':
             if args.epochs <= 0 or args.ensemble < 2:
                 raise ValueError('epochs must be positive; ensemble must be >= 2')
@@ -115,7 +122,7 @@ def main(argv=None):
             result['learned_penalties_fitted'] = len(report['learned_calibration_diagnostics'])
             result['output'] = str(Path(args.output))
         elif args.command == 'compare':
-            result = compare(args.config, args.models, args.output)
+            result = compare(args.config, args.models, args.output, meta=args.self_assess)
         elif args.command == 'summarize-comparison':
             result = summarize(args.input)
         elif args.command == 'extend':

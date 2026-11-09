@@ -106,26 +106,32 @@ class HFBackend:
     def finalization_suffix(self, reasoning: Generation) -> list[int]:
         return self.encode("\n\n" if reasoning.finish_reason == "think_end" else "\n</think>\n\n")
 
+    def prepare_control(self, text: str) -> list[int]:
+        return list(self.tokenizer.apply_chat_template(
+            [{'role': 'user', 'content': text}], tokenize=True,
+            add_generation_prompt=True, enable_thinking=False))
+
     def _synchronize(self) -> None:
         if self.device.startswith("cuda"):
             self.torch.cuda.synchronize(self.device)
         elif self.device == "mps":
             self.torch.mps.synchronize()
 
-    def generate(self, prefix: list[int], max_tokens: int, seed: int, *, reasoning: bool) -> Generation:
+    def generate(self, prefix: list[int], max_tokens: int, seed: int, *, reasoning: bool, sampling=None) -> Generation:
         if len(prefix) + max_tokens > self.context_limit:
             raise ValueError("Requested generation exceeds model context; reduce budget or question length")
         torch = self.torch
+        sampling = sampling or self.sampling
         torch.manual_seed(seed)
         stop_ids = self.eos_ids + ([self.think_end] if reasoning else [])
         kwargs = dict(
-            max_new_tokens=max_tokens, do_sample=self.sampling.temperature > 0,
+            max_new_tokens=max_tokens, do_sample=sampling.temperature > 0,
             num_beams=1, eos_token_id=stop_ids,
             pad_token_id=self.tokenizer.pad_token_id or self.tokenizer.eos_token_id,
             use_cache=True,
         )
-        if self.sampling.temperature > 0:
-            kwargs.update(temperature=self.sampling.temperature, top_p=self.sampling.top_p, top_k=self.sampling.top_k)
+        if sampling.temperature > 0:
+            kwargs.update(temperature=sampling.temperature, top_p=sampling.top_p, top_k=sampling.top_k)
         inputs = torch.tensor([prefix], dtype=torch.long, device=self.device)
         self._synchronize()
         start = time.perf_counter()
@@ -156,7 +162,10 @@ class FixtureBackend:
     def finalization_suffix(self, reasoning: Generation) -> list[int]:
         return self.encode("\n</think>\n\n")
 
-    def generate(self, prefix: list[int], max_tokens: int, seed: int, *, reasoning: bool) -> Generation:
+    def prepare_control(self, text: str) -> list[int]:
+        return self.encode(text)
+
+    def generate(self, prefix: list[int], max_tokens: int, seed: int, *, reasoning: bool, sampling=None) -> Generation:
         if reasoning:
             text = ("Scripted reasoning. " * (max_tokens // 20 + 2))[:max_tokens]
         else:

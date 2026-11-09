@@ -37,7 +37,8 @@ def summarize(directory, bootstrap_samples=20000):
                'planned_questions': len(manifest['dataset']['ids']),
                'note': 'Frozen one-decision policies, shared paired outcomes. Repeats are not independent questions. No final claim of proposal-wide superiority.',
                'cost_note': 'Full checkpoint + selected action + eligibility + measured controller latency. Generated tokens remain a proxy; input tokens and tool costs separate. Experiment-wide fork cost is not per-policy deployment cost.',
-               'experiment_generated_tokens': sum(len(r['state']['reasoning']) for r in items) + sum(r['cost']['generated_tokens'] for r in raw),
+               'experiment_generated_tokens': sum(len(r['state']['reasoning']) for r in items) + sum(r['cost']['generated_tokens'] for r in raw) +
+                   sum(p.get('overhead', {}).get('generated_tokens', 0) for r in items for p in r['policies'].values()),
                'policies': [], 'paired_vs_continue': {}, 'randomized_fixed_frontier_names': []}
     # Partial/incomplete runs preserve all errors and are never silently scored.
     if not ready:
@@ -72,7 +73,8 @@ def summarize(directory, bootstrap_samples=20000):
     fixed_names = list(policies)
     for name in manifest['frozen_models']:
         policies[name] = _replay(items, outcomes, lambda item, n=name:
-                                 (item['policies'][n]['action'], item['policies'][n]['controller_s']))
+                                 (item['policies'][n]['action'], item['policies'][n]['controller_s'],
+                                  item['policies'][n].get('overhead', {})))
     # Charge common overhead to every policy before computing ANY paired delta.
     for rows in policies.values():
         for item, row in zip(items, rows):
@@ -92,14 +94,14 @@ def summarize(directory, bootstrap_samples=20000):
     return summary
 
 
-def compare(config_path, model_paths, output):
+def compare(config_path, model_paths, output, meta=False):
     frozen = {}
     for path in model_paths:
         content = Path(path).read_bytes()
         model = load_controller(json.loads(content))
         name = model.artifact.get('policy_name', f"VoC_lambda_{model.artifact['penalty']:g}")
         if name in frozen:
-            raise ValueError('Specify unique frozen controller penalties')
+            raise ValueError('Specify unique frozen policy names')
         frozen[name] = (model, hashlib.sha256(content).hexdigest())
     if not frozen:
         raise ValueError('At least one frozen controller is required')
@@ -115,8 +117,11 @@ def compare(config_path, model_paths, output):
         config_path, output, 'compare', preflight=check)
     manifest['sealed_test_not_for_training'] = True
     manifest['frozen_models'] = {name: {'sha256': digest, 'penalty': model.artifact['penalty'],
-                                      'conservative': True}
+                                      'conservative': True, 'family': model.artifact.get('family', 'legacy')}
                                  for name, (model, digest) in frozen.items()}
+    if meta:
+        from .meta import descriptor
+        manifest['frozen_models']['SelfAssess_lambda_0.1'] = descriptor()
     manifest['selection_protocol'] = 'All policies choose before any action outcome on each question; no test-label fitting.'
     write_json(destination/'manifest.json', manifest)
     started = time.perf_counter()
@@ -146,6 +151,9 @@ def compare(config_path, model_paths, output):
                     action, predictions = model.choose(state, allowed, conservative=True)
                     choices[name] = {'action': action, 'controller_s': time.perf_counter()-before,
                                      'predictions': predictions}
+                if meta:
+                    from .meta import decide
+                    choices['SelfAssess_lambda_0.1'] = decide(backend, state, allowed)
                 # Commit choices to disk before observing any paired outcomes.
                 states.write(json.dumps({'state_id': state.id, 'state': state.to_dict(),
                                          'eligible': allowed, 'eligibility_s': eligibility_s,

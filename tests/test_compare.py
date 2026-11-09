@@ -52,6 +52,15 @@ class CompareTests(unittest.TestCase):
                                        points[name]['mean_full_solver_s'] -
                                        points['CONTINUE_ELSE_STOP']['mean_full_solver_s'], places=12)
             self.assertEqual(report, summarize(output))
+            meta_output = root/'comparison-meta'
+            main(['compare', '--config', evaluation, '--models', str(model), '--output', str(meta_output), '--self-assess'])
+            meta_states = [json.loads(l) for l in (meta_output/'states.jsonl').read_text().splitlines()]
+            meta_summary = json.loads((meta_output/'summary.json').read_text())
+            meta_points = {p['name']: p for p in meta_summary['policies']}
+            overhead = sum(r['policies']['SelfAssess_lambda_0.1']['overhead']['generated_tokens'] for r in meta_states)/2
+            self.assertAlmostEqual(meta_points['SelfAssess_lambda_0.1']['mean_full_generated_tokens']-
+                                   meta_points['CONTINUE_ELSE_STOP']['mean_full_generated_tokens'], overhead)
+            self.assertTrue(all(r['policies']['SelfAssess_lambda_0.1']['action'] == 'CONTINUE' for r in meta_states))
             with self.assertRaisesRegex(ValueError, 'collection manifest'):
                 targets(output, .1, 0.)  # test outcomes cannot be used as training labels
             with patch('voc_controller.pipeline.FixtureBackend', side_effect=AssertionError('backend must not load')):

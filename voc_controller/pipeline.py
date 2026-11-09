@@ -62,14 +62,18 @@ def settings(path):
 
 def initialize(path, output, purpose, preflight=None):
     config, spec = settings(path)
-    if purpose == 'collect' and config.purpose == 'evaluation':
+    if purpose == 'collect' and (config.purpose == 'evaluation' or config.data.split == 'test'):
         raise ValueError('Never collect controller training labels on held-out test data')
     problems, data = load_problems(config.data)
     ensure_graders({p.grader for p in problems})
     if preflight is not None:
         preflight(config, spec, problems)
     output = new_output(output)
-    backend = FixtureBackend() if config.backend == 'fixture' else HFBackend(config.model, config.sampling)
+    if config.backend == 'vllm':
+        from voc_baseline.vllm_backend import VLLMBackend
+        backend = VLLMBackend(config.model, config.sampling)
+    else:
+        backend = FixtureBackend() if config.backend == 'fixture' else HFBackend(config.model, config.sampling)
     try:
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     except (OSError, subprocess.CalledProcessError):

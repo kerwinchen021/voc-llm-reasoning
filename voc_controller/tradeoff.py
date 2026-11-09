@@ -124,7 +124,9 @@ def _replay(items, outcomes, choose):
     rows = []
     for item in items:
         state = item['state']
-        action, controller_s = choose(item)
+        decision = choose(item)
+        action, controller_s = decision[:2]
+        overhead = decision[2] if len(decision) == 3 else {}
         if action not in item['eligible']:
             raise ValueError('Policy selected ineligible action')
         samples = outcomes[(item['state_id'], action)]
@@ -134,8 +136,8 @@ def _replay(items, outcomes, choose):
         rows.append({'question_key': ' '.join(state['question'].split()),
                      'state_id': item['state_id'], 'action': action,
                      'accuracy': sum(r['correct'] for r in samples) / n,
-                     'full_generated_tokens': len(state['reasoning']) + mean('generated_tokens'),
-                     'full_input_tokens_submitted': len(state['prompt']) + mean('input_tokens_submitted'),
+                     'full_generated_tokens': len(state['reasoning']) + mean('generated_tokens') + overhead.get('generated_tokens', 0),
+                     'full_input_tokens_submitted': len(state['prompt']) + mean('input_tokens_submitted') + overhead.get('input_tokens_submitted', 0),
                      'full_solver_s': state['prefix_wall_s'] + mean('solver_s'),
                      'tool_calls': mean('tool_calls'), 'tool_s': mean('tool_s'),
                      'controller_s_cpu': controller_s})

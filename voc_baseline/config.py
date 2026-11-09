@@ -45,15 +45,15 @@ class RunConfig:
     seeds: list[int] = field(default_factory=lambda: [42])
 
     def validate(self) -> None:
-        if self.backend not in {"hf", "fixture"}:
-            raise ValueError("backend must be hf or fixture")
+        if self.backend not in {"hf", "vllm", "fixture"}:
+            raise ValueError("backend must be hf, vllm or fixture")
         if self.purpose not in {"development", "evaluation", "fixture"}:
             raise ValueError("Unknown run purpose")
         if self.backend == "fixture" and (
             self.purpose != "fixture" or self.data.source != "jsonl"
         ):
             raise ValueError("Fixture backend is only for local fixture data, not benchmarks")
-        if self.backend == "hf" and self.purpose == "fixture":
+        if self.backend in {"hf", "vllm"} and self.purpose == "fixture":
             raise ValueError("Use development or evaluation for real-model runs")
         if self.data.source not in {"gsm8k", "math500", "jsonl"}:
             raise ValueError("data.source must be gsm8k, math500 or jsonl")
