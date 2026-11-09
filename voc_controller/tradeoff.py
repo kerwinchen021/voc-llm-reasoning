@@ -267,7 +267,7 @@ def analyze(directory, output, *, penalties=(0., .05, .1, .2, .4, .8),
     write_json(destination/'report.json', report)
     with (destination/'fixed_policies.csv').open('w', newline='') as handle:
         columns = [k for k in points[0] if k != 'action_counts_questions']
-        writer = csv.DictWriter(handle, fieldnames=columns, extrasaction='ignore')
+        writer = csv.DictWriter(handle, fieldnames=columns, extrasaction='ignore', lineterminator='\n')
         writer.writeheader()
         writer.writerows(points)
     return report
