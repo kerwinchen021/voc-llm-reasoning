@@ -16,6 +16,8 @@
 
 随后利用首轮完整动作结果表评价新控制器。它是**不使用测试标签训练、选择先封存的离线动作表重放**，不是声称新模型也在首轮物理生成之前在线选择了动作。基础动作前缀、预算、随机种子与可用动作相同；每题每动作的两次测试结果由策略共享。新控制器耗时在恢复后的同型 T4 VM CPU 上测量，动作耗时来自首轮；两部分计时来源明确区分。
 
+执行补充：模型和选择封存后，只读取封存 manifest 中的模型、选择文件、测试状态及测试 manifest 的 SHA-256，写入 `sealed_registry.json` 并提交、push 到自己的分支，之后再解封测试结果。登记文件不包含测试分数。下载后用只读审计入口核对登记指纹、配对种子、完整动作表、原始前缀/结果保留、训练与测试题不重叠以及 token 台账；原始云端文件不重写。
+
 报告新旧 λ=0.1 的题目级配对准确率差、token 差与耗时差，以及新增标签 tokens、GPU 采样时间、CPU 拟合时间。图中保留旧三个 λ 与新增四次重复模型，不只展示较好的点。若收益没有出现，报告负结果；不能用这 30 题反复改方法并继续宣称独立测试。
 
 按同一固定 λ=0.1 还计算 `ΔU=Δaccuracy−0.1×Δinference_tokens/1024` 及配对区间。新增标签的代价为 `0.1×additional_training_tokens/1024` 个 reward 单位；仅在观察到 `ΔU>0` 时给出条件性的回本查询数。若其区间包含零，不宣称已证明回本。此为 token 代理下的效用摊销，CPU 拟合等费用单列，不能当作美元节省或相同准确率保证。
@@ -43,6 +45,13 @@ python3 -m scripts.plot_comparison \
   --secondary artifacts/REPEAT4/secondary_choices \
   --training-manifest artifacts/REPEAT4/collection/manifest.json \
   --output outputs/compare30-final-figures
+# Read-only provenance/completeness audit after unblinding:
+python3 -m scripts.audit_compare_study \
+  --primary artifacts/TEST30/raw \
+  --extension artifacts/REPEAT4 \
+  --parent artifacts/long20-v2-20261109/collection \
+  --registry artifacts/TEST30/sealed_registry.json \
+  --output artifacts/TEST30/analysis/integrity_audit.json
 ```
 
 绘图会调用修正版 summarize 并写入输入目录的 summary，因此使用工作副本，保留云端原始 summary 不变。图表与模型文件只在实际校验后标记完成。
