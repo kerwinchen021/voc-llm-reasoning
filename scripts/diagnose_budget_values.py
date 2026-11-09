@@ -108,6 +108,7 @@ def diagnose(root,audit_path,samples=20000):
                 if any(r['agreement'] is not None for r in rankings) else None,
             'note':'Raw gain-minus-token-cost scores at price.1; excludes observed ties, averages within question first. No independent-pair binomial inference.'},
         'evaluation_price':PRICE,'calibration_warning':'Two-repeat observed contrasts are noisy, not exact conditional values or confidence coverage.',
+        'numpy_version':np.__version__,
         'oracle_warning':__doc__,'audit_sha256':digest(audit_path),'source_sha256':digest(__file__)}
 
 

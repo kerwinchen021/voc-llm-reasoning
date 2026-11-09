@@ -12,6 +12,7 @@ from collections import Counter
 import csv
 import json
 from pathlib import Path
+import platform
 
 import numpy as np
 
@@ -128,6 +129,7 @@ def analyze(root,audit_path,samples=20000):
         'bootstrap':{'samples':samples,'seed':42,'unit':'paired question; two repeats averaged first',
             'method':'shared multinomial weights; percentile95 pointwise, not simultaneous',
             'scope':'Question-sampling uncertainty; two saved rollout seeds, not all model randomness'},
+        'analysis_environment':{'python':platform.python_version(),'numpy':np.__version__},
         'mixture_note':'All four fixed rules and every two-rule mixture at <=the policy mean token cost. Infeasible draws retained; CI null unless all feasible.',
         'raw_input_sha256':audit['test']['sha256'],'audit_sha256':digest(audit_path),
         'pre_unblinding_commit':audit['pre_unblinding_commit'],'analysis_source_sha256':digest(__file__),

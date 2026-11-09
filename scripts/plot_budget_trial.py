@@ -172,6 +172,7 @@ def main():
     output=Path(args.output);output.mkdir(parents=True,exist_ok=False);configure()
     render_main(report,output);render_budget_response(report,output);render_latency(report,output)
     (output/'figure-provenance.json').write_text(json.dumps({'analysis_sha256':digest(args.analysis),
+        'matplotlib_version':matplotlib.__version__,
         'plot_source_sha256':digest(__file__),'actual_measured_data_only':True,'jitter':False,'curve_fitting':False,
         'fixed_reference':'Upper accuracy envelope of all mixtures of the four empirical fixed-rule means; no added sampled points.',
         'connections':'Reading guides joining discrete frozen operating points; no interpolation claim',
