@@ -13,7 +13,7 @@ from pathlib import Path
 from voc_baseline.inference import derived_seed
 from .actions import execute
 from .evaluate import preflight
-from .model import Controller
+from .model import load_controller
 from .pipeline import grade, initialize, read_jsonl, write_json
 from .state import State, checkpoint, eligible
 from .tradeoff import _fixed, _replay, _summary, paired_comparison, randomized_frontier
@@ -96,8 +96,8 @@ def compare(config_path, model_paths, output):
     frozen = {}
     for path in model_paths:
         content = Path(path).read_bytes()
-        model = Controller(json.loads(content))
-        name = f"VoC_lambda_{model.artifact['penalty']:g}"
+        model = load_controller(json.loads(content))
+        name = model.artifact.get('policy_name', f"VoC_lambda_{model.artifact['penalty']:g}")
         if name in frozen:
             raise ValueError('Specify unique frozen controller penalties')
         frozen[name] = (model, hashlib.sha256(content).hexdigest())

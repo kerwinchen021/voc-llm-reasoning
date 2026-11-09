@@ -6,7 +6,7 @@ import json
 import time
 from pathlib import Path
 
-from .model import Controller
+from .model import load_controller
 from .pipeline import new_output, write_json
 from .state import State, eligible, VERIFICATION_PROTOCOL
 
@@ -32,7 +32,7 @@ def load_choices(comparison, sealed):
 def seal_choices(comparison, model_path, output, name=None):
     comparison = Path(comparison)
     content = Path(model_path).read_bytes()
-    model = Controller(json.loads(content))
+    model = load_controller(json.loads(content))
     manifest_bytes = (comparison/'manifest.json').read_bytes()
     manifest = json.loads(manifest_bytes)
     if manifest['purpose'] != 'compare' or manifest['status'] != 'complete':

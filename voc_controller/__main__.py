@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .budget import plan
 from .evaluate import evaluate, offline_report
-from .model import Controller, fit
+from .model import load_controller, fit
 from .pipeline import collect, diagnostics, new_output, targets, write_json
 from .tradeoff import analyze
 from .compare import compare, summarize
@@ -38,6 +38,9 @@ def main(argv=None):
     training.add_argument('--no-budget', action='store_true')
     training.add_argument('--unpaired', action='store_true', help='Keep one randomly selected training action per state; removes within-state ranking pairs')
     training.add_argument('--exclude-action', action='append', choices=['CONTINUE', 'VERIFY', 'RESTART'], default=[])
+    gain = commands.add_parser('train-gain-suite', help='Paired gain/cost heads and matched baselines; no test data')
+    gain.add_argument('--inputs', nargs='+', required=True)
+    gain.add_argument('--output', required=True)
     testing = commands.add_parser('evaluate')
     testing.add_argument('--config', required=True)
     testing.add_argument('--model', required=True)
@@ -98,6 +101,10 @@ def main(argv=None):
             result['label_diagnostics'] = diagnostics(items)
             result['offline_policy'] = offline_report(model, items)
             write_json(output / 'training_report.json', result)
+        elif args.command == 'train-gain-suite':
+            from .train_gain import train_suite
+            registry = train_suite(args.inputs, args.output)
+            result = {k: registry[k] for k in ('training_questions', 'calibration_questions', 'cpu_fit_wall_s', 'models')}
         elif args.command == 'tradeoff':
             report = analyze(args.input, args.output, penalties=args.penalties,
                              bootstrap_samples=args.bootstrap_samples, seed=args.seed,
@@ -116,7 +123,7 @@ def main(argv=None):
         elif args.command == 'seal-choices':
             result = seal_choices(args.comparison, args.model, args.output)
         else:
-            model = Controller(json.loads(Path(args.model).read_text()))
+            model = load_controller(json.loads(Path(args.model).read_text()))
             result = evaluate(args.config, model, args.output, conservative=not args.greedy)
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
         return 0

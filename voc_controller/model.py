@@ -16,6 +16,13 @@ def quantile(values, level):
     return ordered[min(len(ordered)-1, max(0, math.ceil((len(ordered)+1)*level)-1))]
 
 
+def load_controller(artifact):
+    if artifact.get('family') in ('gain_cost_v1', 'confidence_v1'):
+        from .gain_model import GainCostController
+        return GainCostController(artifact)
+    return Controller(artifact)
+
+
 class Controller:
     """Problem-bootstrap ensemble of linear Q regressors with paired ranking loss.
 

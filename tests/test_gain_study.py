@@ -33,5 +33,49 @@ class CohortTests(unittest.TestCase):
             prepare(rows[:2], tests, forbidden)
 
 
+@unittest.skipUnless(importlib.util.find_spec('numpy'), 'Optional controller dependency')
+class GainModelTests(unittest.TestCase):
+    def test_weighted_ridge_satisfies_primal_optimality(self):
+        import numpy as np
+        from voc_controller.gain_model import ridge
+        rng = np.random.default_rng(42)
+        x, y = rng.normal(size=(12, 5)), rng.normal(size=(12, 2))
+        weight = np.linspace(.2, 1., 12)
+        head = ridge(x, y, 2., weight)
+        coef, bias = np.asarray(head['coef']).T, np.asarray(head['intercept'])
+        residual = (x @ coef+bias-y)*weight[:, None]
+        self.assertLess(np.max(np.abs(x.T @ residual+2.*coef)), 1e-10)
+        self.assertLess(np.max(np.abs(residual.sum(axis=0))), 1e-10)
+
+    def test_causal_features_pair_gain_and_cost_and_json_roundtrip(self):
+        import json
+        from voc_controller.gain_model import fit_heads, GainCostController
+        from voc_controller.model import load_controller
+        from voc_controller.state import State
+        rows = []
+        def state(index, resolved):
+            marker = 'resolved exact solution' if resolved else 'uncertain need another approach'
+            return State(str(index), f'{marker}: question {index}', tuple(range(3)),
+                         tuple(range(16)), marker, 'length', 4608, 42, 0.)
+        for i in range(40):
+            resolved = i % 2 == 0
+            rows.append({'state': state(i, resolved).to_dict(), 'partition': 'train',
+                         'observed': {'STOP': [.95 if resolved else .35, .2, 4],
+                                      'CONTINUE': [.95, .8, 4]}})
+        rows.append({'state': state('calibrationonlyxyz', True).to_dict(), 'partition': 'validation',
+                     'observed': {'STOP': [.95, .2, 4], 'CONTINUE': [.95, .8, 4]}})
+        artifact = fit_heads(rows, 'text', .1)
+        self.assertFalse(any('calibrationonlyxyz' in t for t in artifact['encoder']['vocabulary']))
+        artifact.update(penalty=.1, fallback='CONTINUE')
+        restored = load_controller(json.loads(json.dumps(artifact)))
+        self.assertEqual(restored.choose(state(100, True), ['STOP', 'CONTINUE'])[0], 'STOP')
+        self.assertEqual(restored.choose(state(101, False), ['STOP', 'CONTINUE'])[0], 'CONTINUE')
+        expensive = GainCostController({**artifact, 'penalty': 5.})
+        self.assertEqual(expensive.choose(state(101, False), ['STOP', 'CONTINUE'])[0], 'STOP')
+        broken = json.loads(json.dumps(artifact)); broken['heads']['STOP']['coef'][0] = []
+        with self.assertRaises(ValueError):
+            GainCostController(broken)
+
+
 if __name__ == '__main__':
     unittest.main()
