@@ -11,6 +11,7 @@ from .evaluate import evaluate, offline_report
 from .model import Controller, fit
 from .pipeline import collect, diagnostics, new_output, targets, write_json
 from .tradeoff import analyze
+from .compare import compare, summarize
 
 
 def main(argv=None):
@@ -50,6 +51,12 @@ def main(argv=None):
     tradeoff.add_argument('--epochs', type=int, default=300)
     tradeoff.add_argument('--ensemble', type=int, default=5)
     tradeoff.add_argument('--deployment-queries', nargs='+', type=int, default=[100, 1000, 10000])
+    comparison = commands.add_parser('compare', help='Frozen policies on new questions, sharing paired action outcomes')
+    comparison.add_argument('--config', required=True)
+    comparison.add_argument('--models', nargs='+', required=True)
+    comparison.add_argument('--output', required=True)
+    rescore = commands.add_parser('summarize-comparison', help='Summarize recorded frozen choices without inference or fitting')
+    rescore.add_argument('--input', required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == 'plan':
@@ -90,6 +97,10 @@ def main(argv=None):
                                             'randomized_frontier_names', 'adjacent_frontier_switch_penalties')}
             result['learned_penalties_fitted'] = len(report['learned_calibration_diagnostics'])
             result['output'] = str(Path(args.output))
+        elif args.command == 'compare':
+            result = compare(args.config, args.models, args.output)
+        elif args.command == 'summarize-comparison':
+            result = summarize(args.input)
         else:
             model = Controller(json.loads(Path(args.model).read_text()))
             result = evaluate(args.config, model, args.output, conservative=not args.greedy)
