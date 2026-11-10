@@ -1,6 +1,13 @@
 import unittest
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
 
-from scripts.measure_cost_latency import measured_batch
+from scripts.measure_cost_latency import measured_batch,run
+from tests.test_budget_sweep import toy_model
 from voc_baseline.data import Problem
 from voc_baseline.inference import FixtureBackend
 
@@ -32,6 +39,30 @@ class CostLatencyMeasurementTests(unittest.TestCase):
         self.assertEqual(batch['status'],'failed');self.assertEqual(batch['actual_batch_size'],2)
         self.assertEqual(len(batch['queries']),1);self.assertEqual(len(batch['errors']),1)
         self.assertGreater(batch['wall_seconds'],0.)
+
+    def test_complete_fixture_grid_keeps_all_cells_and_is_never_real_gpu_data(self):
+        class BatchFixture(FixtureBackend):
+            def generate_many(self,requests):
+                return [self.generate(p,b,s,reasoning=r) for p,b,s,r in requests]
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary);data=root/'questions.jsonl'
+            data.write_text(''.join(json.dumps({'id':'fixture:'+str(i),
+                'question':'Case '+str(i)+': What is 2 + 2?','answer':'4','grader':'numeric_v2'})+'\n' for i in range(8)))
+            config={'name':'fixture-only-resource-grid','backend':'fixture','purpose':'fixture','answer_budget':4096,
+                'reasoning_budgets':[256],'seeds':[42],
+                'data':{'source':'jsonl','split':'train','partition':'all','path':str(data),'limit':None}}
+            (root/'data.json').write_text(json.dumps(config))
+            (root/'run.json').write_text(json.dumps({'run_config':'data.json','checkpoints':[256],
+                'remaining_tokens':5632,'step_tokens':1536,'repeats':1,'actions':['STOP','CONTINUE']}))
+            (root/'model.json').write_text(json.dumps(toy_model()))
+            with patch('voc_controller.pipeline.FixtureBackend',BatchFixture),contextlib.redirect_stdout(io.StringIO()):
+                result=run(root/'run.json',root/'output',root/'model.json',root/'model.json')
+            self.assertEqual(result['status'],'complete');self.assertTrue(result['fixture_only'])
+            self.assertEqual(result['counts']['queries'],144);self.assertEqual(result['counts']['configuration_blocks'],18)
+            batches=[json.loads(s) for s in (root/'output/batches.jsonl').read_text().splitlines()]
+            self.assertTrue(all(b['fixture_only'] and b['gpu_count']==0 for b in batches))
+            self.assertEqual({b['requested_batch_size'] for b in batches},{1,4,8})
+            self.assertEqual(len((root/'output/states.jsonl').read_text().splitlines()),144)
 
 
 if __name__=='__main__':unittest.main()

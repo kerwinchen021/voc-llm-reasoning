@@ -36,7 +36,7 @@ with no recorded runtime errors. Browser access was subsequently disabled in
 Work settings, so current cloud status and completion are unverified; the
 previously configured cloud-sideUSD30 guard is unchanged. NoB/C outcomes have
 been inspected. Resource checks and export resume when access is restored.
-All100 tests pass. A separate, pilotA-informed full-budget selector is also
+All101 tests pass. A separate, pilotA-informed full-budget selector is also
 trained and frozen on the same320 training questions. Its52 additional choices
 are being recorded by prefix-only CPU replay on the existing VM, without new
 LLM generation; this secondary comparison retains the original primary test.
@@ -47,6 +47,9 @@ than an assumed preference loss. End-to-end batch measurement, separate cost
 and latency accounting, and empirical constrained-envelope code are prepared;
 new cloud measurements and verified prices are still pending access restoration.
 [Measured cost/latency protocol](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
+The fresh24-question development bank and candidate0.6B/1.7B/4B revisions are
+now [frozen](examples/cohorts/cost-latency-20261109/manifest.json). This records
+planned inputs, not completed additional GPU runs.
 [Audit/statistical methods](docs/BUDGET_ANALYSIS_METHODS.md) ·
 [Active studyB scope and guard](artifacts/budget-large-20261109/) ·
 [Conditional frozen tail50 supplement](docs/BUDGET_SUPPLEMENT_PROTOCOL.md)

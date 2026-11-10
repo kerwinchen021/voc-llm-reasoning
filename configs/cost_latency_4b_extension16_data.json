@@ -1,0 +1,32 @@
+{
+  "name": "cost-latency-4b-extension16",
+  "backend": "vllm",
+  "purpose": "development",
+  "model": {
+    "id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "device": "cuda",
+    "dtype": "float16",
+    "local_files_only": false
+  },
+  "data": {
+    "source": "jsonl",
+    "split": "train",
+    "partition": "all",
+    "limit": null,
+    "seed": 42,
+    "path": "../examples/cohorts/cost-latency-20261109/extension16.jsonl"
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "reasoning_budgets": [
+    256
+  ],
+  "answer_budget": 4096,
+  "seeds": [
+    42
+  ]
+}
