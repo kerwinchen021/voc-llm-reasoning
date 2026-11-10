@@ -40,7 +40,7 @@ retrieval-only boot then preserved the original archive and92 saved prefixes;
 it used145 rounded seconds, bringing the cumulative allocation to38,640.
 NoB/C outcomes have been inspected. Original files will be preserved and missing
 interventions recovered under the [outcome-blind protocol](docs/BUDGET_RECOVERY_PROTOCOL.md).
-All106 tests pass, including interruption recovery and opaque byte preservation.
+All112 tests pass, including interruption recovery, resource-ledger audits and opaque byte preservation.
 A separate, pilotA-informed full-budget selector is also
 trained and frozen on the same320 training questions. Its52 additional choices
 were partially recorded by prefix-only CPU replay on that VM, without new
@@ -51,6 +51,10 @@ The user's newer request concerns actual dollar/time budget envelopes rather
 than an assumed preference loss. End-to-end batch measurement, separate cost
 and latency accounting, and empirical constrained-envelope code are prepared;
 new cloud measurements and verified prices are still pending recovery and budget checks.
+Regional Spot rates are now [verified from official SKUs](artifacts/resource-prices-20261110/):
+T4USD0.2129/hour plusUSD0.10/hour for4vCPUs/15GiB RAM. The earlier conservative
+guard is unchanged. A separate launcher, time-only sample planner, full raw-ledger
+audit and envelope renderer are prepared; the resource grid itself has not run.
 [Measured cost/latency protocol](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
 The fresh24-question development bank and candidate0.6B/1.7B/4B revisions are
 now [frozen](examples/cohorts/cost-latency-20261109/manifest.json). This records

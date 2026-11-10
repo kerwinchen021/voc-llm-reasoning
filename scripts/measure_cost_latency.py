@@ -48,7 +48,7 @@ def decision(configuration,models,state):
 
 def measured_batch(adapter,problems,configuration,models,batch_id,repeat,save_state):
     """All requests arrive at one admission time; grading follows timed completion."""
-    admitted=time.perf_counter()
+    admitted_at_utc=datetime.now(timezone.utc).isoformat();admitted=time.perf_counter()
     def request(problem):
         state=checkpoint(adapter,problem,256,5632,42)
         selected=decision(configuration,models,state)
@@ -66,9 +66,10 @@ def measured_batch(adapter,problems,configuration,models,batch_id,repeat,save_st
         for problem,future in zip(problems,futures):
             try:outcomes.append(future.result())
             except Exception as exc:errors.append({'problem_id':problem.id,'error':type(exc).__name__+': '+str(exc)})
-    wall=time.perf_counter()-admitted;rows=[]
+    wall=time.perf_counter()-admitted;completed_at_utc=datetime.now(timezone.utc).isoformat();rows=[]
     # Ground-truth scoring and result-file writes are offline instrumentation.
     for problem,state,selected,row,latency in outcomes:
+        row['fixture_only']=adapter.fixture_only
         row=grade(row,problem)
         if row['status'] in ('runtime_error','grading_error','unresolved_gold'):
             errors.append({'problem_id':problem.id,'error':row.get('error') or row['status']})
@@ -81,6 +82,7 @@ def measured_batch(adapter,problems,configuration,models,batch_id,repeat,save_st
         'configuration':configuration,'status':'failed' if errors else 'complete',
         'fixture_only':adapter.fixture_only,'gpu_count':0 if adapter.fixture_only else 1,
         'requested_batch_size':configuration['batch_size'],'actual_batch_size':len(problems),
+        'admitted_at_utc':admitted_at_utc,'completed_at_utc':completed_at_utc,
         'wall_seconds':wall,'queries':rows,'errors':errors,
         'admission':'Synchronized closed batch; no simulated external arrival queue',
         'latency_scope':'Admission to full answer, including checkpoint, controller, shared batching window and instrumentation state write'}

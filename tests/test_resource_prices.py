@@ -1,0 +1,39 @@
+import copy
+import unittest
+
+from scripts.verify_resource_prices import CATALOG,DESCRIPTIONS,verify
+
+
+class ResourcePriceTests(unittest.TestCase):
+    def fixture(self):
+        skus=[]
+        for resource,description in DESCRIPTIONS.items():
+            nanos={'gpu':212900000,'cpu':16630000,'ram':2232000}[resource]
+            skus.append({'skuId':resource,'description':description,'serviceRegions':['us-east4'],
+                'category':{'usageType':'Preemptible'},'pricingInfo':[{'effectiveTime':'2026-11-09T08:00:00Z',
+                'currencyConversionRate':1,'pricingExpression':{'usageUnit':'GiBy.h' if resource=='ram' else 'h',
+                'displayQuantity':1,'tieredRates':[{'startUsageAmount':0,'unitPrice':{'currencyCode':'USD','units':'0','nanos':nanos}}]}}]})
+        return {'source_url':CATALOG,'complete':True,'currency':'USD','region':'us-east4',
+                'retrieved_at_utc':'2026-11-10T04:10:00Z','skus':skus},\
+               {'name':'n1-standard-4','zone':'us-east4-a','guestCpus':4,'memoryMb':15360}
+
+    def test_counts_gpu_cpu_and_gib_without_applying_credit_or_guard(self):
+        snapshot,machine=self.fixture();result=verify(snapshot,machine)
+        self.assertAlmostEqual(result['gpu_usd_per_hour'],.2129)
+        self.assertAlmostEqual(result['cpu_memory_usd_per_hour'],.1)
+        self.assertAlmostEqual(result['gpu_cpu_memory_usd_per_hour'],.3129)
+        self.assertFalse(result['invoice_claim']);self.assertFalse(result['coupon_credits_applied'])
+
+    def test_rejects_wrong_region_provisioning_units_future_price_or_resources(self):
+        snapshot,machine=self.fixture()
+        for change in ('region','usage','unit','future','resources'):
+            s=copy.deepcopy(snapshot);m=dict(machine)
+            if change=='region':s['skus'][0]['serviceRegions']=['us-central1']
+            if change=='usage':s['skus'][0]['category']['usageType']='OnDemand'
+            if change=='unit':s['skus'][2]['pricingInfo'][0]['pricingExpression']['usageUnit']='h'
+            if change=='future':s['skus'][0]['pricingInfo'][0]['effectiveTime']='2027-01-01T00:00:00Z'
+            if change=='resources':m['memoryMb']=16384
+            with self.subTest(change=change),self.assertRaises(ValueError):verify(s,m)
+
+
+if __name__=='__main__':unittest.main()
