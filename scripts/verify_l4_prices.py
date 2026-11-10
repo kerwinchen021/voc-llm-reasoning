@@ -8,13 +8,14 @@ DESCRIPTIONS={'gpu':'Nvidia L4 GPU running in Americas','cpu':'G2 Instance Core 
 
 def verify_l4(snapshot,machine,provisioning_model='STANDARD'):
     require(provisioning_model=='STANDARD','L4 fallback requires STANDARD')
+    region=snapshot['region'];zones={'us-central1':('a','b','c'),'us-east1':('b','c','d'),'us-west1':('a','b','c')}
     require(snapshot['source_url']==CATALOG and snapshot['complete'] is True and snapshot['currency']=='USD' and
-            snapshot['region']=='us-central1','Wrong L4 catalog source/region')
-    require(machine['name']=='g2-standard-4' and machine['zone'] in ('us-central1-a','us-central1-b','us-central1-c','us-central1-f') and
+            region in zones,'Wrong L4 catalog source/region')
+    require(machine['name']=='g2-standard-4' and machine['zone'] in tuple(region+'-'+z for z in zones[region]) and
             machine['guestCpus']==4 and machine['memoryMb']==16384,'Wrong G2 resource counts')
     observed=utc(snapshot['retrieved_at_utc']);selected={}
     for resource,description in DESCRIPTIONS.items():
-        candidates=[s for s in snapshot['skus'] if s['description']==description and 'us-central1' in s['serviceRegions'] and
+        candidates=[s for s in snapshot['skus'] if s['description']==description and region in s['serviceRegions'] and
                     s['category']['usageType']=='OnDemand']
         require(len(candidates)==1,'Ambiguous/missing regular L4 SKU')
         sku=candidates[0];versions=[p for p in sku['pricingInfo'] if utc(p['effectiveTime'])<=observed]
@@ -27,7 +28,7 @@ def verify_l4(snapshot,machine,provisioning_model='STANDARD'):
                             'usd_per_unit_hour':rate,'usage_unit':e['usageUnit']}
     cpu_ram=4*selected['cpu']['usd_per_unit_hour']+16*selected['ram']['usd_per_unit_hour'];gpu=selected['gpu']['usd_per_unit_hour']
     require(gpu+cpu_ram<1.,'L4 exceeds unchanged hourly guard')
-    return {'status':'passed','currency':'USD','region':'us-central1','zone':machine['zone'],'provisioning_model':'STANDARD',
+    return {'status':'passed','currency':'USD','region':region,'zone':machine['zone'],'provisioning_model':'STANDARD',
         'machine_type':'g2-standard-4','gpu_count':1,'vcpus':4,'ram_gib':16,'gpu_model':'NVIDIA L4',
         'gpu_usd_per_hour':gpu,'cpu_memory_usd_per_hour':cpu_ram,'gpu_cpu_memory_usd_per_hour':gpu+cpu_ram,
         'resource_skus':selected,'catalog_retrieved_at_utc':snapshot['retrieved_at_utc'],'source_url':CATALOG,

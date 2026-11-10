@@ -6,6 +6,14 @@ from scripts.verify_resource_prices import CATALOG, verify
 
 
 class L4PriceTests(unittest.TestCase):
+    def test_shared_americas_sku_keeps_explicit_region_and_actual_zone(self):
+        snapshot,machine=self.fixture()
+        for region,zone in [('us-east1','us-east1-d'),('us-west1','us-west1-b')]:
+            snapshot['region']=region;machine['zone']=zone
+            r=verify(snapshot,machine,'STANDARD')
+            self.assertEqual(r['region'],region);self.assertEqual(r['zone'],zone)
+            self.assertAlmostEqual(r['gpu_cpu_memory_usd_per_hour'],.706832255)
+
     def fixture(self):
         rows=[]
         for name,description in DESCRIPTIONS.items():
