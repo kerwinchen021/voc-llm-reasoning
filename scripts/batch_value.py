@@ -153,12 +153,27 @@ def train(package,old_snapshot,output,gpu_rate=.2129):
         training_source_sha256=digest(__file__),answer_budget=4096,budgets=list(BUDGETS),
         cost_supervision='Observed training batch action time plus its shared prefix/feature work; deployment measurements are fresh end-to-end calls.',
         cost_prediction_scope='OOF token predictions fit nonnegative batch-wall and mean-latency heads; approximate joint resource model, not guaranteed Q intervals.')
+    import importlib.metadata
+    manifest=json.loads((package/'manifest.json').read_text())
+    model.update(solver_model=manifest['model'],sampling=manifest['run_config']['sampling'])
     report={'selected':chosen,'selection_grid':grid,'nested_outer_folds':outer_reports,
         'nested_probability_mse':float(np.mean([(nested[i][b]['probability']-items[i]['observed'][b][0])**2 for i in nested for b in items[i]['observed']])),
         'resource_training_mse_seconds_squared':errors,'resource_batch_examples':len(xs),
         'training_questions':384,'new_outer_validation_questions':64,'prior_B_C_E_test_labels_used_for_fitting':False,
+        'fit_versions':{p:importlib.metadata.version(p) for p in ('numpy','scipy')},
         'scope':'Training-only model selection and nested prediction diagnostic; fresh held-out service confirmation required.',
         'input_sha256':{str(p):digest(p) for p in [Path(old_snapshot),package/'new-training-items.json',package/'old-features.npy',package/'new-features.npy',package/'resource-batches.jsonl']}}
     (output/'controller.json').write_text(json.dumps(model,indent=2,allow_nan=False)+'\n')
     (output/'TRAINING_REPORT.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     return model,report
+
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ('package','old-training','output'):parser.add_argument('--'+name,required=True)
+    parser.add_argument('--gpu-rate',required=True,type=float)
+    args=parser.parse_args();require(np.isfinite(args.gpu_rate) and args.gpu_rate>0,'Verified positive rate required')
+    model,report=train(args.package,args.old_training,args.output,args.gpu_rate)
+    print(json.dumps({'training_complete':True,'feature_family':report['selected']['feature_family'],
+                      'training_questions':report['training_questions']}))

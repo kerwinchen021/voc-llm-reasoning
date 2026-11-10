@@ -32,6 +32,12 @@ OLD=Path('artifacts/budget-large-20261109/run/controller.json')
 SECONDARY=Path('artifacts/full-budget-selection-20261109/controller.json')
 
 
+def persist_features(path,rows):
+    path=Path(path);temporary=path.with_suffix('.npy.temporary')
+    with temporary.open('wb') as handle:np.save(handle,np.asarray(rows,dtype=np.float32),allow_pickle=False)
+    temporary.replace(path)
+
+
 def configurations(smoke=False):
     cells=[]
     def add(name,family,batch=8,**kwargs):
@@ -138,6 +144,7 @@ def evaluate(config,output,refit_path=None,smoke=False,service_mode='continuous'
     require(m['source_sha256']=='6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7','Historical solver package changed')
     models={'original':json.loads(OLD.read_text()),'secondary':json.loads(SECONDARY.read_text())}
     if refit_path:models['refit']=json.loads(Path(refit_path).read_text())
+    require(all(model['solver_model']==backend.metadata for model in models.values()),'Frozen solver/runtime differs from trained controllers')
     keys={' '.join(p.question.split()) for p in problems}
     if cfg.purpose=='evaluation':
         require(not keys&set(models['refit']['training_questions']),'Training/test question overlap')
@@ -165,7 +172,9 @@ def evaluate(config,output,refit_path=None,smoke=False,service_mode='continuous'
                     name=cell['name'];handles=writers[name]
                     def save_choice(record):handles['states'].write(json.dumps(record)+'\n');handles['states'].flush()
                     def save_features(vectors):
-                        first=len(feature_arrays[name]);feature_arrays[name].extend(vectors.copy());return list(range(first,first+len(vectors)))
+                        first=len(feature_arrays[name]);feature_arrays[name].extend(vectors.copy())
+                        persist_features(destination/name/'features.npy',feature_arrays[name])
+                        return list(range(first,first+len(vectors)))
                     for offset in range(0,8,cell['batch_size']):
                         bid=f'block{block}:{name}:{offset}'
                         batch=measured(adapter,problems[8*block+offset:8*block+offset+cell['batch_size']],
@@ -182,7 +191,7 @@ def evaluate(config,output,refit_path=None,smoke=False,service_mode='continuous'
     finally:
         for name,handles in writers.items():
             for handle in handles.values():handle.close()
-            if feature_arrays[name]:np.save(destination/name/'features.npy',np.asarray(feature_arrays[name],dtype=np.float32),allow_pickle=False)
+            if feature_arrays[name]:persist_features(destination/name/'features.npy',feature_arrays[name])
         m.update(counts=dict(counts),wall_s=time.perf_counter()-started,finished_at_utc=datetime.now(timezone.utc).isoformat())
         write_json(destination/'manifest.json',m)
     return m
@@ -196,7 +205,7 @@ def collect_training(config,output,old_snapshot):
     old_vectors=[];old_start=time.perf_counter()
     for i in range(0,len(old),8):
         vectors,_=extractor.extract([State.from_dict(r['state']) for r in old[i:i+8]]);old_vectors.extend(vectors)
-    np.save(destination/'old-features.npy',np.asarray(old_vectors,dtype=np.float32),allow_pickle=False)
+    persist_features(destination/'old-features.npy',old_vectors)
     m.update(source_script_sha256=digest(__file__),old_training_sha256=digest(old_snapshot),
         frozen_feature_model=extractor.metadata,old_feature_forward_calls=len(old),
         old_feature_wall_seconds=time.perf_counter()-old_start,counts={'queries':0,'batches':0,'errors':0})
@@ -206,6 +215,7 @@ def collect_training(config,output,old_snapshot):
             for block in range(8):
                 group=problems[8*block:8*(block+1)];states,prefix_s=prefixes(adapter,group)
                 vectors,feature=extractor.extract(states);new_vectors.extend(vectors)
+                persist_features(destination/'new-features.npy',new_vectors)
                 observed={s.id:{b:[] for b in (BUDGETS if s.finish_reason=='length' else (0,))} for s in states}
                 for s in states:state_file.write(json.dumps({'state':s.to_dict(),'prefix_sha256':prefix_hash(s)})+'\n');state_file.flush()
                 plans=[('uniform',b,r) for r in range(4) for b in BUDGETS]
@@ -238,9 +248,10 @@ def collect_training(config,output,old_snapshot):
                         require(len(samples)==4,'Incomplete uniform paired labels')
                         labels[b]=[np.mean([r['correct'] for r in samples]),np.mean([r['cost']['generated_tokens'] for r in samples])/1024]
                     new.append({'state':s.to_dict(),'question_key':' '.join(s.question.split()),'observed':labels})
+                write_json(destination/'new-training-items.json',new)
                 print(json.dumps({'training_block_complete':block,**m['counts']}),flush=True)
         (destination/'new-training-items.json').write_text(json.dumps(new)+'\n')
-        np.save(destination/'new-features.npy',np.asarray(new_vectors,dtype=np.float32),allow_pickle=False)
+        persist_features(destination/'new-features.npy',new_vectors)
         m['status']='complete'
     except BaseException:m['status']='interrupted';raise
     finally:

@@ -95,7 +95,7 @@ def main():
     if key and (is_ssh or is_scp) and not any(a.startswith('--ssh-key-file') for a in args):
         args.append('--ssh-key-file='+key)
     index,command=command_argument(args) if is_ssh else (None,None)
-    long=command is not None and any(s in command for s in ('scripts/gcp_gain_vm.sh','scripts/gcp_resource_vm.sh'))
+    long=command is not None and any(s in command for s in ('scripts/gcp_gain_vm.sh','scripts/gcp_resource_vm.sh','scripts/gcp_batch_vm.sh'))
     if not long:raise SystemExit(subprocess.run([real,*args]).returncode)
     spec=detached_spec(command,time.time());prefix=spec['prefix'];unit=spec['unit']
     prepare=prepare_python(spec)

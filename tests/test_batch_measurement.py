@@ -1,12 +1,23 @@
 import unittest
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
 import numpy as np
 
-from scripts.measure_batch_voc import configurations,measured
+from scripts.measure_batch_voc import configurations,measured,persist_features
 from voc_baseline.data import Problem
 from voc_baseline.inference import FixtureBackend
 
 
 class BatchMeasurementTests(unittest.TestCase):
+    def test_feature_checkpoint_survives_interrupted_replacement(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'features.npy';original=np.ones((2,3),dtype=np.float32)
+            persist_features(path,original)
+            with patch('scripts.measure_batch_voc.np.save',side_effect=OSError('interrupted write')):
+                with self.assertRaises(OSError):persist_features(path,np.zeros((4,3)))
+            np.testing.assert_array_equal(np.load(path,allow_pickle=False),original)
+
     def test_dense_grid_contains_strong_controls_and_primary_point(self):
         grid=configurations();self.assertEqual(len(grid),59)
         self.assertEqual(sum(c['batch_size']==8 for c in grid),54)
