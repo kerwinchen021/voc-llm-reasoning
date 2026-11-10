@@ -33,14 +33,14 @@ def banner(fig, title, data, subtitle=None):
     fig.text(.065, .845, subtitle or f"{data['questions']} fresh held-out questions · 59 real configurations · frozen Qwen3-0.6B / {data['gpu_model']}", fontsize=10, color=MUTED)
 
 
-def legend(fig, names, y=.10, ncol=3, candidate_color=None):
+def legend(fig, names, y=.10, ncol=3, candidate_color=None,extra_handles=()):
     handles=[]
     for name in names:
         color, marker=STYLES[name]
         if candidate_color is not None and name=='Batch VoC':color=candidate_color
         handles.append(Line2D([],[],color=color,marker=marker,markersize=9 if name=='Batch VoC' else 6,
             lw=2.3 if name=='Batch VoC' else 1.2,ls='--' if name=='All baselines' else '-',label=name))
-    fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,y),ncol=ncol,frameon=False,fontsize=9)
+    fig.legend(handles=[*handles,*extra_handles],loc='lower center',bbox_to_anchor=(.5,y),ncol=ncol,frameon=False,fontsize=9)
 
 
 def footers(fig, line1, line2, y=.045):
@@ -100,14 +100,47 @@ def surface(rows,cost_grid,latency_grid):
     return z
 
 
+def linked_budget_path(rows,multipliers,reference):
+    """Sample-optimal expected mixtures as BOTH reference caps scale together.
+
+    Accuracy is maximized first. A second LP minimizes normalized resources on
+    that accuracy face, so plateau optima need not spend the whole allowance.
+    This is a conditional empirical reference, not a new measured controller.
+    """
+    accuracy=np.array([p['accuracy'] for p in rows]);cost=np.array([p['gpu_usd_per_query'] for p in rows])
+    latency=np.array([p['request_latency_mean_seconds'] for p in rows]);cs=cost.max();ls=latency.max()
+    constraints=np.array([cost/cs,latency/ls]);result=[]
+    for factor in multipliers:
+        caps=np.array([reference['gpu_usd_per_query']*factor,reference['request_latency_mean_seconds']*factor])
+        bound=caps/[cs,ls]
+        first=linprog(-accuracy,A_ub=constraints,b_ub=bound,A_eq=np.ones((1,len(rows))),b_eq=[1.],bounds=(0,None),method='highs')
+        point={'budget_multiplier':float(factor),'cost_cap':float(caps[0]),'latency_cap':float(caps[1])}
+        if first.status==2:
+            result.append({**point,'feasible':False});continue
+        require(first.success,'Linked-cap accuracy optimization failed');best=float(accuracy@first.x)
+        second=linprog(cost/cs+latency/ls,A_ub=np.r_[constraints,[-accuracy]],b_ub=np.r_[bound,-best+1e-10],
+            A_eq=np.ones((1,len(rows))),b_eq=[1.],bounds=(0,None),method='highs')
+        require(second.success,'Linked-cap resource tie break failed');w=second.x
+        c,t,a=float(cost@w),float(latency@w),float(accuracy@w)
+        require(c<=caps[0]+1e-7*cs and t<=caps[1]+1e-7*ls and a>=best-2e-7,'Conditional optimum violates its bounds')
+        result.append({**point,'feasible':True,'gpu_usd_per_query':c,'request_latency_mean_seconds':t,'accuracy':a,
+            'weights':{p['configuration_id']:float(v) for p,v in zip(rows,w) if v>1e-12}})
+    return result
+
+
 def joint_figure(data,points,groups,output):
     costs=np.unique(np.r_[np.geomspace(min(p['gpu_usd_per_query'] for p in points),max(p['gpu_usd_per_query'] for p in points),55),[p['gpu_usd_per_query'] for p in points]])
     latencies=np.unique(np.r_[np.geomspace(min(p['request_latency_mean_seconds'] for p in points),max(p['request_latency_mean_seconds'] for p in points),55),[p['request_latency_mean_seconds'] for p in points]])
     baseline=surface(groups['All baselines'],costs,latencies);print('BASELINE_SURFACE_COMPLETE',flush=True)
     ours=surface(groups['Batch VoC'],costs,latencies);print('VOC_SURFACE_COMPLETE',flush=True)
+    reference=next(p for p in points if p['configuration_id']=='Qwen/Qwen3-0.6B::Fixed_512_batch_8')
+    needed=[max(p['gpu_usd_per_query']/reference['gpu_usd_per_query'],
+                p['request_latency_mean_seconds']/reference['request_latency_mean_seconds']) for p in points]
+    factors=np.unique(np.r_[np.geomspace(.5*min(needed),1.05*max(needed),90),1.])
+    paths={name:linked_budget_path(groups[name],factors,reference) for name in ('All baselines','Batch VoC')}
     delta=100*(ours-baseline);xx,yy=np.meshgrid(costs*1000,latencies)
     fig,axes=plt.subplots(1,3,figsize=(17.6,8.2),sharex=True,sharey=True)
-    fig.subplots_adjust(left=.065,right=.97,top=.74,bottom=.31,wspace=.38);banner(fig,'03  |  Money and waiting time define the attainable region',data)
+    fig.subplots_adjust(left=.065,right=.97,top=.74,bottom=.34,wspace=.38);banner(fig,'03  |  Money and waiting time define the attainable region',data)
     low=np.floor(100*min(p['accuracy'] for p in points)/5)*5;high=min(100,np.ceil(100*max(p['accuracy'] for p in points)/5)*5)
     if high<=low:high=low+5
     for ax,z,title in zip(axes[:2],(100*baseline,100*ours),('A   All measured baselines','B   Batch-aware VoC')):
@@ -121,6 +154,11 @@ def joint_figure(data,points,groups,output):
     gap=axes[2].pcolormesh(xx,yy,np.ma.masked_invalid(delta),cmap='RdBu',norm=TwoSlopeNorm(vmin=-limit,vcenter=0,vmax=limit),shading='nearest')
     cb=fig.colorbar(gap,ax=axes[2],fraction=.046,pad=.04);cb.set_label('VoC − baseline accuracy (pp)')
     axes[2].set_title('C   Advantage under both same caps',loc='left',fontsize=11,pad=15)
+    for index,(name,color,ls) in enumerate((('All baselines',INK,'--'),('Batch VoC','#ce3c48','-'))):
+        path=[p for p in paths[name] if p['feasible']]
+        for ax in (axes[index],axes[2]):
+            ax.plot([p['gpu_usd_per_query']*1000 for p in path],[p['request_latency_mean_seconds'] for p in path],
+                color=color,lw=2.2,ls=ls,zorder=7)
     for ax in axes:
         for name,rows in groups.items():
             if name=='All baselines':continue
@@ -131,14 +169,18 @@ def joint_figure(data,points,groups,output):
         ax.set_facecolor('#eff2f7');ax.set_xlabel('GPU cost cap (USD / 1,000 questions)')
         resource_axis(ax,(costs*1000).tolist(),'x');resource_axis(ax,latencies.tolist(),'y')
     axes[0].set_ylabel('Mean response time cap (seconds)')
-    legend(fig,[g for g in groups if g!='All baselines'],y=.18,ncol=5,candidate_color='#ce3c48')
-    fig.text(.065,.125,'Blue contours share the same accuracy scale. Red stars locate every measured Batch VoC policy; the color gap may favor either method.',fontsize=8.5,color=MUTED)
-    fig.text(.065,.088,'Gray regions are infeasible. Surfaces are exact empirical expected-mixture envelopes, not additional measured controllers or a fitted preference loss.',fontsize=8.5,color=MUTED)
-    fig.text(.065,.051,'All policies use one frozen solver and the same service scheduler. Dollar costs include measured shared work; session setup and idle are accounted separately.',fontsize=8.5,color=MUTED)
+    legend(fig,[g for g in groups if g!='All baselines'],y=.17,ncol=4,candidate_color='#ce3c48',extra_handles=(
+        Line2D([],[],color=INK,lw=2,ls='--',label='Baseline linked-cap optimum'),
+        Line2D([],[],color='#ce3c48',lw=2,label='VoC linked-cap optimum')))
+    fig.text(.065,.115,'Blue lines: equal attainable sample accuracy. Stars: actual VoC measurements. Gray: infeasible; the accuracy gap may favor either method.',fontsize=8.5,color=MUTED)
+    fig.text(.065,.078,'Paths maximize sample accuracy as both caps scale relative to Fixed512/batch8; resource ties are minimized. They are conditional expected mixtures.',fontsize=8.5,color=MUTED)
+    fig.text(.065,.041,'Contours and paths use measured policies, not a preference loss or extra observations. Warm-policy mixtures are exploratory; setup/idle are accounted separately.',fontsize=8.5,color=MUTED)
     save(fig,output/'experiment-3-joint-resources')
     return {'cost_caps':costs.tolist(),'latency_caps':latencies.tolist(),
         'baseline_accuracy':[[None if not np.isfinite(v) else float(v) for v in row] for row in baseline],
-        'voc_accuracy':[[None if not np.isfinite(v) else float(v) for v in row] for row in ours]}
+        'voc_accuracy':[[None if not np.isfinite(v) else float(v) for v in row] for row in ours],
+        'linked_budget_paths':paths,'linked_budget_reference':reference['configuration_id'],
+        'path_scope':'Conditional sample-optimal expected mixtures under linked cost/time caps; not additional observations or a proof of population superiority.'}
 
 
 def measured_figure(data,points,groups,output):

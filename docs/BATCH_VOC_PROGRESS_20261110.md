@@ -183,3 +183,20 @@ BatchVoC cost.1/latency.05与Fixed512/batch8的第一个共同8题block均6/8正
 只有两组block/一次服务重复；不能当独立优势或统计显著性。此前8题预览原样保留，
 新16题两份完整原始batch文件与SHA另存development-preview16。模型和预登记主配置
 未因这些结果改动，保留题仍未生成/查看。
+# Conditional optimal paths for the joint-resource figure
+
+The joint-resource plot now adds a red VoC path and a dashed baseline path to the
+blue empirical isoaccuracy contours. Both dollar and mean-latency caps scale
+together relative to the predeclared Fixed512/batch8 reference. At each cap pair,
+a linear program first maximizes sample accuracy over expected mixtures of the
+measured policies; a second program minimizes normalized resources among
+accuracy-optimal solutions. These paths are conditional empirical references,
+not additional measured controllers or an assertion that VoC wins everywhere.
+Actual configuration markers remain visible. No preference-loss function or
+required U-shape determines the contours.
+
+An analytic three-policy case checks infeasible caps, exact optimum accuracies,
+mixture weights, and resource feasibility. All 173 local CPU tests passed. This
+plot-only change does not modify the frozen generator or controller currently
+running on the L4. Independent-test figures remain pending actual measurements.
+

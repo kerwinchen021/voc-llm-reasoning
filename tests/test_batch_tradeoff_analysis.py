@@ -4,6 +4,7 @@ import numpy as np
 
 from scripts.analyze_batch_tradeoff import bounded_fit, groups, interval, one_dimensional
 from scripts.measure_batch_voc import configurations
+from scripts.plot_batch_tradeoff import linked_budget_path
 
 
 class BatchTradeoffAnalysisTests(unittest.TestCase):
@@ -33,6 +34,25 @@ class BatchTradeoffAnalysisTests(unittest.TestCase):
         curve = bounded_fit([1, 2, 3, 4, 5], [0, .3, .5, .8, 1.], 64, 1., np.linspace(1, 5, 20))
         self.assertTrue(np.isfinite(curve).all())
         self.assertTrue(((curve > 0) & (curve < 1)).all())
+
+    def test_linked_budget_optima_match_analytic_convex_mixtures(self):
+        rows = [
+            {'configuration_id': 'a', 'accuracy': .5, 'gpu_usd_per_query': 1., 'request_latency_mean_seconds': 10.},
+            {'configuration_id': 'b', 'accuracy': .9, 'gpu_usd_per_query': 3., 'request_latency_mean_seconds': 5.},
+            {'configuration_id': 'c', 'accuracy': .95, 'gpu_usd_per_query': 5., 'request_latency_mean_seconds': 3.},
+        ]
+        points = linked_budget_path(rows, [.5, 1., 1.5, 2.],
+            {'gpu_usd_per_query': 3., 'request_latency_mean_seconds': 10.})
+        self.assertFalse(points[0]['feasible'])
+        np.testing.assert_allclose([p['accuracy'] for p in points[1:]], [.9, .9375, .95], atol=2e-8)
+        for point in points[1:]:
+            weights = np.array([point['weights'].get(row['configuration_id'], 0.) for row in rows])
+            self.assertAlmostEqual(weights.sum(), 1.)
+            self.assertTrue((weights >= 0).all())
+            for key, cap in [('gpu_usd_per_query', 'cost_cap'), ('request_latency_mean_seconds', 'latency_cap')]:
+                measured_mix = sum(w * row[key] for w, row in zip(weights, rows))
+                self.assertAlmostEqual(point[key], measured_mix)
+                self.assertLessEqual(measured_mix, point[cap] + 1e-7)
 
 
 if __name__ == '__main__':
