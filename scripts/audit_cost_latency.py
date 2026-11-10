@@ -16,6 +16,7 @@ from scripts.audit_compare_study import digest,require
 from scripts.audit_gain_study import check_grades,max_numeric_difference
 from scripts.cost_latency_metrics import summarize_batches
 from scripts.measure_cost_latency import configurations,decision
+from scripts.resource_prefix_diagnostics import summarize_prefixes
 from scripts.verify_resource_prices import verify as verify_prices,utc
 from voc_baseline.inference import derived_seed
 from voc_controller.pipeline import read_jsonl
@@ -74,7 +75,7 @@ def audit(runs,original_model,secondary_model,choice_commit,official_train,price
     require(model_hashes=={'original':'3abc524ac4297f8d9fd11d0d8b3af78d03fd08c362f08350bffb2b39133a59fd',
                           'secondary':'9b991d3b64fd57cb102a2003de852d6b6a762276569a0186ed1c728633abc277'},
             'Resource benchmark controller differs from the registered frozen pair')
-    candidates={m['model_id']:m['revision'] for m in registry['models']};reports=[];all_batches=[];sealed={}
+    candidates={m['model_id']:m['revision'] for m in registry['models']};reports=[];all_batches=[];sealed={};all_saved=[]
     for directory in map(Path,runs):
         sealed.update(require_committed_files([directory/'manifest.json',directory/'states.jsonl'],choice_commit))
         m=json.loads((directory/'manifest.json').read_text());backend=m['model'];mid=backend['model_id']
@@ -102,6 +103,7 @@ def audit(runs,original_model,secondary_model,choice_commit,official_train,price
         ids=[r['id'] for r in read_jsonl(Path('examples/cohorts/cost-latency-20261109')/cohort_name)]
         random.Random(42).shuffle(ids);require(ids==m['dataset']['ids'],'Resource question order changed')
         batches=read_jsonl(directory/'batches.jsonl');saved=read_jsonl(directory/'states.jsonl')
+        all_saved.extend(saved)
         state_keys={};actions=[];items=[]
         for item in saved:
             key=(item['batch_id'],item['state_id'])
@@ -144,6 +146,8 @@ def audit(runs,original_model,secondary_model,choice_commit,official_train,price
     for index,batch in enumerate(all_batches):unique.append({**batch,'batch_id':f'aggregate:{index}:'+batch['batch_id']})
     summary=summarize_batches(unique,price['gpu_usd_per_hour'],price['cpu_memory_usd_per_hour'])
     return {'status':'passed','runs':reports,'summary':summary,'price':price,
+        'prefix_diagnostics':summarize_prefixes(all_saved),
+        'prefix_diagnostic_source_sha256':digest(Path(__file__).with_name('resource_prefix_diagnostics.py')),
         'price_snapshot_sha256':digest(price_snapshot),'machine_record_sha256':digest(machine_record),
         'frozen_controller_sha256':model_hashes,'choice_seal_commit':choice_commit,
         'committed_choice_files_sha256':sealed,'raw_files_rewritten':False,

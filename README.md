@@ -60,8 +60,11 @@ failed; neither received a new independent GPU test.
 [Development findings](docs/ANCHOR_REFINEMENT_RESULTS.md).
 
 The separate money/latency study is running on a frozen fresh development cohort:
-0.6B's18 configurations completed144 requests without errors;1.7B has started.
-Conditional4B and8/16/24 questions still follow elapsed-time rules only.
+The 0.6B, 1.7B and 4B resource study completed all 42 configurations on
+24 shared development questions: 1,008 requests, 462 batches, no runtime errors.
+The registered elapsed-time rule selected the model set and sample size.
+The GPU is stopped; complete causal choices are being sealed before outcomes
+are imported for the official-grading and physical-resource audit.
 The [three controlled views](docs/INFERENCE_EFFICIENCY_EXPERIMENTS.md) include
 same accuracy, same dollars/time, and joint-resource accuracy contours.
 E outcomes remain blind until its complete choices are pushed; no empirical

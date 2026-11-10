@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "resource_benchmark",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-1.7B",
+    "requested_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "resolved_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "cost-latency-1p7b-pilot8",
+    "backend": "vllm",
+    "purpose": "development",
+    "model": {
+      "id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": false
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "train",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/resource-study-20261110T075020Z/examples/cohorts/cost-latency-20261109/pilot8.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "cost_latency_1p7b_pilot8_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 1,
+    "actions": [
+      "STOP",
+      "CONTINUE"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/resource-study-20261110T075020Z/examples/cohorts/cost-latency-20261109/pilot8.jsonl",
+    "sha256": "23adbd6db49df20e575f2eacf7476d94a3cce2c593f62d2e0806e4f77d7008f0",
+    "split": "train",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:train:6175",
+      "gsm8k:train:4358",
+      "gsm8k:train:5841",
+      "gsm8k:train:2889",
+      "gsm8k:train:2914",
+      "gsm8k:train:1173",
+      "gsm8k:train:612",
+      "gsm8k:train:4283"
+    ]
+  },
+  "git_commit": "c723f53987ba23151c71780e9a95a3fb784251b3",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "configurations": [
+    {
+      "policy": "Fixed_0",
+      "cap": 0,
+      "model_key": null,
+      "batch_size": 1,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_0_batch_1"
+    },
+    {
+      "policy": "Fixed_128",
+      "cap": 128,
+      "model_key": null,
+      "batch_size": 1,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_128_batch_1"
+    },
+    {
+      "policy": "Fixed_512",
+      "cap": 512,
+      "model_key": null,
+      "batch_size": 1,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_512_batch_1"
+    },
+    {
+      "policy": "Fixed_1536",
+      "cap": 1536,
+      "model_key": null,
+      "batch_size": 1,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_1536_batch_1"
+    },
+    {
+      "policy": "Fixed_0",
+      "cap": 0,
+      "model_key": null,
+      "batch_size": 4,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_0_batch_4"
+    },
+    {
+      "policy": "Fixed_128",
+      "cap": 128,
+      "model_key": null,
+      "batch_size": 4,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_128_batch_4"
+    },
+    {
+      "policy": "Fixed_512",
+      "cap": 512,
+      "model_key": null,
+      "batch_size": 4,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_512_batch_4"
+    },
+    {
+      "policy": "Fixed_1536",
+      "cap": 1536,
+      "model_key": null,
+      "batch_size": 4,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_1536_batch_4"
+    },
+    {
+      "policy": "Fixed_0",
+      "cap": 0,
+      "model_key": null,
+      "batch_size": 8,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_0_batch_8"
+    },
+    {
+      "policy": "Fixed_128",
+      "cap": 128,
+      "model_key": null,
+      "batch_size": 8,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_128_batch_8"
+    },
+    {
+      "policy": "Fixed_512",
+      "cap": 512,
+      "model_key": null,
+      "batch_size": 8,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_512_batch_8"
+    },
+    {
+      "policy": "Fixed_1536",
+      "cap": 1536,
+      "model_key": null,
+      "batch_size": 8,
+      "configuration_id": "Qwen/Qwen3-1.7B::Fixed_1536_batch_8"
+    }
+  ],
+  "counts": {
+    "queries": 96,
+    "batches": 44,
+    "configuration_blocks": 12,
+    "errors": 0
+  },
+  "model_sha256": {},
+  "timing_scope": "closed_batch_service_end_to_end",
+  "model_loading_excluded_from_query_metrics": true,
+  "batch_window_seconds": 0.01,
+  "source_script_sha256": "f1b88d29118b3629cb747b3313d5646c8d59c7b9fb2c84215bf8196fa608223a",
+  "cross_configuration_exact_prefixes_guaranteed": false,
+  "accuracy_used_for_runtime_planning": false,
+  "started_at_utc": "2026-11-10T08:22:00.202779+00:00",
+  "wall_s": 1155.589925019,
+  "finished_at_utc": "2026-11-10T08:41:15.793213+00:00"
+}
