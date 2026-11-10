@@ -4,10 +4,13 @@ The final empirical narrative has exactly three main experiments: equal
 accuracy, equal resources, and jointly varying money and response time.
 Historical A/B/C/E studies remain separately labeled evidence or appendices.
 
-**Status, 2026-11-10:** the new batch-aware controller implementation, collection
-protocol, analysis and plotting pipeline are committed. The new GPU training and
-held-out evaluation have not started successfully: allocation requests have been
-rejected for capacity. There are no new performance numbers or figures yet.
+**Status, 2026-11-10:** a Singapore L4 is executing the registered study. Training,
+nested selection and controller freeze are complete; all 1,408 action grades and
+384 feature rows pass the training audit. All-policy timing on 16 training-side
+questions is running before the runtime-only held-out-size lock. The independent
+evaluation and its three final figures remain pending. The separately preserved
+16-question development preview is training-side evidence, not confirmation of
+an independent advantage. All 173 local CPU tests pass.
 See the [registered protocol](BATCH_VOC_PROTOCOL.md).
 
 ## Experiment 1 — Equal accuracy, fewer resources
@@ -55,6 +58,12 @@ the third shows their accuracy difference at the same two caps. Red stars locate
 the actual learned policies. Infeasible regions remain blank. Contours come from
 measured strategy triples and exact constrained optimization, not an invented
 preference function or a required U shape.
+
+The red VoC path and dashed baseline path additionally show the sample-optimal
+expected mixtures as both resource caps scale together relative to Fixed512 at
+batch8. Accuracy is optimized first, then normalized resource use breaks ties.
+These are conditional paths through the empirical surface, not newly measured
+controllers; an unconstrained universal optimum is not implied.
 
 ## Common controls and genuine measurement density
 
