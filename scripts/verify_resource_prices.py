@@ -31,7 +31,7 @@ def verify(snapshot,machine,provisioning_model='SPOT'):
     require(snapshot['source_url']==CATALOG and snapshot['complete'] is True and
             snapshot['currency']=='USD' and snapshot['region']=='us-east4','Incomplete or wrong catalog source/region')
     observed=utc(snapshot['retrieved_at_utc'])
-    require(machine['name']=='n1-standard-4' and machine['zone']=='us-east4-a' and
+    require(machine['name']=='n1-standard-4' and machine['zone'] in ('us-east4-a','us-east4-b','us-east4-c') and
             machine['guestCpus']==4 and machine['memoryMb']==15360,'Measured VM resource counts differ')
     selected={}
     descriptions=DESCRIPTIONS if provisioning_model=='SPOT' else STANDARD_DESCRIPTIONS
@@ -55,7 +55,7 @@ def verify(snapshot,machine,provisioning_model='SPOT'):
         selected[resource]={'sku_id':sku['skuId'],'description':description,'effective_time':price['effectiveTime'],
                             'usd_per_unit_hour':rate,'usage_unit':expression['usageUnit']}
     cpu_ram=4*selected['cpu']['usd_per_unit_hour']+15*selected['ram']['usd_per_unit_hour']
-    return {'status':'passed','currency':'USD','region':'us-east4','zone':'us-east4-a',
+    return {'status':'passed','currency':'USD','region':'us-east4','zone':machine['zone'],
         'provisioning_model':provisioning_model,'machine_type':'n1-standard-4','gpu_count':1,'vcpus':4,'ram_gib':15,
         'gpu_model':'NVIDIA T4','gpu_usd_per_hour':selected['gpu']['usd_per_unit_hour'],
         'cpu_memory_usd_per_hour':cpu_ram,'gpu_cpu_memory_usd_per_hour':selected['gpu']['usd_per_unit_hour']+cpu_ram,

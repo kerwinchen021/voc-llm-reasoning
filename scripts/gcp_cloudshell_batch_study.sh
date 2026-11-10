@@ -74,7 +74,7 @@ if [[ -n "${VOC_BATCH_CREATE_BOOT_DISK:-}" ]]; then
  started=true
  gcloud compute instances create "$vm" --project="$project" --zone="$zone" --machine-type=n1-standard-4 \
   --accelerator=type=nvidia-tesla-t4,count=1 --disk="name=$VOC_BATCH_CREATE_BOOT_DISK,boot=yes,auto-delete=no" \
-  --no-address --network=default --tags=voc-pilot --no-service-account --shielded-integrity-monitoring \
+  --no-address --network=default --tags=voc-pilot --no-service-account --no-scopes --shielded-integrity-monitoring \
   --max-run-duration="${maximum}s" --instance-termination-action=STOP --provisioning-model=STANDARD \
   --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
 else

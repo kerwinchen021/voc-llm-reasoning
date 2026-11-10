@@ -1,0 +1,211 @@
+"""Publication-style three-experiment views from audited real batch measurements."""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.colors import TwoSlopeNorm
+from matplotlib.lines import Line2D
+from matplotlib.ticker import MaxNLocator
+import numpy as np
+from scipy.optimize import linprog
+
+from scripts.analyze_batch_tradeoff import one_dimensional
+from scripts.audit_compare_study import digest, require
+from scripts.plot_budget_trial import configure, style, save, INK, MUTED, BLUE, TEAL, GOLD, ROSE
+from scripts.plot_resource_comparisons import resource_axis
+
+STYLES = {'Fixed budgets': (MUTED, 'o'), 'Original VoC': (TEAL, 'P'),
+          'Refit token VoC': (GOLD, 'D'), 'Accuracy only': (ROSE, 'X'),
+          'Batch VoC': (BLUE, '*'), 'All baselines': (INK, None)}
+METRICS = {'gpu_usd_per_query': ('GPU cost (USD / 1,000 questions)', 1000.),
+           'request_latency_mean_seconds': ('Mean response time (seconds)', 1.)}
+
+
+def banner(fig, title, data, subtitle=None):
+    fig.text(.065, .97, 'VALUE OF COMPUTATION / CONTROLLED RESOURCE EXPERIMENTS', fontsize=8, color=BLUE, weight='bold', va='top')
+    fig.text(.065, .915, title, fontsize=22, weight='bold', va='top')
+    fig.text(.065, .845, subtitle or f"{data['questions']} fresh held-out questions · 59 real configurations · frozen Qwen3-0.6B / T4", fontsize=10, color=MUTED)
+
+
+def legend(fig, names, y=.10, ncol=3):
+    handles=[]
+    for name in names:
+        color, marker=STYLES[name]
+        handles.append(Line2D([],[],color=color,marker=marker,markersize=9 if name=='Batch VoC' else 6,
+            lw=2.3 if name=='Batch VoC' else 1.2,ls='--' if name=='All baselines' else '-',label=name))
+    fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,y),ncol=ncol,frameon=False,fontsize=9)
+
+
+def footers(fig, line1, line2, y=.045):
+    fig.text(.065,y,line1,fontsize=8,color=MUTED)
+    fig.text(.065,y-.027,line2,fontsize=8,color=MUTED)
+
+
+def finite_list(values):
+    return [float(v) if np.isfinite(v) else None for v in values]
+
+
+def one_dimensional_figures(data, points, groups, output):
+    curves=[]
+    for inverse,stem,title in ((True,'experiment-1-equal-accuracy','01  |  The resources needed for the same accuracy'),
+                               (False,'experiment-2-equal-budget','02  |  The accuracy delivered by the same budget')):
+        fig,axes=plt.subplots(1,2,figsize=(14.5,7.4));fig.subplots_adjust(left=.065,right=.97,top=.74,bottom=.26,wspace=.28)
+        banner(fig,title,data)
+        for ax,(metric,(label,scale)) in zip(axes,METRICS.items()):
+            style(ax)
+            grid=np.unique(np.r_[np.linspace(min(p['accuracy'] for p in points),max(p['accuracy'] for p in points),201),[p['accuracy'] for p in points]]) if inverse else np.unique(np.r_[np.geomspace(min(p[metric] for p in points),max(p[metric] for p in points),201),[p[metric] for p in points]])
+            for group,rows in groups.items():
+                color,marker=STYLES[group];values=one_dimensional(rows,metric,grid,inverse)
+                ax.plot(grid*100 if inverse else grid*scale,np.array(values)*scale if inverse else np.array(values)*100,
+                    color=color,lw=2.5 if group=='Batch VoC' else (1.8 if group=='All baselines' else 1.1),
+                    ls='--' if group=='All baselines' else '-',zorder=5 if group=='Batch VoC' else 2)
+                if marker:
+                    ax.scatter([p['accuracy']*100 if inverse else p[metric]*scale for p in rows],
+                               [p[metric]*scale if inverse else p['accuracy']*100 for p in rows],
+                               color=color,marker=marker,s=85 if group=='Batch VoC' else 33,edgecolors='white',linewidths=.6,zorder=6 if group=='Batch VoC' else 3)
+                curves.append({'view':stem,'metric':metric,'group':group,'grid':grid.tolist(),'values':finite_list(values)})
+            if inverse:
+                ax.set_xlabel('Required answer accuracy (%)');ax.set_ylabel(label)
+                ax.set_xlim(100*grid.min()-1.2,100*grid.max()+1.2);resource_axis(ax,[p[metric]*scale for p in points],'y')
+            else:
+                ax.set_xlabel(label+' budget');ax.set_ylabel('Best attainable accuracy (%)')
+                resource_axis(ax,[p[metric]*scale for p in points],'x')
+                ax.set_ylim(max(0,min(p['accuracy'] for p in points)*100-2.5),min(101.2,max(p['accuracy'] for p in points)*100+3))
+        legend(fig,groups)
+        footers(fig,'Markers are measured policies. Curves are empirical expected-mixture frontiers; every baseline and infeasible region is retained.',
+                 'Matched-frontier comparisons are exploratory. Paired eight-question-block uncertainty and reachability are in analysis.json.')
+        save(fig,output/stem)
+    return curves
+
+
+def surface(rows,cost_grid,latency_grid):
+    """Value-only exact LP; no lexicographic location needed for contours."""
+    accuracy=np.array([p['accuracy'] for p in rows]);cost=np.array([p['gpu_usd_per_query'] for p in rows]);latency=np.array([p['request_latency_mean_seconds'] for p in rows])
+    cscale=cost.max();lscale=latency.max();constraints=np.array([cost/cscale,latency/lscale])
+    z=np.full((len(latency_grid),len(cost_grid)),np.nan)
+    for j,l in enumerate(latency_grid):
+        for i,c in enumerate(cost_grid):
+            solved=linprog(-accuracy,A_ub=constraints,b_ub=[c/cscale,l/lscale],A_eq=np.ones((1,len(rows))),b_eq=[1.],bounds=(0,None),method='highs')
+            if solved.status==2:continue
+            require(solved.success,'Joint envelope optimization failed')
+            require(cost@solved.x<=c+1e-7*cscale and latency@solved.x<=l+1e-7*lscale,'LP exceeded resources')
+            z[j,i]=accuracy@solved.x
+    return z
+
+
+def joint_figure(data,points,groups,output):
+    costs=np.unique(np.r_[np.geomspace(min(p['gpu_usd_per_query'] for p in points),max(p['gpu_usd_per_query'] for p in points),55),[p['gpu_usd_per_query'] for p in points]])
+    latencies=np.unique(np.r_[np.geomspace(min(p['request_latency_mean_seconds'] for p in points),max(p['request_latency_mean_seconds'] for p in points),55),[p['request_latency_mean_seconds'] for p in points]])
+    baseline=surface(groups['All baselines'],costs,latencies);print('BASELINE_SURFACE_COMPLETE',flush=True)
+    ours=surface(groups['Batch VoC'],costs,latencies);print('VOC_SURFACE_COMPLETE',flush=True)
+    delta=100*(ours-baseline);xx,yy=np.meshgrid(costs*1000,latencies)
+    fig,axes=plt.subplots(1,3,figsize=(17.6,8.2),sharex=True,sharey=True)
+    fig.subplots_adjust(left=.065,right=.97,top=.74,bottom=.31,wspace=.38);banner(fig,'03  |  Money and waiting time define the attainable region',data)
+    low=np.floor(100*min(p['accuracy'] for p in points)/5)*5;high=min(100,np.ceil(100*max(p['accuracy'] for p in points)/5)*5)
+    if high<=low:high=low+5
+    for ax,z,title in zip(axes[:2],(100*baseline,100*ours),('A   All measured baselines','B   Batch-aware VoC')):
+        filled=ax.contourf(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(low,high,21),cmap='Blues',vmin=low,vmax=high)
+        if np.isfinite(z).any() and np.nanmax(z)>np.nanmin(z)+.2:
+            lines=ax.contour(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(np.nanmin(z),np.nanmax(z),11)[1:-1],colors='#285c88',linewidths=.65)
+            ax.clabel(lines,fmt=lambda v:f'{v:.1f}%',fontsize=7,inline=True)
+        ax.set_title(title,loc='left',fontsize=11,pad=15)
+    cb=fig.colorbar(filled,ax=axes[:2],fraction=.025,pad=.025,shrink=.95);cb.set_label('Expected-mix sample accuracy (%)')
+    finite=delta[np.isfinite(delta)];limit=max(1.,float(abs(finite).max())) if finite.size else 1.
+    gap=axes[2].pcolormesh(xx,yy,np.ma.masked_invalid(delta),cmap='RdBu',norm=TwoSlopeNorm(vmin=-limit,vcenter=0,vmax=limit),shading='nearest')
+    cb=fig.colorbar(gap,ax=axes[2],fraction=.046,pad=.04);cb.set_label('VoC − baseline accuracy (pp)')
+    axes[2].set_title('C   Advantage under both same caps',loc='left',fontsize=11,pad=15)
+    for ax in axes:
+        for name,rows in groups.items():
+            if name=='All baselines':continue
+            color,marker=STYLES[name]
+            ax.scatter([p['gpu_usd_per_query']*1000 for p in rows],[p['request_latency_mean_seconds'] for p in rows],
+                marker=marker,s=58 if name=='Batch VoC' else 24,facecolors='#ce3c48' if name=='Batch VoC' else 'white',
+                edgecolors='#ce3c48' if name=='Batch VoC' else color,linewidths=.7,zorder=5)
+        ax.set_facecolor('#eff2f7');ax.set_xlabel('GPU cost cap (USD / 1,000 questions)')
+        resource_axis(ax,(costs*1000).tolist(),'x');resource_axis(ax,latencies.tolist(),'y')
+    axes[0].set_ylabel('Mean response time cap (seconds)')
+    legend(fig,[g for g in groups if g!='All baselines'],y=.18,ncol=5)
+    fig.text(.065,.125,'Blue contours share the same accuracy scale. Red stars locate every measured Batch VoC policy; the color gap may favor either method.',fontsize=8.5,color=MUTED)
+    fig.text(.065,.088,'Gray regions are infeasible. Surfaces are exact empirical expected-mixture envelopes, not additional measured controllers or a fitted preference loss.',fontsize=8.5,color=MUTED)
+    fig.text(.065,.051,'All policies use one frozen solver and the same service scheduler. Dollar costs include measured shared work; session setup and idle are accounted separately.',fontsize=8.5,color=MUTED)
+    save(fig,output/'experiment-3-joint-resources')
+    return {'cost_caps':costs.tolist(),'latency_caps':latencies.tolist(),
+        'baseline_accuracy':[[None if not np.isfinite(v) else float(v) for v in row] for row in baseline],
+        'voc_accuracy':[[None if not np.isfinite(v) else float(v) for v in row] for row in ours]}
+
+
+def measured_figure(data,points,groups,output):
+    fig,axes=plt.subplots(1,3,figsize=(16.6,7.3));fig.subplots_adjust(left=.065,right=.97,top=.74,bottom=.27,wspace=.28)
+    banner(fig,'Every configuration, without smoothing',data)
+    for ax,metric,label,scale in zip(axes,('full_generated_tokens',*METRICS),('Generated tokens / question',*[v[0] for v in METRICS.values()]),(1,1000,1)):
+        style(ax)
+        for name,rows in groups.items():
+            if name=='All baselines':continue
+            color,marker=STYLES[name]
+            ax.scatter([p[metric]*scale for p in rows],[p['accuracy']*100 for p in rows],color=color,marker=marker,
+                s=85 if name=='Batch VoC' else 35,edgecolors='white',linewidths=.6,zorder=5 if name=='Batch VoC' else 2)
+        ax.set_xlabel(label);ax.set_ylabel('Answer accuracy (%)')
+        if metric!='full_generated_tokens':resource_axis(ax,[p[metric]*scale for p in points],'x')
+        ax.set_ylim(max(0,min(p['accuracy'] for p in points)*100-3),min(101.2,max(p['accuracy'] for p in points)*100+3))
+    legend(fig,[g for g in groups if g!='All baselines'])
+    footers(fig,'Every marker is an actual configuration on the same questions. Coincident measurements remain coincident; no jitter or invented observations.',
+             'One measured serving repeat. Fifty-nine configurations include batch 1/4 fixed anchors and the denser batch 8 policy grid.')
+    save(fig,output/'all-measured-configurations')
+
+
+def fitted_figure(data,points,output):
+    fig,axes=plt.subplots(2,2,figsize=(14.2,10.7));fig.subplots_adjust(left=.075,right=.96,top=.81,bottom=.16,wspace=.24,hspace=.49)
+    banner(fig,'Controlled slices: how much curvature does the data support?',data)
+    by_id={p['configuration_id']:p for p in points}
+    for row,(name,metrics) in zip(axes,data['fits'].items()):
+        color=MUTED if name.startswith('Fixed') else BLUE
+        for ax,(metric,fit) in zip(row,metrics.items()):
+            style(ax);label,scale=METRICS[metric];grid=np.array(fit['grid'])*scale
+            lo=[];hi=[]
+            for band in fit['uncertainty']:
+                value=band['conditional_percentile_band']
+                lo.append(np.nan if value is None else value[0]*100);hi.append(np.nan if value is None else value[1]*100)
+            ax.fill_between(grid,lo,hi,color=color,alpha=.13,linewidth=0)
+            ax.plot(grid,np.array(fit['fitted_accuracy'])*100,color=color,lw=2)
+            rows=[by_id[i] for i in fit['configuration_ids']]
+            ax.scatter([p[metric]*scale for p in rows],[p['accuracy']*100 for p in rows],color=color,s=45,edgecolors='white',linewidths=.7,zorder=4)
+            ax.set_title(name,loc='left',fontsize=11,pad=28);ax.set_xlabel(label);ax.set_ylabel('Answer accuracy (%)')
+            ratio=fit['selected']['leave_configuration_out_mse']/max(fit['constant_leave_configuration_out_mse'],1e-12)
+            ax.text(0,1.025,f"{len(rows)} actual points · leave-point-out MSE / constant = {ratio:.2f}",transform=ax.transAxes,fontsize=8.5,color=MUTED)
+            resource_axis(ax,[p[metric]*scale for p in rows],'x');ax.set_ylim(max(0,min(p['accuracy'] for p in points)*100-8),min(101.2,max(p['accuracy'] for p in points)*100+6))
+    footers(fig,'Dots are actual observations; smooth lines are bounded quadratic-log fits, selected within each controlled slice. No extrapolation or required U-shape.',
+             'Shading: exploratory paired-block percentile bands within each draw’s measured range. Fitted values are never used to calculate reported advantages.',y=.07)
+    save(fig,output/'controlled-slice-fits')
+
+
+def render(analysis_path,output):
+    analysis_path,output=Path(analysis_path),Path(output);data=json.loads(analysis_path.read_text())
+    require(data['status']=='complete' and not data['fitted_values_used_for_advantage_metrics'],'Require audited comparisons')
+    points=data['points'];by_id={p['configuration_id']:p for p in points};groups={g:[by_id[i] for i in indices] for g,indices in data['groups'].items()}
+    output.mkdir(parents=True,exist_ok=False);configure()
+    measured_figure(data,points,groups,output)
+    curves=one_dimensional_figures(data,points,groups,output)
+    joint=joint_figure(data,points,groups,output)
+    fitted_figure(data,points,output)
+    with (output/'measurements.csv').open('w',newline='') as handle:
+        writer=csv.DictWriter(handle,fieldnames=list(points[0]),lineterminator='\n');writer.writeheader();writer.writerows(points)
+    proof={'source_analysis_sha256':digest(analysis_path),'source_sha256':digest(__file__),'curves':curves,'joint_surface':joint,
+        'measurements':59,'new_observations_invented':False,'fitted_superiority_or_shape_assumed':False,
+        'figures':{p.name:digest(p) for p in sorted(output.glob('*'))}}
+    (output/'FIGURE_PROVENANCE.json').write_text(json.dumps(proof,indent=2,allow_nan=False)+'\n')
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--analysis',required=True);parser.add_argument('--output',required=True);args=parser.parse_args()
+    render(args.analysis,args.output)
+
+
+if __name__=='__main__':
+    main()

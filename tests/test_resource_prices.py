@@ -5,6 +5,16 @@ from scripts.verify_resource_prices import CATALOG,DESCRIPTIONS,STANDARD_DESCRIP
 
 
 class ResourcePriceTests(unittest.TestCase):
+    def test_same_region_recovery_keeps_rate_and_actual_zone(self):
+        snapshot,machine=self.fixture()
+        for zone in ('us-east4-b','us-east4-c'):
+            machine['zone']=zone
+            result=verify(snapshot,machine)
+            self.assertEqual(result['zone'],zone)
+            self.assertAlmostEqual(result['gpu_usd_per_hour'],.2129)
+        machine['zone']='us-central1-a'
+        with self.assertRaises(ValueError):verify(snapshot,machine)
+
     def test_standard_and_spot_skus_cannot_be_interchanged(self):
         snapshot,machine=self.fixture()
         for resource,row in zip(('gpu','cpu','ram'),snapshot['skus']):
