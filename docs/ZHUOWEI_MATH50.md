@@ -16,3 +16,5 @@ The dataset revision is `6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be`. Shuffle its 
 - **Diagnostics** use the saved pre-outcome predictions and paired rolls to measure action-value error, empirical interval coverage and regret relative to a sampled offline oracle. The question is the independent unit. With two repeats, oracle values and interval coverage are noisy.
 
 The 50 questions are a held-out sample from a 500-question test set. The two fixed-budget scores from the first 10 were visible before the cohort was expanded. [Earlier pilot results](../README.md#math-500-fixed-budget-pilot)
+
+[Completed results for the 50-question cohort](ZHUOWEI_MATH50_RESULTS.md)

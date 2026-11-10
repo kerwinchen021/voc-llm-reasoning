@@ -4,6 +4,8 @@ The `codex/zc-evaluation` branch adds a MATH-500 comparison and a GSM8K counterf
 
 ## MATH-500
 
+The 50-question local evaluation is complete. [English results and diagnostic measures](ZHUOWEI_MATH50_RESULTS.md) · [Reproduce the reported scores from the archived model outputs](../artifacts/zc-math50/REPRODUCE.md)
+
 Run these commands from the repository root with Python 3.11. The two inference commands download the pinned dataset and Qwen3-0.6B weights on first use. The baseline uses 256- and 768-token reasoning caps. All methods allow up to 4096 tokens for the final answer.
 
 ```bash
@@ -26,7 +28,7 @@ The policy run evaluates fixed actions, the frozen gain/cost Controller, confide
 
 Both commands use the same MATH-500 data profile. For a small evaluation, copy the data profile, set its sample limit, and point a copy of the comparison config at that same file. Choose budgets and policy weights on training or validation data before evaluating MATH-500. Use new output directories for each run.
 
-On November 9, 2026, the offline suite passed all 80 tests. A two-question synthetic test exercised both CLI entry points, the archived gain/cost and confidence models, SelfAssess, Math-Verify grading, CSV export and plotting. Full MATH-500 inference remains pending.
+The evaluation code passed 85 offline tests. The real run covered 50 of the 500 questions, with separate tables for the pilot 10 and the additional 40. The archived records reproduce the method scores and the Math-Verify grades.
 
 ## Counterfactual supervision
 

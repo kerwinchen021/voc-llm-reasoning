@@ -15,6 +15,29 @@ budget of a frozen LLM. Study whether it improves the accuracy-cost tradeoff.
 The proposal includes three baselines: fixed-budget CoT, confidence-based early
 stopping, and budget-matched metacognitive control.
 
+## MATH-500 evaluation on 50 questions
+
+We ran Qwen3-0.6B on a local Mac GPU on the same 50 test questions for every method.
+The first 10 are the pilot below. The other 40 were selected before their scores were observed.
+
+| Method | Correct outcomes | Accuracy | Generated tokens per question | Solver seconds per question |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed-budget CoT, 256 tokens | 29/50 | 58.0% | 995.8 | 25.87 |
+| Fixed-budget CoT, 768 tokens | 26/50 | 52.0% | 1,346.2 | 35.98 |
+| Confidence-based early stopping | 57/100 | 57.0% | 1,253.5 | 32.75 |
+| Single-call SelfAssess | 59/100 | 59.0% | 1,400.7 | 36.50 |
+| Frozen VoC Controller | 61/100 | 61.0% | 1,456.0 | 37.22 |
+
+Fixed-budget CoT produces one answer per question. Each decision policy commits to an action
+and is scored on two sampled outcomes per question. The 100 outcomes therefore share 50 questions.
+Costs include reasoning, final answers and the measured overhead of the selected policy. The controller
+chose RESTART on 46 questions. A fixed RESTART rule also achieved 61.0%, using 1,470.7
+generated tokens per question compared with 1,456.0 for the controller.
+
+[Full report, accuracy–cost plot and oracle diagnostics](docs/ZHUOWEI_MATH50_RESULTS.md) ·
+[Per-question results](artifacts/zc-math50/per_question.csv) ·
+[CPU reproduction](artifacts/zc-math50/REPRODUCE.md)
+
 ## MATH-500 fixed-budget pilot
 
 On November 9, 2026, we ran frozen Qwen3-0.6B locally on an Apple GPU (MPS, FP16).
@@ -175,7 +198,7 @@ Both cloud VMs were stopped and temporary NAT/export services removed at that
 study's completion. The completed gain/cost run above also used and stopped the T4 Spot VM; retained boot disks
 still incur storage charges and final billing is pending. Confidence and a
 single-call self-assessment baseline were evaluated in the gain/cost study.
-The full 500-question MATH-500 evaluation and controller comparison remain open,
+Evaluation on all 500 MATH-500 questions remains open,
 along with the metacognitive-search reproduction, multi-budget/multi-step control
 and proposal-wide ablations.
 
