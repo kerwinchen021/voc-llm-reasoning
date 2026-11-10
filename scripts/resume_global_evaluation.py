@@ -35,8 +35,14 @@ def run(config,previous,control,snapshot_path,output,hourly_guard=None):
             n.startswith('outputs/batch-study-001/test/') for n in src.getnames()),'Held-out attempt already exists')
         def read(name):return json.load(src.extractfile('outputs/batch-study-001/'+name))
         done=read('completed.json');timing=read('timing16/manifest.json');initial=read('study-plan.json')
+        lock=read('TEST_SIZE_LOCK.json');freeze=read('MODEL_FREEZE.json')
+        controller_sha=hashlib.sha256(src.extractfile('outputs/batch-study-001/model/controller.json').read()).hexdigest()
         require(done['status']=='training_only_no_test_allowance' and done['questions_per_configuration']==0
                 and timing['status']=='complete','Original session did not close without a test')
+        require(lock==json.loads(json.dumps(test_size(lock['timing16_wall_seconds'],lock['remaining_seconds'])))
+            and lock['questions']==0 and lock['timing16_wall_seconds']==timing['wall_s'] and
+            freeze['any_heldout_generation_started'] is False and controller_sha==
+            freeze['controller_sha256']==done['controller_sha256'],'Invalid original freeze or runtime decision')
     account=json.loads((previous/'search_accounting.json').read_text())
     base=combine(json.loads(Path(config['prior_sessions']).read_text()))['conservative_project_planning_total_usd']
     require(account['prior_planning_usd']==base and len(account['allocations'])==1,'Unexpected original allocation chain')
