@@ -4,7 +4,13 @@ set -euo pipefail
 project=dark-autumn-514107-a2
 vm=${VOC_BATCH_VM:-voc-pilot-search-001}
 zone=${VOC_BATCH_ZONE:-us-east4-a}
-region=us-east4
+profile=${VOC_BATCH_PROFILE:-t4-east4}
+case "$profile" in
+ t4-east4) region=us-east4;machine=n1-standard-4;accelerator=nvidia-tesla-t4;gpu_label='NVIDIA T4';price_file=STANDARD_PRICE_BEFORE_VERIFIED.json;gpu_flags=(--accelerator=type=nvidia-tesla-t4,count=1);;
+ l4-central1) region=us-central1;machine=g2-standard-4;accelerator=nvidia-l4;gpu_label='NVIDIA L4';price_file=L4_PRICE_BEFORE_VERIFIED.json;gpu_flags=();;
+ *) echo 'Unregistered machine/price profile';exit 1;;
+esac
+[[ "$zone" == "$region"-* ]]
 router=voc-pilot-router
 archive=${VOC_BATCH_SOURCE_ARCHIVE:?Missing frozen batch source bundle}
 archive_sha=${VOC_BATCH_SOURCE_SHA256:?Missing bundle digest}
@@ -18,7 +24,7 @@ printf '%s\n' "$result" > "$HOME/voc-latest-batch-path.txt"
 printf '%s\n' "$remote" > "$result/remote_workspace.txt"
 gcloud compute instances list --project="$project" --format=json > "$result/instances_before.json"
 gcloud compute routers list --project="$project" --format=json > "$result/routers_before.json"
-PYTHONPATH="$(dirname "$0")/..${PYTHONPATH:+:$PYTHONPATH}" python3 - "$result" "$previous" "$archive" "$archive_sha" "$project_limit" "${VOC_BATCH_ALLOCATION_SESSIONS:-}" <<'PY'
+PYTHONPATH="$(dirname "$0")/..${PYTHONPATH:+:$PYTHONPATH}" python3 - "$result" "$previous" "$archive" "$archive_sha" "$project_limit" "${VOC_BATCH_ALLOCATION_SESSIONS:-}" "$(dirname "$0")/../artifacts/batch-voc-20261110/$price_file" "$region" "$gpu_label" <<'PY'
 from datetime import datetime
 import hashlib,json,math,sys
 from pathlib import Path
@@ -26,6 +32,7 @@ p,previous,archive=map(Path,sys.argv[1:4])
 limit=int(sys.argv[5]);assert limit==45
 ceiling=(limit-10-3)*3600
 assert hashlib.sha256(archive.read_bytes()).hexdigest()==sys.argv[4]
+price=json.load(open(sys.argv[7]));assert price['status']=='passed' and price['region']==sys.argv[8] and price['gpu_model']==sys.argv[9] and price['gpu_cpu_memory_usd_per_hour']<1 and price['provisioning_model']=='STANDARD'
 rows=json.load(open(p/'instances_before.json'));assert rows and all(r['status']=='TERMINATED' for r in rows)
 assert not json.load(open(p/'routers_before.json'))
 if sys.argv[6]:
@@ -72,8 +79,8 @@ router_created=true
 gcloud compute routers nats create voc-pilot-nat --router="$router" --project="$project" --region="$region" --nat-custom-subnet-ip-ranges=default --auto-allocate-nat-external-ips --quiet
 if [[ -n "${VOC_BATCH_CREATE_BOOT_DISK:-}" ]]; then
  started=true
- gcloud compute instances create "$vm" --project="$project" --zone="$zone" --machine-type=n1-standard-4 \
-  --accelerator=type=nvidia-tesla-t4,count=1 --disk="name=$VOC_BATCH_CREATE_BOOT_DISK,boot=yes,auto-delete=no" \
+ gcloud compute instances create "$vm" --project="$project" --zone="$zone" --machine-type="$machine" \
+  "${gpu_flags[@]}" --disk="name=$VOC_BATCH_CREATE_BOOT_DISK,boot=yes,auto-delete=no" \
   --no-address --network=default --tags=voc-pilot --no-service-account --no-scopes --shielded-integrity-monitoring \
   --max-run-duration="${maximum}s" --instance-termination-action=STOP --provisioning-model=STANDARD \
   --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
@@ -83,12 +90,12 @@ else
  gcloud compute instances start "$vm" --project="$project" --zone="$zone" --quiet
 fi
 gcloud compute instances describe "$vm" --project="$project" --zone="$zone" --format=json > "$result/instance_before.json"
-deadline=$(python3 - "$result/instance_before.json" "$maximum" <<'PY'
+deadline=$(python3 - "$result/instance_before.json" "$maximum" "$machine" "$accelerator" <<'PY'
 from datetime import datetime
 import json,sys
 r=json.load(open(sys.argv[1]));s=r['scheduling']
-assert r['machineType'].endswith('/n1-standard-4') and s['provisioningModel']=='STANDARD' and not s.get('preemptible',False)
-assert len(r['guestAccelerators'])==1 and r['guestAccelerators'][0]['acceleratorType'].endswith('/nvidia-tesla-t4')
+assert r['machineType'].endswith('/'+sys.argv[3]) and s['provisioningModel']=='STANDARD' and not s.get('preemptible',False)
+assert len(r['guestAccelerators'])==1 and r['guestAccelerators'][0]['acceleratorType'].endswith('/'+sys.argv[4]) and r['guestAccelerators'][0]['acceleratorCount']==1
 assert int(s['maxRunDuration']['seconds'])<=int(sys.argv[2]) and s['instanceTerminationAction']=='STOP'
 print(int(datetime.fromisoformat(r['lastStartTimestamp']).timestamp())+int(sys.argv[2])-600)
 PY
@@ -107,7 +114,7 @@ fi
 gcloud compute scp "$archive" "$vm:~/voc-batch-source.tar.gz" --zone="$zone" --project="$project" --tunnel-through-iap --quiet > "$result/source-copy.log" 2>&1
 set +e
 gcloud compute ssh "$vm" --zone="$zone" --project="$project" --tunnel-through-iap --quiet \
- --command="sudo mkdir '$remote' && sudo tar -xzf ~/voc-batch-source.tar.gz -C '$remote' && sudo env VOC_BATCH_WORKSPACE='$remote' VOC_BATCH_PROVISIONING_MODEL='STANDARD' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior' VOC_PROJECT_TOTAL_LIMIT_USD='$project_limit' bash '$remote/scripts/gcp_batch_vm.sh'" > "$result/run.log" 2>&1
+ --command="sudo mkdir '$remote' && sudo tar -xzf ~/voc-batch-source.tar.gz -C '$remote' && sudo env VOC_BATCH_WORKSPACE='$remote' VOC_BATCH_PROVISIONING_MODEL='STANDARD' VOC_BATCH_GPU_LABEL='$gpu_label' VOC_BATCH_VERIFIED_PRICE='$price_file' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior' VOC_PROJECT_TOTAL_LIMIT_USD='$project_limit' bash '$remote/scripts/gcp_batch_vm.sh'" > "$result/run.log" 2>&1
 code=$?
 set -e
 printf '%s\n' "$code" > "$result/ssh_exit_code.txt"

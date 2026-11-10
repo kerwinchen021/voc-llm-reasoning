@@ -18,7 +18,9 @@ import urllib.request
 from scripts.verify_resource_prices import CATALOG
 
 
-def capture(gcloud,config_dir,project,destination,raw_directory=None):
+def capture(gcloud,config_dir,project,destination,raw_directory=None,profile='t4-east4'):
+    if profile not in ('t4-east4','l4-central1'):raise ValueError('Unregistered price profile')
+    region='us-east4' if profile=='t4-east4' else 'us-central1'
     env=os.environ.copy();env.update(CLOUDSDK_CONFIG=str(Path(config_dir).resolve()),
         CLOUDSDK_CORE_DISABLE_USAGE_REPORTING='true',CLOUDSDK_COMPONENT_MANAGER_DISABLE_UPDATE_CHECK='true')
     bearer=subprocess.check_output([gcloud,'auth','print-access-token','--quiet'],env=env,text=True).strip()
@@ -32,8 +34,9 @@ def capture(gcloud,config_dir,project,destination,raw_directory=None):
         with urllib.request.urlopen(request,timeout=60) as response:raw=response.read()
         if raw_directory:(Path(raw_directory)/f'page-{index:02d}.json').write_bytes(raw)
         data=json.loads(raw);rows=data.get('skus',[])
-        selected.extend(r for r in rows if 'us-east4' in r.get('serviceRegions',[]) and
-            ('t4' in r['description'].lower() or ('n1' in r['description'].lower() and
+        gpu_word,cpu_word=('t4','n1') if profile=='t4-east4' else ('l4','g2')
+        selected.extend(r for r in rows if region in r.get('serviceRegions',[]) and
+            (gpu_word in r['description'].lower() or (cpu_word in r['description'].lower() and
             any(s in r['description'].lower() for s in ('core','ram')))))
         pages.append({'page_index':index,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'skus':len(rows)})
         page=data.get('nextPageToken','')
@@ -41,7 +44,7 @@ def capture(gcloud,config_dir,project,destination,raw_directory=None):
         if not page:break
     if page:raise ValueError('Catalog pagination limit exceeded; no partial price record published')
     report={'retrieved_at_utc':datetime.now(timezone.utc).isoformat(),'source_url':CATALOG,
-        'currency':'USD','region':'us-east4','pages':pages,'skus':selected,'complete':True}
+        'currency':'USD','region':region,'pages':pages,'skus':selected,'complete':True}
     with Path(destination).open('x') as handle:handle.write(json.dumps(report,indent=2,allow_nan=False)+'\n')
     return report
 
@@ -49,8 +52,8 @@ def capture(gcloud,config_dir,project,destination,raw_directory=None):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('gcloud','config-dir','project','output'):parser.add_argument('--'+name,required=True)
-    parser.add_argument('--raw-directory');args=parser.parse_args()
-    capture(args.gcloud,args.config_dir,args.project,args.output,args.raw_directory)
+    parser.add_argument('--raw-directory');parser.add_argument('--profile',choices=('t4-east4','l4-central1'),default='t4-east4');args=parser.parse_args()
+    capture(args.gcloud,args.config_dir,args.project,args.output,args.raw_directory,args.profile)
 
 
 if __name__=='__main__':main()

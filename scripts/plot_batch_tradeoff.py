@@ -30,13 +30,14 @@ METRICS = {'gpu_usd_per_query': ('GPU cost (USD / 1,000 questions)', 1000.),
 def banner(fig, title, data, subtitle=None):
     fig.text(.065, .97, 'VALUE OF COMPUTATION / CONTROLLED RESOURCE EXPERIMENTS', fontsize=8, color=BLUE, weight='bold', va='top')
     fig.text(.065, .915, title, fontsize=22, weight='bold', va='top')
-    fig.text(.065, .845, subtitle or f"{data['questions']} fresh held-out questions · 59 real configurations · frozen Qwen3-0.6B / T4", fontsize=10, color=MUTED)
+    fig.text(.065, .845, subtitle or f"{data['questions']} fresh held-out questions · 59 real configurations · frozen Qwen3-0.6B / {data['gpu_model']}", fontsize=10, color=MUTED)
 
 
-def legend(fig, names, y=.10, ncol=3):
+def legend(fig, names, y=.10, ncol=3, candidate_color=None):
     handles=[]
     for name in names:
         color, marker=STYLES[name]
+        if candidate_color is not None and name=='Batch VoC':color=candidate_color
         handles.append(Line2D([],[],color=color,marker=marker,markersize=9 if name=='Batch VoC' else 6,
             lw=2.3 if name=='Batch VoC' else 1.2,ls='--' if name=='All baselines' else '-',label=name))
     fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,y),ncol=ncol,frameon=False,fontsize=9)
@@ -130,7 +131,7 @@ def joint_figure(data,points,groups,output):
         ax.set_facecolor('#eff2f7');ax.set_xlabel('GPU cost cap (USD / 1,000 questions)')
         resource_axis(ax,(costs*1000).tolist(),'x');resource_axis(ax,latencies.tolist(),'y')
     axes[0].set_ylabel('Mean response time cap (seconds)')
-    legend(fig,[g for g in groups if g!='All baselines'],y=.18,ncol=5)
+    legend(fig,[g for g in groups if g!='All baselines'],y=.18,ncol=5,candidate_color='#ce3c48')
     fig.text(.065,.125,'Blue contours share the same accuracy scale. Red stars locate every measured Batch VoC policy; the color gap may favor either method.',fontsize=8.5,color=MUTED)
     fig.text(.065,.088,'Gray regions are infeasible. Surfaces are exact empirical expected-mixture envelopes, not additional measured controllers or a fitted preference loss.',fontsize=8.5,color=MUTED)
     fig.text(.065,.051,'All policies use one frozen solver and the same service scheduler. Dollar costs include measured shared work; session setup and idle are accounted separately.',fontsize=8.5,color=MUTED)
@@ -188,6 +189,7 @@ def render(analysis_path,output):
     analysis_path,output=Path(analysis_path),Path(output);data=json.loads(analysis_path.read_text())
     require(data['status']=='complete' and not data['fitted_values_used_for_advantage_metrics'],'Require audited comparisons')
     points=data['points'];by_id={p['configuration_id']:p for p in points};groups={g:[by_id[i] for i in indices] for g,indices in data['groups'].items()}
+    require(len(points)==59 and len(by_id)==59,'Require every registered measured configuration')
     output.mkdir(parents=True,exist_ok=False);configure()
     measured_figure(data,points,groups,output)
     curves=one_dimensional_figures(data,points,groups,output)

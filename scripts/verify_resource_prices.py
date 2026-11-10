@@ -27,6 +27,9 @@ def utc(value):
 
 
 def verify(snapshot,machine,provisioning_model='SPOT'):
+    if machine.get('name')=='g2-standard-4':
+        from scripts.verify_l4_prices import verify_l4
+        return verify_l4(snapshot,machine,provisioning_model)
     require(provisioning_model in ('SPOT','STANDARD'),'Unrecognized provisioning model')
     require(snapshot['source_url']==CATALOG and snapshot['complete'] is True and
             snapshot['currency']=='USD' and snapshot['region']=='us-east4','Incomplete or wrong catalog source/region')

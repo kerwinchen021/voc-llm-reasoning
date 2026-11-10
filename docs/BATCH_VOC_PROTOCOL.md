@@ -111,3 +111,18 @@ guest与每phase提前终止并预留归档时间；启动、失败、空闲、�
 只允许一个运行GPU，并继续USD1/h和累计USD45保护。临时磁盘/快照清理后原盘继续保留。
 [容量不足说明](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability)支持改换可用区重试。
 所有训练/测试仍统一在同一个成功启动的新实例完成，不混合不同服务费率。
+
+### 同区域T4均无容量后的L4修订（任何新训练/测试之前）
+
+us-east4-a/b/c的常规T4均返回provider容量不足。累计仍为8个已分配session/66981秒。
+使用同一份冻结磁盘环境在us-central1-a恢复临时G2-standard-4：4CPU、16GiB RAM、单张24GB L4。
+官方目录严格匹配OnDemand G2 Core/RAM及普通L4 SKU，排除Spot、DWS时长和commitment；
+核实GPU USD.560040239/h，CPU/RAM USD.146792016/h，合计USD.706832255/h，
+仍低于USD1/h守护，运行满10小时的保守累计仍为USD41.605833。
+[官方G2创建说明](https://docs.cloud.google.com/compute/docs/gpus/create-gpu-vm-g-series)与
+[G2规格](https://docs.cloud.google.com/compute/docs/gpus)；不创建预留或购买承诺。
+
+所有新训练、旧/新调度对照、59个baseline/新策略均在同一台成功分配的L4完成；旧T4点不混入新前沿。
+基座权重、包版本、采样、bank、训练折、主比较、测试选量规则均保持，不根据新测试答案修改。
+实例创建即设置36000秒STOP，归档后清理临时网络、实例、恢复盘和快照，原盘保留。
+NVIDIA-SMI实际硬件记录与官方机器规格/价格分别核对。

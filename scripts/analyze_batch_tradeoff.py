@@ -162,7 +162,7 @@ def analyze(audit_path, root, samples=10000):
     return {'status': 'complete', 'source_audit_sha256': digest(audit_path), 'source_sha256': digest(__file__),
         'points': points, 'groups': {name:[ids[i] for i in selected] for name,selected in suite.items()},
         'primary_direct_contrast': contrast, 'equal_accuracy': equal_accuracy, 'equal_budget': equal_budget,
-        'fits': fits, 'blocks': blocks, 'questions': audit['test']['questions'], 'bootstrap_draws': samples,
+        'fits': fits, 'blocks': blocks, 'questions': audit['test']['questions'], 'bootstrap_draws': samples,'gpu_model':audit['price']['gpu_model'],
         'bootstrap_unit': 'The same eight-question block resampled jointly across all 59 configurations, including batch 1/4 anchors.',
         'frontier_scope': 'Sample-estimated input-independent expected mixtures, no fitted superiority, switching/loading overhead excluded.',
         'selection_scope': 'One predeclared direct primary contrast. Matched frontiers and fitted slices exploratory; no simultaneous significance claim.',

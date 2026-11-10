@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import subprocess
 
 from scripts import run_gain_study as runner
 from scripts.audit_compare_study import digest,require
@@ -31,10 +32,16 @@ def main():
     old='artifacts/batch-voc-20261110/old-training-items.json'
     require(digest(old)==registry['old_training_snapshot_sha256'],'Old fitting-only labels changed')
     mode=os.environ.get('VOC_BATCH_PROVISIONING_MODEL','STANDARD')
-    price_path='STANDARD_PRICE_BEFORE_VERIFIED.json' if mode=='STANDARD' else 'PRICE_BEFORE_VERIFIED.json'
+    price_path=os.environ.get('VOC_BATCH_VERIFIED_PRICE','STANDARD_PRICE_BEFORE_VERIFIED.json' if mode=='STANDARD' else 'PRICE_BEFORE_VERIFIED.json')
     price=json.loads((Path('artifacts/batch-voc-20261110')/price_path).read_text())
-    require(price['status']=='passed' and price['gpu_model']=='NVIDIA T4' and price['provisioning_model']==mode and
+    require(price['status']=='passed' and price['gpu_model']==os.environ.get('VOC_BATCH_GPU_LABEL','NVIDIA T4') and price['provisioning_model']==mode and
             price['gpu_cpu_memory_usd_per_hour']<1.,'Require verified regional rate below unchanged runtime guard')
+    lines=subprocess.check_output(['nvidia-smi','--query-gpu=name,memory.total,driver_version','--format=csv,noheader,nounits'],text=True).strip().splitlines()
+    require(len(lines)==1,'Require exactly one visible GPU')
+    label,memory,driver=[s.strip() for s in lines[0].split(',')]
+    require(label.endswith(price['gpu_model'].split()[-1]),'Actual GPU differs from verified price profile')
+    runner.write('hardware.json',{'gpu_name':label,'memory_mib':float(memory),'driver_version':driver,
+        'price_profile_sha256':digest(Path('artifacts/batch-voc-20261110')/price_path)})
     runner.write('study-plan.json',{'project_total_limit_usd':45,'prior_rounded_seconds':int(os.environ['VOC_PRIOR_GPU_SECONDS']),
         'registry_sha256':digest('examples/cohorts/batch-voc-20261110/manifest.json'),
         'heldout_size_from_training_timing_only':True,'budget_resets':False,'provisioning_model':mode})
