@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.analyze_budget_trial import PRIMARY,PRICE,interval
+from scripts.analyze_budget_trial import PRIMARY,SECONDARY,PRICE,interval,secondary_overlay
 from scripts.audit_compare_study import digest,require
 from voc_controller.pipeline import read_jsonl
 
@@ -52,16 +52,19 @@ def oracle_question(paired,prefix_tokens):
             'leave_one_repeat_out_utility':sum(held)/2,'leave_one_repeat_out_budgets':selected}
 
 
-def diagnose(root,audit_path,samples=20000):
+def diagnose(root,audit_path,samples=20000,secondary_audit_path=None):
     root=Path(root);audit=json.loads(Path(audit_path).read_text())
     require(audit['status']=='passed','Require official-gold and frozen-decision audit')
     for name,sha in audit['test']['sha256'].items():require(digest(root/'evaluation'/name)==sha,'Audited files changed')
-    items=sorted(read_jsonl(root/'evaluation/states.jsonl'),key=lambda r:r['state']['question'])
+    items=read_jsonl(root/'evaluation/states.jsonl');secondary_seal=None
+    if secondary_audit_path:items,secondary_seal=secondary_overlay(root,secondary_audit_path,items)
+    items=sorted(items,key=lambda r:r['state']['question'])
+    policy_name=SECONDARY if secondary_audit_path else PRIMARY
     raw=read_jsonl(root/'evaluation/rollouts.jsonl');grouped={}
     for row in raw:grouped.setdefault(row['state_id'],{}).setdefault(row['budget'],[]).append(row)
     values={};oracle=[];primary=[];rankings=[]
     for item in items:
-        paired=grouped[item['state_id']];base=paired[0];policy=item['policies'][PRIMARY]
+        paired=grouped[item['state_id']];base=paired[0];policy=item['policies'][policy_name]
         rankings.append(ranking_question(paired,policy['predictions']))
         reference_success=sum(r['correct'] for r in base)/2
         reference_tokens=sum(r['cost']['generated_tokens'] for r in base)/2
@@ -97,10 +100,12 @@ def diagnose(root,audit_path,samples=20000):
     for metric in ('optimistic_same_sample_mean_utility','leave_one_repeat_out_utility'):
         differences=np.array([r[metric] for r in oracle])-primary
         diagnostics[metric]={'mean_utility':float(np.mean([r[metric] for r in oracle])),
-            'difference_vs_prespecified_primary':float(differences.mean()),
-            'difference_vs_primary_bootstrap_95':interval(weights@differences)}
+            ('difference_vs_prespecified_secondary' if secondary_audit_path else 'difference_vs_prespecified_primary'):float(differences.mean()),
+            ('difference_vs_secondary_bootstrap_95' if secondary_audit_path else 'difference_vs_primary_bootstrap_95'):interval(weights@differences)}
     return {'role':'descriptive follow-up diagnostics; no model selection or replacement endpoint',
         'questions':n,'calibration':calibration,'oracle':diagnostics,'primary_policy':PRIMARY,
+        'diagnosed_policy':policy_name,'secondary_choice_seal':secondary_seal,
+        'secondary_diagnostic':bool(secondary_audit_path),
         'within_prefix_utility_ranking':{
             'questions_with_informative_pairs':sum(r['agreement'] is not None for r in rankings),
             'informative_pairs':sum(r['informative_pairs'] for r in rankings),
@@ -115,7 +120,8 @@ def diagnose(root,audit_path,samples=20000):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('study','audit','output'):parser.add_argument('--'+name,required=True)
-    args=parser.parse_args();report=diagnose(args.study,args.audit)
+    parser.add_argument('--secondary-choice-audit')
+    args=parser.parse_args();report=diagnose(args.study,args.audit,secondary_audit_path=args.secondary_choice_audit)
     with Path(args.output).open('x') as handle:handle.write(json.dumps(report,indent=2,allow_nan=False)+'\n')
     print(json.dumps({'questions':report['questions'],'role':report['role']}))
 

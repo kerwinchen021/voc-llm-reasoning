@@ -6,6 +6,7 @@ import tempfile
 
 from scripts.analyze_budget_trial import PRIMARY,SECONDARY,analyze,secondary_overlay
 from scripts.budget_trial import choices
+from scripts.diagnose_budget_values import diagnose
 from scripts.audit_compare_study import digest
 from scripts.profile_full_budget import secondary_choices
 from scripts.train_full_budget import validation_folds
@@ -91,6 +92,11 @@ class FullBudgetSelectionTests(unittest.TestCase):
             for point in primary_report['points']:
                 paired=next(p for p in report['points'] if p['name']==point['name'])
                 self.assertEqual(point,paired)
+            diagnostic=diagnose(root,base,samples=50,secondary_audit_path=audit)
+            self.assertEqual(diagnostic['diagnosed_policy'],SECONDARY)
+            self.assertEqual(diagnostic['primary_policy'],PRIMARY)
+            self.assertTrue(diagnostic['secondary_diagnostic'])
+            self.assertIn('difference_vs_prespecified_secondary',diagnostic['oracle']['leave_one_repeat_out_utility'])
             paths['choices'].write_text(''.join(json.dumps(r)+'\n' for r in reversed(rows)))
             with self.assertRaisesRegex(ValueError,'data changed'):secondary_overlay(root,audit,items)
             seal()

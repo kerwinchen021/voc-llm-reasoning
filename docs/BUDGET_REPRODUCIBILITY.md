@@ -173,6 +173,11 @@ python -m scripts.analyze_budget_trial \
 python -m scripts.plot_full_budget_secondary \
   --analysis outputs/budget-large-secondary-analysis-reproduced/analysis.json \
   --output outputs/budget-large-secondary-figures-reproduced
+python -m scripts.diagnose_budget_values \
+  --study "$voc_budget_root/run" \
+  --audit outputs/budget-large-integrity-reproduced.json \
+  --secondary-choice-audit outputs/budget-large-secondary-choices-reproduced.json \
+  --output outputs/budget-large-secondary-values-reproduced.json
 python -m scripts.plot_loss_contours \
   --analysis outputs/budget-large-secondary-analysis-reproduced/analysis.json \
   --candidate FullBudgetVoC \

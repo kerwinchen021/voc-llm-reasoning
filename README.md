@@ -47,6 +47,7 @@ mode saves65.5% tokens and observes70% accuracy; paired accuracy uncertainty is
 wide and no adaptive advantage is established. Background contours show the
 fixed evaluation loss `Jα=(1−accuracy)+α*tokens/1024`, α=.1; markers are experiments.
 [Full pilot results](docs/BUDGET_PILOT_RESULTS.md) ·
+[How to read the loss landscape](docs/LOSS_LANDSCAPE.md) ·
 [Preference sensitivity](artifacts/budget-sweep-20261109/contours/loss-contours-preference-sensitivity.png) ·
 [Vector PDF](artifacts/budget-sweep-20261109/contours/loss-contours.pdf)
 

@@ -134,3 +134,7 @@ full-cap price of both VoC models and the matched blind, plus four confidence
 caps and fixed budgets. All caps and negative points remain inCSV/JSON.
 Secondary contour rendering requires both original integrity audits and the
 choice audits; the main evaluation weight remains.1.
+The same optional choice audit can be passed to `diagnose_budget_values.py`
+to describe the secondary model's noisy gain/cost errors and within-prefix
+ordering on the identical outcomes. Oracle contrasts are labeled secondary;
+these diagnostics do not select another model, price or endpoint.
