@@ -17,45 +17,63 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Recovered budget study and controlled efficiency comparisons; cumulative allowance USD45.**
-The frozen320-question controller has completed its150-question independent primary
-study: all1,200 paired budget interventions were recovered with exact original
-prefix/record bytes. The conditional50-question supplement has completed400 additional paired records.
-B/C outcomes remain blind until the complete choices are pushed. The source, interrupted
-runs and separate recovery segments are retained in the
-[recovery record](docs/CLOUD_RECOVERY_20261110.md).
+**B150 primary and C50 supplementary results are audited; no reliable VoC frontier improvement yet.**
+Complete choices were pushed in`c723f53` before outcomes were opened. All1,600
+paired budget interventions, official grading, frozen CPU fits and21,600 saved
+original/secondary decisions reproduce. Recovered/interrupted sources remain
+separate. [Complete results](docs/BUDGET_LARGE_RESULTS.md) ·
+[Reproduction](docs/BUDGET_LARGE_REPRODUCIBILITY.md).
 
-The pilotA-informed full-budget selector uses exactly the same320 training questions.
-Its complete150-question CPU replay is preserved alongside the original model;
-the original primary comparison remains unchanged.
-[Expanded study](docs/BUDGET_LARGE_PROTOCOL.md) ·
-[conditional tail50](docs/BUDGET_SUPPLEMENT_PROTOCOL.md) ·
-[secondary selection](docs/FULL_BUDGET_SELECTION_PROTOCOL.md).
+| Original150-question primary | Accuracy | Full tokens/query | Solo seconds/query |
+| --- | ---: | ---: | ---: |
+| Fixed512 | 71.00% | 918.48 | 20.139 |
+| Fixed1536 | 72.67% | 1341.02 | 29.365 |
+| Original VoC λ=.1 | 71.33% | 1155.07 | 25.312 |
+| Full-budget selection VoC λ=.1, secondary | 69.00% | 1048.18 | 22.970 |
 
-Three new views answer the user's inference-time control question:
+OriginalVoC saves13.87% tokens versus long reasoning with1.33pp lower accuracy.
+Against Fixed512 it uses25.76% more tokens for an observed+.33pp
+(95% paired interval−2.33 to+3.00). The prespecified utility contrast does not
+establish an improvement. Tail50 and pooled200 remain supplementary.
 
-1. At the same answer accuracy, how many tokens, dollars and seconds are saved?
-2. At the same resource budget, how many accuracy percentage points are gained?
-3. Under both money and response-time limits, where do VoC and baselines lie?
+**Same resource budget: accuracy differences against measured baselines**
 
-The [controlled-comparison design](docs/INFERENCE_EFFICIENCY_EXPERIMENTS.md)
-retains every frozen policy, the four-cap accuracy-only ablation, confidence,
-budget-blind and fixed-budget controls. It separates actual measurements from
-sample-estimated expected mixtures and preserves uncertainty/infeasibility.
-Published Knowing When to Quit and CoT2-Meta have not been reproduced in this
-repository; their published scores are not mixed into our measured frontiers.
-No advantage over those methods is claimed.
+![150-question primary: matched-cost accuracy comparisons](artifacts/budget-large-recovered-20261110/analysis-original/efficiency-figures/equal-resources.png)
 
-A separate fresh resource cohort is frozen for0.6B/1.7B and conditional4B,
-reasoning allowances0/128/512/1536, full4096-token answers and batch1/4/8.
-Its8/16/24-question size is chosen by elapsed time only. New physical measurements
-will follow the B/C stop and source seal.
-[Resource protocol and amendments](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
-Regional Spot [prices are independently verified](artifacts/resource-prices-20261110/):
-T4USD0.2129/hour plusUSD0.10/hour for4vCPUs/15GiB RAM.
-All previous sessions and failed/startup/copy time stay in the cumulative ledger;
-the USD45 authorization is not a new USD45 allocation or a verified coupon balance.
-All121 tests pass; the numerical inference core and resource measurement body remain frozen.
+**Same accuracy: resource requirements and savings**
+
+![150-question primary: equal-accuracy costs](artifacts/budget-large-recovered-20261110/analysis-original/efficiency-figures/equal-accuracy.png)
+
+Markers are actual frozen policies. Curves are sample-estimated expected
+mixtures; pointwise intervals and infeasible targets are retained. The
+accuracy-only ablation includes all four hard caps, and the cost-aware family
+retains all positive-price/cap combinations. These controls are not reproductions
+of Knowing When to Quit or CoT2-Meta.
+[All56 original points](artifacts/budget-large-recovered-20261110/analysis-original/all-policies.csv) ·
+[All108 secondary points](artifacts/budget-large-recovered-20261110/analysis-secondary/all-policies.csv) ·
+[Secondary equal-quality view](artifacts/budget-large-recovered-20261110/analysis-secondary/efficiency-figures/equal-accuracy.png) ·
+[Paired contrasts](artifacts/budget-large-recovered-20261110/analysis-original/paired-contrasts.csv).
+
+Two training-only Fixed512-anchor refinements, including separate action heads,
+completed nested question CV and exactCPU reproduction. Both spending gates
+failed; neither received a new independent GPU test.
+[Development findings](docs/ANCHOR_REFINEMENT_RESULTS.md).
+
+The separate money/latency study is running on a frozen fresh development cohort:
+0.6B's18 configurations completed144 requests without errors;1.7B has started.
+Conditional4B and8/16/24 questions still follow elapsed-time rules only.
+The [three controlled views](docs/INFERENCE_EFFICIENCY_EXPERIMENTS.md) include
+same accuracy, same dollars/time, and joint-resource accuracy contours.
+E outcomes remain blind until its complete choices are pushed; no empirical
+money/time contour is claimed before the measurement audit.
+[Resource protocol](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
+
+The latest cumulative authorization isUSD45, including all previous sessions
+and failed/startup/copy time. B/C ended with51,147 allocated rounded seconds and
+a conservativeUSD27.2075 planning amount including earlier/network/storage
+reserves. This is not an invoice or verified coupon balance. Official regional
+Spot [rates and snapshots](artifacts/resource-prices-20261110/) remain distinct
+from the conservative runtime guard. No raw test outcomes are retuned.
 
 **20-question pilotA: measured loss contours (not the ongoing150-question result).**
 The220-questionVoC atλ=.1 matches fixed1536:77.5% /1329.85 tokens. Its low-cost

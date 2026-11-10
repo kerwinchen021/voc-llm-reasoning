@@ -1,0 +1,132 @@
+INFO 11-09 21:30:30 [utils.py:253] non-default args: {'tokenizer': '/opt/voc-pilot/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca', 'dtype': 'float16', 'seed': 42, 'max_model_len': 8192, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.75, 'max_num_seqs': 16, 'disable_log_stats': True, 'enforce_eager': True, 'generation_config': 'vllm', 'model': '/opt/voc-pilot/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca'}
+INFO 11-09 21:30:30 [model.py:631] Resolved architecture: Qwen3ForCausalLM
+WARNING 11-09 21:30:30 [model.py:1971] Casting torch.bfloat16 to torch.float16.
+INFO 11-09 21:30:30 [model.py:1745] Using max model len 8192
+INFO 11-09 21:30:32 [scheduler.py:216] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 11-09 21:30:32 [vllm.py:500] Cudagraph is disabled under eager mode
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:30:33 [core.py:93] Initializing a V1 LLM engine (v0.11.2) with config: model='/opt/voc-pilot/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca', speculative_config=None, tokenizer='/opt/voc-pilot/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=True, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=42, served_model_name=/opt/voc-pilot/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'level': None, 'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'splitting_ops': None, 'compile_mm_encoder': False, 'use_inductor': None, 'compile_sizes': [], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {}, 'max_cudagraph_capture_size': 0, 'local_cache_dir': None}
+[1;36m(EngineCore_DP0 pid=1115)[0;0m ERROR 11-09 21:30:39 [fa_utils.py:64] Cannot use FA version 2 is not supported due to FA2 is only supported on devices with compute capability >= 8
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:30:43 [parallel_state.py:1208] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://10.150.0.4:53053 backend=nccl
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:30:44 [parallel_state.py:1394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:30:45 [gpu_model_runner.py:3259] Starting to load model /opt/voc-pilot/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca...
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:30:49 [cuda.py:418] Valid backends: ['FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION']
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:30:49 [cuda.py:427] Using FLASHINFER backend.
+[1;36m(EngineCore_DP0 pid=1115)[0;0m Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[1;36m(EngineCore_DP0 pid=1115)[0;0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:21<00:00, 21.51s/it]
+[1;36m(EngineCore_DP0 pid=1115)[0;0m Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:21<00:00, 21.51s/it]
+[1;36m(EngineCore_DP0 pid=1115)[0;0m 
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:31:11 [default_loader.py:314] Loading weights took 21.54 seconds
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:31:11 [gpu_model_runner.py:3338] Model loading took 1.1201 GiB memory and 25.430554 seconds
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:31:18 [gpu_worker.py:359] Available KV cache memory: 9.56 GiB
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:31:19 [kv_cache_utils.py:1229] GPU KV cache size: 89,488 tokens
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:31:19 [kv_cache_utils.py:1234] Maximum concurrency for 8,192 tokens per request: 10.92x
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:31:19 [kernel_warmup.py:65] Warming up FlashInfer attention.
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:31:30 [core.py:250] init engine (profile, create kv cache, warmup model) took 19.14 seconds
+[1;36m(EngineCore_DP0 pid=1115)[0;0m INFO 11-09 21:31:31 [vllm.py:500] Cudagraph is disabled under eager mode
+INFO 11-09 21:31:32 [llm.py:352] Supported tasks: ['generate']
+{"problem_done": "gsm8k:train:1182", "states": 1, "rollouts": 8, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 34.82457777100001}
+{"problem_done": "gsm8k:train:1246", "states": 2, "rollouts": 16, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 98.12023259200001}
+{"problem_done": "gsm8k:train:6398", "states": 3, "rollouts": 24, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 120.48537822800003}
+{"problem_done": "gsm8k:train:4134", "states": 4, "rollouts": 32, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 140.14387460100002}
+{"problem_done": "gsm8k:train:3870", "states": 5, "rollouts": 40, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 164.28596447100003}
+{"problem_done": "gsm8k:train:6947", "states": 6, "rollouts": 48, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 190.24280160499998}
+{"problem_done": "gsm8k:train:6934", "states": 7, "rollouts": 56, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 208.07603034000002}
+{"problem_done": "gsm8k:train:1585", "states": 8, "rollouts": 64, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 255.78975584500003}
+{"problem_done": "gsm8k:train:5838", "states": 9, "rollouts": 72, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 271.496413471}
+{"problem_done": "gsm8k:train:3920", "states": 10, "rollouts": 80, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 293.95601151799997}
+{"problem_done": "gsm8k:train:2470", "states": 11, "rollouts": 88, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 346.96716000000004}
+{"problem_done": "gsm8k:train:187", "states": 12, "rollouts": 96, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 404.29875412699994}
+{"problem_done": "gsm8k:train:3299", "states": 13, "rollouts": 104, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 430.718378349}
+{"problem_done": "gsm8k:train:1950", "states": 14, "rollouts": 112, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 477.76244525999994}
+{"problem_done": "gsm8k:train:1878", "states": 15, "rollouts": 120, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 497.68848135400003}
+{"problem_done": "gsm8k:train:7354", "states": 16, "rollouts": 128, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 549.447315831}
+{"problem_done": "gsm8k:train:2810", "states": 17, "rollouts": 136, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 563.499589378}
+{"problem_done": "gsm8k:train:5463", "states": 18, "rollouts": 144, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 602.2864232549999}
+{"problem_done": "gsm8k:train:4899", "states": 19, "rollouts": 152, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 628.6760929029999}
+{"problem_done": "gsm8k:train:1644", "states": 20, "rollouts": 160, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 662.6592841319999}
+{"problem_done": "gsm8k:train:5449", "states": 21, "rollouts": 168, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 712.027105094}
+{"problem_done": "gsm8k:train:5902", "states": 22, "rollouts": 176, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 736.899253799}
+{"problem_done": "gsm8k:train:5828", "states": 23, "rollouts": 184, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 761.312978668}
+{"problem_done": "gsm8k:train:796", "states": 24, "rollouts": 192, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 810.138183822}
+{"problem_done": "gsm8k:train:3219", "states": 25, "rollouts": 200, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 831.136507961}
+{"problem_done": "gsm8k:train:3044", "states": 26, "rollouts": 208, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 844.6369187619999}
+{"problem_done": "gsm8k:train:6986", "states": 27, "rollouts": 216, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 882.670797771}
+{"problem_done": "gsm8k:train:6261", "states": 28, "rollouts": 224, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 931.639910529}
+{"problem_done": "gsm8k:train:920", "states": 29, "rollouts": 232, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 953.621851334}
+{"problem_done": "gsm8k:train:7056", "states": 30, "rollouts": 240, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 988.046521942}
+{"problem_done": "gsm8k:train:5818", "states": 31, "rollouts": 248, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1040.634396192}
+{"problem_done": "gsm8k:train:6071", "states": 32, "rollouts": 256, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1053.467943315}
+{"problem_done": "gsm8k:train:3374", "states": 33, "rollouts": 264, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1069.499486492}
+{"problem_done": "gsm8k:train:7307", "states": 34, "rollouts": 272, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1104.569926729}
+{"problem_done": "gsm8k:train:5887", "states": 35, "rollouts": 280, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1129.216007861}
+{"problem_done": "gsm8k:train:5144", "states": 36, "rollouts": 288, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1148.880833366}
+{"problem_done": "gsm8k:train:5580", "states": 37, "rollouts": 296, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1187.628280009}
+{"problem_done": "gsm8k:train:839", "states": 38, "rollouts": 304, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1241.264894939}
+{"problem_done": "gsm8k:train:763", "states": 39, "rollouts": 312, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1287.228489089}
+{"problem_done": "gsm8k:train:7315", "states": 40, "rollouts": 320, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1301.524940575}
+{"problem_done": "gsm8k:train:4967", "states": 41, "rollouts": 328, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1356.866467603}
+{"problem_done": "gsm8k:train:3362", "states": 42, "rollouts": 336, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1395.292733348}
+{"problem_done": "gsm8k:train:4965", "states": 43, "rollouts": 344, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1411.459559223}
+{"problem_done": "gsm8k:train:6891", "states": 44, "rollouts": 352, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1429.64855631}
+{"problem_done": "gsm8k:train:5416", "states": 45, "rollouts": 360, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1483.419621964}
+{"problem_done": "gsm8k:train:5040", "states": 46, "rollouts": 368, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1515.338773357}
+{"problem_done": "gsm8k:train:301", "states": 47, "rollouts": 376, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1569.121680635}
+{"problem_done": "gsm8k:train:6141", "states": 48, "rollouts": 384, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1595.858549265}
+{"problem_done": "gsm8k:train:6020", "states": 49, "rollouts": 392, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1624.59092377}
+{"problem_done": "gsm8k:train:4149", "states": 50, "rollouts": 400, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1666.4249919879999}
+{"problem_done": "gsm8k:train:2094", "states": 51, "rollouts": 408, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1682.901306923}
+{"problem_done": "gsm8k:train:500", "states": 52, "rollouts": 416, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1712.553404905}
+{"problem_done": "gsm8k:train:2379", "states": 53, "rollouts": 424, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1750.941646493}
+{"problem_done": "gsm8k:train:957", "states": 54, "rollouts": 432, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1781.119677049}
+{"problem_done": "gsm8k:train:4932", "states": 55, "rollouts": 440, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1831.601927806}
+{"problem_done": "gsm8k:train:4013", "states": 56, "rollouts": 448, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1849.189023139}
+{"problem_done": "gsm8k:train:3754", "states": 57, "rollouts": 456, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1870.466927491}
+{"problem_done": "gsm8k:train:7060", "states": 58, "rollouts": 464, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1919.894594029}
+{"problem_done": "gsm8k:train:2507", "states": 59, "rollouts": 472, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 1967.619485455}
+{"problem_done": "gsm8k:train:5112", "states": 60, "rollouts": 480, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2021.535786948}
+{"problem_done": "gsm8k:train:3968", "states": 61, "rollouts": 488, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2132.198045825}
+{"problem_done": "gsm8k:train:7027", "states": 62, "rollouts": 496, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2173.412361902}
+{"problem_done": "gsm8k:train:2367", "states": 63, "rollouts": 504, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2201.319778569}
+{"problem_done": "gsm8k:train:202", "states": 64, "rollouts": 512, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2222.868354509}
+{"problem_done": "gsm8k:train:3222", "states": 65, "rollouts": 520, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2270.8611945889998}
+{"problem_done": "gsm8k:train:6059", "states": 66, "rollouts": 528, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2323.199906525}
+{"problem_done": "gsm8k:train:4564", "states": 67, "rollouts": 536, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2342.323196309}
+{"problem_done": "gsm8k:train:3928", "states": 68, "rollouts": 544, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2358.488019895}
+{"problem_done": "gsm8k:train:2746", "states": 69, "rollouts": 552, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2385.73126035}
+{"problem_done": "gsm8k:train:5918", "states": 70, "rollouts": 560, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2447.006888845}
+{"problem_done": "gsm8k:train:2657", "states": 71, "rollouts": 568, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2458.546801627}
+{"problem_done": "gsm8k:train:2636", "states": 72, "rollouts": 576, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2507.578115785}
+{"problem_done": "gsm8k:train:3241", "states": 73, "rollouts": 584, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2525.999867445}
+{"problem_done": "gsm8k:train:2380", "states": 74, "rollouts": 592, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2544.717942054}
+{"problem_done": "gsm8k:train:7108", "states": 75, "rollouts": 600, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2564.703573985}
+{"problem_done": "gsm8k:train:5343", "states": 76, "rollouts": 608, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2615.90485519}
+{"problem_done": "gsm8k:train:7029", "states": 77, "rollouts": 616, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2635.7734808229998}
+{"problem_done": "gsm8k:train:6449", "states": 78, "rollouts": 624, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2653.647001573}
+{"problem_done": "gsm8k:train:751", "states": 79, "rollouts": 632, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2685.799502121}
+{"problem_done": "gsm8k:train:2164", "states": 80, "rollouts": 640, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2700.572179323}
+{"problem_done": "gsm8k:train:4354", "states": 81, "rollouts": 648, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2727.741440772}
+{"problem_done": "gsm8k:train:2529", "states": 82, "rollouts": 656, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2749.182751988}
+{"problem_done": "gsm8k:train:809", "states": 83, "rollouts": 664, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2767.618223436}
+{"problem_done": "gsm8k:train:3302", "states": 84, "rollouts": 672, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2816.906371366}
+{"problem_done": "gsm8k:train:138", "states": 85, "rollouts": 680, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2832.273881957}
+{"problem_done": "gsm8k:train:3656", "states": 86, "rollouts": 688, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2868.84576207}
+{"problem_done": "gsm8k:train:5290", "states": 87, "rollouts": 696, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2904.130199863}
+{"problem_done": "gsm8k:train:5847", "states": 88, "rollouts": 704, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2929.822782572}
+{"problem_done": "gsm8k:train:4661", "states": 89, "rollouts": 712, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2948.668897975}
+{"problem_done": "gsm8k:train:4361", "states": 90, "rollouts": 720, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2967.724233881}
+{"problem_done": "gsm8k:train:3780", "states": 91, "rollouts": 728, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 2988.087095244}
+{"problem_done": "gsm8k:train:1312", "states": 92, "rollouts": 736, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3036.851790431}
+{"problem_done": "gsm8k:train:2478", "states": 93, "rollouts": 744, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3062.713997928}
+{"problem_done": "gsm8k:train:4794", "states": 94, "rollouts": 752, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3110.118623998}
+{"problem_done": "gsm8k:train:4477", "states": 95, "rollouts": 760, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3165.413832346}
+{"problem_done": "gsm8k:train:7413", "states": 96, "rollouts": 768, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3198.074884145}
+{"problem_done": "gsm8k:train:4975", "states": 97, "rollouts": 776, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3219.004504336}
+{"problem_done": "gsm8k:train:89", "states": 98, "rollouts": 784, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3266.274699547}
+{"problem_done": "gsm8k:train:883", "states": 99, "rollouts": 792, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3315.145459446}
+{"problem_done": "gsm8k:train:2315", "states": 100, "rollouts": 800, "checkpoint_errors": 0, "rollout_errors": 0, "wall_s": 3345.1705687099998}

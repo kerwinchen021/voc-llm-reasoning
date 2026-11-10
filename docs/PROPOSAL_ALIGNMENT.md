@@ -5,7 +5,7 @@ This table distinguishes code progress from real-model experimental validation.
 
 | Proposal commitment | Scaffold location | Implementation status |
 | --- | --- | --- |
-| Freeze an open-weight reasoning LLM | voc_baseline/inference.py | Frozen Qwen3-0.6B pilots, prior30, primary50 and supplementary100 evaluations complete |
+| Freeze an open-weight reasoning LLM | voc_baseline/inference.py | Frozen Qwen3-0.6B: prior studies and new B150/C50 budget evaluations complete; separate1.7B resource measurement running |
 | Save partial reasoning checkpoints | voc_baseline/runner.py, inference/ | Exact-token API exercised on real 256-token development checkpoints |
 | Fork from identical prefixes | voc_controller/ | Exact-prefix paired rollouts archived: 100 training/calibration and 150 held-out questions in the new study |
 | STOP, CONTINUE, VERIFY, RESTART | inference/, controller/ | All four evaluated in the held-out single-decision paired table; primary frozen policies choose before generation; secondary sealed replay separately labeled |
@@ -15,18 +15,18 @@ This table distinguishes code progress from real-model experimental validation.
 | Lightweight uncertainty-calibrated controller | voc_controller/model.py | New gain/cost and confidence models fitted on70/30 questions; mainλ=.1 fails primary frontier improvement; empirical risk only |
 | Causal state features and remaining budget | voc_controller/state.py, scripts/budget_gain.py | Causal features implemented; latest320-question training mixes measured0/128/512/1536 action allowances. Remaining5632 is still fixed, so unseen remaining-budget generalization is untested |
 | Value regression plus within-prefix ranking | voc_controller/model.py | Legacy includes regression/ranking; GainCost uses paired difference ridge, without an explicit ranking loss; fits and saved choices reproduced |
-| Fixed-budget CoT baseline | voc_baseline/, scripts/budget_trial.py | Four actual reasoning allowances0/128/512/1536 evaluated in pilotA; independent150-question follow-up is running, full answers retain4096 allowance |
+| Fixed-budget CoT baseline | voc_baseline/, scripts/budget_trial.py | Four actual allowances0/128/512/1536 complete on B150 primary plus C50 supplementary; 1600 paired outcomes audited, full answers retain4096 allowance |
 | Confidence-based early stopping | voc_controller/gain_model.py, train_gain.py | Learned prefix-success predictor and frozen thresholds evaluated in both new cohorts with full overhead |
 | Budget-matched metacognitive control | voc_controller/meta.py | Fully counted SelfAssess evaluated on150 questions, all control outputs valid; faithful tree-search reproduction pending |
-| Held-out GSM8K and MATH-500 | voc_controller/compare.py | Prior30 plus new primary50/supplementary100 complete; MATH-500 pending |
+| Held-out GSM8K and MATH-500 | voc_controller/compare.py | Prior30/50/100 and separate B150/C50 complete; MATH-500 pending |
 | Accuracy versus total measured inference cost | scripts/plot_comparison.py | Three cohorts have token/solo-latency frontiers, all-baseline matched-budget gaps and60/70/80% equal-quality costs |
-| Count token, tool, and controller costs | voc_controller/compare.py | Input/output tokens, tool time, solver time and VM-measured controller overhead recorded; final dollar billing pending |
+| Count token, tool, and controller costs | voc_controller/compare.py | Input/output tokens, tools, full solver/controller costs recorded; official regional Spot rates verified, separate physical dollar/latency grid running; invoice/credit balance unknown |
 | Action-value calibration | voc_controller/model.py | Empirical calibration plus separately labeled held-out saved-value diagnostics; no coverage guarantee |
 | Regret versus offline rollout oracle | scripts/diagnose_saved_values.py | New saved-value diagnostics separate optimistic same-repeat and leave-one-repeat-out scores; neither treated as deployable oracle |
 | Verification ablation | scripts/gain_ablations.py | NoVerify label/head-removal variant trained and choices sealed before outcomes; secondary offline replay, no reliable utility advantage |
 | Counterfactual-training ablation | evaluation/ | Not run |
-| Budget-awareness ablation | scripts/budget_gain.py | Matched-data budget-blind model trained/frozen on320 questions with identical labels; independent performance pending; fixed remaining-budget scope retained |
-| Improvement after accounting for controller overhead | docs/TRADEOFF_TEST30_RESULTS.md | Not established; new prespecified primary point61%/1008.09tokens versus Continue66%/977.93; supplementary results do not replace it |
+| Budget-awareness ablation | scripts/budget_gain.py | Matched-data320-question ablation independently evaluated: B150 aware71.33%/1155.07tokens, blind72%/1304.99; fixed remaining5632 still does not test unseen remaining-budget generalization |
+| Improvement after accounting for controller overhead | docs/TRADEOFF_TEST30_RESULTS.md | Not established: old50 primary61%/1008.09 vs Continue66%/977.93; new B150 primary71.33%/1155.07 vs Fixed51271%/918.48; supplementary results do not replace either primary |
 
 ## Explicitly proposed engineering choices, not original commitments
 
@@ -93,9 +93,28 @@ MATH-500、更强/更多基座与正式反事实、预算感知消融仍待完�
 新A先导的20题/160实际预算分支及32策略已全部审计，四个固定推理档位真实执行；
 低成本模式省65.5%tokens、准确率77.5%→70%，但主VoC全部选最长档位，尚无自适应优势。
 密集等损失线以真实均值作点、明确公式作背景，固定主权重.1，并保存配对不确定性。
-新B模型使用320训练题，含100题/800新全预算分支；其150题独立主评测运行中。
+新B模型使用320训练题，含100题/800新全预算分支；其150题独立主评测及50题条件补充已全部审计，主结果未证明相对固定512的效率优势。
 若时间与累计30美元守护允许，原冻结bank末50题只复用相同模型做补充，不替换主结果。
 A启发的完整预算选型已另行登记/冻结，作为解封前CPU二级回放，不能冒充新的在线主实验。
 这些预算档位仍是单次STOP/CONTINUE干预，不等同于多步控制，也不补齐SymPy、MATH-500
 或正式反事实监督消融。详见[先导结果](BUDGET_PILOT_RESULTS.md)、
 [扩展协议](BUDGET_LARGE_PROTOCOL.md)及[二级协议](FULL_BUDGET_SELECTION_PROTOCOL.md)。
+
+
+## 2026-11-10：B/C解封、原终点保留与新增受控比较
+
+完整选择在c723f53先推送，再解封B150/C50。原56策略和D52次级选择共21600个决策、
+1600条预算rollout、全部官方gold、CPU重拟合和原始恢复字节均通过审计。
+B150原VoC λ=.1得到71.33%/1155.07tokens，相对固定512的+.33点区间跨0，
+却多25.76%tokens；D完整预算选型69%/1048.18也未改善前沿。
+原150主终点、尾50和合并200补充分别保留。
+
+新增同准确率资源节省、同资源准确率差距和联合美元/时间曲面，是对已冻结结果的描述性分析；
+全部价格/硬预算及强baseline不删减，模型混合参考不冒充新实测控制器。
+两种B/C启发的固定512默认CPU改进在原320题上做嵌套CV，均未通过开发支出门槛，
+没有为它们启动新GPU测试。它们不是counterfactual-supervision ablation或新的独立确认。
+
+最新累计预算45美元；0.6B/1.7B/条件4B的资源开发测量独立运行中。
+本阶段不补齐MATH-500、多步控制、正式校准或两篇proposal论文的公平复现。
+见[完整结果](BUDGET_LARGE_RESULTS.md)、[训练内改进](ANCHOR_REFINEMENT_RESULTS.md)及
+[三组比较](INFERENCE_EFFICIENCY_EXPERIMENTS.md)。

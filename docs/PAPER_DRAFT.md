@@ -1,9 +1,10 @@
 # Counterfactual Action-Value Learning for Inference Cost–Accuracy Trade-offs
 
-Working manuscript, 2026-11-09. Authors: Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
-Audited single-backbone study with a 50-question primary endpoint and a
-100-question supplementary cohort. This remains a working manuscript rather
-than a submission-ready claim of general superiority.
+Working manuscript, 2026-11-10. Authors: Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
+Audited single-backbone studies include the original50-question four-action
+endpoint and a separately registered150-question budget-allocation endpoint
+with50 supplementary questions. Physical multi-backbone resource measurement
+is ongoing. This is a working manuscript without a general-superiority claim.
 
 ## Abstract draft
 
@@ -28,6 +29,15 @@ same-budget gap at λ=0 (+.67 percentage points, interval −4.67 to +3.59), whi
 λ=.1 remains below the reference frontier. The experiment does not establish
 a reliable frontier improvement; it identifies weak action ranking and sparse
 verification correction opportunities as priorities for further work.
+
+A separately registered budget-allocation study adds four independently
+executed continuation allowances and a matched-data budget-blind ablation.
+On150 new primary questions, VoCλ=.1 achieves71.33%/1155.07 full tokens versus
+Fixed512 at71.00%/918.48. The paired utility difference is−.01977
+(95% interval−.04573 to+.00643); greater measured savings relative to long
+reasoning do not establish superiority at matched quality or cost. A frozen
+full-budget-selection secondary model and two training-only anchored
+refinements also fail to establish an improved primary frontier.
 
 ## 1. Research question and relation to prior work
 
@@ -280,7 +290,7 @@ not an invoice. See the [refinement report](CROSSFIT_REFINEMENT_RESULTS.md),
 and [CPU reproduction](CROSSFIT_REFINEMENT_REPRODUCIBILITY.md).
 
 
-## Separately registered actual-budget intervention study (running)
+## Separately registered actual-budget intervention study
 
 The user then authorized a distinct focused follow-up. At an identical256-token
 prefix, independently execute extra reasoning allowances0,128,512,1536, keeping
@@ -326,5 +336,62 @@ A/B are kept separate; their results do not replace the earlier primary endpoint
 The experimental scope is one-decisionStop/Continue budget allocation. It adds
 actual multiple-budget evidence and a focused budget-awareness ablation, while
 full four-action multi-step control, counterfactual-supervision ablation, broader
-models/benchmarks and reliable calibration remain outstanding. No new held-out
-performance, stableU-shape or frontier improvement is claimed whileB is running.
+models/benchmarks and reliable calibration remain outstanding. Audited B/C
+results are reported below, retaining the original primary endpoints.
+
+
+## Audited budget-allocation results and controlled resource comparisons
+
+All original150 questions and1200 paired budget interventions were recovered
+without changing complete record bytes, solver settings or seeds after a
+provider Spot preemption and a transport interruption. The registered tail50
+adds400 interventions with identical models. Complete original and secondary
+choices were pushed in c723f53 before anyB/C correctness inspection.
+All21,600 choices, official grades and numerical fits reproduce.
+
+| B150 primary cohort | Accuracy | Full generated tokens | Solo seconds |
+| --- | ---: | ---: | ---: |
+| Fixed512 | 71.00% | 918.48 | 20.139 |
+| Fixed1536 | 72.67% | 1341.02 | 29.365 |
+| OriginalVoCλ=.1 | 71.33% | 1155.07 | 25.312 |
+| Full-budget-selectionVoCλ=.1, secondary | 69.00% | 1048.18 | 22.970 |
+
+OriginalVoC's+.33pp difference from Fixed512 has a paired95% interval
+−2.33 to+3.00, while tokens rise by236.59 (162.60 to311.20). Its same-token
+accuracy gap to the complete measured-baseline mixture envelope is−1.042pp
+(−2.843 to+.398). At70% target accuracy its estimated token saving against
+that envelope is−1.44%; an unconditional interval is suppressed because some
+resamples cannot reach the target. D's corresponding gap is−2.762pp
+(−6.020 to−.214), with−9.84% equal-quality token saving. These descriptive
+frontiers do not replace the registered utility comparison or support a win.
+
+The original150 primary is retained separately. Tail50 gives originalVoC73%
+versus Fixed51268%, and pooled200 gives71.75% versus70.25%, but neither
+can replace the primary endpoint. Runtime-conditioned supplementation may
+correlate with outcomes, so its intervals have no adaptive-stopping guarantee.
+Two128/512/1536 action-value calibrations and optimistic versus leave-one-repeat
+out oracles remain descriptive; the latter's utility difference from original
+VoC is+.01364 with interval−.03147 to+.05906 onB150.
+
+After these results, we tested two training-only refinements: a Fixed512
+fallback with the shared heads, and independent gain/cost heads per budget.
+Five outer question folds, with four inner selection folds and old200 fit-only,
+were applied to the new120 training questions. Both increase observed outer
+accuracy by.83pp but require8.07–12.16% more incremental tokens. Both fail the
+predefined development gate, so no additional GPU confirmation is launched.
+This is B/C-informed development, not an independent result or retunedB/C score.
+
+The user's three efficiency views are minimum resources at fixed accuracy,
+maximum accuracy at fixed resources, and joint GPU-dollar/mean-latency budget
+surfaces. The separate frozen resource benchmark measures actual closed-batch
+service configurations on a fresh training-split development cohort across
+0.6B/1.7B and conditional4B, reasoning allowance and batch size. Its sample-size
+and model-inclusion rules use only elapsed time. Monetary conversion uses
+verified regional Spot rates, not the experiment's conservative runtime guard
+or promotion-adjusted balances. Those measurements are ongoing; no new surface
+or learned-controller superiority is asserted here before completion/audit.
+
+[Full B/C results and data](BUDGET_LARGE_RESULTS.md),
+[reproduction](BUDGET_LARGE_REPRODUCIBILITY.md),
+[anchored development](ANCHOR_REFINEMENT_RESULTS.md) and
+[three-view definitions](INFERENCE_EFFICIENCY_EXPERIMENTS.md).
