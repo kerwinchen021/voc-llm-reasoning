@@ -2,7 +2,7 @@
 
 更新：2026-11-10。保存分支：`panfeng-jiang`。
 
-**当前：Singapore L4 正在运行。训练、嵌套选择与控制器冻结已完成，59配置的训练侧计时进行中，独立评测尚未开始。**
+**当前：Singapore L4 正在运行64道独立题×59配置的冻结评测。训练、嵌套选择、控制器冻结和全配置训练侧计时均已完成。**
 1,408条训练动作评分与384题特征通过审计，173项本地CPU测试通过。
 16道训练侧复测中，主VoC配置13/16、Fixed512基线12/16，GPU费少22.96%、平均延迟少28.41%；
 这些题参与过拟合，不能作为独立优势。详见文末分阶段证据与README；下面早期记录按当时状态保留。
@@ -204,4 +204,21 @@ An analytic three-policy case checks infeasible caps, exact optimum accuracies,
 mixture weights, and resource feasibility. All 173 local CPU tests passed. This
 plot-only change does not modify the frozen generator or controller currently
 running on the L4. Independent-test figures remain pending actual measurements.
+
+## 全59配置计时审计通过，64题独立续评测开始
+
+训练侧timing16完整运行5478.923秒，944请求、152批次、错误0。所有944评分、
+因果选择、GPU特征、精确引擎prefix/seed/token和资源账复核通过；最大预测复算差
+4.55e-13，最长完成后返回间隔0.000911秒。19MB原始计时记录按字节保存，
+不会用这16道训练题的表现替代独立结论，也没有据此重选模型或主配置。
+
+首段原始归档成功并停机，完整provider分配11484秒。累计保护规划USD35.510642，
+不是发票或抵扣后余额；本段按已核目录估计整机约USD2.782，已包含在累计session中，
+不能再加一遍。旧10小时窗口不足以覆盖带25%安全余量的注册保留题，因此先完整关闭，
+再封存续评测预算。新普通L4实际恢复成功，仍是相同机器、GPU、冻结E5生成源码和控制器，
+不重复采集训练或拟合。仅根据完整计时和剩余累计额度选择64题，未查看保留题结果。
+
+新provider最长30237秒STOP；按USD1.10/h，最坏累计规划USD44.749725<45，
+旧费用及USD13历史/存储网络预留全部保留。独立题评测已开始，预期3776请求/608批次，
+预计仍需数小时。最终必须等完整归档、choices推送封存和真实数据审计后生成三组图。
 

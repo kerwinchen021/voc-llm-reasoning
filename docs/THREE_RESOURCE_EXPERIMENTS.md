@@ -7,8 +7,10 @@ Historical A/B/C/E studies remain separately labeled evidence or appendices.
 **Status, 2026-11-10:** a Singapore L4 is executing the registered study. Training,
 nested selection and controller freeze are complete; all 1,408 action grades and
 384 feature rows pass the training audit. All-policy timing on 16 training-side
-questions is running before the runtime-only held-out-size lock. The independent
-evaluation and its three final figures remain pending. The separately preserved
+questions completed: 944 requests, 152 batches and 944 reproduced grades, with
+zero runtime errors. Its runtime-only lock selected 64 independent questions per
+configuration. That frozen evaluation is running; the three final figures remain
+pending its completion and audit. The separately preserved
 16-question development preview is training-side evidence, not confirmation of
 an independent advantage. All 173 local CPU tests pass.
 See the [registered protocol](BATCH_VOC_PROTOCOL.md).

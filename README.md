@@ -23,8 +23,11 @@ The59-configuration study is now on an actual NVIDIA L4 (23,034MiB) in
 Both scheduler smokes completed:96 real requests, zero runtime errors.
 Training collection, nested selection and model freeze are complete; all1,408
 action grades and source inputs pass the training audit. The selected controller
-uses frozen semantic features. The59-configuration training-side timing is now
-running before the runtime-only held-out size lock. On the8-question development
+uses frozen semantic features. All59 training-side timing configurations have
+completed (944 requests, 152 batches, zero runtime errors), and all grades,
+causal decisions, engine requests and physical-resource ledgers pass the timing
+audit. A runtime-only lock selected64 independent questions per configuration;
+the frozen held-out evaluation is now running. On the8-question development
 smoke, continuous scheduling took230.90s versus239.57s for the legacy scheduler
 (3.62% less wall time); this is not a learned-controller or held-out advantage.
 173 local tests pass. Main results await the full run, choice seal and audit.
@@ -39,13 +42,19 @@ The [earlier8-question snapshot](artifacts/global-gpu-study-20261110/development
 [Three controlled experiments](docs/THREE_RESOURCE_EXPERIMENTS.md) ·
 [Frozen training stage](artifacts/global-gpu-study-20261110/TRAINING_STAGE.json) ·
 [Training audit](artifacts/global-gpu-study-20261110/TRAINING_AUDIT.json) ·
+[Timing audit](artifacts/global-gpu-study-20261110/TIMING_AUDIT.json) ·
 [GPU compatibility evidence](artifacts/global-gpu-study-20261110/COMPATIBILITY.json) ·
 [Verified allocation/hardware](artifacts/global-gpu-study-20261110/ACTIVE_HARDWARE.json) ·
 [Executed source bundle](artifacts/global-gpu-study-20261110/SOURCE_BUNDLE.json).
-Cumulative authorization remains USD45. Planning before allocation wasUSD32.00
-including reserves and failed-request waiting; this is not an invoice or credit
-balance. The verified full-machine catalog rate isUSD0.872018928/h; the guard
-usesUSD1.10/h with a10-hour provider STOP, for worst-case planning ofUSD43.00.
+Cumulative authorization remains USD45. The first Singapore session was archived
+and stopped after11,484 rounded allocated seconds. Cumulative planning at that
+closure wasUSD35.510642, including historical/storage/network reserves and
+failed-request waiting; this is not an invoice or credit balance. The frozen
+evaluation reuses that stopped VM, solver and controller without retraining.
+Its new provider STOP is30,237 seconds at aUSD1.10/h guard, with worst-case
+cumulative planningUSD44.749725. The verified full-machine catalog rate remains
+USD0.872018928/h. [Closed session](artifacts/global-gpu-study-20261110/INITIAL_SESSION_CLOSEOUT.json) ·
+[Pre-generation resume guard](artifacts/global-gpu-study-20261110/FROZEN_RESUME_BUDGET.json).
 Both original VMs remain stopped. The figures below belong to earlier studies.
 
 **Earlier E24 GPU-dollar/time study is complete; a reliable learned-VoC advantage remains unconfirmed.**
