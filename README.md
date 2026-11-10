@@ -17,55 +17,45 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Budget experiments in progress; revised cumulative limit USD30:**
-[pilotA protocol](docs/BUDGET_SWEEP_PROTOCOL.md) and
-[expanded studyB protocol](docs/BUDGET_LARGE_PROTOCOL.md) were frozen before
-new held-out scores. PilotA retains its originalUSD20 guard. StudyB adds100
-fresh multi-budget training questions and a disjoint200-question test bank,
-with final test size200/150/100/50 chosen by runtime only. A matched-data
-budget-blind ablation accompanies the budget-awareVoC. Existing spending is
-retained; no new performance or U-shape is claimed before actual evaluation.
+**Recovered budget study and controlled efficiency comparisons; cumulative allowance USD45.**
+The frozen320-question controller has completed its150-question independent primary
+study: all1,200 paired budget interventions were recovered with exact original
+prefix/record bytes. The conditional50-question supplement has completed400 additional paired records.
+B/C outcomes remain blind until the complete choices are pushed. The source, interrupted
+runs and separate recovery segments are retained in the
+[recovery record](docs/CLOUD_RECOVERY_20261110.md).
 
-PilotA has now completed20 held-out questions /160 budget rollouts. Its220-question
-model and640 saved policy decisions are [sealed before unblinding](artifacts/budget-sweep-20261109/).
-StudyB has frozen the320-question budget-aware and matched-data budget-blind
-controllers after800 new training rollouts. Its150-question independent primary
-evaluation has started; bothCPU refits and official training grading passed.
-Latest confirmed progress:91/150 complete questions and728 budget rollouts,
-with no recorded runtime errors. Direct Google Cloud CLI access now confirms
-provider Spot preemption at01:12UTC on November10; both GPU instances are stopped.
-The interrupted session used13,438.773 seconds, bringing rounded cumulative
-allocation to38,495 of61,200 seconds under the existingUSD30 guard. A short
-retrieval-only boot then preserved the original archive and92 saved prefixes;
-it used145 rounded seconds, bringing the cumulative allocation to38,640.
-NoB/C outcomes have been inspected. Original files will be preserved and missing
-interventions recovered under the [outcome-blind protocol](docs/BUDGET_RECOVERY_PROTOCOL.md).
-Recovery is active on the same T4 allocation. Its first segment preserved114
-complete questions before transport loss; a detached service now continues the
-remaining questions without tying inference output to an SSH connection.
-All115 tests pass, including interruption recovery, resource-ledger audits and detached transport.
-A separate, pilotA-informed full-budget selector is also
-trained and frozen on the same320 training questions. Its52 additional choices
-were partially recorded by prefix-only CPU replay on that VM, without new
-LLM generation; this secondary comparison retains the original primary test.
-[Secondary selection protocol](docs/FULL_BUDGET_SELECTION_PROTOCOL.md).
+The pilotA-informed full-budget selector uses exactly the same320 training questions.
+Its complete150-question CPU replay is preserved alongside the original model;
+the original primary comparison remains unchanged.
+[Expanded study](docs/BUDGET_LARGE_PROTOCOL.md) ·
+[conditional tail50](docs/BUDGET_SUPPLEMENT_PROTOCOL.md) ·
+[secondary selection](docs/FULL_BUDGET_SELECTION_PROTOCOL.md).
 
-The user's newer request concerns actual dollar/time budget envelopes rather
-than an assumed preference loss. End-to-end batch measurement, separate cost
-and latency accounting, and empirical constrained-envelope code are prepared;
-New cloud measurements are still pending recovery and budget checks.
-Regional Spot rates are now [verified from official SKUs](artifacts/resource-prices-20261110/):
-T4USD0.2129/hour plusUSD0.10/hour for4vCPUs/15GiB RAM. The earlier conservative
-guard is unchanged. A separate launcher, time-only sample planner, full raw-ledger
-audit and envelope renderer are prepared; the resource grid itself has not run.
-[Measured cost/latency protocol](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
-The fresh24-question development bank and candidate0.6B/1.7B/4B revisions are
-now [frozen](examples/cohorts/cost-latency-20261109/manifest.json). This records
-planned inputs, not completed additional GPU runs.
-[Audit/statistical methods](docs/BUDGET_ANALYSIS_METHODS.md) ·
-[Active studyB scope and guard](artifacts/budget-large-20261109/) ·
-[Conditional frozen tail50 supplement](docs/BUDGET_SUPPLEMENT_PROTOCOL.md)
+Three new views answer the user's inference-time control question:
 
+1. At the same answer accuracy, how many tokens, dollars and seconds are saved?
+2. At the same resource budget, how many accuracy percentage points are gained?
+3. Under both money and response-time limits, where do VoC and baselines lie?
+
+The [controlled-comparison design](docs/INFERENCE_EFFICIENCY_EXPERIMENTS.md)
+retains every frozen policy, the four-cap accuracy-only ablation, confidence,
+budget-blind and fixed-budget controls. It separates actual measurements from
+sample-estimated expected mixtures and preserves uncertainty/infeasibility.
+Published Knowing When to Quit and CoT2-Meta have not been reproduced in this
+repository; their published scores are not mixed into our measured frontiers.
+No advantage over those methods is claimed.
+
+A separate fresh resource cohort is frozen for0.6B/1.7B and conditional4B,
+reasoning allowances0/128/512/1536, full4096-token answers and batch1/4/8.
+Its8/16/24-question size is chosen by elapsed time only. New physical measurements
+will follow the B/C stop and source seal.
+[Resource protocol and amendments](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
+Regional Spot [prices are independently verified](artifacts/resource-prices-20261110/):
+T4USD0.2129/hour plusUSD0.10/hour for4vCPUs/15GiB RAM.
+All previous sessions and failed/startup/copy time stay in the cumulative ledger;
+the USD45 authorization is not a new USD45 allocation or a verified coupon balance.
+All121 tests pass; the numerical inference core and resource measurement body remain frozen.
 
 **20-question pilotA: measured loss contours (not the ongoing150-question result).**
 The220-questionVoC atλ=.1 matches fixed1536:77.5% /1329.85 tokens. Its low-cost

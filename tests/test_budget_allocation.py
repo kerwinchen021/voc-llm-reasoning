@@ -78,5 +78,42 @@ class BudgetAllocationTests(unittest.TestCase):
             event['parent_exit_status_known']=True;path.write_text(json.dumps(event))
             with self.assertRaisesRegex(ValueError,'transport-interruption'):audit([directory])
 
+    def test_pre_collection_control_failure_is_not_a_successful_guest_exit(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory=self.fixture(Path(temporary)/'session','2026-11-09T20:00:00Z',
+                                   '2026-11-09T20:01:00Z',21737)
+            (directory/'ssh_exit_code.txt').unlink()
+            event={'scope':'observed_local_control_exit','guest_exit_status_known':False,
+                   'control_exit_code':2,'instance_id':'fixture-id','session_start':'2026-11-09T20:00:00Z',
+                   'observed_at_utc':'2026-11-09T20:01:01Z'}
+            path=directory/'observed_control_exit.json';path.write_text(json.dumps(event))
+            report=audit([directory]);self.assertEqual(report['cumulative_current_round_rounded_seconds'],21797)
+            self.assertIsNone(report['sessions'][0]['guest_exit_code'])
+            self.assertEqual(report['sessions'][0]['observed_control_exit_code'],2)
+            event['control_exit_code']=0;path.write_text(json.dumps(event))
+            with self.assertRaisesRegex(ValueError,'control-failure'):audit([directory])
+
+    def test_new_total_allowance_keeps_prior_spend_and_requires_explicit_authorization(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory=self.fixture(Path(temporary)/'session','2026-11-10T08:00:00Z',
+                                   '2026-11-10T08:01:00Z',21737)
+            path=directory/'budget_ledger.json';ledger=json.loads(path.read_text())
+            ledger.update(project_total_limit_usd=35,cumulative_current_round_seconds_ceiling=79200,
+                          this_session_max_seconds=79200-21737-120)
+            path.write_text(json.dumps(ledger))
+            with self.assertRaisesRegex(ValueError,'Unrecognized'):audit([directory])
+            report=audit([directory],project_limit_usd=35)
+            self.assertEqual(report['cumulative_current_round_rounded_seconds'],21797)
+            self.assertEqual(report['cumulative_seconds_ceiling'],79200)
+            self.assertEqual(report['project_limit_usd'],35)
+            self.assertFalse(report['promotional_credit_balance_verified'])
+            ledger.update(project_total_limit_usd=45,cumulative_current_round_seconds_ceiling=115200,
+                          this_session_max_seconds=115200-21737-120)
+            path.write_text(json.dumps(ledger))
+            with self.assertRaisesRegex(ValueError,'Unrecognized'):audit([directory],project_limit_usd=35)
+            report=audit([directory],project_limit_usd=45)
+            self.assertEqual(report['cumulative_current_round_rounded_seconds'],21797)
+            self.assertEqual(report['cumulative_seconds_ceiling'],115200)
+
 
 if __name__=='__main__':unittest.main()

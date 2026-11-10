@@ -43,6 +43,8 @@ class DetachedTransportTests(unittest.TestCase):
             with patch('subprocess.run',side_effect=fake_run),contextlib.redirect_stdout(io.StringIO()):
                 exec(compile(code,'unit-test-detached','exec'),{})
                 self.assertEqual(len(starts),1)
+                self.assertTrue(any(a.startswith('--property=User=') for a in starts[0]))
+                self.assertTrue(any(a.startswith('--property=WorkingDirectory=') for a in starts[0]))
                 with self.assertRaisesRegex(AssertionError,'refuse automatic replay'):
                     exec(compile(code,'unit-test-detached','exec'),{})
                 Path(spec['prefix']+'.exit.json').write_text('{"exit_code":0}')

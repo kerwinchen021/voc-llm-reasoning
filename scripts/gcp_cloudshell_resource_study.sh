@@ -9,6 +9,7 @@ router=voc-pilot-router
 archive=${VOC_RESOURCE_SOURCE_ARCHIVE:?Missing frozen source bundle}
 archive_sha=${VOC_RESOURCE_SOURCE_SHA256:?Missing bundle digest}
 previous=${VOC_RESOURCE_PREVIOUS_RESULT:?Missing latest completed allocation}
+project_limit=${VOC_PROJECT_TOTAL_LIMIT_USD:-30}
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 result="$HOME/voc-resource-study-$stamp"
 remote="/opt/voc-pilot/resource-study-$stamp"
@@ -17,11 +18,13 @@ printf '%s\n' "$result" > "$HOME/voc-latest-resource-path.txt"
 printf '%s\n' "$remote" > "$result/remote_workspace.txt"
 gcloud compute instances list --project="$project" --format=json > "$result/instances_before.json"
 gcloud compute routers list --project="$project" --format=json > "$result/routers_before.json"
-python3 - "$result" "$previous" "$archive" "$archive_sha" <<'PY'
+python3 - "$result" "$previous" "$archive" "$archive_sha" "$project_limit" <<'PY'
 from datetime import datetime
 import hashlib,json,math,sys
 from pathlib import Path
 p,previous,archive=map(Path,sys.argv[1:4])
+limit=int(sys.argv[5]);assert limit in (30,35,45)
+ceiling=(limit-10-3)*3600
 assert hashlib.sha256(archive.read_bytes()).hexdigest()==sys.argv[4]
 rows=json.load(open(p/'instances_before.json'));assert rows and all(r['status']=='TERMINATED' for r in rows)
 assert not json.load(open(p/'routers_before.json'))
@@ -32,10 +35,11 @@ assert actual['lastStopTimestamp']==a['lastStopTimestamp'] and actual['id']==a['
 start=datetime.fromisoformat(b['lastStartTimestamp']);stop=datetime.fromisoformat(a['lastStopTimestamp']);assert stop>=start
 old=json.load(open(previous/'budget_ledger.json'))
 used=old['used_gpu_seconds_before_this_session']+math.ceil((stop-start).total_seconds())
-assert 38640<used<61200,'Unexpected cumulative allocation; audit before launching'
-maximum=min(14000,61200-used-120)
-json.dump({'project_total_limit_usd':30,'used_gpu_seconds_before_this_session':used,
- 'this_session_max_seconds':maximum,'cumulative_current_round_seconds_ceiling':61200,
+assert 38640<used<ceiling,'Unexpected cumulative allocation; audit before launching'
+session_cap=28000 if limit==45 else 14000
+maximum=min(session_cap,ceiling-used-120)
+json.dump({'project_total_limit_usd':limit,'used_gpu_seconds_before_this_session':used,
+ 'this_session_max_seconds':maximum,'cumulative_current_round_seconds_ceiling':ceiling,
  'purpose':'fresh_development_resource_grid','archive_sha256':sys.argv[4]},open(p/'budget_ledger.json','w'),indent=2)
 (p/'maximum.txt').write_text(str(maximum));(p/'prior.txt').write_text(str(used))
 if maximum<7500:(p/'skip_gpu.txt').write_text('Insufficient residual allowance for both initial backbone pilots; no GPU started.\n')
@@ -83,7 +87,7 @@ done
 gcloud compute scp "$archive" "$vm:~/voc-resource-source.tar.gz" --zone="$zone" --project="$project" --tunnel-through-iap --quiet > "$result/source-copy.log" 2>&1
 set +e
 gcloud compute ssh "$vm" --zone="$zone" --project="$project" --tunnel-through-iap --quiet \
- --command="sudo mkdir '$remote' && sudo tar -xzf ~/voc-resource-source.tar.gz -C '$remote' && sudo env VOC_RESOURCE_WORKSPACE='$remote' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior' bash '$remote/scripts/gcp_resource_vm.sh'" > "$result/run.log" 2>&1
+ --command="sudo mkdir '$remote' && sudo tar -xzf ~/voc-resource-source.tar.gz -C '$remote' && sudo env VOC_RESOURCE_WORKSPACE='$remote' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior' VOC_PROJECT_TOTAL_LIMIT_USD='$project_limit' bash '$remote/scripts/gcp_resource_vm.sh'" > "$result/run.log" 2>&1
 code=$?
 set -e
 printf '%s\n' "$code" > "$result/ssh_exit_code.txt"

@@ -66,7 +66,9 @@ def prepare_python(spec):
     prefix=spec['prefix'];unit=spec['unit']
     payload=base64.b64encode(spec['body'].encode()).decode()
     template="""from pathlib import Path
-import base64,subprocess
+import base64,subprocess,os,pwd
+ssh_user=os.environ.get('SUDO_USER') or pwd.getpwuid(os.getuid()).pw_name
+ssh_home=pwd.getpwnam(ssh_user).pw_dir
 p=Path(SCRIPT)
 payload=base64.b64decode(PAYLOAD)
 prior=p.exists()
@@ -77,7 +79,8 @@ finished=Path(EXIT_PATH).exists()
 existing=subprocess.run(['systemctl','show',UNIT,'--property=LoadState','--value'],capture_output=True,text=True)
 if not finished and existing.stdout.strip()=='not-found':
  assert not prior, 'Existing job lost its unit without an exit record; refuse automatic replay'
- subprocess.run(['systemd-run','--unit='+UNIT,'--property=RuntimeMaxSec='+RUNTIME,'/bin/bash',str(p)],check=True)
+ subprocess.run(['systemd-run','--unit='+UNIT,'--property=RuntimeMaxSec='+RUNTIME,
+  '--property=User='+ssh_user,'--property=WorkingDirectory='+ssh_home,'/bin/bash',str(p)],check=True)
 print('DETACHED_GUEST_ACCEPTED '+UNIT)
 """
     replacements={'SCRIPT':repr(prefix+'.sh'),'PAYLOAD':repr(payload),'UNIT':repr(unit),

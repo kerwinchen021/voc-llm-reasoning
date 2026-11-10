@@ -47,7 +47,8 @@ def main():
     runner.write('resource-plan.json',{'stage':'runtime_only_pilots_before_any_score_inspection',
         'initial_backbones':['0p6b','1p7b'],'initial_questions':8,'conditional_4b':True,
         'registered_cohort_sha256':digest(MODELS),'accuracy_used_for_planning':False,
-        'project_total_limit_usd':30,'prior_rounded_seconds':int(os.environ['VOC_PRIOR_GPU_SECONDS']),
+        'project_total_limit_usd':int(os.environ.get('VOC_PROJECT_TOTAL_LIMIT_USD','30')),
+        'prior_rounded_seconds':int(os.environ['VOC_PRIOR_GPU_SECONDS']),
         'inference_core_unchanged':True})
     def measure(slug,part,seconds):
         flags=[]

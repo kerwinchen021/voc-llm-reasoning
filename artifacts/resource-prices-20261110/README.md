@@ -26,5 +26,8 @@ These are public resource-rate estimates before credits/taxes, not an actual
 invoice or remaining coupon balance. Catalog responses may be up to12 hours
 old. Recapture around the new experiment and retain measurement timestamps.
 Model loading, idle, disk and network/session charges remain separate from
-warm-serving per-question costs. The cumulative USD30 guard still uses the
-earlier conservative USD1/hour envelope; this snapshot does not reset or relax it.
+warm-serving per-question costs. The original USD30 guard used the conservative
+USD1/hour envelope. The user's subsequent cumulative USD35 then USD45
+authorizations are recorded in the [budget history](../../docs/CLOUD_RECOVERY_20261110.md).
+The conservative hourly coefficient and all previously spent seconds remain;
+this price snapshot itself never authorizes extra spending or resets the ledger.
