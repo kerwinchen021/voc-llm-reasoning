@@ -97,3 +97,23 @@ push完整choices后解封审计；生成带baseline的三组图和拟合诊断�
 需要用户在Mac终端重新运行既有登录脚本完成Google授权；浏览器工具当前明确返回
 “Local browser use is disabled in Work settings”，无法由代理完成交互登录。
 登录后继续全部真实GPU流程及三组图，不把fixture或旧实验当作新结果。
+
+## 已找到并启动：Singapore L4
+
+Google重新登录已完成；原Europe-west4 bulk操作最终DONE，返回库存不足，没有分配机器。
+随后继续实际申请，九个全球profile失败后，第十个Singapore G2-standard-4/L4成功。
+`asia-southeast1-c`实机nvidia-smi为NVIDIA L4、23034MiB、driver580.178.04。
+实际profile和累计预算先在e5dbb21推送，再构建SHA封存源码并在隔离工作区执行。
+首个legacy-wave smoke已于2026-11-10 20:15:41 UTC启动；此后按注册顺序执行continuous
+smoke、64新训练题、训练内选择/拟合、training-bank timing16和64–128题全59配置评测。
+测试结果仍未查看；新性能和图必须等choices推送封存与原始数据审计之后报告。
+
+失败的未开机bulk临时对象有时卡STOPPING；增加严格限定本轮名字/标签、无lastStart、
+provider insert明确库存错误三项同时满足才删除的清理器，避免重复或并行分配。
+全球请求前后保护规划接续为USD32.001642；实际L4整机普通目录USD0.872018928/h，
+保护按USD1.10/h且provider36000秒STOP，最坏累计USD43.001642，仍低于45。
+USD32.00不是发票或优惠券余额，实际新session在停机后按provider完整起止时间接续。
+
+另外只读检查到Vertex AI Spot A100在3个区域有独立配额，并启用了免费API以备普通VM无库存时使用；
+当前普通L4已成功，因此**没有创建Vertex训练任务或第二张GPU**。Vertex价格快照与配额仅作备用，
+不混入L4评测或费用估计。两台原VM/原盘保留；当前临时NAT和镜像待运行结束后清理。

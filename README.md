@@ -17,24 +17,23 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Batch-aware update: global GPU search is awaiting Google Cloud reauthentication.**
-The planned study has59 configurations and64–128 fresh question-held-out
-measurements per configuration;164 local tests pass. We registered74 T4/L4/V100
-profiles across regions with verified ordinary resource prices and cost-weighted
-runtime limits. Google accepted the first Europe L4 bulk request, but CLI login
-expired before allocation status could be reconciled. Its requested hard limit
-is10 hours with STOP; actual instance status is currently unconfirmed.
-There is no new trained controller, measured advantage or new result figure yet.
+**Batch-aware update: a Singapore L4 is running the new study.**
+The59-configuration study is now on an actual NVIDIA L4 (23,034MiB) in
+`asia-southeast1-c`, after nine unsuccessful global profile requests.
+The first legacy-scheduler GPU smoke is running; training and held-out evaluation
+follow the registered sequence.164 local tests passed. No new performance
+result is claimed before the real run, choice seal and audit finish.
 
-[Work and compute requirements](docs/BATCH_VOC_PROGRESS_20261110.md) ·
+[Work and compute progress](docs/BATCH_VOC_PROGRESS_20261110.md) ·
 [Registered protocol](docs/BATCH_VOC_PROTOCOL.md) ·
 [Three controlled experiments](docs/THREE_RESOURCE_EXPERIMENTS.md) ·
-[Global profiles](artifacts/global-gpu-study-20261110/PROFILES.json) ·
-[Authentication interruption](artifacts/global-gpu-study-20261110/AUTH_INTERRUPTION.json).
-The cumulative authorization remains USD45. Planning before this request was
-USD31.61 including reserves; this is not a verified invoice or credit balance.
-Before the global request,14 older allocation failures were closed out and
-both original VMs were stopped. The figures below belong to earlier studies.
+[Verified allocation/hardware](artifacts/global-gpu-study-20261110/ACTIVE_HARDWARE.json) ·
+[Executed source bundle](artifacts/global-gpu-study-20261110/SOURCE_BUNDLE.json).
+Cumulative authorization remains USD45. Planning before allocation wasUSD32.00
+including reserves and failed-request waiting; this is not an invoice or credit
+balance. The verified full-machine catalog rate isUSD0.872018928/h; the guard
+usesUSD1.10/h with a10-hour provider STOP, for worst-case planning ofUSD43.00.
+Both original VMs remain stopped. The figures below belong to earlier studies.
 
 **Earlier E24 GPU-dollar/time study is complete; a reliable learned-VoC advantage remains unconfirmed.**
 The fresh resource study covers **24 shared development questions, 3 backbones,
