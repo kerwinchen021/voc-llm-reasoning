@@ -64,5 +64,19 @@ class BudgetAllocationTests(unittest.TestCase):
             evidence['targetId']='wrong';path.write_text(json.dumps([evidence]))
             with self.assertRaisesRegex(ValueError,'preemption evidence'):audit([directory])
 
+    def test_transport_loss_keeps_exit_unknown_and_does_not_reset_allocation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory=self.fixture(Path(temporary)/'session','2026-11-09T20:00:00Z',
+                                   '2026-11-09T20:01:00Z',21737)
+            (directory/'ssh_exit_code.txt').unlink()
+            event={'reason':'cloud_shell_transport_interruption','parent_exit_status_known':False,
+                'instance_id':'fixture-id','session_start':'2026-11-09T20:00:00Z',
+                'observed_at_utc':'2026-11-09T20:00:50Z'}
+            path=directory/'transport_interruption.json';path.write_text(json.dumps(event))
+            report=audit([directory]);self.assertEqual(report['cumulative_current_round_rounded_seconds'],21797)
+            self.assertIsNone(report['sessions'][0]['guest_exit_code'])
+            event['parent_exit_status_known']=True;path.write_text(json.dumps(event))
+            with self.assertRaisesRegex(ValueError,'transport-interruption'):audit([directory])
+
 
 if __name__=='__main__':unittest.main()

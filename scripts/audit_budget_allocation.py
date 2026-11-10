@@ -42,6 +42,16 @@ def audit(sessions,initial_seconds=21737):
         exit_code=None;termination='guest_exit_record_present'
         if paths['ssh_exit_code.txt'].exists():
             exit_code=int(paths['ssh_exit_code.txt'].read_text())
+        elif (directory/'transport_interruption.json').exists():
+            evidence=directory/'transport_interruption.json';event=json.loads(evidence.read_text())
+            require(event['reason']=='cloud_shell_transport_interruption' and
+                    event['parent_exit_status_known'] is False and
+                    str(event['instance_id'])==str(before['id']) and
+                    timestamp(event['session_start'])==start and
+                    start<=timestamp(event['observed_at_utc'])<=stop,
+                    'Unknown exit needs matching transport-interruption record')
+            del paths['ssh_exit_code.txt'];paths['transport_interruption.json']=evidence
+            termination='parent_transport_interrupted_guest_exit_unknown'
         else:
             evidence=directory/'cloud_operations.json'
             operations=json.loads(evidence.read_text())

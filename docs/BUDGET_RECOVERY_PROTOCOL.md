@@ -76,3 +76,21 @@ initialization and the incomplete last question). Composite planning wall time
 adds recovery segment elapsed time to this bound. This upper bound is used
 only for the time-based conditional C planner; policy latency continues to
 come from actual raw prefix/intervention/controller timings, not allocation.
+
+## Transport interruption during recovery
+
+The official Cloud Shell CLI lost its long-lived connection and retried the
+outer command. The running-instance guard rejected that duplicate start; no
+additional GPU was started. Direct Compute Engine CLI access confirmed that
+the original guest continued, then its output stream closed after114 complete
+questions. The first recovery segment reports177 new rows and zero rollout
+errors. Its original files and interrupted manifest remain unchanged.
+
+Continue only absent keys in a new segment using the same registered92f8717
+Python executor, same workspace/solver/model/seed and all prior segments.
+The same GPU allocation and earlier provider/guest deadlines remain in force.
+The new detached wrapper runs under a transient systemd unit with VM-local
+stdout/stderr, so an SSH disconnect cannot close the inference log stream.
+This changes transport supervision, not inference or outcome-based selection.
+The disconnected parent exit remains explicitly unknown in allocation records;
+the detached wrapper records its own actual exit separately.
