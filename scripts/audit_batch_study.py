@@ -290,6 +290,12 @@ def audit_resumption(root,price):
     require(row['source_sha256']==plan['orchestration_file_sha256']['scripts/resume_frozen_batch_study.py']
         and plan['verified_full_machine_usd_per_hour']==price['gpu_cpu_memory_usd_per_hour'],
         'Resume helper or resource price differs')
+    from scripts.global_gpu_profiles import verify as verify_global
+    raw=subprocess.check_output(['git','show',plan['orchestration_commit']+':'+plan['price_snapshot_path']])
+    require(hashlib.sha256(raw).hexdigest()==plan['price_snapshot_sha256'],'Resume price bytes differ from Git')
+    snapshot=json.loads(raw);fresh=verify_global(snapshot,price['region'],price['machine_type'],price['gpu_type'],price['zone'])
+    require(all(fresh[k]==price[k] for k in ('gpu_usd_per_hour','gpu_cpu_memory_usd_per_hour')) and
+        0<=plan['provider_start_epoch']-utc(snapshot['retrieved_at_utc']).timestamp()<=7200,'Resume price is stale or changed')
     check_budget(json.loads((root/'study-plan.json').read_text()),plan,row['decision']['remaining_seconds'])
     finished=utc(json.loads((root/'test/manifest.json').read_text())['finished_at_utc']).timestamp()
     require(finished<=plan['provider_deadline_epoch']-600,'Resumed test exceeded protected deadline')

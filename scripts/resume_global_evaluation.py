@@ -60,6 +60,10 @@ def run(config,previous,control,snapshot_path,output,hourly_guard=None):
     require(vm==before['name']==record['vm'] and zone==record['zone'] and vm.startswith('voc-global-')
         and before['labels'].get('voc-study')=='global-20261110','Refuse another instance')
     snapshot=json.loads(Path(snapshot_path).read_text())
+    price_relative=Path(snapshot_path).resolve().relative_to(Path.cwd()).as_posix()
+    require(price_relative.startswith('artifacts/global-gpu-study-20261110/'),'Use a public study price snapshot')
+    require(hashlib.sha256(subprocess.check_output(['git','show','HEAD:'+price_relative])).hexdigest()==digest(snapshot_path),
+        'Commit the verified price snapshot before preparing a paid restart')
     age=(datetime.now(timezone.utc)-datetime.fromisoformat(snapshot['retrieved_at_utc'])).total_seconds()
     require(0<=age<=7200,'Need a fresh official pre-resume catalog')
     price=verify(snapshot,region,'g2-standard-4','nvidia-l4',zone)
@@ -137,6 +141,7 @@ def run(config,previous,control,snapshot_path,output,hourly_guard=None):
             'frozen_file_sha256':bundle['file_sha256'],'orchestration_file_sha256':orchestration,'orchestration_commit':head,
             'original_archive_sha256':closed['archive_sha256'],'private_initial_before_sha256':digest(b),
             'private_initial_after_sha256':digest(a),'private_new_provider_record_sha256':digest(attempt/'instance_before.json'),
+            'price_snapshot_path':price_relative,'price_snapshot_sha256':digest(snapshot_path),
             'hardware':hardware.decode().strip()}
         write(attempt/'resume-plan.json',plan)
         cloud.scp(str(patch),vm+':~/voc-resume-source.tar',zone,attempt/'patch-copy')
