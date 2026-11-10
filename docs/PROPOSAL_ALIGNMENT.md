@@ -5,7 +5,7 @@ This table distinguishes code progress from real-model experimental validation.
 
 | Proposal commitment | Scaffold location | Implementation status |
 | --- | --- | --- |
-| Freeze an open-weight reasoning LLM | voc_baseline/inference.py | Frozen Qwen3-0.6B: prior studies and new B150/C50 budget evaluations complete; separate1.7B resource measurement running |
+| Freeze an open-weight reasoning LLM | voc_baseline/inference.py | Frozen Qwen3-0.6B: prior studies and new B150/C50 budget evaluations complete; separate0.6B/1.7B/4B resource development grid complete on24 shared questions |
 | Save partial reasoning checkpoints | voc_baseline/runner.py, inference/ | Exact-token API exercised on real 256-token development checkpoints |
 | Fork from identical prefixes | voc_controller/ | Exact-prefix paired rollouts archived: 100 training/calibration and 150 held-out questions in the new study |
 | STOP, CONTINUE, VERIFY, RESTART | inference/, controller/ | All four evaluated in the held-out single-decision paired table; primary frozen policies choose before generation; secondary sealed replay separately labeled |
@@ -20,7 +20,7 @@ This table distinguishes code progress from real-model experimental validation.
 | Budget-matched metacognitive control | voc_controller/meta.py | Fully counted SelfAssess evaluated on150 questions, all control outputs valid; faithful tree-search reproduction pending |
 | Held-out GSM8K and MATH-500 | voc_controller/compare.py | Prior30/50/100 and separate B150/C50 complete; MATH-500 pending |
 | Accuracy versus total measured inference cost | scripts/plot_comparison.py | Three cohorts have token/solo-latency frontiers, all-baseline matched-budget gaps and60/70/80% equal-quality costs |
-| Count token, tool, and controller costs | voc_controller/compare.py | Input/output tokens, tools, full solver/controller costs recorded; official regional Spot rates verified, separate physical dollar/latency grid running; invoice/credit balance unknown |
+| Count token, tool, and controller costs | voc_controller/compare.py | Input/output tokens, tools, full solver/controller costs recorded; official regional Spot rates verified, separate42-configuration physical dollar/latency grid audited; invoice/credit balance unknown |
 | Action-value calibration | voc_controller/model.py | Empirical calibration plus separately labeled held-out saved-value diagnostics; no coverage guarantee |
 | Regret versus offline rollout oracle | scripts/diagnose_saved_values.py | New saved-value diagnostics separate optimistic same-repeat and leave-one-repeat-out scores; neither treated as deployable oracle |
 | Verification ablation | scripts/gain_ablations.py | NoVerify label/head-removal variant trained and choices sealed before outcomes; secondary offline replay, no reliable utility advantage |
@@ -118,3 +118,17 @@ B150原VoC λ=.1得到71.33%/1155.07tokens，相对固定512的+.33点区间跨0
 本阶段不补齐MATH-500、多步控制、正式校准或两篇proposal论文的公平复现。
 见[完整结果](BUDGET_LARGE_RESULTS.md)、[训练内改进](ANCHOR_REFINEMENT_RESULTS.md)及
 [三组比较](INFERENCE_EFFICIENCY_EXPERIMENTS.md)。
+
+
+## 2026-11-10：物理美元/等待时间测量完成
+
+E完整选择先推送f7bc358，再解封六run。24个新开发题、三个基座、42配置、1008请求、462批次，
+全部官方评分、冻结决策、token/call和计时通过；跨配置prefix差异完整报告，没有删题。
+三组受控图与蓝色预算包络/红色样本混合最优参考均由真实配置计算，导出PNG/PDF/SVG和全部数值。
+
+完整预算0.6B VoC对长推理在batch1同为19/24、GPU费用/时间省16.04%；在batch8却多25.48%费用、
+准确率低4.17点。对强跨基座基线仍无整体优势，不能替代B150主结果或宣称优于proposal论文。
+当前物理VoC测量只含λ=.1；其余价格物理测量、1.7B/4B控制器训练及尚缺proposal项继续明确保留。
+七session保守规划USD31.55333低于45，GPU均停机、临时router/address为0；不是账单或余额。
+
+[资源完整结果](MEASURED_COST_LATENCY_RESULTS.md) · [复现](MEASURED_COST_LATENCY_REPRODUCIBILITY.md)。

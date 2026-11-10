@@ -17,6 +17,38 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Measured GPU-dollar/time trade-offs are complete; a reliable learned-VoC advantage remains unconfirmed.**
+The fresh resource study covers **24 shared development questions, 3 backbones,
+42 configurations, 1,008 real requests and 462 batches**. Complete choices were
+pushed in `f7bc358` before opening outcomes; official grading, frozen decisions,
+tokens and physical timing all pass the audit.
+
+![Measured GPU-budget envelopes and sample-optimal reference](artifacts/resource-study-20261110/envelopes/resource-envelopes.png)
+
+Blue lines are sample-estimated budget envelopes from actual configurations;
+red peaks are expected-mixture optima, and teal markers are trained VoC.
+They use no fitted preference loss or forced U shape. Warm model pools and
+zero model-switch overhead are assumptions of the mixture interiors.
+
+A real money/time exchange: Qwen3-4B Fixed128 at batch4 versus batch8 has the
+same **24/24 observed answers**, while GPU cost falls **42.60%** and mean waiting
+time rises **14.81%**. This is a small development sample, not 100% population accuracy.
+Full-budget VoC on0.6B batch1 matches Fixed1536 at19/24 and saves16.04% GPU
+cost/time; at batch8 it instead costs25.48% more and loses4.17pp. Local savings
+do not establish superiority over the strong fixed-budget/backbone baselines.
+
+![Joint money and response-time constraints, with measured baselines](artifacts/resource-study-20261110/controlled-comparisons/joint-resources-all-backbones.png)
+
+[Full resource findings](docs/MEASURED_COST_LATENCY_RESULTS.md) ·
+[Equal accuracy](artifacts/resource-study-20261110/controlled-comparisons/equal-accuracy.png) ·
+[Equal money or time](artifacts/resource-study-20261110/controlled-comparisons/equal-resources.png) ·
+[Same-backbone joint view](artifacts/resource-study-20261110/controlled-comparisons/joint-resources.png) ·
+[Pure measured configurations](artifacts/resource-study-20261110/envelopes/measured-cost-accuracy.png) ·
+[All42 points / intervals](artifacts/resource-study-20261110/envelopes/measurements.csv) ·
+[CPU reproduction](docs/MEASURED_COST_LATENCY_REPRODUCIBILITY.md).
+All figures also have PDF/SVG exports. The resource study does not replace the
+independent primary results below or reproduce the two proposal papers.
+
 **B150 primary and C50 supplementary results are audited; no reliable VoC frontier improvement yet.**
 Complete choices were pushed in`c723f53` before outcomes were opened. All1,600
 paired budget interventions, official grading, frozen CPU fits and21,600 saved
@@ -59,26 +91,18 @@ completed nested question CV and exactCPU reproduction. Both spending gates
 failed; neither received a new independent GPU test.
 [Development findings](docs/ANCHOR_REFINEMENT_RESULTS.md).
 
-The separate money/latency study is running on a frozen fresh development cohort:
-The 0.6B, 1.7B and 4B resource study completed all 42 configurations on
-24 shared development questions: 1,008 requests, 462 batches, no runtime errors.
-The registered elapsed-time rule selected the model set and sample size.
-The GPU is stopped; complete causal choices are being sealed before outcomes
-are imported for the official-grading and physical-resource audit.
-The [three controlled views](docs/INFERENCE_EFFICIENCY_EXPERIMENTS.md) include
-same accuracy, same dollars/time, and joint-resource accuracy contours.
-E outcomes remain blind until its complete choices are pushed; no empirical
-money/time contour is claimed before the measurement audit.
-[Resource protocol](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
+The latest cumulative authorization is **USD45**. All seven audited sessions
+end at **66,792 rounded allocated seconds**; the conservative planning amount
+is **USD31.55333**, including earlier/network/storage reserves. This is not an
+invoice or verified coupon balance. E alone is approximatelyUSD1.36 of GPU,
+CPU and RAM at the common public reference rates, before credits/taxes and
+excluding disks/network. Both GPU VMs are stopped, with no routers or reserved
+addresses; retained disks can still incur storage charges.
+[Allocation audit](artifacts/allocation-audit-20261110-final.json) ·
+[Cleanup](artifacts/resource-study-20261110/CLEANUP_VERIFIED.json) ·
+[Prices](artifacts/resource-prices-20261110/).
 
-The latest cumulative authorization isUSD45, including all previous sessions
-and failed/startup/copy time. B/C ended with51,147 allocated rounded seconds and
-a conservativeUSD27.2075 planning amount including earlier/network/storage
-reserves. This is not an invoice or verified coupon balance. Official regional
-Spot [rates and snapshots](artifacts/resource-prices-20261110/) remain distinct
-from the conservative runtime guard. No raw test outcomes are retuned.
-
-**20-question pilotA: measured loss contours (not the ongoing150-question result).**
+**20-question pilotA: measured loss contours (separate from the audited150-question primary).**
 The220-questionVoC atλ=.1 matches fixed1536:77.5% /1329.85 tokens. Its low-cost
 mode saves65.5% tokens and observes70% accuracy; paired accuracy uncertainty is
 wide and no adaptive advantage is established. Background contours show the

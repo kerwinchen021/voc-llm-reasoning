@@ -3,8 +3,9 @@
 Working manuscript, 2026-11-10. Authors: Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
 Audited single-backbone studies include the original50-question four-action
 endpoint and a separately registered150-question budget-allocation endpoint
-with50 supplementary questions. Physical multi-backbone resource measurement
-is ongoing. This is a working manuscript without a general-superiority claim.
+with50 supplementary questions. A separate physical resource development study
+completed24 shared questions across42 configurations and three backbones.
+This is a working manuscript without a general-superiority claim.
 
 ## Abstract draft
 
@@ -38,6 +39,15 @@ Fixed512 at71.00%/918.48. The paired utility difference is−.01977
 reasoning do not establish superiority at matched quality or cost. A frozen
 full-budget-selection secondary model and two training-only anchored
 refinements also fail to establish an improved primary frontier.
+
+A separate measured T4 service study spans three backbones, four reasoning
+allowances and three batch sizes. On24 development questions, the full-budget
+controller atbatch8 uses15.30% fewer generated tokens than long reasoning,
+but25.48% more allocated GPU dollars and has4.17pp lower sample accuracy.
+Atbatch1 it instead matches19/24 and saves16.04% GPU cost/time. The dependence
+on service configuration motivates learning measured resource costs; these
+small-sample observations do not establish that such an improved controller
+has been trained or independently validated.
 
 ## 1. Research question and relation to prior work
 
@@ -388,10 +398,46 @@ service configurations on a fresh training-split development cohort across
 0.6B/1.7B and conditional4B, reasoning allowance and batch size. Its sample-size
 and model-inclusion rules use only elapsed time. Monetary conversion uses
 verified regional Spot rates, not the experiment's conservative runtime guard
-or promotion-adjusted balances. Those measurements are ongoing; no new surface
-or learned-controller superiority is asserted here before completion/audit.
+or promotion-adjusted balances. All six runs completed:24 shared questions,
+42 configurations,1008 requests and462 batches, with no runtime errors.
+Complete causal choices were pushed inf7bc358 before opening outcomes; grades,
+choices, source hashes, tokens/calls and timings all reproduce. Prefix
+agreement is diagnosed and all differing prefixes are retained.
+
+The measured resource figures include equal-quality requirements, equal-money
+or equal-time accuracy, and joint-cap accuracy surfaces, with matched-backbone
+and all-backbone baseline sets. Blue tokens–accuracy budget envelopes and red
+sample-optimal peaks are expected input-independent mixtures of measured
+configurations. They assume warm separate model pools and zero model-switch
+loading/idle overhead; actual VoC markers remain separate. No preference-loss
+curve, desired U shape, parametric scaling law or universal advantage is fitted.
+
+For a concrete money/time exchange, Qwen3-4B Fixed128 atbatch4 andbatch8 both
+answer24/24 correctly. GPU expense falls fromUSD.54115 to.31064 per1000 queries
+(42.60% lower), while mean latency rises from36.601 to42.020 seconds
+(14.81% higher). A24/24 outcome has a pointwise Wilson95% interval86.20–100%,
+not demonstrated100% population accuracy. One seed and only threebatch8 blocks
+are insufficient for precise cost/time intervals. The current0.6B VoC variants
+remain below the strong all-backbone envelope, and B150 remains the primary
+independent result. Physical E measurements coverlambda.1 only, not a complete
+physical-cost price sweep or a reproduction of the proposal papers.
+
+The E session includes15644.258 allocated seconds. At the common regional
+reference rate its GPU/CPU/RAM estimate isUSD1.35975 before credits/taxes,
+excluding disk/network. All GPU VMs are stopped; conservative cumulative
+planning occupancy including reserves isUSD31.55333 under the latestUSD45
+limit. These are not the invoice or verified credit balance.
 
 [Full B/C results and data](BUDGET_LARGE_RESULTS.md),
 [reproduction](BUDGET_LARGE_REPRODUCIBILITY.md),
 [anchored development](ANCHOR_REFINEMENT_RESULTS.md) and
 [three-view definitions](INFERENCE_EFFICIENCY_EXPERIMENTS.md).
+
+
+[Measured resource findings and figures](MEASURED_COST_LATENCY_RESULTS.md) ·
+[Physical-resource reproduction](MEASURED_COST_LATENCY_REPRODUCIBILITY.md).
+Future work should learn and independently validate batch/context-aware
+resource predictions rather than treat token savings as guaranteed GPU-dollar
+savings. Such a change must preserve same-prefix paired supervision, strong
+fixed-budget and accuracy-only/token-only baselines, complete overhead and
+fresh held-out evaluation. It is a testable next hypothesis, not a result.

@@ -12,7 +12,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap,LogNorm
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter,NullLocator
 import numpy as np
 
 from scripts.audit_compare_study import digest,require
@@ -39,7 +39,7 @@ def measured_frontier(points,field):
 def measured_only_figure(points,models,output):
     """Companion figure: actual observations and pure-configuration frontiers."""
     fig,axes=plt.subplots(1,3,figsize=(15.8,6.3))
-    fig.subplots_adjust(left=.065,right=.94,top=.75,bottom=.25,wspace=.3)
+    fig.subplots_adjust(left=.065,right=.94,top=.75,bottom=.32,wspace=.3)
     palette=['#3c6e95','#8765a9','#b48a35'];markers=['o','D','^']
     colors={m:palette[i%3] for i,m in enumerate(models)}
     glyphs={m:markers[i%3] for i,m in enumerate(models)}
@@ -78,13 +78,16 @@ def measured_only_figure(points,models,output):
     handles += [Line2D([0],[0],marker='P',color='#12888a',linestyle='none',label='VoC: original'),
         Line2D([0],[0],marker='*',markersize=10,color='#12888a',linestyle='none',label='VoC: full-budget'),
         Line2D([0],[0],color='#c93843',lw=2.,label='Best measured single configuration')]
-    fig.legend(handles=handles,loc='lower left',bbox_to_anchor=(.056,.12),ncol=3,frameon=False,fontsize=9,columnspacing=2.)
+    fig.legend(handles=handles,loc='lower left',bbox_to_anchor=(.056,.125),ncol=3,frameon=False,fontsize=9,columnspacing=2.)
     fig.text(.065,.92,'The measured cost of an answer',fontsize=23,fontweight='bold')
     fig.text(.065,.86,f'{points[0]["query_count"]} shared development questions · every marker is an actual service configuration',
              fontsize=11,color='#607189')
     fig.text(.065,.055,'Red steps select among real configurations within a resource cap; there are no mixed-model performance points in this figure.',fontsize=8.5,color='#607189')
     fig.text(.065,.028,'Exploratory small-sample means. Pointwise accuracy intervals are in measurements.csv; session setup, idle, storage and network costs are reported separately.',fontsize=8.5,color='#607189')
-    for extension in ('png','pdf','svg'):fig.savefig(output/('measured-cost-accuracy.'+extension),dpi=300,facecolor='white')
+    for extension in ('png','pdf','svg'):
+        path=output/('measured-cost-accuracy.'+extension)
+        fig.savefig(path,dpi=300,facecolor='white')
+        if extension=='svg':path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines())+'\n')
     plt.close(fig)
 
 
@@ -127,7 +130,7 @@ def render(audit_path,output,curve_count=18,grid_count=161):
     (output/'envelopes.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     columns=list(points[0])+['accuracy_wilson95_low','accuracy_wilson95_high']
     with (output/'measurements.csv').open('w',newline='') as handle:
-        writer=csv.DictWriter(handle,fieldnames=columns);writer.writeheader()
+        writer=csv.DictWriter(handle,fieldnames=columns,lineterminator='\n');writer.writeheader()
         for point in points:
             low,high=wilson(point['accuracy'],point['query_count'])
             writer.writerow({**point,'accuracy_wilson95_low':low,'accuracy_wilson95_high':high})
@@ -135,7 +138,7 @@ def render(audit_path,output,curve_count=18,grid_count=161):
         'axes.labelcolor':'#233148','text.color':'#17263c','xtick.color':'#516176','ytick.color':'#516176',
         'axes.spines.top':False,'axes.spines.right':False,'svg.fonttype':'none','pdf.fonttype':42})
     fig,axes=plt.subplots(1,2,figsize=(14.4,7.5),sharex=True,sharey=True)
-    fig.subplots_adjust(left=.075,right=.88,top=.77,bottom=.24,wspace=.13)
+    fig.subplots_adjust(left=.075,right=.88,top=.77,bottom=.30,wspace=.13)
     norm=LogNorm(vmin=costs.min()*1000,vmax=costs.max()*1000)
     cmap=ListedColormap(plt.get_cmap('Blues')(np.linspace(.23,.95,256)))
     markers=['o','D','^','s'];marker_map={m:markers[i%len(markers)] for i,m in enumerate(models)}
@@ -184,6 +187,7 @@ def render(audit_path,output,curve_count=18,grid_count=161):
     bar.set_label('GPU budget cap (USD / 1,000 questions)',labelpad=11)
     bar.set_ticks(np.geomspace(costs.min()*1000,costs.max()*1000,5))
     bar.ax.yaxis.set_major_formatter(FuncFormatter(lambda value,_:f'{value:.3g}'))
+    bar.ax.yaxis.set_minor_locator(NullLocator())
     bar.outline.set_visible(False)
     handles=[Line2D([0],[0],color='#3685ba',lw=1.4,label='Measured-set budget envelope'),
         Line2D([0],[0],color='#c93843',lw=2.7,label='Measured-set optimum (expected mix)')]
@@ -199,7 +203,10 @@ def render(audit_path,output,curve_count=18,grid_count=161):
              fontsize=11,color='#607189')
     fig.text(.075,.066,'Markers are real measurements. Blue interiors and red peaks are expected mixtures of measured configurations; no fitted preference loss.',fontsize=8.5,color='#607189')
     fig.text(.075,.039,'Small development sample; no universal superiority claim. Warm-serving costs exclude model loading, disk and network; session spending is tracked separately.',fontsize=8.5,color='#607189')
-    for extension in ('png','pdf','svg'):fig.savefig(output/('resource-envelopes.'+extension),dpi=300,facecolor='white')
+    for extension in ('png','pdf','svg'):
+        path=output/('resource-envelopes.'+extension)
+        fig.savefig(path,dpi=300,facecolor='white')
+        if extension=='svg':path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines())+'\n')
     plt.close(fig)
     measured_only_figure(points,models,output)
     return report

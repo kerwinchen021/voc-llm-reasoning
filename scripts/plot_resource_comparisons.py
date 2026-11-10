@@ -14,6 +14,8 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
 from matplotlib.lines import Line2D
+from matplotlib.ticker import FuncFormatter,LogLocator,NullLocator
+import matplotlib.patheffects as path_effects
 import numpy as np
 
 from scripts.audit_compare_study import digest,require
@@ -24,6 +26,17 @@ from scripts.plot_budget_trial import configure,save,style,INK,MUTED,BLUE,TEAL,G
 
 METRICS={'gpu_usd_per_query':('GPU cost (USD / 1,000 questions)',1000.),
          'request_latency_mean_seconds':('Mean request latency (seconds)',1.)}
+
+
+def resource_axis(ax,values,axis):
+    """Resolve multiplicative resource ranges while retaining every observation."""
+    require(min(values)>0,'Log resource display requires positive measurements')
+    target=getattr(ax,axis+'axis')
+    getattr(ax,'set_'+axis+'scale')('log')
+    getattr(ax,'set_'+axis+'lim')(min(values)*.9,max(values)*1.1)
+    target.set_major_locator(LogLocator(base=10,subs=(1,2,5),numticks=10))
+    target.set_major_formatter(FuncFormatter(lambda value,_:f'{value:g}'))
+    target.set_minor_locator(NullLocator())
 
 
 def groups_for(points):
@@ -84,6 +97,7 @@ def render(audit_path,output,grid_count=45):
         fig,axes=plt.subplots(1,2,figsize=(14.,7.2));fig.subplots_adjust(left=.065,right=.97,bottom=.25,top=.73,wspace=.29)
         banner(fig,title,n)
         for ax,(metric,(label,scale)) in zip(axes,METRICS.items()):
+            style(ax)
             grid=np.unique(np.r_[np.linspace(0,1,101),[p['accuracy'] for p in points]]) if inverse else np.unique(
                 np.r_[np.linspace(min(p[metric] for p in points),max(p[metric] for p in points),121),[p[metric] for p in points]])
             for group,rows in groups.items():
@@ -98,19 +112,23 @@ def render(audit_path,output,grid_count=45):
                     'grid':[float(v) for v in grid],'values':[float(v) if np.isfinite(v) else None for v in values]})
             if inverse:
                 ax.set_xlabel('Required answer accuracy (%)');ax.set_ylabel(label)
-                ax.set_xlim(max(0.,100*min(p['accuracy'] for p in points)-3),min(100.,100*max(p['accuracy'] for p in points)+3))
+                ax.set_xlim(max(0.,100*min(p['accuracy'] for p in points)-3),100*max(p['accuracy'] for p in points)+1.2)
+                resource_axis(ax,[scale*p[metric] for p in points],'y')
             else:ax.set_xlabel(label+' budget');ax.set_ylabel('Best attainable accuracy (%)')
-            style(ax)
+            if not inverse:
+                resource_axis(ax,[scale*p[metric] for p in points],'x')
+                ax.set_ylim(max(0.,100*min(p['accuracy'] for p in points)-3),101.2)
         handles=[Line2D([],[],color=appearance(g)[0],marker=appearance(g)[1],lw=appearance(g)[2],
                        ls='-' if 'Full-budget' in g else '--',label=g) for g in groups]
         fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,.10),ncol=3,frameon=False,fontsize=9)
-        fig.text(.065,.055,'Dots are measured configurations. Curves are sample-estimated expected mixtures with warm serving pools; not new trained or validated policies.',fontsize=8,color=MUTED)
+        fig.text(.065,.055,'Dots are measured configurations. Resource axes are logarithmic. Curves are sample-estimated expected mixtures with warm serving pools.',fontsize=8,color=MUTED)
         fig.text(.065,.028,'Exploratory small development cohort. Accuracy intervals are in the measurement CSV; insufficient independent batch blocks for precise cost/time intervals.',fontsize=8,color=MUTED)
         save(fig,output/stem)
     # Actual allocation measurements define both axes; no preference loss J.
-    costs=np.linspace(min(p['gpu_usd_per_query'] for p in points),max(p['gpu_usd_per_query'] for p in points),grid_count)
-    latencies=np.linspace(min(p['request_latency_mean_seconds'] for p in points),
-                          max(p['request_latency_mean_seconds'] for p in points),grid_count)
+    costs=np.unique(np.r_[np.geomspace(min(p['gpu_usd_per_query'] for p in points),
+        max(p['gpu_usd_per_query'] for p in points),grid_count),[p['gpu_usd_per_query'] for p in points]])
+    latencies=np.unique(np.r_[np.geomspace(min(p['request_latency_mean_seconds'] for p in points),
+        max(p['request_latency_mean_seconds'] for p in points),grid_count),[p['request_latency_mean_seconds'] for p in points]])
     reference=surface(groups['Same-backbone baselines'],costs,latencies)
     print('JOINT_REFERENCE_SURFACE_COMPLETE',flush=True)
     all_reference=surface(groups['All measured baselines'],costs,latencies)
@@ -121,15 +139,21 @@ def render(audit_path,output,grid_count=45):
     for raw,stem,label in [(reference,'joint-resources','Same-backbone 0.6B baselines'),
                            (all_reference,'joint-resources-all-backbones','All measured backbones / baselines')]:
         a=np.array([[np.nan if v is None else v for v in row] for row in raw]);gap=100*(b-a)
-        fig,axes=plt.subplots(1,3,figsize=(16.5,7.3),sharex=True,sharey=True)
-        fig.subplots_adjust(left=.065,right=.97,bottom=.24,top=.73,wspace=.25);banner(fig,'Where is the best accuracy for a money and time budget?',n)
-        xx,yy=np.meshgrid(costs*1000,latencies);levels=np.linspace(0,100,21)
+        fig,axes=plt.subplots(1,3,figsize=(17.,8.),sharex=True,sharey=True)
+        fig.subplots_adjust(left=.065,right=.97,bottom=.31,top=.73,wspace=.38);banner(fig,'Where is the best accuracy for a money and time budget?',n)
+        xx,yy=np.meshgrid(costs*1000,latencies)
+        color_low=5*np.floor(100*min(p['accuracy'] for p in points)/5)
+        levels=np.linspace(color_low,100,17)
         for ax,z,title in zip(axes[:2],(100*a,100*b),('A   '+label,'B   Full-budget VoC, 0.6B')):
-            ax.contourf(xx,yy,np.ma.masked_invalid(z),levels=levels,cmap='Blues',vmin=0,vmax=100)
+            filled=ax.contourf(xx,yy,np.ma.masked_invalid(z),levels=levels,cmap='Blues',vmin=color_low,vmax=100)
             if np.isfinite(z).any() and np.nanmax(z)-np.nanmin(z)>.1:
-                lines=ax.contour(xx,yy,np.ma.masked_invalid(z),levels=np.arange(10,100,5),colors='#244e78',linewidths=.75)
-                ax.clabel(lines,fmt=lambda v:f'{v:.0f}%',fontsize=7,inline=True)
+                iso_levels=np.linspace(np.nanmin(z),np.nanmax(z),7)[1:-1]
+                lines=ax.contour(xx,yy,np.ma.masked_invalid(z),levels=iso_levels,colors='#244e78',linewidths=.75)
+                labels=ax.clabel(lines,fmt=lambda v:f'{v:.1f}%',fontsize=7,inline=True)
+                for text in labels:text.set_path_effects([path_effects.withStroke(linewidth=2,foreground='white')])
             ax.set_title(title,loc='left',fontsize=10.5,pad=15)
+        accuracy_bar=fig.colorbar(filled,ax=axes[:2],fraction=.025,pad=.025,shrink=.95)
+        accuracy_bar.set_label('Expected-mix sample accuracy (%)')
         finite=gap[np.isfinite(gap)];limit=max(1.,float(np.max(np.abs(finite)))) if finite.size else 1.
         mesh=axes[2].pcolormesh(xx,yy,np.ma.masked_invalid(gap),cmap='RdBu',norm=TwoSlopeNorm(vmin=-limit,vcenter=0,vmax=limit),shading='nearest')
         bar=fig.colorbar(mesh,ax=axes[2],fraction=.046,pad=.04);bar.set_label('VoC − baseline accuracy (pp)')
@@ -143,10 +167,20 @@ def render(audit_path,output,grid_count=45):
                     marker=marker,s=42 if 'VoC' in group else 24,facecolors='#ce3c48' if 'Full-budget' in group else 'white',
                     edgecolors='#ce3c48' if 'Full-budget' in group else '#475569',linewidths=.7,zorder=5)
             ax.set_xlabel('GPU cost budget (USD / 1,000 questions)');ax.set_facecolor('#f1f3f7')
+            resource_axis(ax,(costs*1000).tolist(),'x');resource_axis(ax,latencies.tolist(),'y')
         axes[0].set_ylabel('Mean response-time budget (seconds)')
-        fig.text(.065,.14,'Blue contours: equal achievable sample accuracy under both caps. Red stars: measured full-budget VoC configurations; other markers: baselines.',fontsize=8.5,color=MUTED)
-        fig.text(.065,.105,'Gray areas are infeasible/unmeasured. The difference map compares expected configuration mixtures, estimated on this development sample.',fontsize=8.5,color=MUTED)
-        fig.text(.065,.070,'Warm serving pools, zero model-switch loading/idle overhead. No parametric scaling-law fit, fabricated points or universal superiority claim.',fontsize=8.5,color=MUTED)
+        handles=[]
+        for group in groups:
+            if group in ('All measured baselines','Same-backbone baselines'):continue
+            if stem=='joint-resources' and group in ('Fixed 1.7B','Fixed 4B'):continue
+            color,marker,_=appearance(group)
+            handles.append(Line2D([],[],ls='none',marker=marker,markersize=8,
+                markerfacecolor='#ce3c48' if 'Full-budget' in group else 'white',
+                markeredgecolor='#ce3c48' if 'Full-budget' in group else '#475569',label=group))
+        fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,.18),ncol=5,frameon=False,fontsize=9)
+        fig.text(.065,.135,'Blue contours: equal expected sample accuracy under both caps. Red stars: measured VoC. Both resource axes use logarithmic scales.',fontsize=8.5,color=MUTED)
+        fig.text(.065,.100,'Gray areas are infeasible/unmeasured. Interiors are sample-estimated mixtures, not additional observations or validated routing policies.',fontsize=8.5,color=MUTED)
+        fig.text(.065,.065,'Warm serving pools, zero model-switch loading/idle overhead. No parametric scaling-law fit, fabricated points or universal superiority claim.',fontsize=8.5,color=MUTED)
         save(fig,output/stem)
     equal_quality=[];equal_budget=[]
     candidate_rows=groups['Full-budget VoC 0.6B']
@@ -173,6 +207,7 @@ def render(audit_path,output,grid_count=45):
                          'full_budget_voc_accuracy':candidate},
         'equal_quality_contrasts':equal_quality,'equal_budget_contrasts':equal_budget,
         'scope':'Exploratory sample-estimated expected mixtures; not a fitted scaling law or validated routing controller.',
+        'resource_axis_scale':'logarithmic; joint grids include every measured resource coordinate plus geometric samples',
         'infeasible_points_retained':True,'preference_loss_defined':False,'new_measurements_invented':False,
         'figures':{p.name:digest(p) for p in sorted(output.glob('*'))}}
     (output/'comparison-provenance.json').write_text(json.dumps(proof,indent=2,allow_nan=False)+'\n')
