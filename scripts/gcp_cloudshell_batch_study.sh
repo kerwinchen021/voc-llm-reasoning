@@ -64,7 +64,7 @@ trap cleanup EXIT
 gcloud compute routers create "$router" --project="$project" --region="$region" --network=default --quiet
 router_created=true
 gcloud compute routers nats create voc-pilot-nat --router="$router" --project="$project" --region="$region" --nat-custom-subnet-ip-ranges=default --auto-allocate-nat-external-ips --quiet
-gcloud compute instances set-scheduling "$vm" --project="$project" --zone="$zone" --max-run-duration="${maximum}s" --instance-termination-action=STOP --provisioning-model=SPOT --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
+gcloud compute instances set-scheduling "$vm" --project="$project" --zone="$zone" --max-run-duration="${maximum}s" --instance-termination-action=STOP --provisioning-model=STANDARD --no-preemptible --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
 started=true
 gcloud compute instances start "$vm" --project="$project" --zone="$zone" --quiet
 gcloud compute instances describe "$vm" --project="$project" --zone="$zone" --format=json > "$result/instance_before.json"
@@ -72,7 +72,7 @@ deadline=$(python3 - "$result/instance_before.json" "$maximum" <<'PY'
 from datetime import datetime
 import json,sys
 r=json.load(open(sys.argv[1]));s=r['scheduling']
-assert r['machineType'].endswith('/n1-standard-4') and s['provisioningModel']=='SPOT'
+assert r['machineType'].endswith('/n1-standard-4') and s['provisioningModel']=='STANDARD' and not s.get('preemptible',False)
 assert len(r['guestAccelerators'])==1 and r['guestAccelerators'][0]['acceleratorType'].endswith('/nvidia-tesla-t4')
 assert int(s['maxRunDuration']['seconds'])<=int(sys.argv[2]) and s['instanceTerminationAction']=='STOP'
 print(int(datetime.fromisoformat(r['lastStartTimestamp']).timestamp())+int(sys.argv[2])-600)
@@ -84,10 +84,15 @@ for attempt in $(seq 1 12); do
  sleep 5
 done
 [[ "$ready" == true ]]
+if [[ -n "${VOC_RECOVER_BATCH_WORKSPACE:-}" ]]; then
+ gcloud compute ssh "$vm" --zone="$zone" --project="$project" --tunnel-through-iap --quiet \
+  --command="sudo tar -czf /tmp/voc-batch-interrupted-results.tar.gz -C '$VOC_RECOVER_BATCH_WORKSPACE' outputs/batch-study-001 && sudo chmod 644 /tmp/voc-batch-interrupted-results.tar.gz" > "$result/previous-archive.log" 2>&1
+ gcloud compute scp "$vm:/tmp/voc-batch-interrupted-results.tar.gz" "$result/interrupted_previous_results.tar.gz" --zone="$zone" --project="$project" --tunnel-through-iap --quiet >> "$result/previous-archive.log" 2>&1
+fi
 gcloud compute scp "$archive" "$vm:~/voc-batch-source.tar.gz" --zone="$zone" --project="$project" --tunnel-through-iap --quiet > "$result/source-copy.log" 2>&1
 set +e
 gcloud compute ssh "$vm" --zone="$zone" --project="$project" --tunnel-through-iap --quiet \
- --command="sudo mkdir '$remote' && sudo tar -xzf ~/voc-batch-source.tar.gz -C '$remote' && sudo env VOC_BATCH_WORKSPACE='$remote' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior' VOC_PROJECT_TOTAL_LIMIT_USD='$project_limit' bash '$remote/scripts/gcp_batch_vm.sh'" > "$result/run.log" 2>&1
+ --command="sudo mkdir '$remote' && sudo tar -xzf ~/voc-batch-source.tar.gz -C '$remote' && sudo env VOC_BATCH_WORKSPACE='$remote' VOC_BATCH_PROVISIONING_MODEL='STANDARD' VOC_DEADLINE_EPOCH='$deadline' VOC_PRIOR_GPU_SECONDS='$prior' VOC_PROJECT_TOTAL_LIMIT_USD='$project_limit' bash '$remote/scripts/gcp_batch_vm.sh'" > "$result/run.log" 2>&1
 code=$?
 set -e
 printf '%s\n' "$code" > "$result/ssh_exit_code.txt"

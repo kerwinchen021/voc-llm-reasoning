@@ -1,4 +1,4 @@
-"""Verify regional Spot T4 + N1 CPU/RAM public prices, never the guard rate."""
+"""Verify regional T4 + N1 CPU/RAM public prices, never the guard rate."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +14,10 @@ DESCRIPTIONS={
     'gpu':'Nvidia Tesla T4 GPU attached to Spot Preemptible VMs running in Virginia',
     'cpu':'Spot Preemptible N1 Predefined Instance Core running in Virginia',
     'ram':'Spot Preemptible N1 Predefined Instance Ram running in Virginia'}
+STANDARD_DESCRIPTIONS={
+    'gpu':'Nvidia Tesla T4 GPU running in Virginia',
+    'cpu':'N1 Predefined Instance Core running in Virginia',
+    'ram':'N1 Predefined Instance Ram running in Virginia'}
 
 
 def utc(value):
@@ -22,16 +26,19 @@ def utc(value):
     return result
 
 
-def verify(snapshot,machine):
+def verify(snapshot,machine,provisioning_model='SPOT'):
+    require(provisioning_model in ('SPOT','STANDARD'),'Unrecognized provisioning model')
     require(snapshot['source_url']==CATALOG and snapshot['complete'] is True and
             snapshot['currency']=='USD' and snapshot['region']=='us-east4','Incomplete or wrong catalog source/region')
     observed=utc(snapshot['retrieved_at_utc'])
     require(machine['name']=='n1-standard-4' and machine['zone']=='us-east4-a' and
             machine['guestCpus']==4 and machine['memoryMb']==15360,'Measured VM resource counts differ')
     selected={}
-    for resource,description in DESCRIPTIONS.items():
+    descriptions=DESCRIPTIONS if provisioning_model=='SPOT' else STANDARD_DESCRIPTIONS
+    usage='Preemptible' if provisioning_model=='SPOT' else 'OnDemand'
+    for resource,description in descriptions.items():
         candidates=[s for s in snapshot['skus'] if s['description']==description and
-                    s['serviceRegions']==['us-east4'] and s['category']['usageType']=='Preemptible']
+                    s['serviceRegions']==['us-east4'] and s['category']['usageType']==usage]
         require(len(candidates)==1,'Missing or ambiguous regional '+resource+' SKU')
         sku=candidates[0]
         versions=[p for p in sku['pricingInfo'] if utc(p['effectiveTime'])<=observed]
@@ -49,7 +56,7 @@ def verify(snapshot,machine):
                             'usd_per_unit_hour':rate,'usage_unit':expression['usageUnit']}
     cpu_ram=4*selected['cpu']['usd_per_unit_hour']+15*selected['ram']['usd_per_unit_hour']
     return {'status':'passed','currency':'USD','region':'us-east4','zone':'us-east4-a',
-        'provisioning_model':'SPOT','machine_type':'n1-standard-4','gpu_count':1,'vcpus':4,'ram_gib':15,
+        'provisioning_model':provisioning_model,'machine_type':'n1-standard-4','gpu_count':1,'vcpus':4,'ram_gib':15,
         'gpu_model':'NVIDIA T4','gpu_usd_per_hour':selected['gpu']['usd_per_unit_hour'],
         'cpu_memory_usd_per_hour':cpu_ram,'gpu_cpu_memory_usd_per_hour':selected['gpu']['usd_per_unit_hour']+cpu_ram,
         'resource_skus':selected,'catalog_retrieved_at_utc':snapshot['retrieved_at_utc'],
@@ -61,7 +68,8 @@ def verify(snapshot,machine):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('snapshot','machine','output'):parser.add_argument('--'+name,required=True)
-    args=parser.parse_args();report=verify(json.loads(Path(args.snapshot).read_text()),json.loads(Path(args.machine).read_text()))
+    parser.add_argument('--provisioning-model',choices=('SPOT','STANDARD'),default='SPOT')
+    args=parser.parse_args();report=verify(json.loads(Path(args.snapshot).read_text()),json.loads(Path(args.machine).read_text()),args.provisioning_model)
     report.update(snapshot_sha256=digest(args.snapshot),machine_record_sha256=digest(args.machine),source_sha256=digest(__file__))
     with Path(args.output).open('x') as handle:handle.write(json.dumps(report,indent=2,allow_nan=False)+'\n')
     print(json.dumps({k:report[k] for k in ('status','gpu_usd_per_hour','cpu_memory_usd_per_hour')}))

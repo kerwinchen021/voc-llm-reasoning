@@ -30,11 +30,14 @@ def main():
         require(digest(Path('examples/cohorts/batch-voc-20261110')/name)==sha,'Registered bank changed')
     old='artifacts/batch-voc-20261110/old-training-items.json'
     require(digest(old)==registry['old_training_snapshot_sha256'],'Old fitting-only labels changed')
-    price=json.loads(Path('artifacts/batch-voc-20261110/PRICE_BEFORE_VERIFIED.json').read_text())
-    require(price['status']=='passed' and price['gpu_model']=='NVIDIA T4','Require verified regional price')
+    mode=os.environ.get('VOC_BATCH_PROVISIONING_MODEL','STANDARD')
+    price_path='STANDARD_PRICE_BEFORE_VERIFIED.json' if mode=='STANDARD' else 'PRICE_BEFORE_VERIFIED.json'
+    price=json.loads((Path('artifacts/batch-voc-20261110')/price_path).read_text())
+    require(price['status']=='passed' and price['gpu_model']=='NVIDIA T4' and price['provisioning_model']==mode and
+            price['gpu_cpu_memory_usd_per_hour']<1.,'Require verified regional rate below unchanged runtime guard')
     runner.write('study-plan.json',{'project_total_limit_usd':45,'prior_rounded_seconds':int(os.environ['VOC_PRIOR_GPU_SECONDS']),
         'registry_sha256':digest('examples/cohorts/batch-voc-20261110/manifest.json'),
-        'heldout_size_from_training_timing_only':True,'budget_resets':False})
+        'heldout_size_from_training_timing_only':True,'budget_resets':False,'provisioning_model':mode})
     for mode in ('wave_legacy','continuous'):
         runner.required('smoke-'+mode,[python,'-u','-m','scripts.measure_batch_voc','smoke',
             '--config','configs/cost_latency_0p6b_pilot8.json','--output',str(ROOT/('smoke-'+mode)),

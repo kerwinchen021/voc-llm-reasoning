@@ -86,3 +86,17 @@ guest与每phase提前终止并预留归档时间；启动、失败、空闲、�
 
 原始数据、所有失败、完整choices、模型、三个实验的CSV/JSON及PNG/PDF/SVG均上传panfeng-jiang。
 最终README保留全部baseline及负结果；没有预设一定优于所有方法或保证发表。
+
+## 启动中断与常规实例修订
+
+首次527a4c5运行在旧/新调度的首个兼容性阶段被provider明确记录为Spot回收，
+实际188.144秒、向上取整189，完整加入历史第8个session；没有伪造guest成功退出。
+保守累计变为USD31.60583。旧监督进程已终止，临时router清理，原始workspace将在恢复后先归档。
+
+常规T4区域配额为1，官方SKU核实GPU USD.37/h，4CPU/15GiB内存USD.213985/h，
+合计USD.583985/h，仍低于不变的USD1/h守护。接下来在同VM/同GPU/同算法上改用STANDARD，
+保留36000秒provider上限、guest/phase保护与完整旧账本；即使用满也仅约USD41.60583。
+[常规与Spot调度说明](https://docs.cloud.google.com/compute/docs/instances/provisioning-models)及
+[VM运行期限](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)支持这项运行配置。
+这不是更改45美元上限，也不将旧Spot费用点混入新常规实例的公平测量。
+新模型和全部baseline统一使用新核实费率；训练bank、测试bank、方法和选样规则保持。

@@ -1,10 +1,19 @@
 import copy
 import unittest
 
-from scripts.verify_resource_prices import CATALOG,DESCRIPTIONS,verify
+from scripts.verify_resource_prices import CATALOG,DESCRIPTIONS,STANDARD_DESCRIPTIONS,verify
 
 
 class ResourcePriceTests(unittest.TestCase):
+    def test_standard_and_spot_skus_cannot_be_interchanged(self):
+        snapshot,machine=self.fixture()
+        for resource,row in zip(('gpu','cpu','ram'),snapshot['skus']):
+            row['description']=STANDARD_DESCRIPTIONS[resource];row['category']['usageType']='OnDemand'
+        result=verify(snapshot,machine,'STANDARD')
+        self.assertEqual(result['provisioning_model'],'STANDARD')
+        with self.assertRaises(ValueError):verify(snapshot,machine,'SPOT')
+        snapshot['skus'][0]['category']['usageType']='Preemptible'
+        with self.assertRaises(ValueError):verify(snapshot,machine,'STANDARD')
     def fixture(self):
         skus=[]
         for resource,description in DESCRIPTIONS.items():
