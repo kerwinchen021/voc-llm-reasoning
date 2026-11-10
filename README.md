@@ -31,7 +31,11 @@ model and640 saved policy decisions are [sealed before unblinding](artifacts/bud
 StudyB has frozen the320-question budget-aware and matched-data budget-blind
 controllers after800 new training rollouts. Its150-question independent primary
 evaluation is running; bothCPU refits and official training grading passed.
-All90 tests pass.
+All91 tests pass. A separate, pilotA-informed full-budget selector is also
+trained and frozen on the same320 training questions. Its52 additional choices
+are being recorded by prefix-only CPU replay on the existing VM, without new
+LLM generation; this secondary comparison retains the original primary test.
+[Secondary selection protocol](docs/FULL_BUDGET_SELECTION_PROTOCOL.md).
 [Audit/statistical methods](docs/BUDGET_ANALYSIS_METHODS.md) ·
 [Active studyB scope and guard](artifacts/budget-large-20261109/) ·
 [Conditional frozen tail50 supplement](docs/BUDGET_SUPPLEMENT_PROTOCOL.md)

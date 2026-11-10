@@ -106,3 +106,31 @@ and question identities. Pooled contrasts are explicitly not marked primary;
 figures saySUPPLEMENTARY and per-questionCSV retains each source cohort.
 The original primary endpoint remains unchanged. Runtime-conditioned extension
 intervals have no adaptive-stopping guarantee.
+
+## Full-budget selection secondary replay
+
+The separately registered [full-budget selection](FULL_BUDGET_SELECTION_PROTOCOL.md)
+is pilotA-informed and frozen before reading anyB/C outcomes. Its two320-question
+models and exact source are sealed in161c8e8. The isolated CPU helper reads only
+causal prefixes and records52 new choices beside the unchanged actor; it never
+opens answer/rollout files or generates branches. CPU dispatch is profiled on
+the same4-vCPU VM. This is offline policy replay before outcome inspection,
+not another online intervention experiment.
+
+`audit_full_budget_choices.py` checks committed model/source/registry/launcher
+bytes and complete choice/state manifests, reproduces every new choice, and
+can repeat both training fits. The outcome-free audit is sealed before full
+import. `analyze_budget_trial.py --secondary-choice-audit PATH` overlays these
+choices in memory, verifies their raw hashes and retains all108 policies.
+Pooling additionally requires both cohorts' secondary audits and identical
+sealed models. Neither original state files nor original policy costs change;
+a unit test verifies unchanged original policy means and bootstrap intervals.
+
+Every secondary contrast has `primary=false`; only newVoCλ.1 versus original
+VoCλ.1 is marked the prespecified secondary comparison. Fixed512/1536 and
+matched new blind/confidence comparisons are also exported. Original150,
+tail50 and pooled200 remain separate scopes. A separate figure includes every
+full-cap price of both VoC models and the matched blind, plus four confidence
+caps and fixed budgets. All caps and negative points remain inCSV/JSON.
+Secondary contour rendering requires both original integrity audits and the
+choice audits; the main evaluation weight remains.1.

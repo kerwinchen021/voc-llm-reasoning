@@ -157,6 +157,7 @@ def main():
     parser.add_argument('--output',required=True);parser.add_argument('--candidate',default='BudgetVoC',choices=('BudgetVoC','FullBudgetVoC'))
     args=parser.parse_args();report=json.loads(Path(args.analysis).read_text())
     expected=report['audit_sha256'];expected=set(expected.values()) if isinstance(expected,dict) else {expected}
+    expected.update(v['audit_sha256'] for v in report.get('secondary_choice_seals',{}).values())
     require({digest(p) for p in args.audits}==expected and all(json.loads(Path(p).read_text())['status']=='passed' for p in args.audits),
             'Analysis must match passed integrity audits')
     points=observed(report,args.candidate);output=Path(args.output);output.mkdir(parents=True,exist_ok=False)
@@ -170,7 +171,8 @@ def main():
         'contours':'Analytic preference geometry; no estimated accuracy surface or added observations',
         'display_scope':'All four fixed budgets and all six full-cap candidate prices; other families/caps remain in the source analysis',
         'grid':grid,'measured_points':records,'analysis_sha256':digest(args.analysis),
-        'audit_sha256':report['audit_sha256'],'source_sha256':digest(__file__),'matplotlib_version':matplotlib.__version__,
+        'audit_sha256':report['audit_sha256'],'secondary_choice_seals':report.get('secondary_choice_seals',{}),
+        'candidate_family':args.candidate,'source_sha256':digest(__file__),'matplotlib_version':matplotlib.__version__,
         'figures':{p.name:digest(p) for p in sorted(output.glob('*')) if p.is_file()}}
     (output/'provenance.json').write_text(json.dumps(metadata,indent=2,allow_nan=False)+'\n')
     print(json.dumps({'questions':report['questions'],'actual_policy_points':len(points),'evaluation_weight':.1,'synthetic_observations':False}))

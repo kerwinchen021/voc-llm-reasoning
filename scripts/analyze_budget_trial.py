@@ -24,6 +24,40 @@ METRICS=('accuracy','full_generated_tokens','full_solo_seconds','full_input_toke
 REFERENCE='Fixed_1536'
 PRIMARY='BudgetVoC_cap_1536_lambda_0.1'
 PRICE=.1
+SECONDARY='FullBudgetVoC_cap_1536_lambda_0.1'
+
+
+def secondary_overlay(root,audit_path,items):
+    """Merge audited causal choices in memory; never rewrite the actor's states."""
+    root=Path(root);path=Path(audit_path);proof=json.loads(path.read_text())
+    require(proof['status']=='passed' and proof['B_or_C_outcome_files_read'] is False and
+            proof['raw_files_rewritten'] is False and proof['timing_scope']=='same_vm_cpu_dispatch_replay',
+            'Secondary choices need a passed prefix-only, same-VM audit')
+    paths={'states':root/'evaluation/states.jsonl',
+           'choices':root/'secondary-full-budget/choices.jsonl',
+           'profile_manifest':root/'secondary-full-budget/manifest.json',
+           'parent_plan':root/'frozen-evaluation-plan.json'}
+    require(set(paths)==set(proof['input_sha256']),'Incomplete secondary integrity coverage')
+    for name,source in paths.items():
+        require(digest(source)==proof['input_sha256'][name],'Audited secondary prefix/choice data changed')
+    choices=read_jsonl(paths['choices']);meta=json.loads(paths['profile_manifest'].read_text())
+    plan=json.loads(paths['parent_plan'].read_text())
+    require(len(choices)==len(items)==proof['questions']==plan['test_questions'] and
+            proof['saved_decisions_reproduced']==52*len(items) and
+            meta['model_sha256']==proof['models_sha256'] and
+            proof['parent_role']==plan['role'],'Secondary cohort or frozen model mismatch')
+    merged=[];seen=set()
+    for item,row in zip(items,choices):
+        require(item['state_id']==row['state_id'] and item['state']['problem_id']==row['problem_id'] and
+                row['fixture_only'] is False and row['state_id'] not in seen,'Changed secondary state order/identity')
+        seen.add(row['state_id']);policies=row['policies']
+        require(len(policies)==52 and not set(policies)&set(item['policies']) and
+                all(n.startswith(('FullBudgetVoC_','FullBudgetBlind_','FullBudgetConfidence_')) for n in policies),
+                'Secondary choices overwrite or omit policy families')
+        merged.append({**item,'policies':{**item['policies'],**policies}})
+    return merged,{'audit_sha256':digest(path),'models_sha256':proof['models_sha256'],
+        'model_seal_commit':proof['model_seal_commit'],'choice_seal_commit':proof['choice_seal_commit'],
+        'input_sha256':proof['input_sha256'],'timing_scope':proof['timing_scope']}
 
 
 def interval(values):
@@ -89,7 +123,8 @@ def require_supplement_pair(primary,supplement):
             'Pooling requires identical frozen models and training groups')
 
 
-def analyze(root,audit_path,samples=20000,supplement_root=None,supplement_audit=None):
+def analyze(root,audit_path,samples=20000,supplement_root=None,supplement_audit=None,
+            secondary_audit_path=None,supplement_secondary_audit=None):
     root=Path(root);audit=json.loads(Path(audit_path).read_text())
     require(audit['status']=='passed' and audit['raw_files_rewritten'] is False,'Require passed read-only audit')
     require(type(samples) is int and samples>0,'Need positive bootstrap sample count')
@@ -97,19 +132,33 @@ def analyze(root,audit_path,samples=20000,supplement_root=None,supplement_audit=
     items=read_jsonl(root/'evaluation/states.jsonl');rows=read_jsonl(root/'evaluation/rollouts.jsonl')
     role=audit['test_role'];raw_hashes=audit['test']['sha256'];audit_hash=digest(audit_path)
     seal=audit['pre_unblinding_commit'];cohort_questions=[len(items)]
+    secondary_seals={}
+    if secondary_audit_path:
+        items,secondary_seals['primary']=secondary_overlay(root,secondary_audit_path,items)
     require(bool(supplement_root)==bool(supplement_audit),'Need both supplementary paths')
+    require(not supplement_secondary_audit or (secondary_audit_path and supplement_root),
+            'Supplementary secondary choices need the primary secondary and supplement')
+    require(not (secondary_audit_path and supplement_root) or supplement_secondary_audit,
+            'A pooled secondary analysis must audit both complete choice overlays')
     if supplement_root:
         secondary=json.loads(Path(supplement_audit).read_text());require_supplement_pair(audit,secondary)
         for name,sha in secondary['test']['sha256'].items():
             require(digest(Path(supplement_root)/'evaluation'/name)==sha,'Audited supplement changed')
         additional_items=read_jsonl(Path(supplement_root)/'evaluation/states.jsonl')
         additional_rows=read_jsonl(Path(supplement_root)/'evaluation/rollouts.jsonl')
+        if supplement_secondary_audit:
+            additional_items,secondary_seals['supplement']=secondary_overlay(
+                supplement_root,supplement_secondary_audit,additional_items)
+            require(secondary_seals['primary']['models_sha256']==secondary_seals['supplement']['models_sha256'] and
+                    secondary_seals['primary']['model_seal_commit']==secondary_seals['supplement']['model_seal_commit'],
+                    'Pooled secondary choices must use the identical sealed model pair')
         require(not {i['state_id'] for i in items}&{i['state_id'] for i in additional_items},'Overlapping pooled states')
         items+=additional_items;rows+=additional_rows
         role='pooled-budget-supplementary-200';cohort_questions.append(len(additional_items))
         raw_hashes={'primary':raw_hashes,'supplement':secondary['test']['sha256']}
         audit_hash={'primary':audit_hash,'supplement':digest(supplement_audit)}
         seal=[seal,secondary['pre_unblinding_commit']]
+    if secondary_audit_path:role='full-budget-selection-supplementary-replay-of-'+role
     primary_endpoint='supplementary' not in role
     keys,names,data,records=replay(items,rows);n=len(keys);means=data.mean(axis=0)
     if supplement_root:
@@ -140,11 +189,15 @@ def analyze(root,audit_path,samples=20000,supplement_root=None,supplement_audit=
         point['matched_budget_accuracy_gap_pp_bootstrap_95']=(interval(100*(boot[:,j,0]-envelope_boot))
             if finite.all() else None)
         points.append(point)
-        for reference in ('Fixed_512',REFERENCE,'Confidence_cap_1536',
-                          *(['BudgetBlind_cap_1536_lambda_0.1'] if 'BudgetBlind_cap_1536_lambda_0.1' in names else [])):
+        references=['Fixed_512',REFERENCE,'Confidence_cap_1536',
+                    *(['BudgetBlind_cap_1536_lambda_0.1'] if 'BudgetBlind_cap_1536_lambda_0.1' in names else [])]
+        if secondary_audit_path:
+            references += [PRIMARY,'FullBudgetBlind_cap_1536_lambda_0.1','FullBudgetConfidence_cap_1536']
+        for reference in references:
             r=names.index(reference);da=data[:,j,0]-data[:,r,0];dt=data[:,j,1]-data[:,r,1]
             utility=da-PRICE*dt/1024;ub=boot[:,j,0]-boot[:,r,0]-PRICE*(boot[:,j,1]-boot[:,r,1])/1024
             contrasts.append({'policy':name,'reference':reference,'primary':primary_endpoint and name==PRIMARY and reference=='Fixed_512',
+                'prespecified_secondary':bool(secondary_audit_path) and name==SECONDARY and reference==PRIMARY,
                 'utility_difference':float(utility.mean()),'utility_difference_bootstrap_95':interval(ub),
                 'accuracy_difference_pp':float(100*da.mean()),
                 'accuracy_difference_pp_bootstrap_95':interval(100*(boot[:,j,0]-boot[:,r,0])),
@@ -155,6 +208,11 @@ def analyze(root,audit_path,samples=20000,supplement_root=None,supplement_audit=
     return {'role':role,'primary_endpoint':primary_endpoint,'source_cohort_questions':cohort_questions,
         'questions':n,'repeats_per_budget':2,'policy_count':len(points),
         'points':points,'contrasts':contrasts,'primary_policy':PRIMARY,'primary_reference':'Fixed_512',
+        'prespecified_secondary_policy':SECONDARY if secondary_audit_path else None,
+        'prespecified_secondary_reference':PRIMARY if secondary_audit_path else None,
+        'secondary_choice_seals':secondary_seals,
+        'secondary_scope':('PilotA-informed model selection; frozen before B/C outcome inspection. Offline prefix-only replay with same-VM CPU dispatch; original primary retained.'
+                           if secondary_audit_path else None),
         'pooling_note':('Original150 primary retained; tail50 and pooled200 are runtime-conditioned supplementary descriptions, not a replacement primary endpoint.'
                         if supplement_root else None),
         'evaluation_price':PRICE,'primary_utility':'accuracy - .1 * full_generated_tokens / 1024',
@@ -184,8 +242,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('study','audit','output'):parser.add_argument('--'+name,required=True)
     parser.add_argument('--supplement-study');parser.add_argument('--supplement-audit')
+    parser.add_argument('--secondary-choice-audit');parser.add_argument('--supplement-secondary-choice-audit')
     args=parser.parse_args();report,records=analyze(args.study,args.audit,
-        supplement_root=args.supplement_study,supplement_audit=args.supplement_audit);export(report,records,args.output)
+        supplement_root=args.supplement_study,supplement_audit=args.supplement_audit,
+        secondary_audit_path=args.secondary_choice_audit,
+        supplement_secondary_audit=args.supplement_secondary_choice_audit);export(report,records,args.output)
     print(json.dumps({k:report[k] for k in ('questions','policy_count','primary_policy')}))
 
 
