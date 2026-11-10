@@ -89,13 +89,18 @@ print('DETACHED_GUEST_ACCEPTED '+UNIT)
     return re.sub(r'\b(SCRIPT|PAYLOAD|UNIT|RUNTIME|EXIT_PATH)\b',lambda m:replacements[m[0]],template)
 
 
+def is_detached_study(command):
+    return command is not None and any(s in command for s in (
+        'scripts/gcp_gain_vm.sh','scripts/gcp_resource_vm.sh','scripts/gcp_batch_vm.sh','scripts/gcp_resume_batch_vm.sh'))
+
+
 def main():
     real=os.environ['VOC_REAL_GCLOUD'];args=list(sys.argv[1:]);key=os.environ.get('VOC_TASK_COMPUTE_KEY')
     is_ssh=args[:2]==['compute','ssh'];is_scp=args[:2]==['compute','scp']
     if key and (is_ssh or is_scp) and not any(a.startswith('--ssh-key-file') for a in args):
         args.append('--ssh-key-file='+key)
     index,command=command_argument(args) if is_ssh else (None,None)
-    long=command is not None and any(s in command for s in ('scripts/gcp_gain_vm.sh','scripts/gcp_resource_vm.sh','scripts/gcp_batch_vm.sh'))
+    long=is_detached_study(command)
     if not long:raise SystemExit(subprocess.run([real,*args]).returncode)
     spec=detached_spec(command,time.time());prefix=spec['prefix'];unit=spec['unit']
     prepare=prepare_python(spec)

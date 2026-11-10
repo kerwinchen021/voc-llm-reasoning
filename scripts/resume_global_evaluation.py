@@ -102,6 +102,9 @@ def run(config,previous,control,snapshot_path,output,hourly_guard=None):
     for name in (*ORCHESTRATION_FILES,'scripts/resume_global_evaluation.py'):
         require(digest(name)==hashlib.sha256(subprocess.check_output(['git','show',head+':'+name])).hexdigest(),
             'Uncommitted resume source: '+name)
+    transport_path='scripts/gcloud_detached_adapter.py'
+    transport_sha=hashlib.sha256(subprocess.check_output(['git','show',head+':'+transport_path])).hexdigest()
+    require(digest(config['adapter'])==transport_sha,'Detached transport differs from pushed source')
     patch=attempt/'resume-source.tar';patch.write_bytes(subprocess.check_output(['git','archive',head,*ORCHESTRATION_FILES]))
     orchestration={n:hashlib.sha256(subprocess.check_output(['git','show',head+':'+n])).hexdigest() for n in ORCHESTRATION_FILES}
     bundle=json.loads((old/'bundle.json').read_text());require(bundle['source_commit']==closed['source_commit'],'Original generator revision changed')
@@ -142,6 +145,7 @@ def run(config,previous,control,snapshot_path,output,hourly_guard=None):
             'original_archive_sha256':closed['archive_sha256'],'private_initial_before_sha256':digest(b),
             'private_initial_after_sha256':digest(a),'private_new_provider_record_sha256':digest(attempt/'instance_before.json'),
             'price_snapshot_path':price_relative,'price_snapshot_sha256':digest(snapshot_path),
+            'transport_source_path':transport_path,'transport_source_sha256':transport_sha,
             'hardware':hardware.decode().strip()}
         write(attempt/'resume-plan.json',plan)
         cloud.scp(str(patch),vm+':~/voc-resume-source.tar',zone,attempt/'patch-copy')

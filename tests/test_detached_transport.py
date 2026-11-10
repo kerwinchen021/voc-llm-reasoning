@@ -8,10 +8,15 @@ import contextlib
 import io
 from types import SimpleNamespace
 
-from scripts.gcloud_detached_adapter import detached_spec,replacement,prepare_python
+from scripts.gcloud_detached_adapter import detached_spec,replacement,prepare_python,is_detached_study
 
 
 class DetachedTransportTests(unittest.TestCase):
+    def test_frozen_evaluation_is_detached_but_health_queries_are_direct(self):
+        self.assertTrue(is_detached_study("sudo env VOC_DEADLINE_EPOCH='20000' bash /fixed/scripts/gcp_resume_batch_vm.sh"))
+        self.assertFalse(is_detached_study('sudo cat outputs/current_phase.json'))
+        self.assertFalse(is_detached_study(None))
+
     def test_command_is_preserved_and_transport_identity_is_idempotent(self):
         command="sudo env VOC_DEADLINE_EPOCH='20000' bash '/fixed/scripts/gcp_resource_vm.sh'"
         first=detached_spec(command,10000);second=detached_spec(command,10001)

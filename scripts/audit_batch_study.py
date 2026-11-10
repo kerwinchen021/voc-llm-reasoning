@@ -290,6 +290,8 @@ def audit_resumption(root,price):
     require(row['source_sha256']==plan['orchestration_file_sha256']['scripts/resume_frozen_batch_study.py']
         and plan['verified_full_machine_usd_per_hour']==price['gpu_cpu_memory_usd_per_hour'],
         'Resume helper or resource price differs')
+    transport=subprocess.check_output(['git','show',plan['orchestration_commit']+':'+plan['transport_source_path']])
+    require(hashlib.sha256(transport).hexdigest()==plan['transport_source_sha256'],'Resume transport differs from Git')
     from scripts.global_gpu_profiles import verify as verify_global
     raw=subprocess.check_output(['git','show',plan['orchestration_commit']+':'+plan['price_snapshot_path']])
     require(hashlib.sha256(raw).hexdigest()==plan['price_snapshot_sha256'],'Resume price bytes differ from Git')
