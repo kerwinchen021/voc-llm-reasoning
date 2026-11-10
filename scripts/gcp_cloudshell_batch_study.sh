@@ -2,8 +2,8 @@
 # New batch-control study under the unchanged cumulative USD45 allowance.
 set -euo pipefail
 project=dark-autumn-514107-a2
-vm=voc-pilot-search-001
-zone=us-east4-a
+vm=${VOC_BATCH_VM:-voc-pilot-search-001}
+zone=${VOC_BATCH_ZONE:-us-east4-a}
 region=us-east4
 router=voc-pilot-router
 archive=${VOC_BATCH_SOURCE_ARCHIVE:?Missing frozen batch source bundle}
@@ -18,7 +18,7 @@ printf '%s\n' "$result" > "$HOME/voc-latest-batch-path.txt"
 printf '%s\n' "$remote" > "$result/remote_workspace.txt"
 gcloud compute instances list --project="$project" --format=json > "$result/instances_before.json"
 gcloud compute routers list --project="$project" --format=json > "$result/routers_before.json"
-python3 - "$result" "$previous" "$archive" "$archive_sha" "$project_limit" <<'PY'
+PYTHONPATH="$(dirname "$0")/..${PYTHONPATH:+:$PYTHONPATH}" python3 - "$result" "$previous" "$archive" "$archive_sha" "$project_limit" "${VOC_BATCH_ALLOCATION_SESSIONS:-}" <<'PY'
 from datetime import datetime
 import hashlib,json,math,sys
 from pathlib import Path
@@ -28,13 +28,19 @@ ceiling=(limit-10-3)*3600
 assert hashlib.sha256(archive.read_bytes()).hexdigest()==sys.argv[4]
 rows=json.load(open(p/'instances_before.json'));assert rows and all(r['status']=='TERMINATED' for r in rows)
 assert not json.load(open(p/'routers_before.json'))
-actual=next(r for r in rows if r['name']=='voc-pilot-search-001')
-b=json.load(open(previous/'instance_before.json'));a=json.load(open(previous/'instance_after.json'))
-assert a['status']=='TERMINATED' and actual['lastStartTimestamp']==a['lastStartTimestamp']==b['lastStartTimestamp']
-assert actual['lastStopTimestamp']==a['lastStopTimestamp'] and actual['id']==a['id']==b['id']
-start=datetime.fromisoformat(b['lastStartTimestamp']);stop=datetime.fromisoformat(a['lastStopTimestamp']);assert stop>=start
-old=json.load(open(previous/'budget_ledger.json'))
-used=old['used_gpu_seconds_before_this_session']+math.ceil((stop-start).total_seconds())
+if sys.argv[6]:
+ from scripts.audit_budget_allocation import audit
+ allocation=audit(json.load(open(sys.argv[6])),project_limit_usd=45)
+ used=allocation['cumulative_current_round_rounded_seconds']
+ (p/'prior_allocation_audit.json').write_text(json.dumps(allocation,indent=2)+'\n')
+else:
+ actual=next(r for r in rows if r['name']=='voc-pilot-search-001')
+ b=json.load(open(previous/'instance_before.json'));a=json.load(open(previous/'instance_after.json'))
+ assert a['status']=='TERMINATED' and actual['lastStartTimestamp']==a['lastStartTimestamp']==b['lastStartTimestamp']
+ assert actual['lastStopTimestamp']==a['lastStopTimestamp'] and actual['id']==a['id']==b['id']
+ start=datetime.fromisoformat(b['lastStartTimestamp']);stop=datetime.fromisoformat(a['lastStopTimestamp']);assert stop>=start
+ old=json.load(open(previous/'budget_ledger.json'))
+ used=old['used_gpu_seconds_before_this_session']+math.ceil((stop-start).total_seconds())
 assert 66792<=used<ceiling,'Unexpected cumulative allocation; audit before launching'
 session_cap=36000
 maximum=min(session_cap,ceiling-used-120)
@@ -64,9 +70,18 @@ trap cleanup EXIT
 gcloud compute routers create "$router" --project="$project" --region="$region" --network=default --quiet
 router_created=true
 gcloud compute routers nats create voc-pilot-nat --router="$router" --project="$project" --region="$region" --nat-custom-subnet-ip-ranges=default --auto-allocate-nat-external-ips --quiet
-gcloud compute instances set-scheduling "$vm" --project="$project" --zone="$zone" --max-run-duration="${maximum}s" --instance-termination-action=STOP --provisioning-model=STANDARD --no-preemptible --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
-started=true
-gcloud compute instances start "$vm" --project="$project" --zone="$zone" --quiet
+if [[ -n "${VOC_BATCH_CREATE_BOOT_DISK:-}" ]]; then
+ started=true
+ gcloud compute instances create "$vm" --project="$project" --zone="$zone" --machine-type=n1-standard-4 \
+  --accelerator=type=nvidia-tesla-t4,count=1 --disk="name=$VOC_BATCH_CREATE_BOOT_DISK,boot=yes,auto-delete=no" \
+  --no-address --network=default --tags=voc-pilot --no-service-account --shielded-integrity-monitoring \
+  --max-run-duration="${maximum}s" --instance-termination-action=STOP --provisioning-model=STANDARD \
+  --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
+else
+ gcloud compute instances set-scheduling "$vm" --project="$project" --zone="$zone" --max-run-duration="${maximum}s" --instance-termination-action=STOP --provisioning-model=STANDARD --no-preemptible --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
+ started=true
+ gcloud compute instances start "$vm" --project="$project" --zone="$zone" --quiet
+fi
 gcloud compute instances describe "$vm" --project="$project" --zone="$zone" --format=json > "$result/instance_before.json"
 deadline=$(python3 - "$result/instance_before.json" "$maximum" <<'PY'
 from datetime import datetime

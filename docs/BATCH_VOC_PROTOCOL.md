@@ -100,3 +100,14 @@ guest与每phase提前终止并预留归档时间；启动、失败、空闲、�
 [VM运行期限](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)支持这项运行配置。
 这不是更改45美元上限，也不将旧Spot费用点混入新常规实例的公平测量。
 新模型和全部baseline统一使用新核实费率；训练bank、测试bank、方法和选样规则保持。
+
+### 可用区容量故障与保留磁盘迁移
+
+常规T4首次启动返回`ZONE_RESOURCE_POOL_EXHAUSTED`，provider记录未产生新的lastStart。
+失败操作仍可能推进lastStop，历史已停机session记录保持原始字节，预算重新运行全部8个已保全session的审计，
+而非用这个新的lastStop重算之前的运行时间。失败尝试单独保留，不冒充成功实验。
+按[官方迁移方法](https://docs.cloud.google.com/compute/docs/instances/moving-instance-across-zones)从已停机磁盘创建快照，
+在同一区域其他T4可用区恢复临时磁盘；保留原盘。新建实例同样直接带36000秒STOP上限、无外部IP、无服务账号，
+只允许一个运行GPU，并继续USD1/h和累计USD45保护。临时磁盘/快照清理后原盘继续保留。
+[容量不足说明](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-resource-availability)支持改换可用区重试。
+所有训练/测试仍统一在同一个成功启动的新实例完成，不混合不同服务费率。
