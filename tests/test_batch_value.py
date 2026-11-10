@@ -7,6 +7,15 @@ from voc_controller.state import State
 
 
 class BatchValueTests(unittest.TestCase):
+    def test_resource_targets_charge_only_features_used_at_deployment(self):
+        from scripts.batch_value import resource_targets
+        batch={'equivalent_full_batch_seconds':12.,'equivalent_full_mean_latency_seconds':10.,
+               'feature_stage':{'wall_seconds':2.}}
+        self.assertEqual(resource_targets(batch,'semantic'),[12.,10.])
+        self.assertEqual(resource_targets(batch,'counts'),[10.,8.])
+        batch['feature_stage']['wall_seconds']=20.
+        with self.assertRaises(ValueError):resource_targets(batch,'counts')
+
     def states(self):
         return [State(str(i),'Question',(1,2),(3,)*256,'reasoning','length',5632,42,0.,0.) for i in range(2)]
     def values(self,state):

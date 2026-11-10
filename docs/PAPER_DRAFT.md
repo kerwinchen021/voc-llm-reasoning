@@ -1,6 +1,12 @@
 # Counterfactual Action-Value Learning for Inference Cost–Accuracy Trade-offs
 
 Working manuscript, 2026-11-10. Authors: Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
+The final main empirical structure is fixed as [three controlled resource
+experiments](THREE_RESOURCE_EXPERIMENTS.md): equal accuracy, equal money/time
+budgets, and jointly varying both resources. The sections below preserve
+historical audited studies and their negative results. The new batch-aware
+training/evaluation is pending actual GPU capacity; no new improvement is claimed.
+
 Audited single-backbone studies include the original50-question four-action
 endpoint and a separately registered150-question budget-allocation endpoint
 with50 supplementary questions. A separate physical resource development study

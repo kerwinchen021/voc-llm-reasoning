@@ -17,9 +17,23 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-New work: [batch8-aware VoC training and denser physical measurements](docs/BATCH_VOC_PROTOCOL.md) are registered and under implementation. Previous audited results remain below; no new GPU result is claimed yet.
+**Batch-aware update: code and offline checks are complete; real GPU execution is blocked by current capacity.**
+The new protocol plans59 configurations and64–128 fresh question-held-out
+measurements per configuration. The controller, continuous scheduler, strict
+audit and denser three-experiment plots are implemented;160 local tests pass.
+There is no new trained controller, measured advantage or new result figure yet.
+Fourteen provider allocation failures span9 zones in4 regions; temporary
+resources were cleaned and both original VMs are stopped.
 
-**Measured GPU-dollar/time trade-offs are complete; a reliable learned-VoC advantage remains unconfirmed.**
+[Complete work and compute requirements](docs/BATCH_VOC_PROGRESS_20261110.md) ·
+[Registered protocol](docs/BATCH_VOC_PROTOCOL.md) ·
+[Final paper: three controlled experiments](docs/THREE_RESOURCE_EXPERIMENTS.md) ·
+[Capacity / cleanup evidence](artifacts/batch-voc-20261110/CAPACITY_CLOSEOUT.json).
+The cumulative authorization remains USD45. Conservative planning isUSD31.61,
+including reserves; this is not a verified invoice or promotional-credit balance.
+The figures and results below belong to the earlier audited studies.
+
+**Earlier E24 GPU-dollar/time study is complete; a reliable learned-VoC advantage remains unconfirmed.**
 The fresh resource study covers **24 shared development questions, 3 backbones,
 42 configurations, 1,008 real requests and 462 batches**. Complete choices were
 pushed in `f7bc358` before opening outcomes; official grading, frozen decisions,

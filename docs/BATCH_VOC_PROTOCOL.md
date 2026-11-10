@@ -168,3 +168,11 @@ provider运行上限仍36000秒且STOP，最坏规划累计13+(66981+36000+1800)
 GPU匹配独立的DWS Defined Duration OnDemand SKU，CPU/RAM仍用普通N1 SKU；
 官方目录当前合计同为USD.539999/h。普通与Flex价格记录不互相冒用。
 若请求尚未开始RUNNING就结束，只记失败证据和保守预留，不伪造成功训练或guest退出0。
+
+### 封存前的资源标签修正
+
+若训练内最终选counts-only，则资源头的等价服务标签减去embedding forward墙钟时间，
+与该家族部署时不执行GPU特征调用对齐；semantic标签保留该时间。
+实际训练采集费用保持完整，原始资源批记录不重写。160项本地测试通过；
+最后一次容量申请的f7b12a3源码bundle仍单独保留，此后修正尚未在GPU执行。
+新结果须等待可用算力，不从本地fixture推导性能优势。

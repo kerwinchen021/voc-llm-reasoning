@@ -1,5 +1,9 @@
 # Panfeng Jiang 工作记录与算力交接
 
+最新阶段：[2026-11-10 Batch-aware VoC代码、容量拒绝、清理与算力需求](BATCH_VOC_PROGRESS_20261110.md)。
+160项本地测试通过；新的59配置训练/评测尚待可用GPU，尚无新性能结果。
+论文三个主实验固定见[受控资源实验结构](THREE_RESOURCE_EXPERIMENTS.md)。
+
 更新：2026-11-10（纽约时间）。分支：`panfeng-jiang`。
 
 ## 范围与当前结论

@@ -90,6 +90,17 @@ def resource_prediction(model,states,values,budgets):
         'gpu_usd_per_query':wall*model['gpu_usd_per_hour']/3600/len(states)}
 
 
+def resource_targets(batch,feature_family):
+    require(feature_family in FAMILIES,'Unknown serving feature family')
+    # Both candidate families require feature acquisition during model selection,
+    # but counts-only deployment performs no embedding forward. Remove that
+    # shared acquisition work only from its counterfactual serving target.
+    removed=batch['feature_stage']['wall_seconds'] if feature_family=='counts' else 0.
+    values=np.array([batch['equivalent_full_batch_seconds'],batch['equivalent_full_mean_latency_seconds']])-removed
+    require(np.isfinite(values).all() and (values>0).all(),'Invalid equivalent serving resource target')
+    return values.tolist()
+
+
 def choose_batch(model,states,embeddings,price,latency_price=0.,token_only=False):
     values=[predict(model,s.to_dict(),e) for s,e in zip(states,embeddings)]
     available=[list(BUDGETS) if s.finish_reason=='length' else [0] for s in states]
@@ -143,7 +154,7 @@ def train(package,old_snapshot,output,gpu_rate=.2129):
         batch=json.loads(line);states=[State.from_dict(q['state']) for q in batch['queries']]
         ids=[by_id[s.problem_id] for s in states];values=[oof[i] for i in ids]
         budgets=[q['decision']['budget'] for q in batch['queries']]
-        xs.append(cost_features(states,values,budgets));ys.append([batch['equivalent_full_batch_seconds'],batch['equivalent_full_mean_latency_seconds']])
+        xs.append(cost_features(states,values,budgets));ys.append(resource_targets(batch,chosen['feature_family']))
     x=np.asarray(xs);y=np.asarray(ys)
     heads={};errors={}
     for j,key in enumerate(('batch_seconds','mean_latency_seconds')):
@@ -151,7 +162,7 @@ def train(package,old_snapshot,output,gpu_rate=.2129):
     model.update(resource_heads=heads,resource_feature_names=list(COST_FIELDS),gpu_usd_per_hour=gpu_rate,
         training_questions=[r['question_key'] for r in items],training_question_count=384,
         training_source_sha256=digest(__file__),answer_budget=4096,budgets=list(BUDGETS),
-        cost_supervision='Observed training batch action time plus its shared prefix/feature work; deployment measurements are fresh end-to-end calls.',
+        cost_supervision='Observed training batch action time plus shared prefix and the selected feature family work; counts-only targets exclude embedding forwards absent at deployment. Deployment calls are fresh end-to-end measurements.',
         cost_prediction_scope='OOF token predictions fit nonnegative batch-wall and mean-latency heads; approximate joint resource model, not guaranteed Q intervals.')
     import importlib.metadata
     manifest=json.loads((package/'manifest.json').read_text())

@@ -1,0 +1,119 @@
+# Main paper: three controlled resource experiments
+
+The final empirical narrative has exactly three main experiments: equal
+accuracy, equal resources, and jointly varying money and response time.
+Historical A/B/C/E studies remain separately labeled evidence or appendices.
+
+**Status, 2026-11-10:** the new batch-aware controller implementation, collection
+protocol, analysis and plotting pipeline are committed. The new GPU training and
+held-out evaluation have not started successfully: allocation requests have been
+rejected for capacity. There are no new performance numbers or figures yet.
+See the [registered protocol](BATCH_VOC_PROTOCOL.md).
+
+## Experiment 1 — Equal accuracy, fewer resources
+
+For each method family F and target accuracy a, estimate the minimum resource
+needed to reach a. Separately use measured GPU dollars C and mean response time L:
+
+`C_F(a) = min_w Σ_i w_i C_i`, subject to `Σ_i w_i A_i ≥ a`, `w_i ≥ 0`, `Σ_i w_i = 1`.
+
+Replace C with L for the time comparison. Targets are 60%, 70%, 75% and 80%.
+Report `100 × (1 − C_VoC / C_baseline)` and its time counterpart. Preserve
+negative savings and unreachable targets; the latter are N/A, not extrapolated.
+
+The two panels show required accuracy on the horizontal axis and required
+GPU cost or time on the vertical axis. Every real configuration remains visible.
+Mixture frontiers describe sample-estimated expected routing among observed
+policies; interior points are not independently measured controllers.
+
+## Experiment 2 — Equal resources, greater accuracy
+
+At a GPU-dollar cap c, estimate
+
+`A_F(c) = max_w Σ_i w_i A_i`, subject to `Σ_i w_i C_i ≤ c`, `w_i ≥ 0`, `Σ_i w_i = 1`.
+
+Use the analogous constraint for a mean response-time cap. Report differences
+as accuracy percentage points, `100 × (A_VoC − A_baseline)`. The two panels use
+the cost/time budget on the horizontal axis and attainable accuracy vertically.
+
+The predeclared direct comparison is BatchVoC(cost price=.1, latency price=.05)
+against Fixed512 at batch8. It reports accuracy, GPU-dollar and time differences
+together. A lower-cost point with lower accuracy does not establish equal-quality
+savings. Matched frontiers against all measured baselines are exploratory and
+cannot replace an unfavorable primary comparison.
+
+## Experiment 3 — Money and response time together
+
+Estimate the attainable accuracy surface with both constraints:
+
+`A_F(c,l) = max_w Σ_i w_i A_i`, subject to `Σ_i w_i C_i ≤ c`, `Σ_i w_i L_i ≤ l`,
+`w_i ≥ 0`, `Σ_i w_i = 1`.
+
+GPU dollars and mean response-time caps are the two physical axes. The first two
+panels show baseline and VoC accuracy contours on a common blue color scale;
+the third shows their accuracy difference at the same two caps. Red stars locate
+the actual learned policies. Infeasible regions remain blank. Contours come from
+measured strategy triples and exact constrained optimization, not an invented
+preference function or a required U shape.
+
+## Common controls and genuine measurement density
+
+- Same frozen Qwen3-0.6B revision, float16, sampling and one successful hardware
+  profile for all new policies. Baselines share the scheduling improvement.
+- 384 controller fitting questions: old320 fitting-only plus64 new training
+  questions. Nested validation uses only the new64. The 128-question untouched
+  bank excludes all historical cohorts. This is a question-held-out bank from
+  the pinned official GSM8K train split, not a standard-test leaderboard result.
+- All59 configurations are measured on the same selected64/96/128 questions.
+  Size is selected from training-bank timing before any held-out generation.
+- The grid contains9 fixed budgets,10 original VoC prices,1 older full-budget
+  controller,9 same-head token-only prices,25 joint resource prices and5 fixed
+  batch1/4 anchors. The zero/zero joint-price policy is the accuracy-only control.
+- The35-policy strong baseline pool includes the accuracy-only control. The
+  candidate family contains the other24 resource-aware settings. No dominated
+  point is discarded or shifted to make an advantage look larger.
+- Checkpoint256, continuation allowances up to1536, final-answer allowance4096;
+  no new instruction to give brief answers. The new budget study makes one
+  Stop/Continue decision. Earlier four-action evidence stays separately labeled.
+
+GPU dollars are measured allocated batch wall time divided by all queries,
+multiplied by a separately verified rate. Response time is each request's actual
+completion time after batch admission and is never divided by batch size.
+Fresh feature forwards, controller CPU work and service I/O are included.
+Pre-admission waiting, model loading, training, idle, disk and network charges
+are separate experiment expenses. All policies share a checkpoint barrier;
+this serving protocol is part of the claim's scope.
+
+## Uncertainty, fitting and reproducibility
+
+Resample the same eight-question blocks across every configuration,10,000 times.
+Retain infeasible draws and report feasibility; do not silently condition them
+away to manufacture a95% interval. The single primary contrast is predeclared;
+family envelopes, joint surfaces and fitted slices are exploratory.
+
+Supplementary smooth fits use only controlled slices: nine fixed budgets and
+five VoC cost prices with latency price held at.05. A bounded quadratic-log model
+is checked by leave-configuration-out error against a constant model, with paired
+block percentile bands and no extrapolation. Fitted values never determine the
+reported advantages. A dense interpolation grid adds no new observations.
+
+This takes the controlled-sweep and empirical-frontier approach of
+[Training Compute-Optimal Large Language Models](https://arxiv.org/html/2203.15556v1).
+That paper's three estimation approaches fix model size, trace IsoFLOP profiles,
+and fit a parametric loss; our three resource comparisons are an adaptation,
+not a reproduction of its training scaling experiments or a demonstrated
+universal scaling law.
+
+Executed source/model hashes and all causal choices/features must be pushed
+before opening the new held-out answers. Raw records stay unchanged. Analysis
+exports CSV/JSON and publication-resolution PNG/PDF/SVG. Without a passed real
+data audit, new result figures must not be published.
+
+## Publication evidence still needed
+
+Run the registered GPU experiment first. Then evaluate whether the primary
+and matched comparisons support an advantage, with their uncertainty. A broader
+publication claim also needs larger independent official-test and MATH-500
+evaluation, faithful appropriate prior-paper controls, and stronger sequential
+and training-data ablations. Existing negative results remain in the record;
+neither an improved frontier nor publication is guaranteed.
