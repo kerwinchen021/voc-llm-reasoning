@@ -46,5 +46,23 @@ class BudgetAllocationTests(unittest.TestCase):
             path.write_text(json.dumps(ledger))
             with self.assertRaisesRegex(ValueError,'exceeds'):audit([first])
 
+    def test_hard_preemption_is_counted_without_inventing_successful_exit(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory=self.fixture(Path(temporary)/'session','2026-11-09T20:00:00Z',
+                                   '2026-11-09T20:01:00Z',21737)
+            (directory/'ssh_exit_code.txt').unlink()
+            path=directory/'instance_before.json';before=json.loads(path.read_text())
+            before['selfLink']='https://fixture.invalid/instances/fixture-vm'
+            path.write_text(json.dumps(before))
+            evidence={'operationType':'compute.instances.preempted','status':'DONE',
+                'targetLink':before['selfLink'],'targetId':before['id'],
+                'insertTime':'2026-11-09T20:00:59Z'}
+            path=directory/'cloud_operations.json';path.write_text(json.dumps([evidence]))
+            report=audit([directory])
+            self.assertEqual(report['cumulative_current_round_rounded_seconds'],21797)
+            self.assertIsNone(report['sessions'][0]['guest_exit_code'])
+            evidence['targetId']='wrong';path.write_text(json.dumps([evidence]))
+            with self.assertRaisesRegex(ValueError,'preemption evidence'):audit([directory])
+
 
 if __name__=='__main__':unittest.main()

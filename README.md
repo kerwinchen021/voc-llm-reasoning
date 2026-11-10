@@ -32,20 +32,22 @@ StudyB has frozen the320-question budget-aware and matched-data budget-blind
 controllers after800 new training rollouts. Its150-question independent primary
 evaluation has started; bothCPU refits and official training grading passed.
 Latest confirmed progress:91/150 complete questions and728 budget rollouts,
-with no recorded runtime errors. Browser access was subsequently disabled in
-Work settings, so current cloud status and completion are unverified; the
-previously configured cloud-sideUSD30 guard is unchanged. NoB/C outcomes have
-been inspected. Resource checks and export resume when access is restored.
-All101 tests pass. A separate, pilotA-informed full-budget selector is also
+with no recorded runtime errors. Direct Google Cloud CLI access now confirms
+provider Spot preemption at01:12UTC on November10; both GPU instances are stopped.
+The interrupted session used13,438.773 seconds, bringing rounded cumulative
+allocation to38,495 of61,200 seconds under the existingUSD30 guard.
+NoB/C outcomes have been inspected. Original files will be preserved and missing
+interventions recovered under the [outcome-blind protocol](docs/BUDGET_RECOVERY_PROTOCOL.md).
+A separate, pilotA-informed full-budget selector is also
 trained and frozen on the same320 training questions. Its52 additional choices
-are being recorded by prefix-only CPU replay on the existing VM, without new
+were partially recorded by prefix-only CPU replay on that VM, without new
 LLM generation; this secondary comparison retains the original primary test.
 [Secondary selection protocol](docs/FULL_BUDGET_SELECTION_PROTOCOL.md).
 
 The user's newer request concerns actual dollar/time budget envelopes rather
 than an assumed preference loss. End-to-end batch measurement, separate cost
 and latency accounting, and empirical constrained-envelope code are prepared;
-new cloud measurements and verified prices are still pending access restoration.
+new cloud measurements and verified prices are still pending recovery and budget checks.
 [Measured cost/latency protocol](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
 The fresh24-question development bank and candidate0.6B/1.7B/4B revisions are
 now [frozen](examples/cohorts/cost-latency-20261109/manifest.json). This records

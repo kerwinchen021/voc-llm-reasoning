@@ -37,7 +37,21 @@ def audit(sessions,initial_seconds=21737):
         require(before['status']=='RUNNING' and after['status']=='TERMINATED' and
                 timestamp(after['lastStartTimestamp'])==start and stop>=start and
                 (last_stop is None or start>=last_stop),'Incomplete, overlapping or inconsistent cloud session')
-        exit_code=int(paths['ssh_exit_code.txt'].read_text())
+        # A hard Spot preemption can prevent the parent from writing its SSH
+        # exit file. Never manufacture a successful exit for that session.
+        exit_code=None;termination='guest_exit_record_present'
+        if paths['ssh_exit_code.txt'].exists():
+            exit_code=int(paths['ssh_exit_code.txt'].read_text())
+        else:
+            evidence=directory/'cloud_operations.json'
+            operations=json.loads(evidence.read_text())
+            matching=[op for op in operations if op.get('operationType')=='compute.instances.preempted'
+                and op.get('status')=='DONE' and op.get('targetLink')==before['selfLink']
+                and str(op.get('targetId'))==str(before['id'])
+                and start<=timestamp(op['insertTime'])<=stop]
+            require(matching,'Missing exit record needs matching provider preemption evidence')
+            del paths['ssh_exit_code.txt'];paths['cloud_operations.json']=evidence
+            termination='provider_confirmed_spot_preemption_exit_unknown'
         require(ledger['used_gpu_seconds_before_this_session']==used,'Cumulative allocation reset or missing session')
         ceiling=ledger['cumulative_current_round_seconds_ceiling']
         require(ceiling in (28800,61200) and ledger['project_total_limit_usd']==(20 if ceiling==28800 else 30),
@@ -48,6 +62,7 @@ def audit(sessions,initial_seconds=21737):
         records.append({'start_utc':start.isoformat(),'stop_utc':stop.isoformat(),
             'allocated_seconds':seconds,'rounded_seconds':rounded,'prior_rounded_seconds':used,
             'cumulative_rounded_seconds':used+rounded,'vm_stopped':True,'guest_exit_code':exit_code,
+            'termination_evidence':termination,
             'guard_limit_usd':ledger['project_total_limit_usd'],
             'private_record_sha256':{n:digest(p) for n,p in paths.items()}})
         used+=rounded;last_stop=stop;identity=current_identity
