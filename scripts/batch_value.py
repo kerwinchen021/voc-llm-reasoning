@@ -94,18 +94,18 @@ def choose_batch(model,states,embeddings,price,latency_price=0.,token_only=False
     values=[predict(model,s.to_dict(),e) for s,e in zip(states,embeddings)]
     available=[list(BUDGETS) if s.finish_reason=='length' else [0] for s in states]
     if token_only:
-        budgets=[max(a,key=lambda b:(v[b]['probability']-price*v[b]['action_tokens']/1024,-b))
+        budgets=[max(a,key=lambda b:(round(v[b]['probability']-price*v[b]['action_tokens']/1024,12),-b))
                  for a,v in zip(available,values)]
     elif price==0 and latency_price==0:
-        budgets=[max(a,key=lambda b:(v[b]['probability'],-b)) for a,v in zip(available,values)]
+        budgets=[max(a,key=lambda b:(round(v[b]['probability'],12),-b)) for a,v in zip(available,values)]
     else:
         def evaluate(bs):
             resources=resource_prediction(model,states,values,bs)
             accuracy=np.mean([v[b]['probability'] for v,b in zip(values,bs)])
             score=accuracy-price*resources['gpu_usd_per_query']/.001-latency_price*resources['mean_latency_seconds']/30
-            return (float(score),-sum(bs),tuple(-b for b in bs))
+            return (round(float(score),12),-sum(bs),tuple(-b for b in bs))
         starts=[[min(cap,max(a)) for a in available] for cap in BUDGETS]
-        starts.append([max(a,key=lambda b:(v[b]['probability']-.1*v[b]['action_tokens']/1024,-b)) for a,v in zip(available,values)])
+        starts.append([max(a,key=lambda b:(round(v[b]['probability']-.1*v[b]['action_tokens']/1024,12),-b)) for a,v in zip(available,values)])
         best=None
         for initial in starts:
             bs=list(initial)

@@ -36,5 +36,12 @@ class BatchValueTests(unittest.TestCase):
             result,values,_=choose_batch(self.model(),states,np.zeros((2,2)),0,0)
         self.assertEqual(result,[0,0]);self.assertEqual(len(cost_features(states,values,result)),8)
 
+    def test_sub_ulp_gain_does_not_change_reproducible_budget_tie(self):
+        def nearly_tied(model,state,e):
+            return {b:{'probability':.7+(1e-14 if b else 0.),'action_tokens':20+b} for b in (0,128,512,1536)}
+        with patch('scripts.batch_value.predict',side_effect=nearly_tied):
+            budgets,_,_=choose_batch(self.model(),self.states(),np.zeros((2,2)),0,0)
+        self.assertEqual(budgets,[0,0])
+
 
 if __name__=='__main__':unittest.main()
