@@ -6,8 +6,8 @@ vm=${VOC_BATCH_VM:-voc-pilot-search-001}
 zone=${VOC_BATCH_ZONE:-us-east4-a}
 profile=${VOC_BATCH_PROFILE:-t4-east4}
 case "$profile" in
- t4-east4) region=us-east4;machine=n1-standard-4;accelerator=nvidia-tesla-t4;gpu_label='NVIDIA T4';price_file=STANDARD_PRICE_BEFORE_VERIFIED.json;gpu_flags=(--accelerator=type=nvidia-tesla-t4,count=1);;
- l4-central1) region=us-central1;machine=g2-standard-4;accelerator=nvidia-l4;gpu_label='NVIDIA L4';price_file=L4_PRICE_BEFORE_VERIFIED.json;gpu_flags=();;
+ t4-east4) region=us-east4;machine=n1-standard-4;accelerator=nvidia-tesla-t4;gpu_label='NVIDIA T4';price_file=STANDARD_PRICE_BEFORE_VERIFIED.json;create_flags=(--machine-type=n1-standard-4 --accelerator=type=nvidia-tesla-t4,count=1);;
+ l4-central1) region=us-central1;machine=g2-standard-4;accelerator=nvidia-l4;gpu_label='NVIDIA L4';price_file=L4_PRICE_BEFORE_VERIFIED.json;create_flags=(--machine-type=g2-standard-4);;
  *) echo 'Unregistered machine/price profile';exit 1;;
 esac
 [[ "$zone" == "$region"-* ]]
@@ -63,6 +63,9 @@ started=false;router_created=false
 cleanup() {
  code=$?
  trap - EXIT
+ if [[ "$code" -eq 0 && "$started" == true ]]; then
+  if [[ ! -s "$result/instance_before.json" || ! -s "$result/ssh_exit_code.txt" || ! -s "$result/results.tar.gz" ]]; then code=1;fi
+ fi
  if [[ "$started" == true ]]; then
   gcloud compute instances stop "$vm" --project="$project" --zone="$zone" --quiet > "$result/stop.log" 2>&1 || true
   gcloud compute instances describe "$vm" --project="$project" --zone="$zone" --format=json > "$result/instance_after.json" || true
@@ -79,8 +82,8 @@ router_created=true
 gcloud compute routers nats create voc-pilot-nat --router="$router" --project="$project" --region="$region" --nat-custom-subnet-ip-ranges=default --auto-allocate-nat-external-ips --quiet
 if [[ -n "${VOC_BATCH_CREATE_BOOT_DISK:-}" ]]; then
  started=true
- gcloud compute instances create "$vm" --project="$project" --zone="$zone" --machine-type="$machine" \
-  "${gpu_flags[@]}" --disk="name=$VOC_BATCH_CREATE_BOOT_DISK,boot=yes,auto-delete=no" \
+ gcloud compute instances create "$vm" --project="$project" --zone="$zone" "${create_flags[@]}" \
+  --disk="name=$VOC_BATCH_CREATE_BOOT_DISK,boot=yes,auto-delete=no" \
   --no-address --network=default --tags=voc-pilot --no-service-account --no-scopes --shielded-integrity-monitoring \
   --max-run-duration="${maximum}s" --instance-termination-action=STOP --provisioning-model=STANDARD \
   --maintenance-policy=TERMINATE --no-restart-on-failure --quiet
