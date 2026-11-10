@@ -13,9 +13,9 @@ This table distinguishes code progress from real-model experimental validation.
 | Repeated outcome-based rollouts | voc_controller/pipeline.py | New study1292 training rollouts at4 repeats and978 test rollouts at2; older studies preserved |
 | Cost-sensitive action-value targets | voc_controller/pipeline.py | Mean incremental-cost targets and standard errors implemented |
 | Lightweight uncertainty-calibrated controller | voc_controller/model.py | New gain/cost and confidence models fitted on70/30 questions; mainλ=.1 fails primary frontier improvement; empirical risk only |
-| Causal state features and remaining budget | voc_controller/state.py | Implemented; multi-budget training experiments pending |
+| Causal state features and remaining budget | voc_controller/state.py, scripts/budget_gain.py | Causal features implemented; latest320-question training mixes measured0/128/512/1536 action allowances. Remaining5632 is still fixed, so unseen remaining-budget generalization is untested |
 | Value regression plus within-prefix ranking | voc_controller/model.py | Legacy includes regression/ranking; GainCost uses paired difference ridge, without an explicit ranking loss; fits and saved choices reproduced |
-| Fixed-budget CoT baseline | voc_baseline/, configs/ | Matched single-decision Continue rule tested; broader reasoning-budget grid pending |
+| Fixed-budget CoT baseline | voc_baseline/, scripts/budget_trial.py | Four actual reasoning allowances0/128/512/1536 evaluated in pilotA; independent150-question follow-up is running, full answers retain4096 allowance |
 | Confidence-based early stopping | voc_controller/gain_model.py, train_gain.py | Learned prefix-success predictor and frozen thresholds evaluated in both new cohorts with full overhead |
 | Budget-matched metacognitive control | voc_controller/meta.py | Fully counted SelfAssess evaluated on150 questions, all control outputs valid; faithful tree-search reproduction pending |
 | Held-out GSM8K and MATH-500 | voc_controller/compare.py | Prior30 plus new primary50/supplementary100 complete; MATH-500 pending |
@@ -25,7 +25,7 @@ This table distinguishes code progress from real-model experimental validation.
 | Regret versus offline rollout oracle | scripts/diagnose_saved_values.py | New saved-value diagnostics separate optimistic same-repeat and leave-one-repeat-out scores; neither treated as deployable oracle |
 | Verification ablation | scripts/gain_ablations.py | NoVerify label/head-removal variant trained and choices sealed before outcomes; secondary offline replay, no reliable utility advantage |
 | Counterfactual-training ablation | evaluation/ | Not run |
-| Budget-awareness ablation | evaluation/ | Not run |
+| Budget-awareness ablation | scripts/budget_gain.py | Matched-data budget-blind model trained/frozen on320 questions with identical labels; independent performance pending; fixed remaining-budget scope retained |
 | Improvement after accounting for controller overhead | docs/TRADEOFF_TEST30_RESULTS.md | Not established; new prespecified primary point61%/1008.09tokens versus Continue66%/977.93; supplementary results do not replace it |
 
 ## Explicitly proposed engineering choices, not original commitments
@@ -87,3 +87,15 @@ proposal's counterfactual-supervision or budget-awareness ablations. The
 价格无关经验惩罚不能称为正式Q区间；固定剩余token预算仍不能证明跨预算泛化。
 MATH-500、更强/更多基座与正式反事实、预算感知消融仍待完成。
 [完整后续结果](CROSSFIT_REFINEMENT_RESULTS.md)。
+
+## 2026-11-09后续：真实多预算取舍与条件独立扩展
+
+新A先导的20题/160实际预算分支及32策略已全部审计，四个固定推理档位真实执行；
+低成本模式省65.5%tokens、准确率77.5%→70%，但主VoC全部选最长档位，尚无自适应优势。
+密集等损失线以真实均值作点、明确公式作背景，固定主权重.1，并保存配对不确定性。
+新B模型使用320训练题，含100题/800新全预算分支；其150题独立主评测运行中。
+若时间与累计30美元守护允许，原冻结bank末50题只复用相同模型做补充，不替换主结果。
+A启发的完整预算选型已另行登记/冻结，作为解封前CPU二级回放，不能冒充新的在线主实验。
+这些预算档位仍是单次STOP/CONTINUE干预，不等同于多步控制，也不补齐SymPy、MATH-500
+或正式反事实监督消融。详见[先导结果](BUDGET_PILOT_RESULTS.md)、
+[扩展协议](BUDGET_LARGE_PROTOCOL.md)及[二级协议](FULL_BUDGET_SELECTION_PROTOCOL.md)。

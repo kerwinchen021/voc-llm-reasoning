@@ -145,3 +145,59 @@ synthetic concept curve is used. Calibration/ranking/oracle diagnostics are
 descriptive and cannot select a new winner on the held-out scores. See
 [BUDGET_ANALYSIS_METHODS.md](BUDGET_ANALYSIS_METHODS.md) for full estimands and
 [BUDGET_LARGE_PROTOCOL.md](BUDGET_LARGE_PROTOCOL.md) for the cumulativeUSD30 guard.
+
+## Secondary full-budget choices and plots
+
+Two new controllers were frozen in161c8e8 using the identical320-question
+training pool. Their method was informed by pilotA, while B/C outcomes remained
+unread. The helper records CPU dispatch on the existing inference VM, reads only
+prefixes, and makes no extra LLM calls. Its52 policies augment the original56
+only in a separately labeled secondary analysis. See the
+[registered scope](FULL_BUDGET_SELECTION_PROTOCOL.md).
+
+Once complete choices are pushed, an outcome-free audit can be repeated:
+
+```bash
+python -m scripts.audit_full_budget_choices \
+  --study "$voc_budget_root/run" \
+  --models artifacts/full-budget-selection-20261109 \
+  --model-commit 161c8e8145ac70f55a13d8843adc8b7da10f23b3 \
+  --choice-commit "$voc_budget_seal" \
+  --reproduce-training \
+  --output outputs/budget-large-secondary-choices-reproduced.json
+python -m scripts.analyze_budget_trial \
+  --study "$voc_budget_root/run" \
+  --audit outputs/budget-large-integrity-reproduced.json \
+  --secondary-choice-audit outputs/budget-large-secondary-choices-reproduced.json \
+  --output outputs/budget-large-secondary-analysis-reproduced
+python -m scripts.plot_full_budget_secondary \
+  --analysis outputs/budget-large-secondary-analysis-reproduced/analysis.json \
+  --output outputs/budget-large-secondary-figures-reproduced
+python -m scripts.plot_loss_contours \
+  --analysis outputs/budget-large-secondary-analysis-reproduced/analysis.json \
+  --candidate FullBudgetVoC \
+  --audits outputs/budget-large-integrity-reproduced.json \
+    outputs/budget-large-secondary-choices-reproduced.json \
+  --output outputs/budget-large-secondary-contours-reproduced
+```
+
+The audit checks committed exact source/models, profile environment, all prefix
+and choice hashes, and all52 choices per question. Original and new policies
+pay the same observed selected branch costs. The secondary comparison has no
+primary flags; its prespecified contrast is newVoCλ.1 versus originalVoCλ.1.
+For pooled200 use both original supplementary paths and
+`--supplement-secondary-choice-audit`; model seals must match across both
+cohorts. Original150 remains primary. Do not merge pilotA with B/C.
+
+## Allocation reconciliation without exposing private records
+
+`scripts/audit_budget_allocation.py --sessions PRIVATE_A PRIVATE_B [PRIVATE_C]
+--output NEW_JSON` checks actual start/stop timestamps, per-session upward
+rounding, successive prior ledgers and the cumulative ceiling. Stopped failed
+runs still count; successful experimental completion is verified separately.
+The output includes record hashes and sanitized durations, without copying
+account, billing or IP fields. Private input folders remain ignored by Git.
+TheUSD30 scenario uses prior reserve10 + network/storage reserve3 + compute
+wall hours at a conservativeUSD1/h planning rate. This is not an invoice.
+Retained stopped-VM disks still use storage; final VM/router/HTTP status is
+independently checked after all exports.
