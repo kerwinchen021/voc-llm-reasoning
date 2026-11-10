@@ -24,7 +24,8 @@ def combine(sessions,initial_seconds=21737):
         machine=before['machineType'].split('/')[-1];gpu=before['guestAccelerators']
         require(len(gpu)==1 and gpu[0]['acceleratorCount']==1,'Only one allocated GPU allowed')
         accelerator=gpu[0]['acceleratorType'].split('/')[-1];zone=before['zone'].split('/')[-1]
-        require((machine=='n1-standard-4' and accelerator=='nvidia-tesla-t4' and zone in ('us-east4-a','us-east4-b','us-east4-c')) or
+        require((machine=='n1-standard-4' and accelerator=='nvidia-tesla-t4' and zone in ('us-east4-a','us-east4-b','us-east4-c',
+                    'us-central1-a','us-central1-b','us-central1-c','us-central1-f')) or
                 (machine=='g2-standard-4' and accelerator=='nvidia-l4' and zone in ('us-central1-a','us-central1-b','us-central1-c',
                     'us-east1-b','us-east1-c','us-east1-d','us-west1-a','us-west1-b','us-west1-c')),
                 'Unregistered allocation hardware/zone')

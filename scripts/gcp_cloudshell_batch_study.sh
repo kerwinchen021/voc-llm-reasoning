@@ -7,6 +7,7 @@ zone=${VOC_BATCH_ZONE:-us-east4-a}
 profile=${VOC_BATCH_PROFILE:-t4-east4}
 case "$profile" in
  t4-east4) region=us-east4;machine=n1-standard-4;accelerator=nvidia-tesla-t4;gpu_label='NVIDIA T4';price_file=STANDARD_PRICE_BEFORE_VERIFIED.json;create_flags=(--machine-type=n1-standard-4 --accelerator=type=nvidia-tesla-t4,count=1);;
+ t4-central1) region=us-central1;machine=n1-standard-4;accelerator=nvidia-tesla-t4;gpu_label='NVIDIA T4';price_file=T4_CENTRAL1_PRICE_BEFORE_VERIFIED.json;create_flags=(--machine-type=n1-standard-4 --accelerator=type=nvidia-tesla-t4,count=1);;
  l4-central1) region=us-central1;machine=g2-standard-4;accelerator=nvidia-l4;gpu_label='NVIDIA L4';price_file=L4_PRICE_BEFORE_VERIFIED.json;create_flags=(--machine-type=g2-standard-4);;
  l4-east1) region=us-east1;machine=g2-standard-4;accelerator=nvidia-l4;gpu_label='NVIDIA L4';price_file=L4_EAST1_PRICE_BEFORE_VERIFIED.json;create_flags=(--machine-type=g2-standard-4);;
  l4-west1) region=us-west1;machine=g2-standard-4;accelerator=nvidia-l4;gpu_label='NVIDIA L4';price_file=L4_WEST1_PRICE_BEFORE_VERIFIED.json;create_flags=(--machine-type=g2-standard-4);;

@@ -5,6 +5,17 @@ from scripts.verify_resource_prices import CATALOG,DESCRIPTIONS,STANDARD_DESCRIP
 
 
 class ResourcePriceTests(unittest.TestCase):
+    def test_central_t4_requires_americas_regular_skus_and_fifteen_gib(self):
+        snapshot,machine=self.fixture();snapshot['region']='us-central1';machine['zone']='us-central1-b'
+        for resource,row in zip(('gpu','cpu','ram'),snapshot['skus']):
+            row['description']=STANDARD_DESCRIPTIONS[resource].replace('Virginia','Americas')
+            row['category']['usageType']='OnDemand';row['serviceRegions']=['us-central1','us-east1','us-west1']
+            row['pricingInfo'][0]['pricingExpression']['tieredRates'][0]['unitPrice']['nanos']={'gpu':350000000,'cpu':31611000,'ram':4237000}[resource]
+        result=verify(snapshot,machine,'STANDARD')
+        self.assertAlmostEqual(result['gpu_cpu_memory_usd_per_hour'],.539999)
+        self.assertEqual(result['region'],'us-central1');self.assertEqual(result['zone'],'us-central1-b')
+        with self.assertRaises(ValueError):verify(snapshot,machine,'SPOT')
+
     def test_same_region_recovery_keeps_rate_and_actual_zone(self):
         snapshot,machine=self.fixture()
         for zone in ('us-east4-b','us-east4-c'):

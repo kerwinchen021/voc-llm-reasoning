@@ -31,17 +31,22 @@ def verify(snapshot,machine,provisioning_model='SPOT'):
         from scripts.verify_l4_prices import verify_l4
         return verify_l4(snapshot,machine,provisioning_model)
     require(provisioning_model in ('SPOT','STANDARD'),'Unrecognized provisioning model')
+    region=snapshot['region'];central=region=='us-central1'
     require(snapshot['source_url']==CATALOG and snapshot['complete'] is True and
-            snapshot['currency']=='USD' and snapshot['region']=='us-east4','Incomplete or wrong catalog source/region')
+            snapshot['currency']=='USD' and region in ('us-east4','us-central1'),'Incomplete or wrong catalog source/region')
+    require(not central or provisioning_model=='STANDARD','Central T4 profile requires STANDARD')
     observed=utc(snapshot['retrieved_at_utc'])
-    require(machine['name']=='n1-standard-4' and machine['zone'] in ('us-east4-a','us-east4-b','us-east4-c') and
+    zones=tuple(region+'-'+z for z in (('a','b','c','f') if central else ('a','b','c')))
+    require(machine['name']=='n1-standard-4' and machine['zone'] in zones and
             machine['guestCpus']==4 and machine['memoryMb']==15360,'Measured VM resource counts differ')
     selected={}
     descriptions=DESCRIPTIONS if provisioning_model=='SPOT' else STANDARD_DESCRIPTIONS
+    if central:descriptions={k:v.replace('Virginia','Americas') for k,v in descriptions.items()}
+    service_regions={'us-central1','us-east1','us-west1'} if central else {'us-east4'}
     usage='Preemptible' if provisioning_model=='SPOT' else 'OnDemand'
     for resource,description in descriptions.items():
         candidates=[s for s in snapshot['skus'] if s['description']==description and
-                    s['serviceRegions']==['us-east4'] and s['category']['usageType']==usage]
+                    set(s['serviceRegions'])==service_regions and s['category']['usageType']==usage]
         require(len(candidates)==1,'Missing or ambiguous regional '+resource+' SKU')
         sku=candidates[0]
         versions=[p for p in sku['pricingInfo'] if utc(p['effectiveTime'])<=observed]
@@ -58,7 +63,7 @@ def verify(snapshot,machine,provisioning_model='SPOT'):
         selected[resource]={'sku_id':sku['skuId'],'description':description,'effective_time':price['effectiveTime'],
                             'usd_per_unit_hour':rate,'usage_unit':expression['usageUnit']}
     cpu_ram=4*selected['cpu']['usd_per_unit_hour']+15*selected['ram']['usd_per_unit_hour']
-    return {'status':'passed','currency':'USD','region':'us-east4','zone':machine['zone'],
+    return {'status':'passed','currency':'USD','region':region,'zone':machine['zone'],
         'provisioning_model':provisioning_model,'machine_type':'n1-standard-4','gpu_count':1,'vcpus':4,'ram_gib':15,
         'gpu_model':'NVIDIA T4','gpu_usd_per_hour':selected['gpu']['usd_per_unit_hour'],
         'cpu_memory_usd_per_hour':cpu_ram,'gpu_cpu_memory_usd_per_hour':selected['gpu']['usd_per_unit_hour']+cpu_ram,
