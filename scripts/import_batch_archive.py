@@ -36,7 +36,8 @@ def seal_paths(destination):
     root = Path(destination) / 'run'
     return [root / n for n in ('MODEL_FREEZE.json', 'TEST_SIZE_LOCK.json', 'completed.json',
         'model/controller.json', 'model/TRAINING_REPORT.json', 'test/manifest.json')] + sorted(
-        [*root.glob('test/*/states.jsonl'), *root.glob('test/*/features.npy')])
+        [*root.glob('test/*/states.jsonl'), *root.glob('test/*/features.npy')]) + (
+        [root/'FROZEN_RESUME.json'] if (root/'FROZEN_RESUME.json').exists() else [])
 
 
 def import_archive(archive, destination, source_commit, stage, choice_commit=None):

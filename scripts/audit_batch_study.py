@@ -263,6 +263,41 @@ def audit_training(root, models, official, registry):
         'fitted_input_hashes_match':True,'nested_outer_questions_verified':64,'manifest_sha256':digest(directory/'manifest.json')}
 
 
+def audit_resumption(root,price):
+    path=root/'FROZEN_RESUME.json'
+    if not path.exists():return None
+    from scripts.resume_frozen_batch_study import check_budget,FROZEN_FILES,ORCHESTRATION_FILES
+    row=json.loads(path.read_text());plan=row['plan'];old=row['initial_workflow_verbatim']
+    previous=json.loads(old['completed.json']);lock=json.loads(old['TEST_SIZE_LOCK.json'])
+    require(previous['status']=='training_only_no_test_allowance' and previous['questions_per_configuration']==0
+        and old['exit_code.txt'].strip()=='0' and lock['questions']==0 and
+        lock==json.loads(json.dumps(test_size(lock['timing16_wall_seconds'],lock['remaining_seconds']))),
+        'Invalid pre-resumption closure')
+    require(row['new_heldout_outcomes_read'] is False and row['decision']==json.loads((root/'TEST_SIZE_LOCK.json').read_text())
+        and previous['controller_sha256']==row['controller_sha256']==digest(root/'model/controller.json'),
+        'Resume altered model, decisions, or blinding')
+    freeze=json.loads((root/'MODEL_FREEZE.json').read_text())
+    start=json.loads((root/'test-phase.json').read_text())['started_at_utc']
+    require(utc(freeze['frozen_at_utc'])<utc(previous['finished_at_utc'])<utc(row['started_at_utc'])<=utc(start),
+        'Resume was not sealed after closure and before held-out generation')
+    commit=(root.parent/'EXECUTED_SOURCE_COMMIT').read_text().strip()
+    require(plan['frozen_generator_commit']==commit and set(FROZEN_FILES)<=plan['frozen_file_sha256'].keys()
+        and set(ORCHESTRATION_FILES)<=plan['orchestration_file_sha256'].keys(),'Incomplete frozen/resume source proof')
+    for revision,files in ((commit,plan['frozen_file_sha256']),(plan['orchestration_commit'],plan['orchestration_file_sha256'])):
+        for name,sha in files.items():
+            payload=subprocess.check_output(['git','show',revision+':'+name])
+            require(hashlib.sha256(payload).hexdigest()==sha,'Resumed source differs from Git')
+    require(row['source_sha256']==plan['orchestration_file_sha256']['scripts/resume_frozen_batch_study.py']
+        and plan['verified_full_machine_usd_per_hour']==price['gpu_cpu_memory_usd_per_hour'],
+        'Resume helper or resource price differs')
+    check_budget(json.loads((root/'study-plan.json').read_text()),plan,row['decision']['remaining_seconds'])
+    finished=utc(json.loads((root/'test/manifest.json').read_text())['finished_at_utc']).timestamp()
+    require(finished<=plan['provider_deadline_epoch']-600,'Resumed test exceeded protected deadline')
+    return {'status':'passed','seal_sha256':digest(path),'generator_commit':commit,
+        'orchestration_commit':plan['orchestration_commit'],'prior_planning_usd':plan['prior_planning_usd'],
+        'original_no_test_decision_preserved':True,'controller_refitted':False,'allowance_reset':False}
+
+
 def audit(root, choice_commit, official_train, price_snapshot, machine_record):
     import pyarrow.parquet as pq
     root = Path(root); registry = json.loads(Path('examples/cohorts/batch-voc-20261110/manifest.json').read_text())
@@ -270,12 +305,14 @@ def audit(root, choice_commit, official_train, price_snapshot, machine_record):
     sealed = require_committed_files(seal_paths(root.parent), choice_commit)
     mode=json.loads((root/'study-plan.json').read_text())['provisioning_model']
     price = verify(json.loads(Path(price_snapshot).read_text()), json.loads(Path(machine_record).read_text()), mode)
+    resumption=audit_resumption(root,price)
     completed = json.loads((root / 'completed.json').read_text()); freeze = json.loads((root / 'MODEL_FREEZE.json').read_text())
     require(completed['status'] == 'complete' and (root / 'exit_code.txt').read_text().strip() == '0', 'Incomplete guest study')
     require(freeze['controller_sha256'] == completed['controller_sha256'] == digest(root / 'model/controller.json') and
             freeze['any_heldout_generation_started'] is False, 'Controller freeze changed')
     lock = json.loads((root / 'TEST_SIZE_LOCK.json').read_text())
-    require(lock == test_size(lock['timing16_wall_seconds'], lock['remaining_seconds']) and
+    # JSON object keys are strings, including the registered cohort-size keys.
+    require(lock == json.loads(json.dumps(test_size(lock['timing16_wall_seconds'], lock['remaining_seconds']))) and
             lock['questions'] == completed['questions_per_configuration'], 'Held-out size rule changed')
     test_start = json.loads((root / 'test-phase.json').read_text())['started_at_utc']
     timing_end = json.loads((root / 'timing16-phase.json').read_text())
@@ -292,6 +329,7 @@ def audit(root, choice_commit, official_train, price_snapshot, machine_record):
     require(test_report['questions'] == lock['questions'], 'Different held-out sample size')
     summary = summarize_batches(batches, price['gpu_usd_per_hour'], price['cpu_memory_usd_per_hour'])
     return {'status': 'passed', 'summary': summary, 'price': price, 'test': test_report, 'timing': timing_report,'training':training_report,
+        'frozen_resumption':resumption,
         'choice_seal_commit': choice_commit, 'committed_causal_files_sha256': sealed, 'source_sha256': digest(__file__),
         'raw_files_rewritten': False, 'test_size_selected_from_training_runtime_only': True,
         'primary_configuration': MODEL + '::BatchVoC_cost_0.1_latency_0.05_batch_8',
