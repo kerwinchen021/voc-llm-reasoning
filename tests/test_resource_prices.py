@@ -14,6 +14,12 @@ class ResourcePriceTests(unittest.TestCase):
         result=verify(snapshot,machine,'STANDARD')
         self.assertAlmostEqual(result['gpu_cpu_memory_usd_per_hour'],.539999)
         self.assertEqual(result['region'],'us-central1');self.assertEqual(result['zone'],'us-central1-b')
+        machine.update(name='n1-highmem-2',guestCpus=2,memoryMb=13312)
+        small=verify(snapshot,machine,'STANDARD')
+        self.assertAlmostEqual(small['gpu_cpu_memory_usd_per_hour'],.468303)
+        self.assertEqual(small['vcpus'],2);self.assertEqual(small['ram_gib'],13)
+        machine['memoryMb']=14336
+        with self.assertRaises(ValueError):verify(snapshot,machine,'STANDARD')
         with self.assertRaises(ValueError):verify(snapshot,machine,'SPOT')
 
     def test_same_region_recovery_keeps_rate_and_actual_zone(self):

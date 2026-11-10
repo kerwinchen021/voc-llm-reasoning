@@ -37,8 +37,9 @@ def verify(snapshot,machine,provisioning_model='SPOT'):
     require(not central or provisioning_model=='STANDARD','Central T4 profile requires STANDARD')
     observed=utc(snapshot['retrieved_at_utc'])
     zones=tuple(region+'-'+z for z in (('a','b','c','f') if central else ('a','b','c')))
-    require(machine['name']=='n1-standard-4' and machine['zone'] in zones and
-            machine['guestCpus']==4 and machine['memoryMb']==15360,'Measured VM resource counts differ')
+    resources={'n1-standard-4':(4,15360),'n1-highmem-2':(2,13312)}
+    require(machine['name'] in resources and machine['zone'] in zones and
+            (machine['guestCpus'],machine['memoryMb'])==resources[machine['name']],'Measured VM resource counts differ')
     selected={}
     descriptions=DESCRIPTIONS if provisioning_model=='SPOT' else STANDARD_DESCRIPTIONS
     if central:descriptions={k:v.replace('Virginia','Americas') for k,v in descriptions.items()}
@@ -62,9 +63,9 @@ def verify(snapshot,machine,provisioning_model='SPOT'):
         require(rate>0,'Nonpositive public resource price')
         selected[resource]={'sku_id':sku['skuId'],'description':description,'effective_time':price['effectiveTime'],
                             'usd_per_unit_hour':rate,'usage_unit':expression['usageUnit']}
-    cpu_ram=4*selected['cpu']['usd_per_unit_hour']+15*selected['ram']['usd_per_unit_hour']
+    cpu_ram=machine['guestCpus']*selected['cpu']['usd_per_unit_hour']+machine['memoryMb']/1024*selected['ram']['usd_per_unit_hour']
     return {'status':'passed','currency':'USD','region':region,'zone':machine['zone'],
-        'provisioning_model':provisioning_model,'machine_type':'n1-standard-4','gpu_count':1,'vcpus':4,'ram_gib':15,
+        'provisioning_model':provisioning_model,'machine_type':machine['name'],'gpu_count':1,'vcpus':machine['guestCpus'],'ram_gib':machine['memoryMb']/1024,
         'gpu_model':'NVIDIA T4','gpu_usd_per_hour':selected['gpu']['usd_per_unit_hour'],
         'cpu_memory_usd_per_hour':cpu_ram,'gpu_cpu_memory_usd_per_hour':selected['gpu']['usd_per_unit_hour']+cpu_ram,
         'resource_skus':selected,'catalog_retrieved_at_utc':snapshot['retrieved_at_utc'],
