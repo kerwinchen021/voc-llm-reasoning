@@ -176,8 +176,8 @@ def write_report(directory, methods, contrasts, counts, verify_states):
     def interval(field, scale, fmt):
         ci = fresh["paired"][field]["bootstrap_95"]
         return f"{ci['low'] * scale:+.{fmt}f} to {ci['high'] * scale:+.{fmt}f}"
-    md += ["", f"On the fresh sample, VoC scored higher on {fresh['higher_score']} questions, lower on {fresh['lower_score']}, "
-           f"and equally on {fresh['same_score']}. The paired 95% bootstrap intervals for the mean differences were "
+    md += ["", f"On the fresh sample, the question counts by paired score were {fresh['higher_score']} higher, {fresh['lower_score']} lower, "
+           f"and {fresh['same_score']} tied for VoC. The paired 95% bootstrap intervals for the mean differences were "
            f"{interval('accuracy',100,1)} percentage points for accuracy, {interval('full_generated_tokens',1,2)} generated tokens and "
            f"{interval('full_solver_s',1,3)} solver seconds per question. The bootstrap resamples whole questions "
            "(20,000 draws, seed 42) and retains all outcomes of each question together. When policies choose the same action, "

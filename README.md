@@ -15,6 +15,15 @@ budget of a frozen LLM. Study whether it improves the accuracy-cost tradeoff.
 The proposal includes three baselines: fixed-budget CoT, confidence-based early
 stopping, and budget-matched metacognitive control.
 
+## Follow-up on 50 additional hard MATH-500 questions
+
+On 27 new Level 4 and 23 new Level 5 questions, frozen VoC scored 46.0% and fixed RESTART scored 47.0%.
+The controller chose a different action on 9 of the 50 problems. Its mean cost difference relative to RESTART was
+-21.05 generated tokens and -0.295 solver seconds per question, including measured controller overhead.
+
+The new cohort is reported separately. Combined with the 26 hard problems from the original sample, the 76-question hard subset scored 51.3% for VoC and 52.6% for fixed RESTART.
+[Hard-question results, uncertainty and per-question scores](artifacts/zc-math-hard50/README.md) · [Sampling protocol](docs/ZHUOWEI_HARD50_PROTOCOL.md)
+
 ## MATH-500 evaluation on 50 questions
 
 We ran Qwen3-0.6B on a local Mac GPU on the same 50 test questions for every method.

@@ -2,6 +2,8 @@
 
 The `codex/zc-evaluation` branch adds a MATH-500 comparison and a GSM8K counterfactual supervision ablation. The comparison applies frozen GSM8K-trained policies to MATH-500 and measures accuracy and inference cost on the same problems.
 
+The independent hard-question follow-up adds 50 distinct Level 4–5 questions. [Hard-question evaluation and raw results](../artifacts/zc-math-hard50/README.md).
+
 ## MATH-500
 
 The 50-question local evaluation is complete. [English results and diagnostic measures](ZHUOWEI_MATH50_RESULTS.md) · [Reproduce the reported scores from the archived model outputs](../artifacts/zc-math50/REPRODUCE.md)
