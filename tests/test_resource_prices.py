@@ -5,6 +5,16 @@ from scripts.verify_resource_prices import CATALOG,DESCRIPTIONS,STANDARD_DESCRIP
 
 
 class ResourcePriceTests(unittest.TestCase):
+    def test_flex_requires_defined_duration_gpu_and_regular_cpu_ram(self):
+        snapshot,machine=self.fixture();snapshot['region']='us-central1';machine['zone']='us-central1-b'
+        for resource,row in zip(('gpu','cpu','ram'),snapshot['skus']):
+            row['description']=STANDARD_DESCRIPTIONS[resource].replace('Virginia','Americas')
+            row['category']['usageType']='OnDemand';row['serviceRegions']=['us-central1','us-east1','us-west1']
+        with self.assertRaises(ValueError):verify(snapshot,machine,'FLEX_START')
+        snapshot['skus'][0]['description']=snapshot['skus'][0]['description'].replace('GPU running','GPU attached to DWS Defined Duration VMs running')
+        self.assertEqual(verify(snapshot,machine,'FLEX_START')['provisioning_model'],'FLEX_START')
+        with self.assertRaises(ValueError):verify(snapshot,machine,'STANDARD')
+
     def test_central_t4_requires_americas_regular_skus_and_fifteen_gib(self):
         snapshot,machine=self.fixture();snapshot['region']='us-central1';machine['zone']='us-central1-b'
         for resource,row in zip(('gpu','cpu','ram'),snapshot['skus']):

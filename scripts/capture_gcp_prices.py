@@ -19,7 +19,7 @@ from scripts.verify_resource_prices import CATALOG
 
 
 def capture(gcloud,config_dir,project,destination,raw_directory=None,profile='t4-east4'):
-    regions={'t4-east4':'us-east4','t4-central1':'us-central1','l4-central1':'us-central1','l4-east1':'us-east1','l4-west1':'us-west1'}
+    regions={'t4-east4':'us-east4','t4-central1':'us-central1','t4-west1':'us-west1','l4-central1':'us-central1','l4-east1':'us-east1','l4-west1':'us-west1'}
     if profile not in regions:raise ValueError('Unregistered price profile')
     region=regions[profile]
     env=os.environ.copy();env.update(CLOUDSDK_CONFIG=str(Path(config_dir).resolve()),
@@ -53,7 +53,7 @@ def capture(gcloud,config_dir,project,destination,raw_directory=None,profile='t4
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('gcloud','config-dir','project','output'):parser.add_argument('--'+name,required=True)
-    parser.add_argument('--raw-directory');parser.add_argument('--profile',choices=('t4-east4','t4-central1','l4-central1','l4-east1','l4-west1'),default='t4-east4');args=parser.parse_args()
+    parser.add_argument('--raw-directory');parser.add_argument('--profile',choices=('t4-east4','t4-central1','t4-west1','l4-central1','l4-east1','l4-west1'),default='t4-east4');args=parser.parse_args()
     capture(args.gcloud,args.config_dir,args.project,args.output,args.raw_directory,args.profile)
 
 

@@ -30,19 +30,21 @@ def verify(snapshot,machine,provisioning_model='SPOT'):
     if machine.get('name')=='g2-standard-4':
         from scripts.verify_l4_prices import verify_l4
         return verify_l4(snapshot,machine,provisioning_model)
-    require(provisioning_model in ('SPOT','STANDARD'),'Unrecognized provisioning model')
-    region=snapshot['region'];central=region=='us-central1'
+    require(provisioning_model in ('SPOT','STANDARD','FLEX_START'),'Unrecognized provisioning model')
+    region=snapshot['region'];central=region in ('us-central1','us-west1')
     require(snapshot['source_url']==CATALOG and snapshot['complete'] is True and
-            snapshot['currency']=='USD' and region in ('us-east4','us-central1'),'Incomplete or wrong catalog source/region')
-    require(not central or provisioning_model=='STANDARD','Central T4 profile requires STANDARD')
+            snapshot['currency']=='USD' and region in ('us-east4','us-central1','us-west1'),'Incomplete or wrong catalog source/region')
+    require(not central or provisioning_model in ('STANDARD','FLEX_START'),'Americas T4 profile requires regular or defined-duration pricing')
     observed=utc(snapshot['retrieved_at_utc'])
-    zones=tuple(region+'-'+z for z in (('a','b','c','f') if central else ('a','b','c')))
+    zones=tuple(region+'-'+z for z in (('a','b') if region=='us-west1' else ('a','b','c','f') if central else ('a','b','c')))
     resources={'n1-standard-4':(4,15360),'n1-highmem-2':(2,13312)}
     require(machine['name'] in resources and machine['zone'] in zones and
             (machine['guestCpus'],machine['memoryMb'])==resources[machine['name']],'Measured VM resource counts differ')
     selected={}
     descriptions=DESCRIPTIONS if provisioning_model=='SPOT' else STANDARD_DESCRIPTIONS
     if central:descriptions={k:v.replace('Virginia','Americas') for k,v in descriptions.items()}
+    if provisioning_model=='FLEX_START':
+        descriptions={**descriptions,'gpu':descriptions['gpu'].replace('GPU running','GPU attached to DWS Defined Duration VMs running')}
     service_regions={'us-central1','us-east1','us-west1'} if central else {'us-east4'}
     usage='Preemptible' if provisioning_model=='SPOT' else 'OnDemand'
     for resource,description in descriptions.items():
@@ -77,7 +79,7 @@ def verify(snapshot,machine,provisioning_model='SPOT'):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('snapshot','machine','output'):parser.add_argument('--'+name,required=True)
-    parser.add_argument('--provisioning-model',choices=('SPOT','STANDARD'),default='SPOT')
+    parser.add_argument('--provisioning-model',choices=('SPOT','STANDARD','FLEX_START'),default='SPOT')
     args=parser.parse_args();report=verify(json.loads(Path(args.snapshot).read_text()),json.loads(Path(args.machine).read_text()),args.provisioning_model)
     report.update(snapshot_sha256=digest(args.snapshot),machine_record_sha256=digest(args.machine),source_sha256=digest(__file__))
     with Path(args.output).open('x') as handle:handle.write(json.dumps(report,indent=2,allow_nan=False)+'\n')

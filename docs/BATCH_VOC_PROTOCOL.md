@@ -150,3 +150,21 @@ Iowa a/b也返回库存不足；硬件目录明确L4仅支持central1-a/b/c，�
 官方规格与SKU核实整机USD.468303/h，继续USD1/h保护。尚未开始训练或测试；
 新模型/全部baseline只在同一个最终成功、兼容性通过的实例运行，不跨不同CPU配置拼接新比较。
 GPU内存与模型设置不变，宿主RAM是否足够必须由真实兼容性阶段验证，不能用CPU测试代替。
+
+### Oregon区域盘与有界Flex-start请求
+
+继续准备同价T4/4CPU/15GiB的Oregon候选，官方目录核实USD.539999/h。
+使用[官方区域启动盘流程](https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk)，
+临时pd-standard区域盘200GiB、a/b双副本，在两个可用区复用同一份环境，原盘保留；
+复制盘不会变成新增推理测量点，真实挂载后的服务I/O仍全部计时。
+
+另提供一次有界[Flex-start请求](https://docs.cloud.google.com/compute/docs/instances/create-flex-start-vm)：
+N1-standard-4/单T4，等待资源有效期900秒，额外30分钟保守规划预留；
+provider运行上限仍36000秒且STOP，最坏规划累计13+(66981+36000+1800)/3600=USD42.105833<45。
+单GPU，只有实际RUNNING且带lastStart的官方记录才能启动guest；
+失败/超时的pending请求必须删除并保留磁盘，以免parent结束后再分配GPU。
+若取消时已RUNNING，先保留真实官方before再停机；不能把PENDING伪写为RUNNING。
+
+GPU匹配独立的DWS Defined Duration OnDemand SKU，CPU/RAM仍用普通N1 SKU；
+官方目录当前合计同为USD.539999/h。普通与Flex价格记录不互相冒用。
+若请求尚未开始RUNNING就结束，只记失败证据和保守预留，不伪造成功训练或guest退出0。

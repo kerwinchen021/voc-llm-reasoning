@@ -268,7 +268,8 @@ def audit(root, choice_commit, official_train, price_snapshot, machine_record):
     root = Path(root); registry = json.loads(Path('examples/cohorts/batch-voc-20261110/manifest.json').read_text())
     require(digest(official_train) == registry['official_train_parquet_sha256'], 'Changed official data')
     sealed = require_committed_files(seal_paths(root.parent), choice_commit)
-    price = verify(json.loads(Path(price_snapshot).read_text()), json.loads(Path(machine_record).read_text()), 'STANDARD')
+    mode=json.loads((root/'study-plan.json').read_text())['provisioning_model']
+    price = verify(json.loads(Path(price_snapshot).read_text()), json.loads(Path(machine_record).read_text()), mode)
     completed = json.loads((root / 'completed.json').read_text()); freeze = json.loads((root / 'MODEL_FREEZE.json').read_text())
     require(completed['status'] == 'complete' and (root / 'exit_code.txt').read_text().strip() == '0', 'Incomplete guest study')
     require(freeze['controller_sha256'] == completed['controller_sha256'] == digest(root / 'model/controller.json') and
