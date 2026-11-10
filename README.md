@@ -20,13 +20,16 @@ stopping, and budget-matched metacognitive control.
 **Batch-aware update: a Singapore L4 is running the new study.**
 The59-configuration study is now on an actual NVIDIA L4 (23,034MiB) in
 `asia-southeast1-c`, after nine unsuccessful global profile requests.
-The first legacy-scheduler GPU smoke is running; training and held-out evaluation
-follow the registered sequence.164 local tests passed. No new performance
-result is claimed before the real run, choice seal and audit finish.
+Both scheduler smokes completed:96 real requests, zero runtime errors.
+The64-question training collection is now running. On the8-question development
+smoke, continuous scheduling took230.90s versus239.57s for the legacy scheduler
+(3.62% less wall time); this is not a learned-controller or held-out advantage.
+164 local tests passed. Main results await the full run, choice seal and audit.
 
 [Work and compute progress](docs/BATCH_VOC_PROGRESS_20261110.md) ·
 [Registered protocol](docs/BATCH_VOC_PROTOCOL.md) ·
 [Three controlled experiments](docs/THREE_RESOURCE_EXPERIMENTS.md) ·
+[GPU compatibility evidence](artifacts/global-gpu-study-20261110/COMPATIBILITY.json) ·
 [Verified allocation/hardware](artifacts/global-gpu-study-20261110/ACTIVE_HARDWARE.json) ·
 [Executed source bundle](artifacts/global-gpu-study-20261110/SOURCE_BUNDLE.json).
 Cumulative authorization remains USD45. Planning before allocation wasUSD32.00
