@@ -1,0 +1,40 @@
+import unittest
+from unittest.mock import patch
+import numpy as np
+
+from scripts.batch_value import choose_batch,cost_features
+from voc_controller.state import State
+
+
+class BatchValueTests(unittest.TestCase):
+    def states(self):
+        return [State(str(i),'Question',(1,2),(3,)*256,'reasoning','length',5632,42,0.,0.) for i in range(2)]
+    def values(self,state):
+        good=state['problem_id']=='0'
+        return {b:{'probability':(.6 if b==0 else .7) if good else .95,
+                   'action_tokens':20+b} for b in (0,128,512,1536)}
+    def model(self):
+        return {'gpu_usd_per_hour':.2129,'resource_heads':{
+            'batch_seconds':[0,0,0,0,0,1000,0,0],
+            'mean_latency_seconds':[1,0,0,0,0,0,100,0]}}
+    def test_joint_decision_can_avoid_expensive_mixed_budget_context(self):
+        states=self.states();embeddings=np.zeros((2,2))
+        with patch('scripts.batch_value.predict',side_effect=lambda model,state,e:self.values(state)):
+            token,_,_=choose_batch(self.model(),states,embeddings,0,token_only=True)
+            joint,_,_=choose_batch(self.model(),states,embeddings,.1)
+        self.assertEqual(token,[128,0]);self.assertEqual(joint,[128,128])
+    def test_latency_price_changes_actions_and_zero_price_is_accuracy_only(self):
+        states=self.states();embeddings=np.zeros((2,2));model=self.model()
+        with patch('scripts.batch_value.predict',side_effect=lambda model,state,e:self.values(state)):
+            accuracy,_,_=choose_batch(model,states,embeddings,0,0)
+            fast,_,_=choose_batch(model,states,embeddings,0,1.)
+        self.assertEqual(accuracy,[128,0]);self.assertEqual(fast,[0,0])
+    def test_completed_reasoning_cannot_receive_more_thinking(self):
+        from dataclasses import replace
+        states=[replace(s,finish_reason='think_end') for s in self.states()]
+        with patch('scripts.batch_value.predict',side_effect=lambda model,state,e:self.values(state)):
+            result,values,_=choose_batch(self.model(),states,np.zeros((2,2)),0,0)
+        self.assertEqual(result,[0,0]);self.assertEqual(len(cost_features(states,values,result)),8)
+
+
+if __name__=='__main__':unittest.main()

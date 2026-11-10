@@ -17,6 +17,8 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+New work: [batch8-aware VoC training and denser physical measurements](docs/BATCH_VOC_PROTOCOL.md) are registered and under implementation. Previous audited results remain below; no new GPU result is claimed yet.
+
 **Measured GPU-dollar/time trade-offs are complete; a reliable learned-VoC advantage remains unconfirmed.**
 The fresh resource study covers **24 shared development questions, 3 backbones,
 42 configurations, 1,008 real requests and 462 batches**. Complete choices were

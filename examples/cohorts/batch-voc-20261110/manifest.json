@@ -1,0 +1,48 @@
+{
+  "role": "New batch-aware VoC training and untouched held-out service evaluation",
+  "train_questions": 64,
+  "old_fit_only_questions": 320,
+  "test_bank_questions": 128,
+  "timing16_role": "Subset of new training cohort, used only for runtime before test size is fixed",
+  "cohort_sha256": {
+    "train64.jsonl": "66c4581bd418fe5b23eb6591e434ba4a2e89377b8258eebbb07c3071e2fdf8f2",
+    "timing16.jsonl": "6f709045fe6df346db9d5acc8cae6b55d08a263bb78149043360c514313723c4",
+    "test64.jsonl": "7961085f3b0d411f844aed15c38ff1307cfb31b2efb8d6e95bb0c905701adfed",
+    "test96.jsonl": "dbc02cb410991a172387fec71c9907d6f4f4addb78fc4e688661d86517e4c69f",
+    "test128.jsonl": "888c20cffc8daf97fbe2aaba146a280d5c4ea465c7aa6f1352f35b4bdc81e1fc"
+  },
+  "config_sha256": {
+    "configs/batch_voc_train64_data.json": "34a891531a32e4d965bdc3cf62d66762dc33eb3a539b8a819c08de003b95961f",
+    "configs/batch_voc_train64.json": "a34dd79b07e7c62165a6f55229e23a60027b5f963ab37b54eeb80e38a73cc544",
+    "configs/batch_voc_timing16_data.json": "f8939466fa207c3a5f436b1f85b1cfdee00e0ea30bc273c341da107e5fff1593",
+    "configs/batch_voc_timing16.json": "5d20f8c59d15a1d582e6a2033e4ef58fced6a3178133479aabba4e5bed005496",
+    "configs/batch_voc_test64_data.json": "ec5ebfed0a037e4e405b866f0dbeeb8abd9152a0fc1f7f2f3a7124b7b5187c8f",
+    "configs/batch_voc_test64.json": "1e9dfff13e975f26c0a099017f114a41ff951daac6a15f9f94c864b1e5f96a4e",
+    "configs/batch_voc_test96_data.json": "149bac176800a7c4549e6a71ef39ee3f50e336541dc13e7339661fbb558a3d48",
+    "configs/batch_voc_test96.json": "9d621940790643495ca17b88657bf1ec3d7478698d4e4f666b3b82c63f329171",
+    "configs/batch_voc_test128_data.json": "2521b0c9e7af98b700ed09e940bb9fcd026180e8d4e9b65f6b601a26b4e34db7",
+    "configs/batch_voc_test128.json": "bb9f2eb4ada022027e9afbb27f25812dba31c02c053a128ad0c2e33222b2834e"
+  },
+  "exclusion_inputs_sha256": {
+    "examples/cohorts/budget-large-20261109/test200.jsonl": "bfeaea399a8c165f369e47dfddf75c8c5826418196dce5dbe0ada509235c48fc",
+    "examples/cohorts/budget-large-20261109/train100.jsonl": "0f8f79dcd84e3e5e78b7155da542e9b5e65a0fbb671ccc1046012e78033c0f14",
+    "examples/cohorts/budget-sweep-20261109/reserved-test50.jsonl": "cc5fec5bc1e4ebfb9f91457338d5f6174692d3a78df80e5cbfe5a250067bb044",
+    "examples/cohorts/budget-sweep-20261109/train20.jsonl": "66874811fb6f40cb334376696ce030fe95a7d1f9799175dddd5af1aacc71bbe7",
+    "examples/cohorts/cost-latency-20261109/bank24.jsonl": "c39d18f036f76324d0a47aa3c2c112baeb1962e4e9b26b2da4c1cedd4e538542",
+    "examples/cohorts/cost-latency-20261109/extension16.jsonl": "66626ca14ff64bd91e09d353720826f3163280ff88d98110cd82397db437fbaa",
+    "examples/cohorts/cost-latency-20261109/extension8.jsonl": "9ba8bce2e90661baf58f269429216eadd97ec27dc406084cf33d64941842c872",
+    "examples/cohorts/cost-latency-20261109/pilot8.jsonl": "23adbd6db49df20e575f2eacf7476d94a3cce2c593f62d2e0806e4f77d7008f0",
+    "examples/cohorts/gain-bank-20261109/test200.jsonl": "837fa321ad23ad9fa20ef932877d1ad8b8740dc4af1d1b5e389e4ca70f6226d7",
+    "examples/cohorts/gain-bank-20261109/train100.jsonl": "283a2e973e28d4f8d8d972297d8f1ba22acc455be945fb8088e4e71da839029e",
+    "examples/cohorts/gain-study-20261109/test50.jsonl": "66b4d8795341b0a7a78ad14ea4c8173045d9482cd2fb44dab2762acd2de2ae92",
+    "examples/cohorts/gain-study-20261109/train50.jsonl": "8ff72eacd6ed5f9ca4944c25b52e8f53cc8897819bf5379bc0ea62f306ad102d",
+    "examples/cohorts/refinement-20261109/reserved-test50.jsonl": "cc5fec5bc1e4ebfb9f91457338d5f6174692d3a78df80e5cbfe5a250067bb044",
+    "examples/cohorts/refinement-20261109/train100.jsonl": "6dea170700ed59c87e01b30ba20aa5d568b5e82fdd3f1ab39f9a1a7c3c2bcf86"
+  },
+  "old_training_snapshot_sha256": "108268293477c6b638aa500daa90dee5f00d9836db8a07acc705d0f3ff6e72a1",
+  "official_train_parquet_sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d",
+  "test_size_rule": "Largest128/96/64 satisfying1.25*timing16_wall*N/16+1200<=remaining; fixed before any test generation.",
+  "prior_E_informed_system_design": true,
+  "prior_B_C_E_test_labels_used_for_fitting": false,
+  "source_sha256": "a2c1508f409fc35371aea85d76d9c29158f35b5db092175c1d9ed69e9e3bd3e5"
+}
