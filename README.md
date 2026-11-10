@@ -17,21 +17,24 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Batch-aware update: code and offline checks are complete; real GPU execution is blocked by current capacity.**
-The new protocol plans59 configurations and64–128 fresh question-held-out
-measurements per configuration. The controller, continuous scheduler, strict
-audit and denser three-experiment plots are implemented;160 local tests pass.
+**Batch-aware update: global GPU search is awaiting Google Cloud reauthentication.**
+The planned study has59 configurations and64–128 fresh question-held-out
+measurements per configuration;164 local tests pass. We registered74 T4/L4/V100
+profiles across regions with verified ordinary resource prices and cost-weighted
+runtime limits. Google accepted the first Europe L4 bulk request, but CLI login
+expired before allocation status could be reconciled. Its requested hard limit
+is10 hours with STOP; actual instance status is currently unconfirmed.
 There is no new trained controller, measured advantage or new result figure yet.
-Fourteen provider allocation failures span9 zones in4 regions; temporary
-resources were cleaned and both original VMs are stopped.
 
-[Complete work and compute requirements](docs/BATCH_VOC_PROGRESS_20261110.md) ·
+[Work and compute requirements](docs/BATCH_VOC_PROGRESS_20261110.md) ·
 [Registered protocol](docs/BATCH_VOC_PROTOCOL.md) ·
-[Final paper: three controlled experiments](docs/THREE_RESOURCE_EXPERIMENTS.md) ·
-[Capacity / cleanup evidence](artifacts/batch-voc-20261110/CAPACITY_CLOSEOUT.json).
-The cumulative authorization remains USD45. Conservative planning isUSD31.61,
-including reserves; this is not a verified invoice or promotional-credit balance.
-The figures and results below belong to the earlier audited studies.
+[Three controlled experiments](docs/THREE_RESOURCE_EXPERIMENTS.md) ·
+[Global profiles](artifacts/global-gpu-study-20261110/PROFILES.json) ·
+[Authentication interruption](artifacts/global-gpu-study-20261110/AUTH_INTERRUPTION.json).
+The cumulative authorization remains USD45. Planning before this request was
+USD31.61 including reserves; this is not a verified invoice or credit balance.
+Before the global request,14 older allocation failures were closed out and
+both original VMs were stopped. The figures below belong to earlier studies.
 
 **Earlier E24 GPU-dollar/time study is complete; a reliable learned-VoC advantage remains unconfirmed.**
 The fresh resource study covers **24 shared development questions, 3 backbones,

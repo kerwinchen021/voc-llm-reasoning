@@ -54,7 +54,15 @@ class Cloud:
 
 
 def run(config,plan_path):
-    cloud=Cloud(config);root=Path(config['output']);root.mkdir(parents=True,exist_ok=False)
+    cloud=Cloud(config);root=Path(config['output'])
+    resume=config.get('resume_unreconciled_first_request')
+    if resume:
+        # A CLI auth failure after bulkInsert may hide an actual allocation.
+        # Reconcile the ORIGINAL operation; never replay the create request.
+        require(root.is_dir() and (root/'attempt-000/create.stderr').is_file() and
+                not (root/'search_accounting.json').exists() and
+                not (root/'attempt-000/instance_before.json').exists(), 'Unsafe first-request resume state')
+    else:root.mkdir(parents=True,exist_ok=False)
     plan=json.loads(Path(plan_path).read_text());snapshot=json.loads(Path(plan['source_snapshot']).read_text())
     require(digest(plan['source_snapshot'])==plan['snapshot_sha256'],'Registered price snapshot bytes changed')
     prior=combine(json.loads(Path(config['prior_sessions']).read_text()));write(root/'prior_allocation_audit.json',prior)
@@ -84,13 +92,24 @@ def run(config,plan_path):
         require(rate==profile['price'],'Registered regional price changed')
         try:guard=runtime_guard(planning,rate['conservative_hourly_guard_usd'])
         except ValueError:continue
-        fleet=cloud.read(['compute','instances','list']);require(all(v['status']=='TERMINATED' for v in fleet),'Another instance is active; refuse overlapping allocations')
-        attempt=root/f'attempt-{index:03d}';attempt.mkdir();write(attempt/'fleet_before.json',fleet)
-        vm=f'voc-global-{root.name[-13:].lower()}-{index:03d}';region=profile['region'];zone=None;before=None;router=False;archive_ok=False;error=None
-        write(attempt/'profile.json',profile);write(attempt/'budget_guard.json',guard)
+        vm=f'voc-global-{root.name[-13:].lower()}-{index:03d}'
+        recovering=bool(resume and index==0)
+        fleet=cloud.read(['compute','instances','list'])
+        require(all(v['status']=='TERMINATED' or (recovering and v['name']==vm) for v in fleet),
+                'Another instance is active; refuse overlapping allocations')
+        attempt=root/f'attempt-{index:03d}'
+        if not recovering:attempt.mkdir();write(attempt/'fleet_before.json',fleet)
+        region=profile['region'];zone=None;before=None;router=False;archive_ok=False;error=None
+        if not recovering:write(attempt/'profile.json',profile);write(attempt/'budget_guard.json',guard)
         print(json.dumps({'phase':'capacity_search','index':index,'region':region,'gpu':profile['gpu_type'],
             'hourly_price':rate['gpu_cpu_memory_usd_per_hour'],'prior_planning_usd':planning}),flush=True)
-        began=time.monotonic();args=['compute','instances','bulk','create','--predefined-names='+vm,'--region='+region,
+        began=time.monotonic()
+        if recovering:
+            require(json.loads((attempt/'profile.json').read_text())==profile and
+                    json.loads((attempt/'budget_guard.json').read_text())==guard, 'Original request profile or budget differs')
+            began-=(time.time()-(attempt/'fleet_before.json').stat().st_mtime)
+        else:write(attempt/'request_started.json',{'utc':utcnow(),'vm':vm,'region':region,'profile_id':profile['profile_id']})
+        args=['compute','instances','bulk','create','--predefined-names='+vm,'--region='+region,
             '--count=1','--min-count=1','--machine-type='+profile['machine_type'],'--image='+config['image'],
             '--image-project='+cloud.project,'--boot-disk-size=100GB','--boot-disk-type=pd-balanced','--no-address',
             '--network=default','--no-service-account','--no-scopes','--tags=voc-pilot',
@@ -98,7 +117,15 @@ def run(config,plan_path):
             '--max-run-duration='+str(guard['provider_running_seconds_limit'])+'s','--instance-termination-action=STOP',
             '--provisioning-model=STANDARD','--format=json']
         if profile['gpu_type']!='nvidia-l4':args.append('--accelerator=count=1,type='+profile['gpu_type'])
-        result=cloud.command(args,attempt/'create')
+        if recovering:
+            operation=cloud.read(['compute','operations','describe',resume['operation'],'--region='+region])
+            write(attempt/'reconciled_operation.json',operation)
+            require(operation['operationType']=='bulkInsert' and operation['status']=='DONE' and
+                    operation['region'].endswith('/'+region), 'Original bulk operation is not definitively complete')
+            # Keep CLI failure evidence intact. Its exit status does not decide
+            # whether an instance was allocated; the provider fleet does.
+            result=subprocess.CompletedProcess(args,1)
+        else:result=cloud.command(args,attempt/'create')
         # Atomic count1 calls do not leave a partial multi-VM group. Reconcile
         # provider fleet even on a CLI failure; an allocated VM is never ignored.
         matches=[v for v in cloud.read(['compute','instances','list']) if v['name']==vm]
