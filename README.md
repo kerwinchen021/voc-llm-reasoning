@@ -42,6 +42,8 @@ The [earlier8-question snapshot](artifacts/global-gpu-study-20261110/development
 [Three controlled experiments](docs/THREE_RESOURCE_EXPERIMENTS.md) ·
 [Frozen training stage](artifacts/global-gpu-study-20261110/TRAINING_STAGE.json) ·
 [Training audit](artifacts/global-gpu-study-20261110/TRAINING_AUDIT.json) ·
+[CPU fit reproduction](artifacts/global-gpu-study-20261110/CPU_FIT_REPRODUCTION.json) ·
+[Reproduction commands](docs/BATCH_VOC_REPRODUCIBILITY.md) ·
 [Timing audit](artifacts/global-gpu-study-20261110/TIMING_AUDIT.json) ·
 [GPU compatibility evidence](artifacts/global-gpu-study-20261110/COMPATIBILITY.json) ·
 [Verified allocation/hardware](artifacts/global-gpu-study-20261110/ACTIVE_HARDWARE.json) ·

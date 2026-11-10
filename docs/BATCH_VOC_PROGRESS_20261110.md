@@ -222,3 +222,11 @@ running on the L4. Independent-test figures remain pending actual measurements.
 旧费用及USD13历史/存储网络预留全部保留。独立题评测已开始，预期3776请求/608批次，
 预计仍需数小时。最终必须等完整归档、choices推送封存和真实数据审计后生成三组图。
 
+## 本机CPU完整重拟合复现通过
+
+从384题的原始特征、标签与资源监督重新执行全部嵌套选择和最终拟合，无新增GPU推理。
+本机NumPy2.5.4/SciPy1.18.1与云端2.2.6/1.15.3不同，但整个controller字段最大数值差
+仅7.46e-14，训练诊断最大差7.11e-15，均远低于1e-7容差。仍选semantic/alpha100。
+重建产物单独保存在私有outputs，不替换原冻结模型；保留题结果未读取。
+`CPU_FIT_REPRODUCTION.json`和复现命令文档保存全部检查与环境版本。
+
