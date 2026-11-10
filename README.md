@@ -31,6 +31,11 @@ model and640 saved policy decisions are [sealed before unblinding](artifacts/bud
 StudyB has frozen the320-question budget-aware and matched-data budget-blind
 controllers after800 new training rollouts. Its150-question independent primary
 evaluation is running; bothCPU refits and official training grading passed.
+Latest confirmed progress:91/150 complete questions and728 budget rollouts,
+with no recorded runtime errors. Browser access was subsequently disabled in
+Work settings, so current cloud status and completion are unverified; the
+previously configured cloud-sideUSD30 guard is unchanged. NoB/C outcomes have
+been inspected. Resource checks and export resume when access is restored.
 All93 tests pass. A separate, pilotA-informed full-budget selector is also
 trained and frozen on the same320 training questions. Its52 additional choices
 are being recorded by prefix-only CPU replay on the existing VM, without new
