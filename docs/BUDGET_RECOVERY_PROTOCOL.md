@@ -94,3 +94,11 @@ stdout/stderr, so an SSH disconnect cannot close the inference log stream.
 This changes transport supervision, not inference or outcome-based selection.
 The disconnected parent exit remains explicitly unknown in allocation records;
 the detached wrapper records its own actual exit separately.
+
+Subsequent C/resource provisioning can run the original frozen control scripts
+from the local authenticated CLI. `gcloud_detached_adapter.py` passes ordinary
+operations through, while placing only the long guest study command in an
+idempotent systemd unit. Its log and atomic exit file stay on the VM; reconnects
+only poll them. The original guest sources, model choices, budgets and accounting
+remain frozen. The adapter records the command hash and propagates the observed
+guest exit, without replaying a paid job after a transport failure.

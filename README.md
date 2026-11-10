@@ -40,7 +40,7 @@ retrieval-only boot then preserved the original archive and92 saved prefixes;
 it used145 rounded seconds, bringing the cumulative allocation to38,640.
 NoB/C outcomes have been inspected. Original files will be preserved and missing
 interventions recovered under the [outcome-blind protocol](docs/BUDGET_RECOVERY_PROTOCOL.md).
-All112 tests pass, including interruption recovery, resource-ledger audits and opaque byte preservation.
+All114 tests pass, including interruption recovery, resource-ledger audits and detached transport.
 A separate, pilotA-informed full-budget selector is also
 trained and frozen on the same320 training questions. Its52 additional choices
 were partially recorded by prefix-only CPU replay on that VM, without new
@@ -50,7 +50,7 @@ LLM generation; this secondary comparison retains the original primary test.
 The user's newer request concerns actual dollar/time budget envelopes rather
 than an assumed preference loss. End-to-end batch measurement, separate cost
 and latency accounting, and empirical constrained-envelope code are prepared;
-new cloud measurements and verified prices are still pending recovery and budget checks.
+New cloud measurements are still pending recovery and budget checks.
 Regional Spot rates are now [verified from official SKUs](artifacts/resource-prices-20261110/):
 T4USD0.2129/hour plusUSD0.10/hour for4vCPUs/15GiB RAM. The earlier conservative
 guard is unchanged. A separate launcher, time-only sample planner, full raw-ledger
