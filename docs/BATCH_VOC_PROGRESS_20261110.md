@@ -2,11 +2,16 @@
 
 更新：2026-11-10。保存分支：`panfeng-jiang`。
 
-**本轮代码与本地验证已完成，新GPU训练/评测仍受库存阻挡。没有新模型成绩或新实验图。**
-官方记录共有14次GPU容量拒绝，覆盖4个区域、9个可用区，包括一次直接被拒的Flex-start请求。
-全局GPU配额已批准为1张。详见[容量与清理证据](../artifacts/batch-voc-20261110/CAPACITY_CLOSEOUT.json)。
+**当前：Singapore L4 正在运行。训练、嵌套选择与控制器冻结已完成，59配置的训练侧计时进行中，独立评测尚未开始。**
+1,408条训练动作评分与384题特征通过审计，173项本地CPU测试通过。
+16道训练侧复测中，主VoC配置13/16、Fixed512基线12/16，GPU费少22.96%、平均延迟少28.41%；
+这些题参与过拟合，不能作为独立优势。详见文末分阶段证据与README；下面早期记录按当时状态保留。
 
-## 完成的工作
+最初美国区域共有14次GPU容量拒绝，覆盖4个区域、9个可用区，包括一次直接被拒的Flex-start请求。
+全局GPU配额为1张。后续全球搜索在9次失败后于Singapore成功，不能把早期美国拒绝记录当作当前状态。
+早期[容量与清理证据](../artifacts/batch-voc-20261110/CAPACITY_CLOSEOUT.json)保留供追溯。
+
+## 初始实现阶段的记录
 
 1. **定位batch8费用问题。** 旧E数据中控制器CPU约11ms，明显额外等待出现在整批生成返回之前。
    旧worker等待整个`LLM.generate`，快请求无法及时进入最终回答阶段。
@@ -29,7 +34,7 @@
 无真实RUNNING记录、结束记录或归档产物时不报告成功。
 本地输入错误与provider拒绝分开保存，未算作成功实验。
 
-## 准备好的训练与评测
+## 开机前的训练与评测计划
 
 - 冻结`Qwen/Qwen3-0.6B`，revision `c1899de289a04d12100db370d81485cdf75e47ca`。
   不微调基座；GPU采集counterfactual rollouts和冻结特征，轻量控制器用CPU拟合。
@@ -183,7 +188,7 @@ BatchVoC cost.1/latency.05与Fixed512/batch8的第一个共同8题block均6/8正
 只有两组block/一次服务重复；不能当独立优势或统计显著性。此前8题预览原样保留，
 新16题两份完整原始batch文件与SHA另存development-preview16。模型和预登记主配置
 未因这些结果改动，保留题仍未生成/查看。
-# Conditional optimal paths for the joint-resource figure
+## Conditional optimal paths for the joint-resource figure
 
 The joint-resource plot now adds a red VoC path and a dashed baseline path to the
 blue empirical isoaccuracy contours. Both dollar and mean-latency caps scale
