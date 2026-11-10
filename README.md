@@ -40,7 +40,10 @@ retrieval-only boot then preserved the original archive and92 saved prefixes;
 it used145 rounded seconds, bringing the cumulative allocation to38,640.
 NoB/C outcomes have been inspected. Original files will be preserved and missing
 interventions recovered under the [outcome-blind protocol](docs/BUDGET_RECOVERY_PROTOCOL.md).
-All114 tests pass, including interruption recovery, resource-ledger audits and detached transport.
+Recovery is active on the same T4 allocation. Its first segment preserved114
+complete questions before transport loss; a detached service now continues the
+remaining questions without tying inference output to an SSH connection.
+All115 tests pass, including interruption recovery, resource-ledger audits and detached transport.
 A separate, pilotA-informed full-budget selector is also
 trained and frozen on the same320 training questions. Its52 additional choices
 were partially recorded by prefix-only CPU replay on that VM, without new

@@ -62,6 +62,30 @@ exit "$code"
             'command_sha256':hashlib.sha256(command.encode()).hexdigest()}
 
 
+def prepare_python(spec):
+    prefix=spec['prefix'];unit=spec['unit']
+    payload=base64.b64encode(spec['body'].encode()).decode()
+    template="""from pathlib import Path
+import base64,subprocess
+p=Path(SCRIPT)
+payload=base64.b64decode(PAYLOAD)
+prior=p.exists()
+if prior:
+ assert p.read_bytes()==payload, 'Existing detached job differs'
+else:p.write_bytes(payload)
+finished=Path(EXIT_PATH).exists()
+existing=subprocess.run(['systemctl','show',UNIT,'--property=LoadState','--value'],capture_output=True,text=True)
+if not finished and existing.stdout.strip()=='not-found':
+ assert not prior, 'Existing job lost its unit without an exit record; refuse automatic replay'
+ subprocess.run(['systemd-run','--unit='+UNIT,'--property=RuntimeMaxSec='+RUNTIME,'/bin/bash',str(p)],check=True)
+print('DETACHED_GUEST_ACCEPTED '+UNIT)
+"""
+    replacements={'SCRIPT':repr(prefix+'.sh'),'PAYLOAD':repr(payload),'UNIT':repr(unit),
+                  'RUNTIME':repr(str(spec['remaining'])),'EXIT_PATH':repr(prefix+'.exit.json')}
+    # Substitute once in the template, never recursively inside encoded data.
+    return re.sub(r'\b(SCRIPT|PAYLOAD|UNIT|RUNTIME|EXIT_PATH)\b',lambda m:replacements[m[0]],template)
+
+
 def main():
     real=os.environ['VOC_REAL_GCLOUD'];args=list(sys.argv[1:]);key=os.environ.get('VOC_TASK_COMPUTE_KEY')
     is_ssh=args[:2]==['compute','ssh'];is_scp=args[:2]==['compute','scp']
@@ -71,19 +95,7 @@ def main():
     long=command is not None and any(s in command for s in ('scripts/gcp_gain_vm.sh','scripts/gcp_resource_vm.sh'))
     if not long:raise SystemExit(subprocess.run([real,*args]).returncode)
     spec=detached_spec(command,time.time());prefix=spec['prefix'];unit=spec['unit']
-    payload=base64.b64encode(spec['body'].encode()).decode()
-    prepare="""from pathlib import Path
-import base64,subprocess
-p=Path(SCRIPT)
-payload=base64.b64decode(PAYLOAD)
-if p.exists():
- assert p.read_bytes()==payload, 'Existing detached job differs'
-else:p.write_bytes(payload)
-existing=subprocess.run(['systemctl','show',UNIT,'--property=LoadState','--value'],capture_output=True,text=True)
-if existing.stdout.strip()=='not-found':
- subprocess.run(['systemd-run','--unit='+UNIT,'--property=RuntimeMaxSec='+RUNTIME,'/bin/bash',str(p)],check=True)
-print('DETACHED_GUEST_ACCEPTED '+UNIT)
-""".replace('SCRIPT',repr(prefix+'.sh')).replace('PAYLOAD',repr(payload)).replace('UNIT',repr(unit)).replace('RUNTIME',repr(str(spec['remaining'])))
+    prepare=prepare_python(spec)
     start=subprocess.run([real,*replacement(args,'sudo python3 -c '+shlex.quote(prepare))],capture_output=True,text=True)
     if start.returncode:
         sys.stderr.write(start.stderr);raise SystemExit(start.returncode)
