@@ -30,17 +30,23 @@ PilotA has now completed20 held-out questions /160 budget rollouts. Its220-quest
 model and640 saved policy decisions are [sealed before unblinding](artifacts/budget-sweep-20261109/).
 StudyB has frozen the320-question budget-aware and matched-data budget-blind
 controllers after800 new training rollouts. Its150-question independent primary
-evaluation is running; bothCPU refits and official training grading passed.
+evaluation has started; bothCPU refits and official training grading passed.
 Latest confirmed progress:91/150 complete questions and728 budget rollouts,
 with no recorded runtime errors. Browser access was subsequently disabled in
 Work settings, so current cloud status and completion are unverified; the
 previously configured cloud-sideUSD30 guard is unchanged. NoB/C outcomes have
 been inspected. Resource checks and export resume when access is restored.
-All93 tests pass. A separate, pilotA-informed full-budget selector is also
+All100 tests pass. A separate, pilotA-informed full-budget selector is also
 trained and frozen on the same320 training questions. Its52 additional choices
 are being recorded by prefix-only CPU replay on the existing VM, without new
 LLM generation; this secondary comparison retains the original primary test.
 [Secondary selection protocol](docs/FULL_BUDGET_SELECTION_PROTOCOL.md).
+
+The user's newer request concerns actual dollar/time budget envelopes rather
+than an assumed preference loss. End-to-end batch measurement, separate cost
+and latency accounting, and empirical constrained-envelope code are prepared;
+new cloud measurements and verified prices are still pending access restoration.
+[Measured cost/latency protocol](docs/MEASURED_COST_LATENCY_PROTOCOL.md).
 [Audit/statistical methods](docs/BUDGET_ANALYSIS_METHODS.md) ·
 [Active studyB scope and guard](artifacts/budget-large-20261109/) ·
 [Conditional frozen tail50 supplement](docs/BUDGET_SUPPLEMENT_PROTOCOL.md)
