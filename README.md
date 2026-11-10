@@ -28,10 +28,11 @@ running before the runtime-only held-out size lock. On the8-question development
 smoke, continuous scheduling took230.90s versus239.57s for the legacy scheduler
 (3.62% less wall time); this is not a learned-controller or held-out advantage.
 171 local tests pass. Main results await the full run, choice seal and audit.
-A [single training-side8-question preview](artifacts/global-gpu-study-20261110/development-preview/PREVIEW.json)
-shows the primary VoC and Fixed512 both at6/8, with35.77% lower measured GPU
-cost and47.23% lower mean latency. These questions were used for training;
+The [complete16-question training-side preview](artifacts/global-gpu-study-20261110/development-preview16/PREVIEW.json)
+now shows primary VoC at13/16 versus Fixed512 at12/16, with22.96% lower GPU
+cost and28.41% lower mean latency. These questions were used for training;
 this is development evidence and does not establish a held-out advantage.
+The [earlier8-question snapshot](artifacts/global-gpu-study-20261110/development-preview/PREVIEW.json) is retained.
 
 [Work and compute progress](docs/BATCH_VOC_PROGRESS_20261110.md) ·
 [Registered protocol](docs/BATCH_VOC_PROTOCOL.md) ·
