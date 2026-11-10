@@ -117,7 +117,8 @@ def require_committed_files(paths,commit):
     return sealed
 
 
-def audit(root,trainer_path,seal_commit,official_train,official_test,additional=None):
+def audit(root,trainer_path,seal_commit,official_train,official_test,additional=None,
+          recovery_origin=None,recovery_segments=None):
     import pyarrow.parquet as pq
     root=Path(root);trainer_path=Path(trainer_path)
     trial_path=root.parent/'trial_source.py';commit_path=root.parent/'EXECUTED_SOURCE_COMMIT'
@@ -148,14 +149,24 @@ def audit(root,trainer_path,seal_commit,official_train,official_test,additional=
     completed=json.loads((root/'completed.json').read_text())
     require(completed['status']=='complete' and completed['pilot_performed'] and
             completed['test_questions']==plan['test_questions'],'Run failed or test was skipped')
-    require((root/'exit_code.txt').read_text().strip()=='0','Nonzero guest exit')
-    phases=[json.loads(p.read_text()) for p in root.glob('*-phase.json')]
-    require(phases and all(p['exit_code']==0 for p in phases),'Failed protected phase')
+    recovery=None
+    if (root/'RECOVERY.json').exists():
+        require(recovery_origin and recovery_segments and completed.get('derived_composite') is True,
+                'A recovered composite needs explicit immutable origin and segments')
+        from scripts.audit_budget_recovery import verify
+        recovery=verify(root,recovery_origin,recovery_segments,seal_commit)
+        require(recovery['original_actor_commit']==executed_commit,'Recovery origin source changed')
+    else:
+        require(not recovery_origin and not recovery_segments,'Recovery inputs supplied for an ordinary run')
+        require((root/'exit_code.txt').read_text().strip()=='0','Nonzero guest exit')
+        phases=[json.loads(p.read_text()) for p in root.glob('*-phase.json')]
+        require(phases and all(p['exit_code']==0 for p in phases),'Failed protected phase')
     pinned=json.loads(Path('examples/cohorts/budget-large-20261109/manifest.json').read_text())['official_parquet_sha256']
     require({'train':digest(official_train),'test':digest(official_test)}==pinned,'Official pinned parquet bytes changed')
     official={k:pq.read_table(p).to_pylist() for k,p in [('train',official_train),('test',official_test)]}
     m,items,rows,report=audit_collection_budget(root/'evaluation','budget_evaluate')
-    require(m['git_commit']==executed_commit,'Recorded evaluation source commit changed')
+    require(m['git_commit']==(recovery['recovery_commits'][-1] if recovery else executed_commit),
+            'Recorded evaluation source commit changed')
     require(m['frozen_controller_sha256']==committed_models['controller.json'],'Evaluation controller mismatch')
     if len(model_paths)==2:require(m['frozen_blind_sha256']==committed_models['budget-blind.json'],'Evaluation ablation mismatch')
     ids=[r['id'] for r in read_jsonl(root/'test-data.jsonl')]
@@ -230,14 +241,16 @@ def audit(root,trainer_path,seal_commit,official_train,official_test,additional=
         'train_test_questions_disjoint':True,'all_failed_answers_retained':True,'raw_files_rewritten':False,
         'pre_unblinding_commit':seal_commit,'committed_file_sha256':seals,'model_sha256':committed_models,
         'official_parquet_sha256':{'train':digest(official_train),'test':digest(official_test)},
-        'audit_source_sha256':digest(__file__),'test_role':plan['role']}
+        'audit_source_sha256':digest(__file__),'test_role':plan['role'],**({'recovery':recovery} if recovery else {})}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for arg in ('study','trainer','seal-commit','official-train','official-test','output'):parser.add_argument('--'+arg,required=True)
-    parser.add_argument('--additional-collection');args=parser.parse_args()
-    report=audit(args.study,args.trainer,args.seal_commit,args.official_train,args.official_test,args.additional_collection)
+    parser.add_argument('--additional-collection');parser.add_argument('--recovery-origin')
+    parser.add_argument('--recovery-segment',action='append');args=parser.parse_args()
+    report=audit(args.study,args.trainer,args.seal_commit,args.official_train,args.official_test,args.additional_collection,
+                 args.recovery_origin,args.recovery_segment)
     with Path(args.output).open('x') as handle:handle.write(json.dumps(report,indent=2,allow_nan=False)+'\n')
     print(json.dumps({k:report[k] for k in ('status','training_questions','saved_decisions_reproduced','maximum_numeric_difference')}))
 

@@ -43,3 +43,36 @@ the 61,200-second conservative current-round allowance. The USD10 prior-round
 reserve and USD3 network/storage reserve remain; this is a spending guard,
 not a provider invoice. Missing guest exit status remains unknown, supported
 by matching provider preemption evidence, never recorded as zero.
+
+## Preserved inputs and registered implementation
+
+The retrieval-only boot used144.935 seconds, rounded to145. Both instances
+were stopped afterward; cumulative rounded allocation is38,640 seconds.
+The original compressed run has SHA256
+`1d17f495faaa5b13019f5b20c45a27b1b5ad91bb428b804717ca98f8566ccbcc`.
+Only the choice-stage importer has opened selected metadata/causal-state files:
+92 original prefixes and92 partial secondary replay records are preserved.
+Original rollout bytes remain opaque; the original progress manifest reports
+91 complete questions and728 rows. It does not report the final partial row count.
+
+The recovery executor is `scripts/recover_budget_trial.py`; it writes only new
+rollouts and a causal-state snapshot to a new segment. The original 92 prefix
+records are copied byte-for-byte, including their saved policy choices/times.
+`scripts/assemble_recovered_budget.py` requires every frozen eligible pair,
+and writes a separately labeled derived composite. `scripts/audit_budget_recovery.py`
+reconstructs this lineage before the ordinary grading/model/decision audit.
+There is no manufactured original guest exit file.
+
+`scripts/gcp_cloudshell_recover_budget.sh` permits a maximum10,000-second
+session, with provider and earlier guest/phase stops. It creates no NAT and
+uses cached frozen solver weights. Its wrapper and both Python executors must
+be committed and pushed before launch. The same frozen D package is copied
+and checked before a fresh complete CPU replay into the composite directory;
+the original partial D directory is not overwritten.
+
+The interrupted evaluation phase has conservative elapsed upper bound
+9,864.327178 seconds (phase start through actual provider stop, including
+initialization and the incomplete last question). Composite planning wall time
+adds recovery segment elapsed time to this bound. This upper bound is used
+only for the time-based conditional C planner; policy latency continues to
+come from actual raw prefix/intervention/controller timings, not allocation.
