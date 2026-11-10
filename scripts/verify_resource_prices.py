@@ -27,6 +27,12 @@ def utc(value):
 
 
 def verify(snapshot,machine,provisioning_model='SPOT'):
+    if snapshot.get('region')=='global':
+        from scripts.global_gpu_profiles import MACHINES,verify as verify_global
+        require(provisioning_model=='STANDARD','Global profile uses regular OnDemand rates')
+        require(machine['name'] in MACHINES and (machine['guestCpus'],machine['memoryMb']/1024)==MACHINES[machine['name']][:2],
+                'Global machine resource counts differ')
+        return verify_global(snapshot,machine['zone'].rsplit('-',1)[0],machine['name'],machine['gpu_type'],machine['zone'])
     if machine.get('name')=='g2-standard-4':
         from scripts.verify_l4_prices import verify_l4
         return verify_l4(snapshot,machine,provisioning_model)

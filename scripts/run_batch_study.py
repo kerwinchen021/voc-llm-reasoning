@@ -5,6 +5,7 @@ from datetime import datetime,timezone
 import json
 import math
 import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -35,16 +36,19 @@ def main():
     price_path=os.environ.get('VOC_BATCH_VERIFIED_PRICE','STANDARD_PRICE_BEFORE_VERIFIED.json' if mode=='STANDARD' else 'PRICE_BEFORE_VERIFIED.json')
     price=json.loads((Path('artifacts/batch-voc-20261110')/price_path).read_text())
     require(price['status']=='passed' and price['gpu_model']==os.environ.get('VOC_BATCH_GPU_LABEL','NVIDIA T4') and price['provisioning_model']==mode and
-            price['gpu_cpu_memory_usd_per_hour']<1.,'Require verified regional rate below unchanged runtime guard')
+            price['gpu_cpu_memory_usd_per_hour']<=float(os.environ.get('VOC_GPU_HOURLY_GUARD','1')),
+            'Require verified regional rate within the cost-weighted runtime guard')
     lines=subprocess.check_output(['nvidia-smi','--query-gpu=name,memory.total,driver_version','--format=csv,noheader,nounits'],text=True).strip().splitlines()
     require(len(lines)==1,'Require exactly one visible GPU')
     label,memory,driver=[s.strip() for s in lines[0].split(',')]
-    require(label.endswith(price['gpu_model'].split()[-1]),'Actual GPU differs from verified price profile')
+    require(re.search(r'\b'+re.escape(price['gpu_model'].split()[-1])+r'\b',label),'Actual GPU differs from verified price profile')
     runner.write('hardware.json',{'gpu_name':label,'memory_mib':float(memory),'driver_version':driver,
         'price_profile_sha256':digest(Path('artifacts/batch-voc-20261110')/price_path)})
     runner.write('study-plan.json',{'project_total_limit_usd':45,'prior_rounded_seconds':int(os.environ['VOC_PRIOR_GPU_SECONDS']),
         'registry_sha256':digest('examples/cohorts/batch-voc-20261110/manifest.json'),
-        'heldout_size_from_training_timing_only':True,'budget_resets':False,'provisioning_model':mode})
+        'heldout_size_from_training_timing_only':True,'budget_resets':False,'provisioning_model':mode,
+        'conservative_hourly_guard_usd':float(os.environ.get('VOC_GPU_HOURLY_GUARD','1')),
+        'prior_conservative_project_planning_usd':float(os.environ.get('VOC_PRIOR_PLANNING_USD',13+int(os.environ['VOC_PRIOR_GPU_SECONDS'])/3600))})
     for mode in ('wave_legacy','continuous'):
         runner.required('smoke-'+mode,[python,'-u','-m','scripts.measure_batch_voc','smoke',
             '--config','configs/cost_latency_0p6b_pilot8.json','--output',str(ROOT/('smoke-'+mode)),

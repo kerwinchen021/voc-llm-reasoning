@@ -176,3 +176,26 @@ GPU匹配独立的DWS Defined Duration OnDemand SKU，CPU/RAM仍用普通N1 SKU�
 实际训练采集费用保持完整，原始资源批记录不重写。160项本地测试通过；
 最后一次容量申请的f7b12a3源码bundle仍单独保留，此后修正尚未在GPU执行。
 新结果须等待可用算力，不从本地fixture推导性能优势。
+
+### 全球单GPU容量搜索与按价格缩短运行上限（测试前修订）
+
+用户授权其他GPU型号和区域，累计预算仍为USD45。保存全球官方目录、实际加速器目录与区域配额，
+预先登记74个T4/L4/V100候选；先尝试未试过的欧洲/亚洲区域，再回退其他位置。
+A100配额为0，不申请收费资源。区域bulk create的count=min-count=1由供应方选择可用区，
+不同时申请多张GPU。所有新训练和59个评测配置在同一个最终通过兼容性验证的实例完成。
+
+从原始已停止的T4盘建立私有全局启动镜像voc-batch-env-20261110，避免每区域重装。
+[官方磁盘/镜像计价](https://cloud.google.com/compute/disks-image-pricing)说明创建及从自定义镜像恢复
+不收网络传输费；镜像与临时盘的存储计入已有USD3预留，完成后清理，原盘保留。
+[区域bulk create](https://cloud.google.com/compute/docs/instances/multiple/create-in-bulk)支持单个区域自动选区。
+V100兼容性依据固定版本[vLLM 0.11.2官方要求](https://docs.vllm.ai/en/v0.11.2/getting_started/installation/gpu/)
+并须再通过真实driver/model smoke验证，CPU测试不替代GPU验证。
+
+每个候选按普通OnDemand GPU+精确CPU/RAM SKU计价，不混入Spot、DWS或承诺折扣。
+运行保护费率=max(USD1/h, 向上取整到0.1的1.2倍整机费率)。初始规划累计USD31.605833，
+不是发票金额；历史原始分配时间账本不重置。每次失败申请的整段墙钟时间也作保守规划预留，
+实际分配按官方lastStart/lastStop向上取秒、乘对应保护费率接续。
+provider运行秒数=min(36000, floor((45-当前累计-0.25)/保护费率*3600))，设置STOP；
+guest提前600秒截止。V100等较贵机器因此有更短硬上限。实际实例规格、价格、预算先Git推送，
+再打包同一源码启动。题库、模型选择、测试量规则、主比较及封存前不得读取测试结果的规则均保持。
+164项本地测试通过；本条修订不声称有新的GPU实测结果。
