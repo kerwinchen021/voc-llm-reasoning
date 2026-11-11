@@ -127,4 +127,9 @@ Export validation rehashed all91 imported raw files, all10 measured CSV points,
 six numeric tables and18 PNG/PDF/SVG exports; no raw rows were changed or added.
 Temporary-resource cleanup is recorded in
 [`CLEANUP_VERIFIED.json`](../artifacts/batch-tail-stage-a-20261111/CLEANUP_VERIFIED.json)
-after preserving/pushing the complete results. Original stopped disks are kept.
+after preserving/pushing complete results in`3127470`. At23:56:15UTC the new VM,
+100GB boot disk and copied image were independently confirmed absent; the two
+original VMs remain TERMINATED with their original disks. No instance is running,
+no provider operation remains pending and no pilot network residue remains.
+Original stopped disks are kept and still incur storage charges. No further
+GPU, training or StageB was started.

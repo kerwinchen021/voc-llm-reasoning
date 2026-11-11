@@ -69,7 +69,7 @@ The audit reproduced official-data grades for2,560 training,80 timing and320 fre
 
 The provider allocation lasted10,963 rounded seconds. Conservative new-stage planning wasUSD3.949806; cumulative planningUSD57.354530, including oneUSD0.60 reserve. GPU-only catalog allocation estimate isUSD2.104048; full GPU/CPU/memory catalog estimateUSD2.655540. These are distinct from per-query serving figures and from actual invoices or coupon balance. The authorized incrementalUSD5 and cumulativeUSD60 limits were respected. StageB never started.
 
-Only the newly created temporary VM, its boot disk and copied environment image are cleanup targets after results preservation. Original stopped VMs/disks are retained. The final cleanup evidence is linked from the progress record; retained disks still incur storage charges.
+After pushing complete results in `3127470`, the newly created temporary VM,100GB boot disk and copied environment image were deleted and independently confirmed absent. Both original VMs remain TERMINATED with their original100GB disks, with no restart. No running instance, pending operation or pilot network residue remains. See[cleanup verification](../artifacts/batch-tail-stage-a-20261111/CLEANUP_VERIFIED.json). Retained original disks still incur storage charges.
 
 ## Next work and compute gate
 

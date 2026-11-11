@@ -71,11 +71,13 @@ yet been faithfully reproduced in this comparison.
 [Passed audit](artifacts/batch-tail-stage-a-20261111/AUDIT.json) ·
 [Export validation](artifacts/batch-tail-stage-a-20261111/RESULTS_VALIDATION.json).
 
-The temporary GPU is confirmed stopped. Closed conservative planning is
+The temporary VM,100GB boot disk and copied image are confirmed deleted; the two
+original VMs remain stopped with their disks preserved. Closed conservative planning is
 **USD3.949806 new / USD57.354530 cumulative**, including the singleUSD0.60 reserve,
 below the authorizedUSD5/60 limits. These are planning estimates, not a billing
 export or coupon balance. StageB is not authorized or started.
 [Closed allocation](artifacts/batch-tail-stage-a-20261111/FINAL_ALLOCATION.json) ·
+[Cleanup verification](artifacts/batch-tail-stage-a-20261111/CLEANUP_VERIFIED.json) ·
 [Fixed protocol](docs/BATCH_TAIL_STAGE_A_PROTOCOL.md) ·
 [Progress record](docs/BATCH_TAIL_STAGE_A_PROGRESS.md).
 
