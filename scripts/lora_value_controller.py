@@ -173,7 +173,7 @@ def initialize_bias(net,y,mask):
         net.head.linear2.bias.copy_(torch.tensor(raw.reshape(-1),device=net.head.linear2.bias.device,dtype=torch.float32))
 
 
-def train_one(items,ids,output,*,epochs=4,seed=42,batch_size=8,deadline=None):
+def train_one(items,ids,output,*,epochs=4,seed=42,batch_size=8,deadline=None,loss_fn=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=False);torch.manual_seed(seed);np.random.seed(seed);random.seed(seed)
     torch.cuda.manual_seed_all(seed);base=load_base();net=Controller(base)
     y,mask=values.targets(items);numeric=np.array([values.numeric(State.from_dict(items[i]['state'])) for i in ids])
@@ -189,7 +189,7 @@ def train_one(items,ids,output,*,epochs=4,seed=42,batch_size=8,deadline=None):
             require(deadline is None or time.time()<deadline,'Protected training deadline reached')
             selected=order[offset:offset+batch_size].tolist();inputs=batch_inputs(items,selected,mean,scale,device)
             raw,_=net(*inputs);target=torch.tensor(y[selected],device=device);eligible=torch.tensor(mask[selected],device=device)
-            loss,parts=loss_function(raw,target,eligible,float(rng.choice([0.,.05,.1,.2])))
+            loss,parts=(loss_fn or loss_function)(raw,target,eligible,float(rng.choice([0.,.05,.1,.2])))
             require(bool(torch.isfinite(loss)),'Nonfinite controller training loss');optimizer.zero_grad(set_to_none=True);loss.backward()
             torch.nn.utils.clip_grad_norm_([p for n,p in parameters],1.,error_if_nonfinite=True);optimizer.step();losses.append(float(loss.detach()))
         row={'epoch':epoch+1,'loss':float(np.mean(losses)),'minibatch_steps':len(losses),'elapsed_seconds':time.perf_counter()-started};history.append(row);print(json.dumps(row),flush=True)
@@ -207,6 +207,7 @@ def train_one(items,ids,output,*,epochs=4,seed=42,batch_size=8,deadline=None):
         'source_sha256':digest(__file__),'math_source_sha256':digest('scripts/lora_value_math.py'),'action_ids':list(ACTION_IDS),
         'training_loss':'Masked soft-label BCE +0.1 cost Huber +0.1 paired utility ranking; prices0/.05/.1/.2, tokens/1024.',
         'wall_seconds':time.perf_counter()-started}
+    if loss_fn is not None:record['training_loss']=loss_fn.__doc__.strip()
     (output/'controller.json').write_text(json.dumps(record,indent=2,allow_nan=False)+'\n');return net,record
 
 

@@ -43,14 +43,14 @@ def action_spec(action_id,budget):
     return ('CONTINUE',budget) if action_id.startswith('CONTINUE') else SPECS[action_id]
 
 
-def measured(adapter,problems,cell,models,extractor,batch_id,save_choice,save_features):
+def measured(adapter,problems,cell,models,extractor,batch_id,save_choice,save_features,select_policy=None):
     admitted=datetime.now(timezone.utc).isoformat();start=time.perf_counter();event_start=len(adapter.events)
     states,prefix_s=prefixes(adapter,problems)
     uses=cell['family']!='fixed'
     if uses:features,feature_record=extractor.extract(states,cell['family'])
     else:features=np.zeros((len(states),1024),dtype=np.float32);feature_record={'wall_seconds':0.,'gpu_forward_calls':0,'prefix_sha256':[]}
     controller_start=time.perf_counter()
-    actions,budgets,values,resources,metadata=select(cell,states,features,models,prefix_s,feature_record['wall_seconds'])
+    actions,budgets,values,resources,metadata=(select_policy or select)(cell,states,features,models,prefix_s,feature_record['wall_seconds'])
     # Independent intervention construction is stored before any continuation outcome.
     plans=[planned_prefix(adapter,s,a if a in SPECS else REFERENCE) for s,a in zip(states,actions)]
     controller_s=time.perf_counter()-controller_start

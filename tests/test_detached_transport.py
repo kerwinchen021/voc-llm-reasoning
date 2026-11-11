@@ -14,6 +14,7 @@ from scripts.gcloud_detached_adapter import detached_spec,replacement,prepare_py
 class DetachedTransportTests(unittest.TestCase):
     def test_frozen_evaluation_is_detached_but_health_queries_are_direct(self):
         self.assertTrue(is_detached_study("sudo env VOC_DEADLINE_EPOCH='20000' bash /fixed/scripts/gcp_resume_batch_vm.sh"))
+        self.assertTrue(is_detached_study("sudo env VOC_DEADLINE_EPOCH=20000 bash /fixed/scripts/gcp_tail_stage_vm.sh"))
         self.assertFalse(is_detached_study('sudo cat outputs/current_phase.json'))
         self.assertFalse(is_detached_study(None))
 
