@@ -17,38 +17,77 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Round2 launched: joint accuracy/cost/time control under the cumulative USD55 cap.**
-Cloud CLI access was restored at13:49UTC on11 November; the original single-L4
-job continued throughout the interruption. All4,864 training action results are
-complete with zero errors, the512-question controller is frozen, and the fresh
-128-question/24-configuration independent test is complete:3,072 requests,
-384 batches,zero runtime errors. Its full opaque archive is downloaded and all
-three VMs are confirmed stopped at the original round closeout. The cumulative
-conservative planning balance isUSD51.077836, belowUSD55; this is not an invoice.
-Models, all decisions and features are pushed before outcomes are opened for audit.
-[Connection recovery](artifacts/joint-voc-20261111/AUTH_RECOVERY.json) ·
-[Training audit](artifacts/joint-voc-20261111/TRAINING_PHASE_AUDIT.json) ·
-[CPU fit reproduction](artifacts/joint-voc-20261111/CPU_FIT_REPRODUCTION.json).
-The primary guarded policy fell back to Fixed512 on every training-validation
-block, with no training-side token savings; this is not an established improvement.
-The previous round closed at conservative planningUSD41.660253; historical expenses carry forward. The new six-action pipeline adds VERIFY/RESTART values, grouped training-only
-model selection, quality protection, explicit resource constraints and fully paid fallback.
-The registered comparison covers24 configurations and a fresh64/96/128-question bank.
-All223 local CPU checks pass. Frozen execution source:`70fe454`;384 cached fitting questions plus128 new training questions.
-Only training-side timing determines the fresh test size. Current operation and budget are in
-[ACTIVE_RUN.json](artifacts/joint-voc-20261111/ACTIVE_RUN.json). Independent effects remain sealed pending audit.
-[New design](docs/JOINT_VOC_V2_PLAN.md) · [Methods](docs/JOINT_VOC_V2_METHODS.md) · [Progress](docs/JOINT_VOC_V2_PROGRESS.md).
+**Independent128 /24 configurations is complete and audited; LoRA confirmation is running.**
+All3,072 test requests and384 batches finished with zero runtime errors. Source/model/
+causal choices were pushed in`7a53f00` before opening outcomes. All official grades,
+exact requests, features, token and physical-resource ledgers reproduce.
 
-[Training-only diagnostics](docs/JOINT_VOC_TRAINING_DIAGNOSTICS.md) preserve seven
-additional CPU development checks on the first64 collected training questions.
-They show unresolved quality/cost tradeoffs rather than an established
-matched-budget improvement. The separate LoRA controller prototype passes CPU
-gradient/input/inference checks; language-model adapter training has not started.
-The[prospective LoRA confirmation](docs/LORA_VOC_CONFIRMATION_PROTOCOL.md) now has
-a separate untouched bank,12 controls/settings, complete source/model/outcome
-audits and a launcher that carries all closed expenses into the same USD55 cap.
-It will only restart the same temporary L4 after this experiment is archived and
-stopped, if the remaining allowance covers training and confirmation.
+The predeclared guarded1/1 primary choseContinue512 on all128 questions and fell
+back on all16 batches. It matched Fixed512 at77.34% but cost1.32% more GPU dollars
+and took1.67% longer. Its observed paired grades were identical; this does not
+establish population equivalence. The controller has not demonstrated a robust
+frontier improvement.
+
+**Best observed v2 setting: Utility80.47% (103/128).** This is exploratory selection
+among the registered settings, not the predeclared primary result.
+
+| Same128 questions | Accuracy | GPU USD/1,000 | Mean response seconds |
+| --- | ---: | ---: | ---: |
+| Fixed512 | 77.34% | 0.715 | 23.43 |
+| **VoC Utility** | **80.47%** | **0.807** | **23.12** |
+| Fixed1536 | 81.25% | 1.291 | 32.69 |
+| Fixed Verify512 | 80.47% | 0.727 | 23.62 |
+
+Utility answers one fewer question correctly than Fixed1536 while saving37.45%
+GPU dollars and29.28% mean time. Fixed Verify reaches the same observed accuracy
+for fewer GPU dollars than Utility. All these points remain in the figures.
+
+| Three controlled experiments | Independent128 finding |
+| --- | --- |
+| **1. Equal accuracy** | At least75% sample accuracy: the v2 family needs28.67% more GPU dollars and28.00% more mean time than the full baseline expected-mixture frontier. |
+| **2. Equal money or time** | No v2 setting fits Fixed512'sUSD0.715/1,000 cost cap. At its23.43s time cap, v2 is80.47% versus baseline80.29% (+0.18pp), with only63.65% bootstrap feasibility; no unconditional95% interval. |
+| **3. Both caps** | The v2 family is infeasible under both Fixed512 caps; the baseline expected-mixture frontier reaches80.12%. |
+
+![Independent128 equal accuracy](artifacts/joint-voc-20261111/figures/experiment-1-equal-accuracy.png)
+
+![Independent128 equal resources](artifacts/joint-voc-20261111/figures/experiment-2-equal-budget.png)
+
+![Independent128 joint resource contours](artifacts/joint-voc-20261111/figures/experiment-3-joint-resources.png)
+
+Blue contours and red conditional paths use empirical expected mixtures of
+measured policies. Dense grids and descriptive fits add no observations. All24
+points and unfavorable regions remain; infeasible bootstrap draws are retained.
+
+[Full128 report](docs/JOINT_VOC_V2_RESULTS.md) ·
+[Three-experiment table](artifacts/joint-voc-20261111/tables/three-experiment-summary.md) ·
+[Best observed comparison CSV](artifacts/joint-voc-20261111/tables/best-observed-policy-comparison.csv) ·
+[Audit](artifacts/joint-voc-20261111/AUDIT.json) ·
+[10,000-draw analysis](artifacts/joint-voc-20261111/analysis.json) ·
+[All24 points](artifacts/joint-voc-20261111/figures/measurements.csv).
+All six figure sets have PNG/PDF/SVG exports. The stricter6-vs18 objective
+comparison is also preserved; accuracy-only/token-only controls do not count
+as evidence for joint optimization.
+
+The original allocation closed at conservative cumulative planningUSD51.077836;
+all three VMs were stopped at that closeout. This is not a final invoice or
+verified coupon balance.[Original closeout](artifacts/joint-voc-20261111/FINAL_ALLOCATION.json).
+
+**Separate LoRA follow-up:** the same temporary L4 was then restarted under a
+fresh at-most-three-hour guard, carrying every prior expense. Worst-case cumulative
+planningUSD54.477836 remains belowUSD55. Both original VMs remain stopped.
+The separate BF16 controller trained1,216,850 LoRA/head parameters; the answering
+FP16 LLM remains frozen. Four outer fitting splits, actual tensor weights, OOF
+predictions and resource calibration pass the training audit. A new128-question/
+12-configuration confirmation is running; its outcomes remain sealed. No scores
+from different question cohorts are pooled into a single frontier.
+
+[LoRA protocol](docs/LORA_VOC_CONFIRMATION_PROTOCOL.md) ·
+[LoRA training audit](artifacts/lora-voc-20261111/TRAINING_PHASE_AUDIT.json) ·
+[New budget guard](artifacts/lora-voc-20261111/BUDGET_GUARD.json) ·
+[Methods](docs/JOINT_VOC_V2_METHODS.md) ·[Progress](docs/JOINT_VOC_V2_PROGRESS.md) ·
+[Earlier training diagnostics](docs/JOINT_VOC_TRAINING_DIAGNOSTICS.md).
+All223 local unit checks pass; CPU architecture, serialization and source-package
+checks pass. Frozen original execution source70fe454; optional LoRA source90f7a09.
 
 **Independent64-question batch-aware study complete: a measured tradeoff, without a reliable general frontier improvement.**
 All59 configurations completed on the same frozen Qwen3-0.6B and Singapore L4:

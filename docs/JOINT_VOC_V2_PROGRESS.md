@@ -123,3 +123,34 @@ retaining the v2 primary,8-vs16 family comparison and6-vs18 objective comparison
 The new suite uses4-vs8 and3-vs9 respectively. All estimands, common-block bootstrap
 rules, infeasible draws, dense LP contours and descriptive-only fits remain the
 same. Distinct question cohorts are not pooled into a common accuracy frontier.
+
+## Completed128-question v2 results and trained LoRA preservation
+
+The v2 study completed128×24 requests without runtime errors. Causal seal
+`7a53f00` was pushed before opening batches. Full grading/token/request/resource
+audits passed, followed by10,000 common-block draws, CSV/Markdown tables and six
+PNG/PDF/SVG figure sets. All six PNGs were visually inspected; dense contour
+lines remain while fewer labels prevent text overlap. All161 imported raw files
+retain their exact hashes.
+
+The predeclared primary matched99/128 accuracy but cost1.32% more and took1.67%
+longer; all16 batches fell back to512. Utility reached103/128, saving37.45% GPU
+dollars and29.28% time against Fixed1536 at104/128. Fixed Verify also reached
+103/128 for less money. This best-observed selection is exploratory. The three
+matched-resource comparisons do not establish a general frontier improvement.
+See[the complete result report](JOINT_VOC_V2_RESULTS.md), which preserves
+infeasible draws, negative results and the identical-grade interval limitation.
+
+The original GPU was stopped and its complete archive verified. Closed cumulative
+planningUSD51.077836 carries into the same temporary L4's separately guarded
+restart; the new worst-case total isUSD54.477836. A local interpreter launch error
+occurred before any provider request and added no GPU allocation; the validated
+virtual environment then launched the registered source successfully.
+
+LoRA source90f7a09 trained1,216,850 adapter/head parameters while keeping the
+answering LLM frozen. The four outer splits, final model, actual safetensors,
+OOF features/values and resource calibration are preserved and pass independent
+training audit: maximum OOF numeric difference0.0002104 and resource difference
+2.49e-14. A new128×12 confirmation is running with its outcomes still opaque.
+The LoRA training archive was saved during testing; no batch is dropped or rerun
+because of that transfer. No held-out LoRA quality advantage is claimed yet.

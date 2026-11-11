@@ -148,7 +148,9 @@ def joint_figure(data,points,groups,output):
         filled=ax.contourf(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(low,high,31),cmap=pale_blues,vmin=low,vmax=high,extend='both')
         if np.isfinite(z).any() and np.nanmax(z)>np.nanmin(z)+.2:
             lines=ax.contour(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(np.nanmin(z),np.nanmax(z),13)[1:-1],colors='#285c88',linewidths=.75)
-            labels=ax.clabel(lines,fmt=lambda v:f'{v:.1f}%',fontsize=7,inline=True)
+            # Dense measured contours can cluster around an expensive policy's
+            # feasibility boundary. Label a sparse subset without deleting lines.
+            labels=ax.clabel(lines,levels=lines.levels[::3],fmt=lambda v:f'{v:.1f}%',fontsize=7,inline=True)
             for label in labels:label.set_path_effects([path_effects.withStroke(linewidth=2,foreground='white')])
         ax.set_title(title,loc='left',fontsize=11,pad=15)
     cb=fig.colorbar(filled,ax=axes[:2],fraction=.025,pad=.025,shrink=.95);cb.set_label('Expected-mix sample accuracy (%)')
