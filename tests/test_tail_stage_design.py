@@ -1,13 +1,30 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 from scripts.tail_stage_design import guard, train_size, configurations, REGISTRY
 from scripts.collect_tail_stage import contexts
 from scripts.train_tail_stage import partitions
-from scripts.run_tail_stage_cloud import source_paths
+from scripts.run_tail_stage_cloud import source_paths, commit
 
 
 class TailStageDesignTests(unittest.TestCase):
+    def test_identical_committed_price_configuration_is_a_successful_noop(self):
+        with patch('scripts.run_tail_stage_cloud.subprocess.run', side_effect=[
+            SimpleNamespace(returncode=0), SimpleNamespace(returncode=0)]) as run:
+            commit(['price.json'], 'unchanged price')
+        self.assertEqual(run.call_count, 2)
+        self.assertFalse(any('commit' in c.args[0] for c in run.call_args_list))
+
+    def test_changed_price_is_committed_and_pushed_before_requesting_a_gpu(self):
+        with patch('scripts.run_tail_stage_cloud.subprocess.run', side_effect=[
+            SimpleNamespace(returncode=0), SimpleNamespace(returncode=1),
+            SimpleNamespace(returncode=0), SimpleNamespace(returncode=0)]) as run:
+            commit(['price.json'], 'changed price')
+        self.assertEqual(run.call_args_list[-2].args[0][:2], ['git', 'commit'])
+        self.assertEqual(run.call_args_list[-1].args[0], ['git', 'push', 'origin', 'panfeng-jiang'])
+
     def test_guard_carries_prior_expenses_and_stays_inside_both_limits(self):
         for rate in (1., 1.1):
             for failures in (0., .1):

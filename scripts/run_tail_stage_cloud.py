@@ -11,6 +11,7 @@ import math
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import time
 from scripts.audit_compare_study import digest, require
@@ -49,13 +50,31 @@ def reconcile(config):
 
 def commit(paths, message):
     subprocess.run(['git', 'add', *map(str, paths)], check=True)
+    changed = subprocess.run(['git', 'diff', '--cached', '--quiet', '--', *map(str, paths)])
+    if changed.returncode == 0: return
+    require(changed.returncode == 1, 'Cannot inspect staged pilot changes')
     subprocess.run(['git', 'commit', '-m', message], check=True)
     subprocess.run(['git', 'push', 'origin', 'panfeng-jiang'], check=True)
 
 
 def run(config):
-    cloud = Cloud(config); root = Path(config['output']); require(not root.exists(), 'Never replay an existing cloud pilot')
-    root.mkdir(parents=True); prior = reconcile(config); failures = 0.; allocated = None
+    cloud = Cloud(config); root = Path(config['output']); resume = config.get('resume_preallocation_without_gpu', False)
+    if resume:
+        old_failure = json.loads((root/'failure.json').read_text())
+        old_account = json.loads((root/'search_accounting.json').read_text())
+        marker_before = json.loads((ART/'REQUEST_STARTED.json').read_text())
+        require(marker_before['run_tag'] == config['run_tag'] and old_account['allocated_seconds'] == 0
+            and old_account['guard_charge_usd'] == 0 and old_account['failed_request_reserve_usd'] == 0
+            and old_failure['error'].startswith("Command '['git', 'commit'")
+            and not list(root.glob('attempt-*/request_started.json')),
+            'Only the verified no-GPU Git-no-change failure may resume without a new allowance')
+        for name in ('failure.json', 'search_accounting.json'):
+            dst = root/('before-resume-'+name)
+            require(not dst.exists(), 'Preallocation failure was already resumed')
+            shutil.copyfile(root/name, dst)
+    else:
+        require(not root.exists(), 'Never replay an existing cloud pilot'); root.mkdir(parents=True)
+    prior = reconcile(config); failures = 0.; allocated = None
     auth = json.loads((ART/'AUTHORIZATION.json').read_text())
     require(auth['authorized_cumulative_ceiling_usd'] == 60 and auth['authorized_new_stage_allowance_usd'] == 5
         and auth['stage_b_authorized'] is False, 'Wrong user authorization')
@@ -63,18 +82,29 @@ def run(config):
     require(not cloud.read(['compute', 'operations', 'list', '--filter=status!=DONE']), 'Pending provider operation')
     write(root/'fleet_before.json', fleet)
     marker = ART/'REQUEST_STARTED.json'
-    require(not marker.exists(), 'This stage authorization already has a request; reconcile it, never reset its ledger')
-    write(marker, {'run_tag': config['run_tag'], 'authorization_sha256': digest(ART/'AUTHORIZATION.json'),
-        'prior_planning_usd': prior, 'started_at_utc': utcnow(), 'replay_allowed': False})
-    commit([marker], 'Bind the single USD5 pilot authorization to one reconciled allocation search')
+    if not resume:
+        require(not marker.exists(), 'This stage authorization already has a request; reconcile it, never reset its ledger')
+        write(marker, {'run_tag': config['run_tag'], 'authorization_sha256': digest(ART/'AUTHORIZATION.json'),
+            'prior_planning_usd': prior, 'started_at_utc': utcnow(), 'replay_allowed': False})
+        commit([marker], 'Bind the single USD5 pilot authorization to one reconciled allocation search')
     image = 'voc-tail-env-20261111'
-    require(not cloud.read(['compute', 'images', 'list', '--filter=name='+image]), 'Temporary image already exists; reconcile instead of replaying')
+    if not resume:
+        require(not cloud.read(['compute', 'images', 'list', '--filter=name='+image]), 'Temporary image already exists; reconcile instead of replaying')
     source_disk = cloud.read(['compute', 'disks', 'describe', 'voc-pilot-search-001', '--zone=us-east4-a'])
     require(source_disk['sizeGb'] == '100' and len(source_disk['users']) == 1, 'Unexpected preserved source disk')
     write(root/'source_disk_before.json', source_disk)
-    result = cloud.command(['compute', 'images', 'create', image, '--source-disk=voc-pilot-search-001',
-        '--source-disk-zone=us-east4-a', '--storage-location=us'], root/'image-create')
-    require(result.returncode == 0, 'Environment image preparation failed; no GPU requested')
+    if not resume:
+        result = cloud.command(['compute', 'images', 'create', image, '--source-disk=voc-pilot-search-001',
+            '--source-disk-zone=us-east4-a', '--storage-location=us'], root/'image-create')
+        require(result.returncode == 0, 'Environment image preparation failed; no GPU requested')
+    for check in range(90):
+        prepared = cloud.read(['compute', 'images', 'describe', image])
+        require(prepared['sourceDisk'] == source_disk['selfLink'], 'Copied environment belongs to a different disk')
+        if prepared['status'] == 'READY': break
+        require(prepared['status'] == 'PENDING', 'Environment image copy failed')
+        if check % 3 == 0: print(json.dumps({'phase': 'waiting_for_environment_image', 'gpu_allocated': False}), flush=True)
+        time.sleep(10)
+    require(prepared['status'] == 'READY', 'Environment image not ready; no GPU requested')
     snap = json.loads((ART/'PRICE_SNAPSHOT.json').read_text())
     profiles = [('asia-southeast1', 'g2-standard-4'), ('europe-west4', 'g2-standard-4'),
         ('europe-west1', 'g2-standard-4'), ('asia-east1', 'g2-standard-4')]
@@ -84,7 +114,7 @@ def run(config):
             price = verify(snap, region, machine, 'nvidia-l4')
             if price['conservative_hourly_guard_usd'] > 1.1: continue
             current_guard = guard(prior, price['conservative_hourly_guard_usd'], failures)
-            attempt = root/f'attempt-{number:03d}'; attempt.mkdir()
+            attempt = root/f'attempt-{number:03d}'; attempt.mkdir(exist_ok=resume and number == 0)
             vm = 'voc-tail-'+config['run_tag']+f'-{number:03d}'
             write(ART/'ACTIVE_PRICE.json', price); write(ART/'BUDGET_GUARD.json', current_guard)
             commit([ART/'ACTIVE_PRICE.json', ART/'BUDGET_GUARD.json'],
