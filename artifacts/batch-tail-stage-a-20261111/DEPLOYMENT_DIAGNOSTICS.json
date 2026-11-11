@@ -1,0 +1,456 @@
+{
+  "scope": "Descriptive breakdown of the same32-question, four-block exploratory pilot; not an additional experiment, scheduler comparison or significance test.",
+  "cost_scope": "GPU-only allocated deployment cost, not full VM or the complete training session.",
+  "residual_scope": "Action generation/tool work plus measured persistence/bookkeeping between stage boundaries. The stored ledger cannot further separate those components.",
+  "latency_scope": "Each request retains the full shared checkpoint, encoder and controller time; never divided by eight.",
+  "audit_sha256": "b0e13803592eae5205b9afc16c7216c3542d1199e7e6a4e4ad7d681552290998",
+  "input_sha256": {
+    "smoke32/Fixed_0_batch_8/batches.jsonl": "4b19d475b215d88c29dee7f5213fd7b214819509f2abeb55c1d007d3d29b0e17",
+    "smoke32/Fixed_128_batch_8/batches.jsonl": "9faa2d244153dea94f1d1881b7377bad9be83ee8a409d4f5342fdeb58f97fea8",
+    "smoke32/Fixed_512_batch_8/batches.jsonl": "e5830f2070e653c02e0ec394276252d1715698b4f184ea10de400f1e9e6069c1",
+    "smoke32/Fixed_1536_batch_8/batches.jsonl": "7ec06de3afe970a7fe743c805c04d7599ca5b0c9492dcd0bd030d3acb2298220",
+    "smoke32/FixedVerify512_batch_8/batches.jsonl": "efc041ac5445ec050af569a5bd00e6fc567b3531ebb039657967a0b9d79f0973",
+    "smoke32/PublishedLoRA_budgeted_1_batch_8/batches.jsonl": "bf3dd188453d357c9269f3e3d9a2f8ab79cd6dc37f8ca679043d02eb0f085e77",
+    "smoke32/TailVoC_point_cost_0.9_batch_8/batches.jsonl": "23328c940bc42541122609c1a73f604c68b59cd9784e971895ea2ee7549bb1a3",
+    "smoke32/TailVoC_point_cost_1_batch_8/batches.jsonl": "5a834656b1b7e55901e24981ad81f3ee9f807df21f8971a9562bb3b114406878",
+    "smoke32/TailVoC_point_cost_1.1_batch_8/batches.jsonl": "ffa900e73a94345e475d113a2629777a462986c45d746632dd9dac625e83e40a",
+    "smoke32/TailVoC_risk_cost_1_batch_8/batches.jsonl": "f6e590a0182a0378fcd478997a9d868e36b20972bc1d4c4ae30f0bcf03e6b2cc"
+  },
+  "source_sha256": "df516ca684b3711721bf13a24a401b485a931e852909f4021f3f10418bfe2a95",
+  "configurations": [
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "name": "Fixed_0_batch_8",
+      "family": "fixed",
+      "accuracy": 0.5625,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.1590231503541661,
+        "encoder": 0.0,
+        "controller": 1.5471066090611506e-06,
+        "action_and_bookkeeping": 0.5294708630957417
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.628634464749666,
+        "encoder": 0.0,
+        "controller": 6.448875001296983e-05,
+        "action_and_bookkeeping": 6.801350555406884
+      },
+      "action_counts": {
+        "STOP": 32
+      },
+      "fallback_batches": null,
+      "batch_resource_predictions": [],
+      "mean_encoder_seconds_per_batch": 0.0,
+      "mean_controller_seconds_per_batch": 6.448875001296983e-05
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "name": "Fixed_128_batch_8",
+      "family": "fixed",
+      "accuracy": 0.625,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.15831418913306594,
+        "encoder": 0.0,
+        "controller": 1.5488519173551745e-06,
+        "action_and_bookkeeping": 0.38614711724434125
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.599082511000233,
+        "encoder": 0.0,
+        "controller": 6.456150049416465e-05,
+        "action_and_bookkeeping": 8.765459211811788
+      },
+      "action_counts": {
+        "CONTINUE128": 32
+      },
+      "fallback_batches": null,
+      "batch_resource_predictions": [],
+      "mean_encoder_seconds_per_batch": 0.0,
+      "mean_controller_seconds_per_batch": 6.456150049416465e-05
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "name": "Fixed_512_batch_8",
+      "family": "fixed",
+      "accuracy": 0.6875,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.16074265609840033,
+        "encoder": 0.0,
+        "controller": 1.5315908532378067e-06,
+        "action_and_bookkeeping": 0.5668740023080946
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.700309406499855,
+        "encoder": 0.0,
+        "controller": 6.384199969033943e-05,
+        "action_and_bookkeeping": 15.754095101625921
+      },
+      "action_counts": {
+        "CONTINUE512": 32
+      },
+      "fallback_batches": null,
+      "batch_resource_predictions": [],
+      "mean_encoder_seconds_per_batch": 0.0,
+      "mean_controller_seconds_per_batch": 6.384199969033943e-05
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "name": "Fixed_1536_batch_8",
+      "family": "fixed",
+      "accuracy": 0.78125,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.1599268346035849,
+        "encoder": 0.0,
+        "controller": 1.6660746794329196e-06,
+        "action_and_bookkeeping": 1.1269256012178643
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.666303147250346,
+        "encoder": 0.0,
+        "controller": 6.944775032025063e-05,
+        "action_and_bookkeeping": 23.45030218331175
+      },
+      "action_counts": {
+        "CONTINUE1536": 32
+      },
+      "fallback_batches": null,
+      "batch_resource_predictions": [],
+      "mean_encoder_seconds_per_batch": 0.0,
+      "mean_controller_seconds_per_batch": 6.944775032025063e-05
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::FixedVerify512_batch_8",
+      "name": "FixedVerify512_batch_8",
+      "family": "fixed",
+      "accuracy": 0.625,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.15830651211243577,
+        "encoder": 0.0,
+        "controller": 0.00027307235619245576,
+        "action_and_bookkeeping": 0.5775351289189591
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.598762506249841,
+        "encoder": 0.0,
+        "controller": 0.011382599499484058,
+        "action_and_bookkeeping": 15.339705447344045
+      },
+      "action_counts": {
+        "CONTINUE512": 23,
+        "VERIFY512": 9
+      },
+      "fallback_batches": null,
+      "batch_resource_predictions": [],
+      "mean_encoder_seconds_per_batch": 0.0,
+      "mean_controller_seconds_per_batch": 0.011382599499484058
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::PublishedLoRA_budgeted_1_batch_8",
+      "name": "PublishedLoRA_budgeted_1_batch_8",
+      "family": "lora_old",
+      "accuracy": 0.71875,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.15677683079832963,
+        "encoder": 0.003434359954747694,
+        "controller": 0.0027282980853765523,
+        "action_and_bookkeeping": 0.7469972641717727
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.535000102749564,
+        "encoder": 0.1431559914999525,
+        "controller": 0.11372489275026965,
+        "action_and_bookkeeping": 14.346949197718743
+      },
+      "action_counts": {
+        "RESTART512": 5,
+        "CONTINUE512": 16,
+        "STOP": 8,
+        "CONTINUE128": 2,
+        "VERIFY512": 1
+      },
+      "fallback_batches": 0,
+      "batch_resource_predictions": [
+        {
+          "batch_id": "block0:PublishedLoRA_budgeted_1_batch_8:0",
+          "predicted_wall_seconds": 31.508174309039692,
+          "actual_wall_seconds": 70.02603510799963,
+          "predicted_mean_latency_seconds": 19.46405702623261,
+          "actual_mean_latency_seconds": 25.237899893875237,
+          "fallback": false
+        },
+        {
+          "batch_id": "block1:PublishedLoRA_budgeted_1_batch_8:0",
+          "predicted_wall_seconds": 32.189318287984,
+          "actual_wall_seconds": 28.910132557999532,
+          "predicted_mean_latency_seconds": 21.270262126250433,
+          "actual_mean_latency_seconds": 21.006309241749022,
+          "fallback": false
+        },
+        {
+          "batch_id": "block2:PublishedLoRA_budgeted_1_batch_8:0",
+          "predicted_wall_seconds": 30.75233130517396,
+          "actual_wall_seconds": 25.362881831999402,
+          "predicted_mean_latency_seconds": 21.200661532941556,
+          "actual_mean_latency_seconds": 19.988681908124818,
+          "fallback": false
+        },
+        {
+          "batch_id": "block3:PublishedLoRA_budgeted_1_batch_8:0",
+          "predicted_wall_seconds": 31.75517942028356,
+          "actual_wall_seconds": 27.418184333999307,
+          "predicted_mean_latency_seconds": 19.655929732927337,
+          "actual_mean_latency_seconds": 18.322429695125038,
+          "fallback": false
+        }
+      ],
+      "mean_encoder_seconds_per_batch": 0.1431559914999525,
+      "mean_controller_seconds_per_batch": 0.11372489275026965
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_point_cost_0.9_batch_8",
+      "name": "TailVoC_point_cost_0.9_batch_8",
+      "family": "tail",
+      "accuracy": 0.6875,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.15743831441208986,
+        "encoder": 0.003423391874223017,
+        "controller": 0.001479080429233889,
+        "action_and_bookkeeping": 0.5620016526989633
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.5625730257502255,
+        "encoder": 0.1426988039997923,
+        "controller": 0.06165318375042261,
+        "action_and_bookkeeping": 15.530848753499242
+      },
+      "action_counts": {
+        "CONTINUE512": 32
+      },
+      "fallback_batches": 4,
+      "batch_resource_predictions": [
+        {
+          "batch_id": "block0:TailVoC_point_cost_0.9_batch_8:0",
+          "predicted_wall_seconds": 29.729327920153736,
+          "actual_wall_seconds": 35.579271718999735,
+          "predicted_mean_latency_seconds": 23.771153539844732,
+          "actual_mean_latency_seconds": 23.988644947500006,
+          "fallback": true
+        },
+        {
+          "batch_id": "block1:TailVoC_point_cost_0.9_batch_8:0",
+          "predicted_wall_seconds": 29.538908518806537,
+          "actual_wall_seconds": 29.347987155999363,
+          "predicted_mean_latency_seconds": 23.68669345552372,
+          "actual_mean_latency_seconds": 23.545540245124357,
+          "fallback": true
+        },
+        {
+          "batch_id": "block2:TailVoC_point_cost_0.9_batch_8:0",
+          "predicted_wall_seconds": 29.22363390625621,
+          "actual_wall_seconds": 27.48716132899972,
+          "predicted_mean_latency_seconds": 23.372968565371867,
+          "actual_mean_latency_seconds": 21.82468787200014,
+          "fallback": true
+        },
+        {
+          "batch_id": "block3:TailVoC_point_cost_0.9_batch_8:0",
+          "predicted_wall_seconds": 29.92727004030961,
+          "actual_wall_seconds": 28.35796413099888,
+          "predicted_mean_latency_seconds": 23.970249584541254,
+          "actual_mean_latency_seconds": 19.832222003374227,
+          "fallback": true
+        }
+      ],
+      "mean_encoder_seconds_per_batch": 0.1426988039997923,
+      "mean_controller_seconds_per_batch": 0.06165318375042261
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_point_cost_1_batch_8",
+      "name": "TailVoC_point_cost_1_batch_8",
+      "family": "tail",
+      "accuracy": 0.65625,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.1583924381813923,
+        "encoder": 0.006204120389277545,
+        "controller": 0.0014916247406188503,
+        "action_and_bookkeeping": 0.5639688321675489
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.602344201750384,
+        "encoder": 0.25860917825002616,
+        "controller": 0.06217607400003544,
+        "action_and_bookkeeping": 15.636505113405917
+      },
+      "action_counts": {
+        "CONTINUE512": 32
+      },
+      "fallback_batches": 4,
+      "batch_resource_predictions": [
+        {
+          "batch_id": "block0:TailVoC_point_cost_1_batch_8:0",
+          "predicted_wall_seconds": 30.288518886393796,
+          "actual_wall_seconds": 35.1050471260005,
+          "predicted_mean_latency_seconds": 24.25772411357344,
+          "actual_mean_latency_seconds": 23.768594629500285,
+          "fallback": true
+        },
+        {
+          "batch_id": "block1:TailVoC_point_cost_1_batch_8:0",
+          "predicted_wall_seconds": 29.577808274112215,
+          "actual_wall_seconds": 29.826794419999715,
+          "predicted_mean_latency_seconds": 23.70678560848087,
+          "actual_mean_latency_seconds": 24.085085042249148,
+          "fallback": true
+        },
+        {
+          "batch_id": "block2:TailVoC_point_cost_1_batch_8:0",
+          "predicted_wall_seconds": 29.489067689255236,
+          "actual_wall_seconds": 28.77329749800083,
+          "predicted_mean_latency_seconds": 23.638402348370892,
+          "actual_mean_latency_seconds": 22.843889296874977,
+          "fallback": true
+        },
+        {
+          "batch_id": "block3:TailVoC_point_cost_1_batch_8:0",
+          "predicted_wall_seconds": 29.82839023331029,
+          "actual_wall_seconds": 28.02005840700076,
+          "predicted_mean_latency_seconds": 23.871369777541933,
+          "actual_mean_latency_seconds": 19.54096930100104,
+          "fallback": true
+        }
+      ],
+      "mean_encoder_seconds_per_batch": 0.25860917825002616,
+      "mean_controller_seconds_per_batch": 0.06217607400003544
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_point_cost_1.1_batch_8",
+      "name": "TailVoC_point_cost_1.1_batch_8",
+      "family": "tail",
+      "accuracy": 0.6875,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.16030912846405104,
+        "encoder": 0.003460503090639687,
+        "controller": 0.0015038730352802693,
+        "action_and_bookkeeping": 0.7399029548753003
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.682238476499606,
+        "encoder": 0.14424572775033084,
+        "controller": 0.06268662524962565,
+        "action_and_bookkeeping": 13.910651316125382
+      },
+      "action_counts": {
+        "RESTART512": 3,
+        "CONTINUE512": 16,
+        "CONTINUE128": 3,
+        "STOP": 8,
+        "VERIFY512": 2
+      },
+      "fallback_batches": 0,
+      "batch_resource_predictions": [
+        {
+          "batch_id": "block0:TailVoC_point_cost_1.1_batch_8:0",
+          "predicted_wall_seconds": 30.378413109137984,
+          "actual_wall_seconds": 65.24897414400039,
+          "predicted_mean_latency_seconds": 20.534697462769486,
+          "actual_mean_latency_seconds": 24.74139631037474,
+          "fallback": false
+        },
+        {
+          "batch_id": "block1:TailVoC_point_cost_1.1_batch_8:0",
+          "predicted_wall_seconds": 30.42777787638912,
+          "actual_wall_seconds": 29.3244071170011,
+          "predicted_mean_latency_seconds": 20.024913297921813,
+          "actual_mean_latency_seconds": 20.209683035250464,
+          "fallback": false
+        },
+        {
+          "batch_id": "block2:TailVoC_point_cost_1.1_batch_8:0",
+          "predicted_wall_seconds": 29.823330707213852,
+          "actual_wall_seconds": 28.240397081999618,
+          "predicted_mean_latency_seconds": 21.639076430206252,
+          "actual_mean_latency_seconds": 19.827161555250086,
+          "fallback": false
+        },
+        {
+          "batch_id": "block3:TailVoC_point_cost_1.1_batch_8:0",
+          "predicted_wall_seconds": 30.640001517667685,
+          "actual_wall_seconds": 28.10975354599941,
+          "predicted_mean_latency_seconds": 20.871167862890978,
+          "actual_mean_latency_seconds": 18.421047681624486,
+          "fallback": false
+        }
+      ],
+      "mean_encoder_seconds_per_batch": 0.14424572775033084,
+      "mean_controller_seconds_per_batch": 0.06268662524962565
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_risk_cost_1_batch_8",
+      "name": "TailVoC_risk_cost_1_batch_8",
+      "family": "tail",
+      "accuracy": 0.6875,
+      "query_count": 32,
+      "gpu_usd_per_1000_components": {
+        "checkpoint": 0.15872505248174637,
+        "encoder": 0.0034201166239764395,
+        "controller": 0.0014671562139507563,
+        "action_and_bookkeeping": 0.5593015686070697
+      },
+      "mean_latency_seconds_components": {
+        "checkpoint": 6.616208715249741,
+        "encoder": 0.142562280250786,
+        "controller": 0.0611561412492847,
+        "action_and_bookkeeping": 15.540943731937489
+      },
+      "action_counts": {
+        "CONTINUE512": 32
+      },
+      "fallback_batches": 4,
+      "batch_resource_predictions": [
+        {
+          "batch_id": "block0:TailVoC_risk_cost_1_batch_8:0",
+          "predicted_wall_seconds": 29.861680011154675,
+          "actual_wall_seconds": 35.49134190999939,
+          "predicted_mean_latency_seconds": 23.90350563084567,
+          "actual_mean_latency_seconds": 24.11485253475007,
+          "fallback": true
+        },
+        {
+          "batch_id": "block1:TailVoC_risk_cost_1_batch_8:0",
+          "predicted_wall_seconds": 29.573042634112028,
+          "actual_wall_seconds": 29.58366733799994,
+          "predicted_mean_latency_seconds": 23.702019968480684,
+          "actual_mean_latency_seconds": 23.88957763399958,
+          "fallback": true
+        },
+        {
+          "batch_id": "block2:TailVoC_risk_cost_1_batch_8:0",
+          "predicted_wall_seconds": 29.2814366882573,
+          "actual_wall_seconds": 27.13518385399948,
+          "predicted_mean_latency_seconds": 23.430771347372957,
+          "actual_mean_latency_seconds": 21.623313487499672,
+          "fallback": true
+        },
+        {
+          "batch_id": "block3:TailVoC_risk_cost_1_batch_8:0",
+          "predicted_wall_seconds": 29.911911534309855,
+          "actual_wall_seconds": 28.324004382000567,
+          "predicted_mean_latency_seconds": 23.954891078541497,
+          "actual_mean_latency_seconds": 19.81573981849988,
+          "fallback": true
+        }
+      ],
+      "mean_encoder_seconds_per_batch": 0.142562280250786,
+      "mean_controller_seconds_per_batch": 0.0611561412492847
+    }
+  ]
+}

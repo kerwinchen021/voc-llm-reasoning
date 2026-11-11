@@ -97,15 +97,23 @@ def export(analysis_path, audit_path, output):
     strict_file='objective-isolation-six-vs-eighteen.csv' if (strict_count,strict_baselines)==(6,18) else f'objective-isolation-{strict_count}-vs-{strict_baselines}.csv'
     write_csv(output/strict_file,strict_rows)
     def fmt(value):
-        return 'N/A' if value is None else f'{value:+.2f}'
+        if value is None:return 'N/A'
+        return f'{0. if abs(value)<.005 else value:+.2f}'
     eq = {r['metric']: r for r in data['equal_accuracy'] if r['target_accuracy'] == .75}
     budget = {r['metric']: r for r in data['equal_budget'] if r['cap_reference'] == direct['baseline']}
     joint = next(r for r in data['joint_budget'] if r['cap_reference'] == direct['baseline'])
     money, time = budget['gpu_usd_per_query'], budget['request_latency_mean_seconds']
+    eq_values=[eq[k] for k in ('gpu_usd_per_query','request_latency_mean_seconds')]
+    if all(r['voc_resource'] is not None and r['baseline_resource'] is not None for r in eq_values):
+        equal_summary=f"75%目标：GPU费用节省 **{fmt(eq['gpu_usd_per_query']['saving_percent'])}%**，平均时间节省 **{fmt(eq['request_latency_mean_seconds']['saving_percent'])}%**。"
+    else:
+        ours_reachable=all(r['voc_resource'] is not None for r in eq_values)
+        base_reachable=all(r['baseline_resource'] is not None for r in eq_values)
+        equal_summary=f"75%目标：新版VoC前沿**{'可达' if ours_reachable else '不可达'}**，baseline前沿**{'可达' if base_reachable else '不可达'}**，无法报告匹配资源节省。"
     cohort_label=f"{data['questions']}题探索性试跑" if data.get('exploratory_pilot') else f"独立{data['questions']}题"
     summary = f"""| 实验 | {cohort_label}的实测前沿比较 |
 | --- | --- |
-| ① 相同准确率 | 75%目标：GPU费用节省 **{fmt(eq['gpu_usd_per_query']['saving_percent'])}%**，平均时间节省 **{fmt(eq['request_latency_mean_seconds']['saving_percent'])}%**。完整目标与可达性见CSV。 |
+| ① 相同准确率 | {equal_summary}完整目标与可达性见CSV。 |
 | ② 相同预算 | Fixed512费用预算 **${money['resource_cap']*1000:.3f}/千题**下准确率差 **{fmt(money['advantage_pp'])}pp**；其 **{time['resource_cap']:.2f}秒**平均时间预算下差 **{fmt(time['advantage_pp'])}pp**。 |
 | ③ 联合约束 | 同时限制 **${joint['gpu_usd_per_query_cap']*1000:.3f}/千题、{joint['mean_latency_cap_seconds']:.2f}秒**，准确率差 **{fmt(joint['advantage_pp'])}pp**。 |
 

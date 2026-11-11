@@ -17,22 +17,69 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**StageA is authorized and running: new allowanceUSD5, cumulative ceilingUSD60.**
-One temporary L4 in Singapore is collecting new paired action labels and mixed
-batch resource measurements. The original two VMs remain stopped. Source,
-question banks, four-epoch gain-focused training and ten pilot controls were
-frozen before the GPU run. The original solver core hash is unchanged.
-Training-bank runtime alone selects64/96/128 new training questions; a complete
-fresh32-question smoke runs only if protected time permits. No new accuracy or
-cost improvement is claimed before that measurement is complete and audited.
-[Fixed StageA protocol](docs/BATCH_TAIL_STAGE_A_PROTOCOL.md) ·
-[Authorization](artifacts/batch-tail-stage-a-20261111/AUTHORIZATION.json) ·
-[Allocated profile/deadlines](artifacts/batch-tail-stage-a-20261111/ALLOCATED_PROFILE.json).
-At the conservative runtime guard, worst-case cumulative planning isUSD58.404725,
-including the singleUSD0.60 storage/network/shutdown reserve. StageB is not
-authorized and will not start automatically. This is not a final invoice.
+**StageA is complete and audited; this batch8 pilot did not improve the frontier.**
+Collected128 new training questions/2,560 action outcomes, then trained four
+question-held-out adapters and one final controller on640 fitting questions.
+The Qwen3-0.6B answering solver stayed frozen. All10 strategies completed the
+same32 fresh pilot questions,320 requests/40 batches, without runtime errors.
+These are exploratory GSM8K train-split-held-out results, separate from every
+older cohort below. Models and causal choices were pushed in`f8e5abf` before
+opening fresh outcomes; actual GPU source is`1aa43af`.
 
-**Batch8 cost optimization: CPU development completed; no new GPU result.**
+| Same fresh32 questions | Accuracy | GPU USD/1,000 | Mean response seconds |
+| --- | ---: | ---: | ---: |
+| Fixed128 | 62.50% (20/32) | 0.544 | 15.36 |
+| Fixed512, registered reference | 68.75% (22/32) | 0.728 | 22.45 |
+| **TailVoC1/1, registered primary** | **65.63% (21/32)** | **0.730** | **22.56** |
+| TailVoC risk floor1/1 | 68.75% (22/32) | 0.723 | 22.36 |
+| TailVoC point floor1.1/1 | 68.75% (22/32) | 0.905 | 20.80 |
+| Prior LoRA, shared batched encoder | 71.88% (23/32) | 0.910 | 21.14 |
+| Fixed1536 | 78.13% (25/32) | 1.287 | 30.12 |
+
+Primary versus Fixed512: observed accuracy difference **-3.125pp**, GPU cost
+**0.34% higher**, time **0.47% higher**. All four primary batches fell back to
+CONTINUE512; the only discordant answer also had a regenerated checkpoint
+mismatch. This is neither an adaptive-policy gain nor proof that training
+reduced solver quality. Risk-floor and0.9-cap policies also fell back on all
+batches; their sub1% timing/cost variations are not established policy savings.
+The1.1-cap policy actively changed actions and saved7.37% mean time, but cost
+24.40% more than Fixed512 at the same observed22/32 correctness.
+
+| 实验 | 新32题探索性结果：4个新版配置对全部6个对照的前沿 |
+| --- | --- |
+| **① 相同准确率** | 新版最高68.75%，75%目标不可达；baseline前沿可达75%。没有证实同准确率资源节省。 |
+| **② 相同费用/时间** | Fixed512的$0.728/千题费用预算下：68.75%对68.75%，差0pp；22.45秒预算下：68.75%对72.79%，差-4.04pp。 |
+| **③ 两个预算共同约束** | 同时限制$0.728/千题与22.45秒：样本混合前沿均为68.75%，差0pp；重采样可达率86.09%，不能据此证明总体持平。 |
+
+Four common question blocks and one serving repeat yield descriptive uncertainty,
+not paper-level confirmation. Frontiers/contours describe expected mixtures of
+measured policies, not additional observations or an imposed U-shaped loss.
+All10 points, infeasible regions and baseline-favored regions remain visible.
+The prior LoRA is our internal earlier controller; the proposal papers have not
+yet been faithfully reproduced in this comparison.
+
+![Same accuracy, resources required](artifacts/batch-tail-stage-a-20261111/figures/experiment-1-equal-accuracy.png)
+
+![Same budget, attainable accuracy](artifacts/batch-tail-stage-a-20261111/figures/experiment-2-equal-budget.png)
+
+![Joint money/time constraints and actual baseline comparison](artifacts/batch-tail-stage-a-20261111/figures/experiment-3-joint-resources.png)
+
+[Full StageA results and next fixes](docs/BATCH_TAIL_STAGE_A_RESULTS.md) ·
+[Three-experiment table/CSVs](artifacts/batch-tail-stage-a-20261111/tables/three-experiment-summary.md) ·
+[Batch8 cost breakdown](artifacts/batch-tail-stage-a-20261111/figures/batch8-resource-breakdown.png) ·
+[Primary uncertainty](artifacts/batch-tail-stage-a-20261111/figures/primary-contrast-intervals.png) ·
+[Passed audit](artifacts/batch-tail-stage-a-20261111/AUDIT.json) ·
+[Export validation](artifacts/batch-tail-stage-a-20261111/RESULTS_VALIDATION.json).
+
+The temporary GPU is confirmed stopped. Closed conservative planning is
+**USD3.949806 new / USD57.354530 cumulative**, including the singleUSD0.60 reserve,
+below the authorizedUSD5/60 limits. These are planning estimates, not a billing
+export or coupon balance. StageB is not authorized or started.
+[Closed allocation](artifacts/batch-tail-stage-a-20261111/FINAL_ALLOCATION.json) ·
+[Fixed protocol](docs/BATCH_TAIL_STAGE_A_PROTOCOL.md) ·
+[Progress record](docs/BATCH_TAIL_STAGE_A_PROGRESS.md).
+
+**Previous CPU preparation, before the StageA GPU experiment.**
 A separate19-feature paired cost model lowers grouped training batch-wall
 difference prediction RMSE from11.745s to10.085s (14.13%). This is a prediction
 diagnostic, not measured inference savings. A new bounded planner adds a quality
