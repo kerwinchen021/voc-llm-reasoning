@@ -79,8 +79,12 @@ GPU cost includes observed shared feature/controller work; model loading,
 training, idle and other billed resources are separately accounted session expenses.
 Cumulative conservative planning closed at **USD41.660253<45**, including reserves;
 this is not an invoice or verified coupon balance. All GPUs are stopped.
-[Allocation closeout](artifacts/global-gpu-study-20261110/FINAL_ALLOCATION.json).
-Temporary-resource cleanup is being finalized; the two original disks are retained.
+[Allocation closeout](artifacts/global-gpu-study-20261110/FINAL_ALLOCATION.json) ·
+[Verified cleanup](artifacts/global-gpu-study-20261110/CLEANUP_VERIFIED.json) ·
+[Final validation](artifacts/global-gpu-study-20261110/FINAL_LOCAL_VALIDATION.json).
+The temporary VM, its boot disk and global environment image are deleted.
+No routers, reserved addresses or pending operations remain. The two original
+stopped VMs and their100GB disks are retained; storage fees can continue.
 
 The[16-question training-side preview](docs/BATCH_VOC_DEVELOPMENT_PREVIEW.md)
 is preserved, including its earlier favorable observations; it was not independent

@@ -4,15 +4,13 @@ The final empirical narrative has exactly three main experiments: equal
 accuracy, equal resources, and jointly varying money and response time.
 Historical A/B/C/E studies remain separately labeled evidence or appendices.
 
-**Status, 2026-11-10:** a Singapore L4 is executing the registered study. Training,
-nested selection and controller freeze are complete; all 1,408 action grades and
-384 feature rows pass the training audit. All-policy timing on 16 training-side
-questions completed: 944 requests, 152 batches and 944 reproduced grades, with
-zero runtime errors. Its runtime-only lock selected 64 independent questions per
-configuration. That frozen evaluation is running; the three final figures remain
-pending its completion and audit. The separately preserved
-16-question development preview is training-side evidence, not confirmation of
-an independent advantage. All 174 local CPU tests pass.
+**Status, 2026-11-11:** all three independent comparisons are complete and
+published in the [64-question results](BATCH_VOC_INDEPENDENT_RESULTS.md).
+All3776 grades, choices and resource measurements pass the audit; all174 local
+CPU tests pass. The primary controller saves33.53% GPU dollars and27.44% mean
+latency, with3.13pp lower observed accuracy. A reliable general frontier advantage
+is not established. The separately preserved16-question development preview
+is training-side evidence and did not generally reproduce on the independent set.
 See the [registered protocol](BATCH_VOC_PROTOCOL.md).
 
 ## Experiment 1 — Equal accuracy, fewer resources
@@ -130,8 +128,8 @@ data audit, new result figures must not be published.
 
 ## Publication evidence still needed
 
-Run the registered GPU experiment first. Then evaluate whether the primary
-and matched comparisons support an advantage, with their uncertainty. A broader
+The registered GPU experiment is complete; its primary and matched comparisons
+do not establish a general VoC advantage. Preserve those findings. A broader
 publication claim also needs larger independent official-test and MATH-500
 evaluation, faithful appropriate prior-paper controls, and stronger sequential
 and training-data ablations. Existing negative results remain in the record;

@@ -130,4 +130,7 @@ GPU美元=真实分配批wall秒/完成题数×核实的GPU目录费率，**不�
 
 本轮累计保守规划 **USD41.660253<45**；两段Singapore session的GPU+CPU+RAM目录估计
 合计USD7.656811，是累计账的组成，不能重复加总。它们不是发票或已核优惠券余额。
-GPU全部已停；临时VM/镜像清理与原有磁盘保留情况将在最终清理记录中逐项保存。
+GPU全部已停，本轮临时VM、boot disk和全局环境镜像已删除；router、保留地址、pending
+operation均为0。两台旧VM及其两个100GB原盘保留，仍可能有存储费。
+[清理证据](../artifacts/global-gpu-study-20261110/CLEANUP_VERIFIED.json) ·
+[最终174项检查、原始文件与导出验证](../artifacts/global-gpu-study-20261110/FINAL_LOCAL_VALIDATION.json)。
