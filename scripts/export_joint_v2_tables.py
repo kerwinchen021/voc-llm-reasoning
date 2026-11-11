@@ -29,7 +29,9 @@ def export(analysis_path, audit_path, output):
     require(audit['status'] == 'passed' and not audit['raw_files_rewritten'] and
         data['source_audit_sha256'] == digest(audit_path) and data['status'] == 'complete' and
         not data['fitted_values_used_for_advantage_metrics'], 'Require unmodified real audited comparisons')
-    require(len(data['points']) == 24 and data['questions'] == audit['test']['questions'], 'Changed measurement set')
+    count=len(data['points']);candidate_count=len(data['groups'][data.get('candidate_label','Joint VoC v2')])
+    baseline_count=len(data['groups']['All baselines'])
+    require(count == audit['test']['configurations'] and data['questions'] == audit['test']['questions'], 'Changed measurement set')
     output.mkdir(parents=True, exist_ok=False)
     points = {p['configuration_id']: p for p in data['points']}
     direct = data['primary_direct_contrast']; primary = points[direct['candidate']]; baseline = points[direct['baseline']]
@@ -43,6 +45,17 @@ def export(analysis_path, audit_path, output):
             'baseline_value': baseline[field]*scale, 'value_unit': unit,
             'effect': direct[effect], 'effect_unit': effect_unit, **uncertainty(direct[effect+'_interval'])})
     write_csv(output/'primary-contrast.csv', rows)
+    secondary=[]
+    for contrast in data.get('secondary_direct_contrasts',()):
+        candidate=points[contrast['candidate']];reference=points[contrast['baseline']]
+        for field,effect,scale in (('accuracy','accuracy_difference_pp',100.),
+            ('full_generated_tokens','token_saving_percent',1.),('gpu_usd_per_query','gpu_dollar_saving_percent',1000.),
+            ('request_latency_mean_seconds','latency_saving_percent',1.)):
+            secondary.append({'candidate':contrast['candidate'],'baseline':contrast['baseline'],'metric':field,
+                'candidate_value':candidate[field]*scale,'baseline_value':reference[field]*scale,
+                'effect':contrast[effect],'effect_unit':'percentage points' if field=='accuracy' else 'saving percent',
+                **uncertainty(contrast[effect+'_interval'])})
+    if secondary:write_csv(output/'secondary-previous-controller.csv',secondary)
     rows = []
     for row in data['equal_accuracy']:
         money = row['metric'] == 'gpu_usd_per_query'; scale = 1000. if money else 1.
@@ -80,7 +93,9 @@ def export(analysis_path, audit_path, output):
     r=strict['joint_budget'];strict_rows.append({'experiment':'joint_budget','metric':'both physical caps',
         'target_or_cap':json.dumps([r['gpu_usd_per_query_cap'],r['mean_latency_cap_seconds']]),
         'effect':r['advantage_pp'],'effect_unit':'percentage points',**uncertainty(r['advantage_pp_interval'])})
-    write_csv(output/'objective-isolation-six-vs-eighteen.csv',strict_rows)
+    strict_count=strict['resource_aware_policy_count'];strict_baselines=strict['baseline_and_ablation_count']
+    strict_file='objective-isolation-six-vs-eighteen.csv' if (strict_count,strict_baselines)==(6,18) else f'objective-isolation-{strict_count}-vs-{strict_baselines}.csv'
+    write_csv(output/strict_file,strict_rows)
     def fmt(value):
         return 'N/A' if value is None else f'{value:+.2f}'
     eq = {r['metric']: r for r in data['equal_accuracy'] if r['target_accuracy'] == .75}
@@ -93,15 +108,15 @@ def export(analysis_path, audit_path, output):
 | ② 相同预算 | Fixed512费用预算 **${money['resource_cap']*1000:.3f}/千题**下准确率差 **{fmt(money['advantage_pp'])}pp**；其 **{time['resource_cap']:.2f}秒**平均时间预算下差 **{fmt(time['advantage_pp'])}pp**。 |
 | ③ 联合约束 | 同时限制 **${joint['gpu_usd_per_query_cap']*1000:.3f}/千题、{joint['mean_latency_cap_seconds']:.2f}秒**，准确率差 **{fmt(joint['advantage_pp'])}pp**。 |
 
-正的节省/差值有利于VoC；负值有利于baseline。比较使用全部16个baseline/消融配置与8个新版VoC配置的样本预期混合前沿；混合内点不是新实测控制器。不可达样本保留，只有所有重采样均可达时才报告无条件95%区间。完整数值、区间和可达比例见同目录CSV；原始24点见图目录measurements.csv。
+正的节省/差值有利于VoC；负值有利于baseline。比较使用全部{baseline_count}个baseline/消融配置与{candidate_count}个新版VoC配置的样本预期混合前沿；混合内点不是新实测控制器。不可达样本保留，只有所有重采样均可达时才报告无条件95%区间。完整数值、区间和可达比例见同目录CSV；原始{count}点见图目录measurements.csv。
 
-额外的目标隔离检验见`objective-isolation-six-vs-eighteen.csv`：仅将6个同时考虑费用/时间的guarded或utility策略计为联合优化方法；accuracy-only与token-only也归入对照，共18个对照/消融。这是在新测试生成前补充登记的更严格机制对照，使用同一组配对重采样；不把这两项消融的胜出归功于联合资源优化。
+额外的目标隔离检验见`{strict_file}`：仅将{strict_count}个同时考虑费用/时间的策略计为联合优化方法；accuracy-only与token-only（若存在）也归入对照，共{strict_baselines}个对照/消融。这是预先登记的更严格机制对照，使用同一组配对重采样；不把只考虑准确率或token的消融胜出归功于联合资源优化。
 """
     (output/'three-experiment-summary.md').write_text(summary)
     proof = {'source_analysis_sha256': digest(analysis_path), 'source_audit_sha256': digest(audit_path),
-        'source_sha256': digest(__file__), 'questions': data['questions'], 'configurations': 24,
+        'source_sha256': digest(__file__), 'questions': data['questions'], 'configurations': count,
         'raw_observations_added': False, 'fitted_values_used_for_effects': False,
-        'baseline_policy_count': 16, 'candidate_policy_count': 8,
+        'baseline_policy_count': baseline_count, 'candidate_policy_count': candidate_count,
         'files': {p.name: digest(p) for p in sorted(output.iterdir())}}
     (output/'TABLE_PROVENANCE.json').write_text(json.dumps(proof, indent=2)+'\n')
     return proof

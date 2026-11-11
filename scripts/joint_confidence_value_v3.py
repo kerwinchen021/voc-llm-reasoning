@@ -52,6 +52,9 @@ def fit_value(items,embeddings,family,alpha):
 
 
 def predict(model,state,embedding):
+    if model.get('regression')=='lora_action_values':
+        from scripts.lora_value_math import predict as lora_predict
+        return lora_predict(model,state,embedding)
     if model.get('regression') not in ('boosted_head_confidence','ridge_head_confidence'):
         return prior.predict(model,state,np.asarray(embedding)[:1024])
     x=vector(state,embedding,model['encoder']);head=prior.head_value if model['regression']=='boosted_head_confidence' else predict_head

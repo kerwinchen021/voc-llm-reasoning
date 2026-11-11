@@ -23,14 +23,15 @@ from voc_controller.pipeline import read_jsonl
 METRICS = ('accuracy', 'full_generated_tokens', 'gpu_usd_per_query', 'request_latency_mean_seconds')
 
 
-def groups(points):
-    cells={c['configuration_id']:c for c in configurations()}
-    out={k:[] for k in ('Fixed budgets','Original VoC','Fixed verify/restart','Action ablations','Joint VoC v2')}
+def groups(points,configurations_fn=configurations):
+    cells={c['configuration_id']:c for c in configurations_fn()}
+    out={k:[] for k in ('Fixed budgets','Original VoC','Fixed verify/restart','Action ablations','Joint VoC v2','Frozen JointVoC v2','LoRA VoC')}
     names={'fixed':'Fixed budgets','original':'Original VoC','previous':'Original VoC',
-        'action':'Fixed verify/restart','ablation':'Action ablations','joint':'Joint VoC v2'}
+        'action':'Fixed verify/restart','ablation':'Action ablations','joint':'Joint VoC v2',
+        'joint_v2':'Frozen JointVoC v2','lora':'LoRA VoC'}
     for i,p in enumerate(points):out[names[cells[p['configuration_id']]['family']]].append(i)
-    out['All baselines']=sorted(i for k,v in out.items() if k!='Joint VoC v2' for i in v)
-    return out
+    out['All baselines']=sorted(i for k,v in out.items() if k not in ('Joint VoC v2','LoRA VoC') for i in v)
+    return {k:v for k,v in out.items() if v}
 
 
 def interval(values):
@@ -40,16 +41,16 @@ def interval(values):
             'feasible_resample_fraction': float(finite.mean()), 'total_draws': len(values)}
 
 
-def objective_groups(points):
+def objective_groups(points,configurations_fn=configurations):
     """Do not credit accuracy-only or token-only ablations to joint optimization."""
-    cells={c['configuration_id']:c for c in configurations()}
-    ours=[i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='joint' and
-        cells[p['configuration_id']]['mode'] in ('guarded','utility')]
+    cells={c['configuration_id']:c for c in configurations_fn()}
+    ours=[i for i,p in enumerate(points) if cells[p['configuration_id']]['family'] in ('joint','lora') and
+        cells[p['configuration_id']]['mode'] in ('guarded','utility','budgeted')]
     return ours,[i for i in range(len(points)) if i not in ours]
 
 
-def objective_comparison(points,observed,draws,baseline):
-    ours,bases=objective_groups(points);equal_accuracy=[];equal_budget=[]
+def objective_comparison(points,observed,draws,baseline,configurations_fn=configurations):
+    ours,bases=objective_groups(points,configurations_fn);equal_accuracy=[];equal_budget=[]
     for field in (2,3):
         for target in (.6,.7,.75,.8):
             a,b=[minimum_cost_at_quality(observed[s,field,None],observed[s,0,None],target)[0] for s in (ours,bases)]
@@ -75,7 +76,7 @@ def objective_comparison(points,observed,draws,baseline):
         'joint_budget':{'gpu_usd_per_query_cap':float(observed[baseline,2]),'mean_latency_cap_seconds':float(observed[baseline,3]),
             'voc_accuracy':a if np.isfinite(a) else None,'baseline_accuracy':b if np.isfinite(b) else None,
             'advantage_pp':float(100*(a-b)) if np.isfinite([a,b]).all() else None,'advantage_pp_interval':interval(differences)},
-        'scope':'Additional objective-isolation check registered before any fresh held-out generation: six guarded/utility policies versus all18 others, including accuracy-only and token-only. Same common-block draws; exploratory expected-mixture comparison, no new observations.'}
+        'scope':f'Objective-isolation check: {len(ours)} joint-resource policies versus all{len(bases)} other measured controls, including accuracy-only/token-only where present. Same common-block draws; exploratory expected-mixture comparison, no new observations.'}
 
 
 def one_dimensional(rows, metric, grid, inverse=False):
@@ -158,12 +159,22 @@ def fitted_slice(points, indices, draws, metric):
         'model': 'Ridge quadratic in log measured resource with bounded logistic response; fixed controlled policy slice only.'}
 
 
-def analyze(audit_path, root, samples=10000):
+def direct_contrast(ids,observed,draws,primary,baseline):
+    contrast={'candidate':ids[primary],'baseline':ids[baseline],
+        'accuracy_difference_pp':float(100*(observed[primary,0]-observed[baseline,0])),
+        'accuracy_difference_pp_interval':interval(100*(draws[:,primary,0]-draws[:,baseline,0]))}
+    for j,name in ((1,'token_saving_percent'),(2,'gpu_dollar_saving_percent'),(3,'latency_saving_percent')):
+        contrast[name]=float(100*(1-observed[primary,j]/observed[baseline,j]))
+        contrast[name+'_interval']=interval(100*(1-draws[:,primary,j]/draws[:,baseline,j]))
+    return contrast
+
+
+def analyze(audit_path, root, samples=10000,configurations_fn=configurations,candidate_label='Joint VoC v2'):
     audit_path, root = Path(audit_path), Path(root); audit = json.loads(audit_path.read_text())
-    require(audit['status'] == 'passed' and not audit['raw_files_rewritten'], 'Require real audited data')
-    points = audit['summary']['configurations']; suite = groups(points); ids = [p['configuration_id'] for p in points]
+    require(audit['status'] == 'passed' and not audit['raw_files_rewritten'] and not audit.get('fixture_only',False), 'Require real audited data')
+    points = audit['summary']['configurations']; suite = groups(points,configurations_fn); ids = [p['configuration_id'] for p in points]
     blocks = audit['test']['questions'] // 8; matrix = np.zeros((blocks, len(points), len(METRICS)))
-    for cell in configurations():
+    for cell in configurations_fn():
         i = ids.index(cell['configuration_id']); batches = read_jsonl(root / 'test' / cell['name'] / 'batches.jsonl')
         for block in range(blocks):
             values = [b for b in batches if b['block_index'] == block]; queries = [q for b in values for q in b['queries']]
@@ -180,14 +191,10 @@ def analyze(audit_path, root, samples=10000):
     weights = np.array([np.bincount(row, minlength=blocks)/blocks for row in indices])
     draws = np.einsum('sb,bpm->spm', weights, matrix)
     primary = ids.index(audit['primary_configuration']); baseline = ids.index(audit['primary_baseline'])
-    contrast = {'candidate': ids[primary], 'baseline': ids[baseline],
-        'accuracy_difference_pp': 100*(observed[primary, 0] - observed[baseline, 0]),
-        'accuracy_difference_pp_interval': interval(100*(draws[:, primary, 0] - draws[:, baseline, 0]))}
-    for j, name in ((1, 'token_saving_percent'), (2, 'gpu_dollar_saving_percent'), (3, 'latency_saving_percent')):
-        contrast[name] = 100*(1-observed[primary, j]/observed[baseline, j])
-        contrast[name+'_interval'] = interval(100*(1-draws[:, primary, j]/draws[:, baseline, j]))
+    contrast=direct_contrast(ids,observed,draws,primary,baseline)
+    secondary=[direct_contrast(ids,observed,draws,primary,ids.index(name)) for name in audit.get('secondary_baselines',())]
     equal_accuracy = []; equal_budget = []
-    ours = suite['Joint VoC v2']; bases = suite['All baselines']
+    ours = suite[candidate_label]; bases = suite['All baselines']
     for field in (2, 3):
         for target in (.6, .7, .75, .8):
             a = minimum_cost_at_quality(observed[ours, field, None], observed[ours, 0, None], target)[0]
@@ -226,16 +233,16 @@ def analyze(audit_path, root, samples=10000):
             'advantage_pp': float(100*(a-b)) if np.isfinite([a, b]).all() else None,
             'advantage_pp_interval': interval(differences)})
         print(json.dumps({'joint_budget_bootstrap_complete': ids[endpoint], 'draws': samples}), flush=True)
-    cells = {c['configuration_id']: c for c in configurations()}
+    cells = {c['configuration_id']: c for c in configurations_fn()}
     slices={'Fixed budgets / batch 8':[i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='fixed']}
     fits = {name: {metric: fitted_slice(points, selected, draws, metric) for metric in METRICS[2:]} for name,selected in slices.items()}
     return {'status': 'complete', 'source_audit_sha256': digest(audit_path), 'source_sha256': digest(__file__),
         'points': points, 'groups': {name:[ids[i] for i in selected] for name,selected in suite.items()},
-        'primary_direct_contrast': contrast, 'equal_accuracy': equal_accuracy, 'equal_budget': equal_budget,
+        'primary_direct_contrast': contrast, 'secondary_direct_contrasts':secondary,'equal_accuracy': equal_accuracy, 'equal_budget': equal_budget,
         'joint_budget': joint_budget,
         'fits': fits, 'blocks': blocks, 'questions': audit['test']['questions'], 'bootstrap_draws': samples,'gpu_model':audit['price']['gpu_model'],
-        'objective_isolation':objective_comparison(points,observed,draws,baseline),
-        'bootstrap_unit': 'The same eight-question block resampled jointly across all 24 configurations, same batch8.',
+        'candidate_label':candidate_label,'objective_isolation':objective_comparison(points,observed,draws,baseline,configurations_fn),
+        'bootstrap_unit': f'The same eight-question block resampled jointly across all {len(points)} configurations, same batch8.',
         'frontier_scope': 'Sample-estimated input-independent expected mixtures, no fitted superiority, switching/loading overhead excluded.',
         'selection_scope': 'One predeclared direct primary contrast. Matched frontiers and fitted slices exploratory; no simultaneous significance claim.',
         'fitted_values_used_for_advantage_metrics': False, 'infeasible_resamples_dropped': False}

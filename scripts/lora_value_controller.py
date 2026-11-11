@@ -99,9 +99,38 @@ def cpu_self_test():
     inputs=batch_inputs([{'state':s.to_dict()} for s in states],[0,1],np.zeros(18),np.ones(18),'cpu')
     require(inputs[0].tolist()==[[1,2,3,4],[1,3,151645,151645]] and
         inputs[1].tolist()==[[1,1,1,1],[1,1,0,0]] and inputs[2].shape==(2,18),'Exact-prefix batch inputs changed')
+    # Actual pinned architecture, randomly initialized at tiny width: exercises
+    # all56 injection sites without downloading language-model weights or CUDA.
+    from transformers import Qwen3Config,Qwen3Model
+    config=Qwen3Config(vocab_size=32,hidden_size=16,intermediate_size=32,num_hidden_layers=28,
+        num_attention_heads=2,num_key_value_heads=1,head_dim=8,max_position_embeddings=64)
+    tiny=Controller(Qwen3Model(config)).cpu();tiny.train()
+    frozen={n:p.detach().clone() for n,p in tiny.base.named_parameters() if '.lora_' not in n}
+    trainable=[p for p in tiny.parameters() if p.requires_grad];optimizer=torch.optim.AdamW(trainable,lr=.01)
+    ids=torch.randint(0,32,(2,8));attention=torch.ones_like(ids);numeric=torch.zeros(2,18)
+    target=torch.ones(2,6,3);target[:,:,0]=.8;target[:,0,0]=.2
+    for _ in range(4):
+        optimizer.zero_grad();prediction,_=tiny(ids,attention,numeric)
+        tiny_loss,_=loss_function(prediction,target,torch.ones(2,6,dtype=torch.bool));tiny_loss.backward()
+        torch.nn.utils.clip_grad_norm_(trainable,1.,error_if_nonfinite=True);optimizer.step()
+    require(all(torch.equal(p,frozen[n]) and p.grad is None for n,p in tiny.base.named_parameters() if n in frozen),
+        'Tiny Qwen frozen weights changed')
+    require(any(bool(p.abs().max()>0) for n,p in tiny.base.named_parameters() if '.lora_B' in n),
+        'Adapter gradients did not traverse the Qwen architecture')
+    import tempfile
+    from safetensors.torch import save_file
+    from scripts.audit_lora_study import tensors as read_numpy_tensors
+    with tempfile.TemporaryDirectory() as folder:
+        path=Path(folder)/'tiny-adapter.safetensors'
+        expected={n:p.detach().float().cpu().contiguous() for n,p in tiny.named_parameters() if p.requires_grad}
+        save_file(expected,str(path));restored=read_numpy_tensors(path)
+        require(set(restored)==set(expected) and all(np.array_equal(v,expected[n].numpy()) for n,v in restored.items()),
+            'Independent NumPy adapter-weight reading failed')
     return {'status':'passed','device':'cpu','base_weights_unchanged':True,'toy_initial_loss':initial,'toy_final_loss':final,
-        'head_maximum_numeric_difference':float(np.max(abs(raw-reproduced))),'language_model_loaded':False,'gpu_allocated_by_test':False,
-        'exact_prefix_padding_passed':True,'torch_version':torch.__version__}
+        'head_maximum_numeric_difference':float(np.max(abs(raw-reproduced))),'pretrained_language_model_weights_loaded':False,'gpu_allocated_by_test':False,
+        'exact_prefix_padding_passed':True,'tiny_random_qwen_cpu_integration_passed':True,
+        'independent_adapter_serialization_check_passed':True,
+        'tiny_qwen_adapter_modules':len(tiny.adapter_modules),'torch_version':torch.__version__}
 
 
 class Controller(nn.Module):
@@ -162,13 +191,16 @@ def train_one(items,ids,output,*,epochs=4,seed=42,batch_size=8,deadline=None):
             raw,_=net(*inputs);target=torch.tensor(y[selected],device=device);eligible=torch.tensor(mask[selected],device=device)
             loss,parts=loss_function(raw,target,eligible,float(rng.choice([0.,.05,.1,.2])))
             require(bool(torch.isfinite(loss)),'Nonfinite controller training loss');optimizer.zero_grad(set_to_none=True);loss.backward()
-            torch.nn.utils.clip_grad_norm_([p for n,p in parameters],1.);optimizer.step();losses.append(float(loss.detach()))
-        row={'epoch':epoch+1,'loss':float(np.mean(losses)),'elapsed_seconds':time.perf_counter()-started};history.append(row);print(json.dumps(row),flush=True)
+            torch.nn.utils.clip_grad_norm_([p for n,p in parameters],1.,error_if_nonfinite=True);optimizer.step();losses.append(float(loss.detach()))
+        row={'epoch':epoch+1,'loss':float(np.mean(losses)),'minibatch_steps':len(losses),'elapsed_seconds':time.perf_counter()-started};history.append(row);print(json.dumps(row),flush=True)
     net.eval();torch.cuda.synchronize()
+    frozen_parameters=[p for n,p in net.base.named_parameters() if '.lora_' not in n]
+    require(all(not p.requires_grad and p.grad is None for p in frozen_parameters),'Frozen base received gradients')
     from safetensors.torch import save_file
     tensors={n:p.detach().float().cpu().contiguous() for n,p in parameters};save_file(tensors,str(output/'adapter_and_head.safetensors'))
     record={'schema':'lora_action_values_v1','model_id':MODEL,'revision':REVISION,'rank':8,'alpha':16.,'target_modules':['q_proj','v_proj'],
         'controller_dtype':'bfloat16','acting_reasoner_modified':False,'trainable_parameters':sum(p.numel() for n,p in parameters),
+        'frozen_base_gradients_absent':True,'optimizer_parameter_names':[n for n,p in parameters],
         'adapter_modules':net.adapter_modules,'numeric_mean':mean.tolist(),'numeric_scale':scale.tolist(),'value_head':export_head(net.head),
         'regression':'lora_action_values','training_questions':[items[i]['question_key'] for i in ids],
         'epochs':epochs,'seed':seed,'history':history,'adapter_and_head_sha256':digest(output/'adapter_and_head.safetensors'),

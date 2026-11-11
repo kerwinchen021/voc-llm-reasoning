@@ -88,6 +88,8 @@ def train(package, old_training, output, *, gpu_rate, deadline_epoch, epochs=4):
         'oof_prediction_scores': scores(items, predicted, ids),
         'accuracy_only_training_diagnostic': accuracy_only_diagnostic(items, predicted, ids),
         'outer_folds': fold_records, 'hyperparameters_selected_using_validation_or_test': False,
+        'input_sha256':{str(p):digest(p) for p in (Path(old_training),Path(package)/'manifest.json',
+            Path(package)/'new-training-items.json',Path(package)/'resource-batches.jsonl')},
         'independent_test_outcomes_used': False, 'acting_reasoner_modified': False,
         'resource_calibration_scope': 'Remaining-action resources use only the original training batches and four-fold OOF action values. This is calibration, not an independent measured policy result.'}
     (output/'OOF_PREDICTIONS.json').write_text(json.dumps(predicted, allow_nan=False)+'\n')

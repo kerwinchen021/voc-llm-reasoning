@@ -24,7 +24,9 @@ from scripts.plot_resource_comparisons import resource_axis
 
 STYLES = {'Fixed budgets': (MUTED, 'o'), 'Original VoC': (TEAL, 'P'),
           'Fixed verify/restart': (GOLD, 'D'), 'Action ablations': (ROSE, 'X'),
-          'Joint VoC v2': (BLUE, '*'), 'All baselines': (INK, None)}
+          'Joint VoC v2': (BLUE, '*'), 'LoRA VoC': (BLUE, '*'),
+          'Frozen JointVoC v2': (TEAL, 'P'), 'All baselines': (INK, None)}
+CANDIDATE_LABELS=('Joint VoC v2','LoRA VoC')
 METRICS = {'gpu_usd_per_query': ('GPU cost (USD / 1,000 questions)', 1000.),
            'request_latency_mean_seconds': ('Mean response time (seconds)', 1.)}
 
@@ -32,16 +34,16 @@ METRICS = {'gpu_usd_per_query': ('GPU cost (USD / 1,000 questions)', 1000.),
 def banner(fig, title, data, subtitle=None):
     fig.text(.065, .97, 'VALUE OF COMPUTATION / CONTROLLED RESOURCE EXPERIMENTS', fontsize=8, color=BLUE, weight='bold', va='top')
     fig.text(.065, .915, title, fontsize=22, weight='bold', va='top')
-    fig.text(.065, .845, subtitle or f"{data['questions']} fresh held-out questions · 24 real configurations · frozen Qwen3-0.6B / {data['gpu_model']}", fontsize=10, color=MUTED)
+    fig.text(.065, .845, subtitle or f"{data['questions']} fresh held-out questions · {len(data['points'])} real configurations · frozen Qwen3-0.6B / {data['gpu_model']}", fontsize=10, color=MUTED)
 
 
 def legend(fig, names, y=.10, ncol=3, candidate_color=None,extra_handles=()):
     handles=[]
     for name in names:
         color, marker=STYLES[name]
-        if candidate_color is not None and name=='Joint VoC v2':color=candidate_color
-        handles.append(Line2D([],[],color=color,marker=marker,markersize=9 if name=='Joint VoC v2' else 6,
-            lw=2.3 if name=='Joint VoC v2' else 1.2,ls='--' if name=='All baselines' else '-',label=name))
+        if candidate_color is not None and name in CANDIDATE_LABELS:color=candidate_color
+        handles.append(Line2D([],[],color=color,marker=marker,markersize=9 if name in CANDIDATE_LABELS else 6,
+            lw=2.3 if name in CANDIDATE_LABELS else 1.2,ls='--' if name=='All baselines' else '-',label=name))
     fig.legend(handles=[*handles,*extra_handles],loc='lower center',bbox_to_anchor=(.5,y),ncol=ncol,frameon=False,fontsize=9)
 
 
@@ -66,12 +68,12 @@ def one_dimensional_figures(data, points, groups, output):
             for group,rows in groups.items():
                 color,marker=STYLES[group];values=one_dimensional(rows,metric,grid,inverse)
                 ax.plot(grid*100 if inverse else grid*scale,np.array(values)*scale if inverse else np.array(values)*100,
-                    color=color,lw=2.5 if group=='Joint VoC v2' else (1.8 if group=='All baselines' else 1.1),
-                    ls='--' if group=='All baselines' else '-',zorder=5 if group=='Joint VoC v2' else 2)
+                    color=color,lw=2.5 if group in CANDIDATE_LABELS else (1.8 if group=='All baselines' else 1.1),
+                    ls='--' if group=='All baselines' else '-',zorder=5 if group in CANDIDATE_LABELS else 2)
                 if marker:
                     ax.scatter([p['accuracy']*100 if inverse else p[metric]*scale for p in rows],
                                [p[metric]*scale if inverse else p['accuracy']*100 for p in rows],
-                               color=color,marker=marker,s=85 if group=='Joint VoC v2' else 33,edgecolors='white',linewidths=.6,zorder=6 if group=='Joint VoC v2' else 3)
+                               color=color,marker=marker,s=85 if group in CANDIDATE_LABELS else 33,edgecolors='white',linewidths=.6,zorder=6 if group in CANDIDATE_LABELS else 3)
                 curves.append({'view':stem,'metric':metric,'group':group,'grid':grid.tolist(),'values':finite_list(values)})
             if inverse:
                 ax.set_xlabel('Required answer accuracy (%)');ax.set_ylabel(label)
@@ -129,19 +131,20 @@ def joint_figure(data,points,groups,output):
     costs=np.unique(np.r_[np.geomspace(min(p['gpu_usd_per_query'] for p in points),max(p['gpu_usd_per_query'] for p in points),85),[p['gpu_usd_per_query'] for p in points]])
     latencies=np.unique(np.r_[np.geomspace(min(p['request_latency_mean_seconds'] for p in points),max(p['request_latency_mean_seconds'] for p in points),85),[p['request_latency_mean_seconds'] for p in points]])
     baseline=surface(groups['All baselines'],costs,latencies);print('BASELINE_SURFACE_COMPLETE',flush=True)
-    ours=surface(groups['Joint VoC v2'],costs,latencies);print('VOC_SURFACE_COMPLETE',flush=True)
+    candidate=data.get('candidate_label','Joint VoC v2')
+    ours=surface(groups[candidate],costs,latencies);print('VOC_SURFACE_COMPLETE',flush=True)
     reference=next(p for p in points if p['configuration_id']=='Qwen/Qwen3-0.6B::Fixed_512_batch_8')
     needed=[max(p['gpu_usd_per_query']/reference['gpu_usd_per_query'],
                 p['request_latency_mean_seconds']/reference['request_latency_mean_seconds']) for p in points]
     factors=np.unique(np.r_[np.geomspace(.5*min(needed),1.05*max(needed),90),1.])
-    paths={name:linked_budget_path(groups[name],factors,reference) for name in ('All baselines','Joint VoC v2')}
+    paths={name:linked_budget_path(groups[name],factors,reference) for name in ('All baselines',candidate)}
     delta=100*(ours-baseline);xx,yy=np.meshgrid(costs*1000,latencies)
     fig,axes=plt.subplots(1,3,figsize=(17.6,8.2),sharex=True,sharey=True)
     fig.subplots_adjust(left=.065,right=.97,top=.74,bottom=.34,wspace=.38);banner(fig,'03  |  Money and waiting time define the attainable region',data)
     low=np.floor(100*min(p['accuracy'] for p in points)/5)*5;high=min(100,np.ceil(100*max(p['accuracy'] for p in points)/5)*5)
     if high<=low:high=low+5
     pale_blues=LinearSegmentedColormap.from_list('measured_accuracy',('#f5faff','#c6e0f3','#7aafd5'))
-    for ax,z,title in zip(axes[:2],(100*baseline,100*ours),('A   All measured baselines','B   Six-action joint VoC')):
+    for ax,z,title in zip(axes[:2],(100*baseline,100*ours),('A   All measured baselines','B   '+candidate)):
         filled=ax.contourf(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(low,high,31),cmap=pale_blues,vmin=low,vmax=high,extend='both')
         if np.isfinite(z).any() and np.nanmax(z)>np.nanmin(z)+.2:
             lines=ax.contour(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(np.nanmin(z),np.nanmax(z),13)[1:-1],colors='#285c88',linewidths=.75)
@@ -153,7 +156,7 @@ def joint_figure(data,points,groups,output):
     gap=axes[2].pcolormesh(xx,yy,np.ma.masked_invalid(delta),cmap='RdBu',norm=TwoSlopeNorm(vmin=-limit,vcenter=0,vmax=limit),shading='nearest')
     cb=fig.colorbar(gap,ax=axes[2],fraction=.046,pad=.04);cb.set_label('VoC − baseline accuracy (pp)')
     axes[2].set_title('C   Advantage under both same caps',loc='left',fontsize=11,pad=15)
-    for index,(name,color,ls) in enumerate((('All baselines',INK,'--'),('Joint VoC v2','#ce3c48','-'))):
+    for index,(name,color,ls) in enumerate((('All baselines',INK,'--'),(candidate,'#ce3c48','-'))):
         path=[p for p in paths[name] if p['feasible']]
         for ax in (axes[index],axes[2]):
             ax.plot([p['gpu_usd_per_query']*1000 for p in path],[p['request_latency_mean_seconds'] for p in path],
@@ -163,8 +166,8 @@ def joint_figure(data,points,groups,output):
             if name=='All baselines':continue
             color,marker=STYLES[name]
             ax.scatter([p['gpu_usd_per_query']*1000 for p in rows],[p['request_latency_mean_seconds'] for p in rows],
-                marker=marker,s=58 if name=='Joint VoC v2' else 24,facecolors='#ce3c48' if name=='Joint VoC v2' else 'white',
-                edgecolors='#ce3c48' if name=='Joint VoC v2' else color,linewidths=.7,zorder=5)
+                marker=marker,s=58 if name in CANDIDATE_LABELS else 24,facecolors='#ce3c48' if name in CANDIDATE_LABELS else 'white',
+                edgecolors='#ce3c48' if name in CANDIDATE_LABELS else color,linewidths=.7,zorder=5)
         ax.set_facecolor('#eff2f7');ax.set_xlabel('GPU cost cap (USD / 1,000 questions)')
         resource_axis(ax,(costs*1000).tolist(),'x');resource_axis(ax,latencies.tolist(),'y')
     axes[0].set_ylabel('Mean response time cap (seconds)')
@@ -191,7 +194,7 @@ def measured_figure(data,points,groups,output):
             if name=='All baselines':continue
             color,marker=STYLES[name]
             ax.scatter([p[metric]*scale for p in rows],[p['accuracy']*100 for p in rows],color=color,marker=marker,
-                s=85 if name=='Joint VoC v2' else 35,edgecolors='white',linewidths=.6,zorder=5 if name=='Joint VoC v2' else 2)
+                s=85 if name in CANDIDATE_LABELS else 35,edgecolors='white',linewidths=.6,zorder=5 if name in CANDIDATE_LABELS else 2)
         ax.set_xlabel(label);ax.set_ylabel('Answer accuracy (%)')
         if metric!='full_generated_tokens':resource_axis(ax,[p[metric]*scale for p in points],'x')
         ax.set_ylim(max(0,min(p['accuracy'] for p in points)*100-3),min(101.2,max(p['accuracy'] for p in points)*100+3))
@@ -249,7 +252,7 @@ def primary_figure(data,output):
         ax.spines['left'].set_visible(False);ax.set_title(title,loc='left',fontsize=11,pad=18)
         ax.text(.5,-.32,f'{signed(point)}  |  95% [{signed(lo)}, {signed(hi)}]',transform=ax.transAxes,
                 ha='center',fontsize=10,color=INK)
-    footers(fig,'Joint VoC v2 guarded (cost1, latency1) versus Fixed512/batch8. Zero is no change; positive resource savings mean lower cost or waiting time.',
+    footers(fig,data.get('candidate_label','Joint VoC v2')+' primary versus Fixed512/batch8. Zero is no change; positive resource savings mean lower cost or waiting time.',
              f"Intervals use all {data['bootstrap_draws']:,} common eight-question-block draws. One serving repeat; no family-frontier selection in this direct contrast.",y=.075)
     save(fig,output/'primary-contrast-intervals')
 
@@ -258,7 +261,7 @@ def render(analysis_path,output):
     analysis_path,output=Path(analysis_path),Path(output);data=json.loads(analysis_path.read_text())
     require(data['status']=='complete' and not data['fitted_values_used_for_advantage_metrics'],'Require audited comparisons')
     points=data['points'];by_id={p['configuration_id']:p for p in points};groups={g:[by_id[i] for i in indices] for g,indices in data['groups'].items()}
-    require(len(points)==24 and len(by_id)==24,'Require every registered measured configuration')
+    require(len(points) in (12,24) and len(by_id)==len(points),'Require every registered measured configuration')
     output.mkdir(parents=True,exist_ok=False);configure()
     measured_figure(data,points,groups,output)
     curves=one_dimensional_figures(data,points,groups,output)
@@ -268,7 +271,7 @@ def render(analysis_path,output):
     with (output/'measurements.csv').open('w',newline='') as handle:
         writer=csv.DictWriter(handle,fieldnames=list(points[0]),lineterminator='\n');writer.writeheader();writer.writerows(points)
     proof={'source_analysis_sha256':digest(analysis_path),'source_sha256':digest(__file__),'curves':curves,'joint_surface':joint,
-        'measurements':24,'new_observations_invented':False,'fitted_superiority_or_shape_assumed':False,
+        'measurements':len(points),'new_observations_invented':False,'fitted_superiority_or_shape_assumed':False,
         'figures':{p.name:digest(p) for p in sorted(output.glob('*'))}}
     (output/'FIGURE_PROVENANCE.json').write_text(json.dumps(proof,indent=2,allow_nan=False)+'\n')
 

@@ -98,3 +98,28 @@ validation blocks fall back to Fixed512, with identical76.9531% MC accuracy and
 zero token savings. Physical deployment overhead still requires independent
 measurement. The current frozen primary and all24 test configurations remain
 unchanged; these findings do not replace the upcoming test results.
+
+## Prospective representation-learning extension, before opening v2 outcomes
+
+The optional[LoRA confirmation protocol](LORA_VOC_CONFIRMATION_PROTOCOL.md) is
+implemented and registered while the frozen v2 test continues. It uses a separate
+question-held-out bank and12 same-question controls/settings, including the exact
+v2 primary and an accuracy-only LoRA control. No additional GPU was started.
+
+All222 local tests pass. A separate CPU integration test exercises all56 adapter
+sites in a tiny random Qwen architecture, verifies unchanged frozen weights and
+independently reads actual safetensors bytes with NumPy; no pretrained weights
+or cloud GPU are used. This is implementation evidence, not trained-model quality.
+
+The new launcher requires the original successful archive and closed provider
+timestamps, carries every earlier charge plus new reserves, and restarts only
+the same temporary L4 with independent provider/guest limits. It refuses an
+insufficient residual allowance underUSD55. Source/model/choices stay sealed
+before new outcomes, and the old controller receives its original frozen FP16
+features rather than the new learned features.
+
+The analysis/plot/table infrastructure now accepts both registered suites while
+retaining the v2 primary,8-vs16 family comparison and6-vs18 objective comparison.
+The new suite uses4-vs8 and3-vs9 respectively. All estimands, common-block bootstrap
+rules, infeasible draws, dense LP contours and descriptive-only fits remain the
+same. Distinct question cohorts are not pooled into a common accuracy frontier.
