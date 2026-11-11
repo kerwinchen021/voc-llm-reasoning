@@ -202,7 +202,7 @@ def measured_figure(data,points,groups,output):
         ax.set_ylim(max(0,min(p['accuracy'] for p in points)*100-3),min(101.2,max(p['accuracy'] for p in points)*100+3))
     legend(fig,[g for g in groups if g!='All baselines'])
     footers(fig,'Every marker is an actual configuration on the same questions. Coincident measurements remain coincident; no jitter or invented observations.',
-             'One measured serving repeat. Twenty-four configurations share the same batch8 scheduler, questions and frozen solver.')
+             f'One measured serving repeat. All {len(points)} configurations share the same batch8 scheduler, questions and frozen solver.')
     save(fig,output/'all-measured-configurations')
 
 
