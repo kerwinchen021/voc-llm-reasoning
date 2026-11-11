@@ -6,7 +6,7 @@ from scripts.joint_actions_v2 import ACTION_IDS
 from scripts.joint_v2_budget import prior_accounting,runtime_guard
 from scripts.measure_joint_actions_v2 import configurations,action_spec
 from scripts.run_joint_v2 import test_size
-from scripts.audit_joint_v2 import ledger
+from scripts.audit_joint_v2 import ledger,checkpoint_pairing
 from scripts.import_joint_v2_archive import accepted
 from scripts.analyze_joint_v2 import groups,objective_groups
 from voc_controller.state import State
@@ -79,6 +79,14 @@ class JointProtocolTests(unittest.TestCase):
         self.assertFalse(set(ours)&set(baseline));self.assertEqual(sorted(ours+baseline),list(range(24)))
         for i,c in enumerate(cells):
             if c.get('mode') in ('accuracy_only','token_only'):self.assertIn(i,baseline)
+
+    def test_checkpoint_mismatches_and_discordant_outcomes_are_retained(self):
+        s=State('q','question',(1,2),(3,)*256,'1 + 1 = 2','length',5632,42,0.,0.).to_dict()
+        batches=[{'configuration_id':'baseline','queries':[{'problem_id':'q','state':s,'correct':False}]},
+            {'configuration_id':'primary','queries':[{'problem_id':'q','state':{**s,'reasoning':(4,)*256},'correct':True}]}]
+        r=checkpoint_pairing(batches,'primary','baseline');self.assertEqual(r['questions_dropped'],0)
+        self.assertEqual(r['configurations']['primary']['mismatched_problem_ids'],['q'])
+        self.assertEqual(r['primary_discordant_questions'],[{'problem_id':'q','candidate_correct':True,'baseline_correct':False,'checkpoint_identical':False}])
 
 
 if __name__=='__main__':unittest.main()

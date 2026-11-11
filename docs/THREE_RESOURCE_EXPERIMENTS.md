@@ -134,3 +134,12 @@ publication claim also needs larger independent official-test and MATH-500
 evaluation, faithful appropriate prior-paper controls, and stronger sequential
 and training-data ablations. Existing negative results remain in the record;
 neither an improved frontier nor publication is guaranteed.
+
+## Ongoing six-action extension
+
+The next USD55-capped round preserves these three experiment definitions and all
+previous independent findings. Its [method specification](JOINT_VOC_V2_METHODS.md)
+adds Verify/Restart,512 total fitting questions,24 same-batch configurations and
+a fresh runtime-sized question-held-out cohort. The original family and stricter
+objective-isolation pools are both reported. No new-round result is implied by
+the historical59-configuration findings above.

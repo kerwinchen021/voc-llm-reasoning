@@ -4,8 +4,12 @@ Working manuscript, 2026-11-10. Authors: Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
 The final main empirical structure is fixed as [three controlled resource
 experiments](THREE_RESOURCE_EXPERIMENTS.md): equal accuracy, equal money/time
 budgets, and jointly varying both resources. The sections below preserve
-historical audited studies and their negative results. The new batch-aware
-training/evaluation is pending actual GPU capacity; no new improvement is claimed.
+historical audited studies and their negative results. The first batch-aware independent round is complete; the next six-action round is
+currently collecting training data on a protected Singapore L4.
+[Current methods and evidence boundaries](JOINT_VOC_V2_METHODS.md) describe the new
+Fixed512-reference, real-dollar/time controller. The method sections below are
+historical implementations, not the specification of that new controller;
+no new-round improvement is claimed before its independent evaluation.
 
 Audited single-backbone studies include the original50-question four-action
 endpoint and a separately registered150-question budget-allocation endpoint

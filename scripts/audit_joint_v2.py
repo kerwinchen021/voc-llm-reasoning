@@ -74,6 +74,29 @@ def ledger(q,repeat=0,deployment=True):
     return requests
 
 
+def checkpoint_pairing(batches,primary,baseline):
+    """Expose online checkpoint nondeterminism without replacing any outcome."""
+    by_config={}
+    for b in batches:
+        rows=by_config.setdefault(b['configuration_id'],{})
+        for q in b['queries']:
+            key=q['problem_id'];require(key not in rows,'Duplicate pairing question');rows[key]=q
+    reference=by_config[baseline];summary={};discordant=[]
+    fields=('prompt','reasoning','text','finish_reason','remaining','prefix_seed')
+    for name,rows in by_config.items():
+        require(rows.keys()==reference.keys(),'Checkpoint pairing questions differ')
+        mismatched=[]
+        for key,q in rows.items():
+            same=all(q['state'][f]==reference[key]['state'][f] for f in fields)
+            if not same:mismatched.append(key)
+            if name==primary and q['correct']!=reference[key]['correct']:
+                discordant.append({'problem_id':key,'candidate_correct':q['correct'],
+                    'baseline_correct':reference[key]['correct'],'checkpoint_identical':same})
+        summary[name]={'questions':len(rows),'identical_checkpoints':len(rows)-len(mismatched),'mismatched_problem_ids':mismatched}
+    return {'scope':'Whole-policy online measurements regenerate each checkpoint. All mismatches and discordant outcomes remain in reported metrics; no retries or exclusions.',
+        'baseline':baseline,'primary':primary,'configurations':summary,'primary_discordant_questions':discordant,'questions_dropped':0}
+
+
 def audit_evaluation(root,name,models,official,registry,sealed=False):
     directory=root/name;m=json.loads((directory/'manifest.json').read_text());source_check(root,m,'measure_joint_actions_v2.py')
     require(m['purpose']=='joint_voc_v2_evaluation' and m['status']=='complete' and m['service_mode']=='continuous' and
@@ -220,13 +243,15 @@ def audit(root,choice_commit,official_train):
     require(test['questions']==lock['questions'],'Wrong test cohort size')
     require(utc(json.loads((root/'test/manifest.json').read_text())['finished_at_utc']).timestamp()<=execution['guest_deadline_epoch'],
         'Evaluation exceeded its registered guest deadline')
+    primary=MODEL+'::JointVoC_v2_guarded_cost_1_latency_1_batch_8';baseline=MODEL+'::Fixed_512_batch_8'
     return {'status':'passed','training':training,'timing':timing,'test':test,'price':price,
+        'checkpoint_pairing':checkpoint_pairing(batches,primary,baseline),
         'execution_budget':{'status':'passed','source_commit':commit,'source_bundle_sha256':digest(public/'SOURCE_BUNDLE.json'),
             'prior_conservative_planning_usd':execution['prior_conservative_project_planning_usd'],
             'project_total_limit_usd':55,'allowance_reset':False,'independent_provider_guest_deadlines_verified':True},
         'summary':summarize_batches(batches,price['gpu_usd_per_hour'],price['cpu_memory_usd_per_hour']),
         'raw_files_rewritten':False,'choice_seal_commit':choice_commit,'committed_causal_files_sha256':sealed,'source_sha256':digest(__file__),
-        'primary_configuration':MODEL+'::JointVoC_v2_guarded_cost_1_latency_1_batch_8','primary_baseline':MODEL+'::Fixed_512_batch_8',
+        'primary_configuration':primary,'primary_baseline':baseline,
         'scope':'Fresh question-held-out train-split confirmation; one serving repeat. Dense empirical envelopes exploratory; no universal superiority claim.'}
 
 
