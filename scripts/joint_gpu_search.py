@@ -58,6 +58,8 @@ def run(config,plan_path):
         fleet=cloud.read(['compute','instances','list'])
         require(all(v['status']=='TERMINATED' or (recovering and v['name']==vm) for v in fleet),
                 'Another instance is active; refuse overlapping allocations')
+        pending=cloud.read(['compute','operations','list','--filter=status!=DONE'])
+        require(not pending,'A provider operation is unresolved; reconcile it before another capacity request')
         attempt=root/f'attempt-{index:03d}'
         if not recovering:attempt.mkdir();write(attempt/'fleet_before.json',fleet)
         region=profile['region'];zone=None;before=None;router=False;archive_ok=False;error=None
@@ -91,6 +93,10 @@ def run(config,plan_path):
         # provider fleet even on a CLI failure; an allocated VM is never ignored.
         matches=[v for v in cloud.read(['compute','instances','list']) if v['name']==vm]
         if not matches:
+            pending=cloud.read(['compute','operations','list','--filter=status!=DONE'])
+            write(attempt/'pending_operations_after_request.json',pending)
+            require(not pending and result.returncode!=0,
+                'Capacity request is not conclusively failed; preserve the original operation and never replay it')
             reserve=(time.monotonic()-began)*guard['conservative_hourly_guard_usd']/3600
             planning+=reserve;failures.append({'profile_id':profile['profile_id'],'cli_exit':result.returncode,
                 'request_wall_planning_reserve_usd':reserve,'GPU_allocation_observed':False,
