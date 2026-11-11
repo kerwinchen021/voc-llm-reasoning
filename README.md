@@ -21,9 +21,11 @@ stopping, and budget-matched metacognitive control.
 Cloud CLI access was restored at13:49UTC on11 November; the original single-L4
 job continued throughout the interruption. All4,864 training action results are
 complete with zero errors, the512-question controller is frozen, and the fresh
-128-question/24-configuration independent test is running. Both original VMs are
-confirmed stopped. Protection schedules guest/provider shutdown at17:17/17:27UTC;
-the registered worst-case planning total remainsUSD52.910253.
+128-question/24-configuration independent test is complete:3,072 requests,
+384 batches,zero runtime errors. Its full opaque archive is downloaded and all
+three VMs are confirmed stopped at the original round closeout. The cumulative
+conservative planning balance isUSD51.077836, belowUSD55; this is not an invoice.
+Models, all decisions and features are pushed before outcomes are opened for audit.
 [Connection recovery](artifacts/joint-voc-20261111/AUTH_RECOVERY.json) ·
 [Training audit](artifacts/joint-voc-20261111/TRAINING_PHASE_AUDIT.json) ·
 [CPU fit reproduction](artifacts/joint-voc-20261111/CPU_FIT_REPRODUCTION.json).
@@ -32,9 +34,9 @@ block, with no training-side token savings; this is not an established improveme
 The previous round closed at conservative planningUSD41.660253; historical expenses carry forward. The new six-action pipeline adds VERIFY/RESTART values, grouped training-only
 model selection, quality protection, explicit resource constraints and fully paid fallback.
 The registered comparison covers24 configurations and a fresh64/96/128-question bank.
-All222 local CPU checks pass. Frozen execution source:`70fe454`;384 cached fitting questions plus128 new training questions.
+All223 local CPU checks pass. Frozen execution source:`70fe454`;384 cached fitting questions plus128 new training questions.
 Only training-side timing determines the fresh test size. Current operation and budget are in
-[ACTIVE_RUN.json](artifacts/joint-voc-20261111/ACTIVE_RUN.json). It has no new measured performance result yet.
+[ACTIVE_RUN.json](artifacts/joint-voc-20261111/ACTIVE_RUN.json). Independent effects remain sealed pending audit.
 [New design](docs/JOINT_VOC_V2_PLAN.md) · [Methods](docs/JOINT_VOC_V2_METHODS.md) · [Progress](docs/JOINT_VOC_V2_PROGRESS.md).
 
 [Training-only diagnostics](docs/JOINT_VOC_TRAINING_DIAGNOSTICS.md) preserve seven
