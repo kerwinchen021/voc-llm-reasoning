@@ -22,10 +22,16 @@ The source-sealed study is using one Singapore L4; both original VMs stay stoppe
 The previous round closed at conservative planningUSD41.660253; historical expenses carry forward. The new six-action pipeline adds VERIFY/RESTART values, grouped training-only
 model selection, quality protection, explicit resource constraints and fully paid fallback.
 The registered comparison covers24 configurations and a fresh64/96/128-question bank.
-All197 CPU checks pass. Frozen execution source:`70fe454`;384 cached fitting questions plus128 new training questions.
+All212 local CPU checks pass. Frozen execution source:`70fe454`;384 cached fitting questions plus128 new training questions.
 Only training-side timing determines the fresh test size. Current operation and budget are in
 [ACTIVE_RUN.json](artifacts/joint-voc-20261111/ACTIVE_RUN.json). It has no new measured performance result yet.
 [New design](docs/JOINT_VOC_V2_PLAN.md) · [Methods](docs/JOINT_VOC_V2_METHODS.md) · [Progress](docs/JOINT_VOC_V2_PROGRESS.md).
+
+[Training-only diagnostics](docs/JOINT_VOC_TRAINING_DIAGNOSTICS.md) preserve seven
+additional CPU development checks on the first64 collected training questions.
+They show unresolved quality/cost tradeoffs rather than an established
+matched-budget improvement. The separate LoRA controller prototype passes CPU
+gradient/input/inference checks; language-model adapter training has not started.
 
 **Independent64-question batch-aware study complete: a measured tradeoff, without a reliable general frontier improvement.**
 All59 configurations completed on the same frozen Qwen3-0.6B and Singapore L4:
