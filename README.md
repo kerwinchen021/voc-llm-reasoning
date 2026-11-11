@@ -19,8 +19,9 @@ stopping, and budget-matched metacognitive control.
 
 **Round2 is in development: joint accuracy/cost/time control with a cumulative USD55 authorization.**
 The previous round closed at conservative planningUSD41.660253; no new GPU is
-running. The new prototype adds quality protection, explicit resource constraints
-and paid-overhead-aware fallback. It has no new measured performance result yet.
+running. The new six-action pipeline adds VERIFY/RESTART values, grouped training-only
+model selection, quality protection, explicit resource constraints and fully paid fallback.
+The registered comparison covers24 configurations and a fresh64/96/128-question bank. It has no new measured performance result yet.
 [New design](docs/JOINT_VOC_V2_PLAN.md) · [Progress](docs/JOINT_VOC_V2_PROGRESS.md).
 
 **Independent64-question batch-aware study complete: a measured tradeoff, without a reliable general frontier improvement.**

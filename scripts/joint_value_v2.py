@@ -10,7 +10,7 @@ import numpy as np
 from scipy.optimize import nnls
 
 from scripts.audit_compare_study import require
-from scripts.budget_gain import BUDGETS
+from scripts.budget_gain import BUDGETS,canonical_state
 from voc_controller.gain_model import encode, fit_encoder, predict_head, ridge
 from voc_controller.state import State, verification
 
@@ -32,7 +32,7 @@ def rich_features(state):
 
 
 def vector(state, embedding, encoder):
-    s = State.from_dict(state)
+    s = canonical_state(state)
     extra = np.clip((rich_features(s)-np.asarray(encoder['rich_mean']))/np.asarray(encoder['rich_scale']), -6., 6.)
     x = np.r_[encode(s, encoder['numeric']), extra]
     if encoder['family'] == 'semantic_math':
@@ -44,7 +44,7 @@ def vector(state, embedding, encoder):
 
 def fit_value(items, embeddings, family, alpha):
     require(family in FAMILIES and alpha > 0 and len(items) == len(embeddings), 'Invalid value fit')
-    states = [State.from_dict(r['state']) for r in items]; extras = np.array([rich_features(s) for s in states])
+    states = [canonical_state(r['state']) for r in items]; extras = np.array([rich_features(s) for s in states])
     encoder = {'family': family, 'numeric': fit_encoder(states, 'counts'),
         'rich_fields': list(RICH_FIELDS), 'rich_mean': extras.mean(axis=0).tolist(),
         'rich_scale': np.where(extras.std(axis=0)<1e-6, 1., extras.std(axis=0)).tolist(),
