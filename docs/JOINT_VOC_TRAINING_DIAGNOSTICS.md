@@ -60,12 +60,18 @@ training has started. The only supported command-line entry is the CPU self-test
 paid training still requires a separately frozen study driver and fresh validation.
 The existing v2 worker never imports this prototype.
 
+`train_lora_action_values.py` now provides the fixed training function for a
+protected driver: four four-epoch outer fits, one final fit on all512 training
+questions, OOF probability/cost diagnostics and resource calibration from the
+existing608 training batches. It rejects partial training snapshots and shared
+GPUs with insufficient free memory. This function has not run on the GPU.
+
 Any follow-up must carry forward the complete cumulative expense ledger, preserve
 the USD55 project ceiling, include enough allowance for training **and** fresh
 evaluation, and retain provider/guest shutdown protection. The already running
 v2 study takes priority. If the remaining allowance cannot cover confirmation,
 this prototype remains documented development work.
 
-Validation:212 local tests pass. The pinned Torch2.9 CPU-only adapter/head check
+Validation:214 local tests pass. The pinned Torch2.9 CPU-only adapter/head check
 also passes; its exact source hashes and numerical tolerance are recorded in
 [LORA_CPU_SELF_TEST.json](../artifacts/joint-voc-20261111/development64/LORA_CPU_SELF_TEST.json).
