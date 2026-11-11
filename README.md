@@ -17,55 +17,77 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Batch-aware update: independent generation is complete and the L4 is stopped; final outcomes await the choice seal and audit.**
-The59-configuration study is now on an actual NVIDIA L4 (23,034MiB) in
-`asia-southeast1-c`, after nine unsuccessful global profile requests.
-Both scheduler smokes completed:96 real requests, zero runtime errors.
-Training collection, nested selection and model freeze are complete; all1,408
-action grades and source inputs pass the training audit. The selected controller
-uses frozen semantic features. All59 training-side timing configurations have
-completed (944 requests, 152 batches, zero runtime errors), and all grades,
-causal decisions, engine requests and physical-resource ledgers pass the timing
-audit. A runtime-only lock selected64 independent questions per configuration;
-the frozen held-out evaluation has completed3,776 requests/608 batches with
-zero runtime errors. Its raw archive is downloaded; causal choices are being
-sealed before opening outcomes. On the8-question development
-smoke, continuous scheduling took230.90s versus239.57s for the legacy scheduler
-(3.62% less wall time); this is not a learned-controller or held-out advantage.
-174 local tests pass. Main results await the full run, choice seal and audit.
-The [complete16-question training-side preview](artifacts/global-gpu-study-20261110/development-preview16/PREVIEW.json)
-now shows primary VoC at13/16 versus Fixed512 at12/16, with22.96% lower GPU
-cost and28.41% lower mean latency. These questions were used for training;
-this is development evidence and does not establish a held-out advantage.
-The [earlier8-question snapshot](artifacts/global-gpu-study-20261110/development-preview/PREVIEW.json) is retained.
-The [three-experiment development preview](docs/BATCH_VOC_DEVELOPMENT_PREVIEW.md)
-also compares against the entire measured baseline envelope. It retains the
-low-accuracy regimes where baselines are cheaper and the equal-time regime
-where methods tie; these16 training questions are not independent evidence.
+**Independent64-question batch-aware study complete: a measured tradeoff, without a reliable general frontier improvement.**
+All59 configurations completed on the same frozen Qwen3-0.6B and Singapore L4:
+3,776 requests,608 batches,zero runtime errors. Complete causal choices were
+pushed in`ef7e2d1` before opening outcomes; all official grades, decisions,
+exact requests, features, tokens and physical-resource ledgers pass the audit.
+Training-only selection and the frozen CPU fit also reproduce. All174 local tests pass.
 
-[Work and compute progress](docs/BATCH_VOC_PROGRESS_20261110.md) ·
-[Registered protocol](docs/BATCH_VOC_PROTOCOL.md) ·
-[Three controlled experiments](docs/THREE_RESOURCE_EXPERIMENTS.md) ·
-[Frozen training stage](artifacts/global-gpu-study-20261110/TRAINING_STAGE.json) ·
-[Training audit](artifacts/global-gpu-study-20261110/TRAINING_AUDIT.json) ·
-[CPU fit reproduction](artifacts/global-gpu-study-20261110/CPU_FIT_REPRODUCTION.json) ·
+| Predeclared primary comparison | Accuracy | Full tokens/question | GPU USD/1,000 questions | Mean response seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed512 / batch8 | 45/64 =70.31% | 968.66 | 0.83938 | 25.4020 |
+| BatchVoC cost.1 / latency.05 / batch8 | 43/64 =67.19% | 690.08 | 0.55796 | 18.4313 |
+
+VoC saves **33.53% GPU dollars** and **27.44% mean response time**, with
+**3.13pp lower observed accuracy**. The paired accuracy95% interval is
+[-10.94,+3.13]pp: this does not establish an accuracy gain, equality or noninferiority.
+
+The three controlled experiments compare all35 measured baseline configurations
+against24 resource-aware VoC settings. Frontiers permit expected mixtures;
+interior points are not newly measured controllers. These comparisons are exploratory.
+
+| Experiment | Independent64-question finding |
+| --- | --- |
+| **1. Equal accuracy** | At75% sample accuracy, GPU cost is44.22% lower but mean response time is12.16% higher. Both families reach this boundary in only57.82% of bootstrap draws; no unconditional95% savings interval is claimed.80% is unreachable. |
+| **2. Equal money or time** | At Fixed512's dollar cap, VoC71.87% versus baseline73.62%: **-1.76pp**. At its25.40s time cap: **-1.88pp**. Both intervals include zero. |
+| **3. Both resources constrained** | At GPU USD0.839/1,000 and mean25.40s jointly, VoC71.87% versus baseline73.62%: **-1.76pp**,95% interval[-6.50,+1.56]pp. |
+
+**01 / Equal accuracy: money and time needed**
+
+![Independent64: equal accuracy resource requirements](artifacts/global-gpu-study-20261110/figures/experiment-1-equal-accuracy.png)
+
+**02 / Equal money or time: attainable accuracy**
+
+![Independent64: equal resource accuracy](artifacts/global-gpu-study-20261110/figures/experiment-2-equal-budget.png)
+
+**03 / Joint money and waiting time: blue isoaccuracy contours and conditional optimal paths**
+
+![Independent64: joint resources with all baselines](artifacts/global-gpu-study-20261110/figures/experiment-3-joint-resources.png)
+
+Blue contours come from measured-policy expected-mixture envelopes, without a
+preference-loss function or forced U-shape. Red stars are actual VoC measurements;
+red/dashed paths maximize sample accuracy as both caps scale relative to
+Fixed512/batch8. Infeasible regions and baseline-favored regions are retained.
+The75% cost advantage is a fragile high-accuracy endpoint, not a universal win.
+
+[Full three-experiment report](docs/BATCH_VOC_INDEPENDENT_RESULTS.md) ·
+[Same-format result table](artifacts/global-gpu-study-20261110/tables/three-experiment-summary.md) ·
+[All59 measured points / CSV](artifacts/global-gpu-study-20261110/figures/measurements.csv) ·
+[Primary contrast with intervals](artifacts/global-gpu-study-20261110/figures/primary-contrast-intervals.png) ·
+[Controlled-slice fits](artifacts/global-gpu-study-20261110/figures/controlled-slice-fits.png).
+All six figure sets have300dpi PNG and editable PDF/SVG exports.
+
+[Audit](artifacts/global-gpu-study-20261110/AUDIT.json) ·
+[Analysis /10,000 paired draws](artifacts/global-gpu-study-20261110/analysis.json) ·
+[CPU reconstruction](artifacts/global-gpu-study-20261110/CPU_FIT_REPRODUCTION.json) ·
 [Reproduction commands](docs/BATCH_VOC_REPRODUCIBILITY.md) ·
-[Timing audit](artifacts/global-gpu-study-20261110/TIMING_AUDIT.json) ·
-[GPU compatibility evidence](artifacts/global-gpu-study-20261110/COMPATIBILITY.json) ·
-[Verified allocation/hardware](artifacts/global-gpu-study-20261110/ACTIVE_HARDWARE.json) ·
-[Executed source bundle](artifacts/global-gpu-study-20261110/SOURCE_BUNDLE.json).
-Cumulative authorization remains USD45. The first Singapore session was archived
-and stopped after11,484 rounded allocated seconds. Cumulative planning at that
-closure wasUSD35.510642, including historical/storage/network reserves and
-failed-request waiting; this is not an invoice or credit balance. The frozen
-evaluation reuses that stopped VM, solver and controller without retraining.
-Its new provider STOP is30,237 seconds at aUSD1.10/h guard, with worst-case
-cumulative planningUSD44.749725. The evaluation has now closed at cumulative
-conservative planningUSD41.660253, with the GPU stopped; final allocation records
-will accompany the complete audit. The verified full-machine catalog rate remains
-USD0.872018928/h. [Closed session](artifacts/global-gpu-study-20261110/INITIAL_SESSION_CLOSEOUT.json) ·
-[Pre-generation resume guard](artifacts/global-gpu-study-20261110/FROZEN_RESUME_BUDGET.json).
-Both original VMs remain stopped. The figures below belong to earlier studies.
+[Registered protocol](docs/BATCH_VOC_PROTOCOL.md) ·
+[Complete work log](docs/BATCH_VOC_PROGRESS_20261110.md).
+
+GPU cost includes observed shared feature/controller work; model loading,
+training, idle and other billed resources are separately accounted session expenses.
+Cumulative conservative planning closed at **USD41.660253<45**, including reserves;
+this is not an invoice or verified coupon balance. All GPUs are stopped.
+[Allocation closeout](artifacts/global-gpu-study-20261110/FINAL_ALLOCATION.json).
+Temporary-resource cleanup is being finalized; the two original disks are retained.
+
+The[16-question training-side preview](docs/BATCH_VOC_DEVELOPMENT_PREVIEW.md)
+is preserved, including its earlier favorable observations; it was not independent
+confirmation and did not generally reproduce here. This study uses a question-held-out
+bank from GSM8K train,one0.6B solver and one-checkpoint budget control. It does not
+faithfully reproduce the proposal papers or establish superiority over all models.
+Earlier studies below remain separately labeled.
 
 **Earlier E24 GPU-dollar/time study is complete; a reliable learned-VoC advantage remains unconfirmed.**
 The fresh resource study covers **24 shared development questions, 3 backbones,
@@ -141,7 +163,7 @@ completed nested question CV and exactCPU reproduction. Both spending gates
 failed; neither received a new independent GPU test.
 [Development findings](docs/ANCHOR_REFINEMENT_RESULTS.md).
 
-The latest cumulative authorization is **USD45**. All seven audited sessions
+Earlier E24 allocation closeout (superseded by the current study above): the authorization was **USD45**. Its seven audited sessions
 end at **66,792 rounded allocated seconds**; the conservative planning amount
 is **USD31.55333**, including earlier/network/storage reserves. This is not an
 invoice or verified coupon balance. E alone is approximatelyUSD1.36 of GPU,

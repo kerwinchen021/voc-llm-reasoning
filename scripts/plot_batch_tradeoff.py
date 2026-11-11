@@ -4,12 +4,14 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.colors import TwoSlopeNorm
+from matplotlib.colors import TwoSlopeNorm, LinearSegmentedColormap
+import matplotlib.patheffects as path_effects
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 import numpy as np
@@ -124,8 +126,8 @@ def linked_budget_path(rows,multipliers,reference):
 
 
 def joint_figure(data,points,groups,output):
-    costs=np.unique(np.r_[np.geomspace(min(p['gpu_usd_per_query'] for p in points),max(p['gpu_usd_per_query'] for p in points),55),[p['gpu_usd_per_query'] for p in points]])
-    latencies=np.unique(np.r_[np.geomspace(min(p['request_latency_mean_seconds'] for p in points),max(p['request_latency_mean_seconds'] for p in points),55),[p['request_latency_mean_seconds'] for p in points]])
+    costs=np.unique(np.r_[np.geomspace(min(p['gpu_usd_per_query'] for p in points),max(p['gpu_usd_per_query'] for p in points),85),[p['gpu_usd_per_query'] for p in points]])
+    latencies=np.unique(np.r_[np.geomspace(min(p['request_latency_mean_seconds'] for p in points),max(p['request_latency_mean_seconds'] for p in points),85),[p['request_latency_mean_seconds'] for p in points]])
     baseline=surface(groups['All baselines'],costs,latencies);print('BASELINE_SURFACE_COMPLETE',flush=True)
     ours=surface(groups['Batch VoC'],costs,latencies);print('VOC_SURFACE_COMPLETE',flush=True)
     reference=next(p for p in points if p['configuration_id']=='Qwen/Qwen3-0.6B::Fixed_512_batch_8')
@@ -138,11 +140,13 @@ def joint_figure(data,points,groups,output):
     fig.subplots_adjust(left=.065,right=.97,top=.74,bottom=.34,wspace=.38);banner(fig,'03  |  Money and waiting time define the attainable region',data)
     low=np.floor(100*min(p['accuracy'] for p in points)/5)*5;high=min(100,np.ceil(100*max(p['accuracy'] for p in points)/5)*5)
     if high<=low:high=low+5
+    pale_blues=LinearSegmentedColormap.from_list('measured_accuracy',('#f5faff','#c6e0f3','#7aafd5'))
     for ax,z,title in zip(axes[:2],(100*baseline,100*ours),('A   All measured baselines','B   Batch-aware VoC')):
-        filled=ax.contourf(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(low,high,21),cmap='Blues',vmin=low,vmax=high)
+        filled=ax.contourf(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(low,high,31),cmap=pale_blues,vmin=low,vmax=high,extend='both')
         if np.isfinite(z).any() and np.nanmax(z)>np.nanmin(z)+.2:
-            lines=ax.contour(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(np.nanmin(z),np.nanmax(z),11)[1:-1],colors='#285c88',linewidths=.65)
-            ax.clabel(lines,fmt=lambda v:f'{v:.1f}%',fontsize=7,inline=True)
+            lines=ax.contour(xx,yy,np.ma.masked_invalid(z),levels=np.linspace(np.nanmin(z),np.nanmax(z),13)[1:-1],colors='#285c88',linewidths=.75)
+            labels=ax.clabel(lines,fmt=lambda v:f'{v:.1f}%',fontsize=7,inline=True)
+            for label in labels:label.set_path_effects([path_effects.withStroke(linewidth=2,foreground='white')])
         ax.set_title(title,loc='left',fontsize=11,pad=15)
     cb=fig.colorbar(filled,ax=axes[:2],fraction=.025,pad=.025,shrink=.95);cb.set_label('Expected-mix sample accuracy (%)')
     finite=delta[np.isfinite(delta)];limit=max(1.,float(abs(finite).max())) if finite.size else 1.
@@ -198,7 +202,7 @@ def measured_figure(data,points,groups,output):
 
 
 def fitted_figure(data,points,output):
-    fig,axes=plt.subplots(2,2,figsize=(14.2,10.7));fig.subplots_adjust(left=.075,right=.96,top=.81,bottom=.16,wspace=.24,hspace=.49)
+    fig,axes=plt.subplots(2,2,figsize=(14.2,10.7));fig.subplots_adjust(left=.075,right=.96,top=.72,bottom=.16,wspace=.24,hspace=.65)
     banner(fig,'Controlled slices: how much curvature does the data support?',data)
     by_id={p['configuration_id']:p for p in points}
     for row,(name,metrics) in zip(axes,data['fits'].items()):
@@ -222,6 +226,34 @@ def fitted_figure(data,points,output):
     save(fig,output/'controlled-slice-fits')
 
 
+def primary_figure(data,output):
+    """Show the prespecified contrast separately from exploratory envelopes."""
+    row=data['primary_direct_contrast']
+    fields=(('accuracy_difference_pp','A   Accuracy difference','percentage points'),
+            ('gpu_dollar_saving_percent','B   GPU cost saving','%'),
+            ('latency_saving_percent','C   Mean response time saving','%'))
+    fig,axes=plt.subplots(1,3,figsize=(14.5,5.8))
+    fig.subplots_adjust(left=.065,right=.97,top=.65,bottom=.32,wspace=.35)
+    banner(fig,'The primary comparison, with paired uncertainty',data)
+    def signed(value):
+        rounded=Decimal(str(value)).quantize(Decimal('.01'),rounding=ROUND_HALF_UP)
+        return f'{rounded:+.2f}'
+    for ax,(key,title,unit) in zip(axes,fields):
+        point=float(row[key]);stats=row[key+'_interval'];bounds=stats['bootstrap_95']
+        require(bounds is not None and stats['feasible_resample_fraction']==1.,'Primary direct intervals must use every draw')
+        lo,hi=bounds;span=max(hi-lo,1.)
+        ax.axvline(0,color='#b9c3d2',lw=1.2,ls='--');ax.plot([lo,hi],[0,0],color=BLUE,lw=3)
+        ax.vlines([lo,hi],-.07,.07,color=BLUE,lw=1.5)
+        ax.scatter([point],[0],s=95,color=BLUE,edgecolors='white',linewidths=.9,zorder=4)
+        ax.set(xlim=(min(0,lo)-.15*span,max(0,hi)+.15*span),ylim=(-.4,.4),xlabel=unit,yticks=[])
+        ax.spines['left'].set_visible(False);ax.set_title(title,loc='left',fontsize=11,pad=18)
+        ax.text(.5,-.32,f'{signed(point)}  |  95% [{signed(lo)}, {signed(hi)}]',transform=ax.transAxes,
+                ha='center',fontsize=10,color=INK)
+    footers(fig,'Batch VoC (cost .1, latency .05) versus Fixed512/batch8. Zero is no change; positive resource savings mean lower cost or waiting time.',
+             f"Intervals use all {data['bootstrap_draws']:,} common eight-question-block draws. One serving repeat; no family-frontier selection in this direct contrast.",y=.075)
+    save(fig,output/'primary-contrast-intervals')
+
+
 def render(analysis_path,output):
     analysis_path,output=Path(analysis_path),Path(output);data=json.loads(analysis_path.read_text())
     require(data['status']=='complete' and not data['fitted_values_used_for_advantage_metrics'],'Require audited comparisons')
@@ -232,6 +264,7 @@ def render(analysis_path,output):
     curves=one_dimensional_figures(data,points,groups,output)
     joint=joint_figure(data,points,groups,output)
     fitted_figure(data,points,output)
+    primary_figure(data,output)
     with (output/'measurements.csv').open('w',newline='') as handle:
         writer=csv.DictWriter(handle,fieldnames=list(points[0]),lineterminator='\n');writer.writeheader();writer.writerows(points)
     proof={'source_analysis_sha256':digest(analysis_path),'source_sha256':digest(__file__),'curves':curves,'joint_surface':joint,

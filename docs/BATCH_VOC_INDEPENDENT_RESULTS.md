@@ -49,6 +49,8 @@
 
 ### 实验一：相同目标准确率
 
+![同准确率的GPU费用与平均响应时间](../artifacts/global-gpu-study-20261110/figures/experiment-1-equal-accuracy.png)
+
 费用和时间分别最小化，是两种解，不能把各自最好的数字拼成一个同时达到的策略。
 正的节省有利于VoC，负值有利于baseline。
 
@@ -68,6 +70,8 @@
 
 ### 实验二：相同费用或时间预算
 
+![相同资源预算的准确率前沿](../artifacts/global-gpu-study-20261110/figures/experiment-2-equal-budget.png)
+
 | 单独约束的预算 | VoC前沿准确率 | baseline前沿准确率 | VoC差值 | 95%配对区间 |
 | --- | ---: | ---: | ---: | ---: |
 | 主VoC GPU费：USD0.558/千题 | 69.25% | 72.49% | -3.24pp | [-12.77, +2.26]pp |
@@ -79,6 +83,8 @@
 预算随每次重采样中相同命名参考策略的资源均值移动，保留其与准确率的相关性。
 
 ### 实验三：联合费用—时间约束
+
+![蓝色准确率等高线、条件最优路径与真实策略](../artifacts/global-gpu-study-20261110/figures/experiment-3-joint-resources.png)
 
 | 联合预算 | VoC前沿准确率 | baseline前沿准确率 | VoC差值 | 95%配对区间 |
 | --- | ---: | ---: | ---: | ---: |
@@ -111,6 +117,8 @@ GPU美元=真实分配批wall秒/完成题数×核实的GPU目录费率，**不�
 ## 已保存的产物与下一步
 
 - [完整分析和10000次配对区间](../artifacts/global-gpu-study-20261110/analysis.json)
+- [主比较区间图](../artifacts/global-gpu-study-20261110/figures/primary-contrast-intervals.png) · [全部59实测点](../artifacts/global-gpu-study-20261110/figures/all-measured-configurations.png) · [受控切片拟合与误差带](../artifacts/global-gpu-study-20261110/figures/controlled-slice-fits.png)
+- [完整59点CSV](../artifacts/global-gpu-study-20261110/figures/measurements.csv) · [图形数据来源与文件SHA](../artifacts/global-gpu-study-20261110/figures/FIGURE_PROVENANCE.json)；每张图同目录保留PDF和SVG矢量版。
 - [三实验汇总表](../artifacts/global-gpu-study-20261110/tables/three-experiment-summary.md)
 - [主比较CSV](../artifacts/global-gpu-study-20261110/tables/primary-contrast.csv) · [同准确率CSV](../artifacts/global-gpu-study-20261110/tables/equal-accuracy.csv) · [同预算CSV](../artifacts/global-gpu-study-20261110/tables/equal-budget.csv) · [联合预算CSV](../artifacts/global-gpu-study-20261110/tables/joint-budget.csv)
 - [生成全部表格的代码](../scripts/export_batch_tables.py) · [复现命令](BATCH_VOC_REPRODUCIBILITY.md)

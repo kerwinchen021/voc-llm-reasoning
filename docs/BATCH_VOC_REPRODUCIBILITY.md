@@ -4,9 +4,13 @@ The successful GPU generator revision is
 `e5dbb2127b801567e4c16aab876602b3333c98d4`. Later commits add import, audit,
 resumption and figure orchestration without changing the executed generator.
 The original source bundle, controller freeze, training audit, complete timing
-audit and initial allocation closeout are under
-`artifacts/global-gpu-study-20261110/`. The independent 64-question evaluation
-is currently running; its completed audit and figures are not yet available.
+audit and allocation closeouts are under `artifacts/global-gpu-study-20261110/`.
+The independent64-question evaluation is complete:3776 requests/608 batches,
+zero runtime errors, all3776 official grades and causal/resource checks passed.
+Its pushed choice seal is `ef7e2d1dcf2e18ef35174c8bc04ea50eaf0bc4a6`.
+Use this SHA wherever `CHOICE_SHA` appears below. The final raw archive SHA is
+`88777e38c8e5cd1490a986377d7b14722bdb5369c33981568277adc3bbd56693`.
+Six figure sets and four comparison CSV tables are published with source proofs.
 
 Use Python 3.10 or later and the project's analysis dependencies:
 
@@ -87,6 +91,10 @@ outputs/reproduce-env/bin/python -m scripts.analyze_batch_tradeoff \
 outputs/reproduce-env/bin/python -m scripts.plot_batch_tradeoff \
   --analysis outputs/reproduced-global-analysis.json \
   --output outputs/reproduced-global-figures
+outputs/reproduce-env/bin/python -m scripts.export_batch_tables \
+  --analysis outputs/reproduced-global-analysis.json \
+  --audit outputs/reproduced-global-audit.json \
+  --output outputs/reproduced-global-tables
 ```
 
 The audit reproduces grades, all action decisions, exact request prefixes/seeds,
@@ -98,6 +106,10 @@ caps also use10,000 paired draws; both resource caps move with their reference
 within each draw. The numerical optimizer is shared with the contour plot,
 checked against an analytic two-constraint optimum and dollar-unit rescaling.
 Dense contour regions have no simultaneous confidence guarantee.
+The table exporter converts GPU dollars per question to explicitly labeled
+dollars per1,000 questions, preserves all unreachable targets and includes
+interval bounds and reachability columns. The summary does not discard negative
+effects. Its source/input/file hashes are in `TABLE_PROVENANCE.json`.
 
 Three main figures compare equal accuracy, equal resources, and joint dollar /
 mean-latency caps. Every marker is a real measured policy. Lines and blue
