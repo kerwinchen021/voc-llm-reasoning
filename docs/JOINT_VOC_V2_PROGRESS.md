@@ -154,3 +154,37 @@ training audit: maximum OOF numeric difference0.0002104 and resource difference
 2.49e-14. A new128×12 confirmation is running with its outcomes still opaque.
 The LoRA training archive was saved during testing; no batch is dropped or rerun
 because of that transfer. No held-out LoRA quality advantage is claimed yet.
+
+## Final LoRA confirmation, analysis and publication
+
+The prospective follow-up finished all128×12 requests/192 batches with zero
+runtime errors. The complete37MB archive was copied locally, hash verified and
+the L4 stopped. All three project VMs were confirmedTERMINATED. The new session
+used7288 rounded allocated seconds; carrying the priorUSD51.077836, another.10
+reserve andUSD2.226889 guard charge gives cumulative **USD53.404725<55**.
+This is conservative planning, not an invoice or verified credit balance.
+
+Commit`6e7f720` preserved every model/decision/feature before outcomes were opened.
+Full LoRA audit passed:1536 official grades reproduced, decisions reproduced to
+9.09e-13, all model/OOF/calibration artifacts verified, and no changed raw files.
+The primary's four checkpoint mismatches and every outcome remain. The10,000
+common-block bootstrap analysis, three-experiment CSV/Markdown tables, secondary
+old-controller comparison and strict3-vs9 controls are complete. Six PNG/PDF/SVG
+figure sets were produced, with all six PNGs visually inspected.
+
+The registered primary scores95/128 (74.22%), versus Fixed512's92/128 (71.88%):
++2.34pp accuracy,2.75% GPU-dollar saving and14.23% mean-time saving. Accuracy and
+cost intervals include zero. Against old v2 on the same new questions it answers
+two fewer correctly while saving4.06% cost and15.73% time. The primary's19.06s
+time cap, alone or jointly with its dollar cap, gives a+1.17pp frontier point
+estimate, with intervals including zero. Dollar-only comparisons favor the full
+baseline frontier; Fixed512's joint caps favor baseline by1.15pp. No universal
+dominance or faithful prior-paper win is claimed.
+
+README now presents the new cohort's three experiments, all baseline controls and
+actual empirical contours. The earlier v2/64-question results remain separate.
+The full report is[LORA_VOC_CONFIRMATION_RESULTS.md](LORA_VOC_CONFIRMATION_RESULTS.md).
+Batch diagnostics retain the0.75 setting's nonmonotonic physical cost, motivating
+better batch-cost calibration and scheduling before another fresh evaluation.
+The final preservation is followed by cleanup of only this round's temporary
+VM/boot disk/image; the two original stopped VMs/disks are retained.

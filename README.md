@@ -17,7 +17,66 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Independent128 /24 configurations is complete and audited; LoRA confirmation is running.**
+**LoRA confirmation is complete and audited:128 fresh questions ×12 configurations.**
+All1,536 requests/192 batches finished without runtime errors. Actual controller
+training updated1,216,850 LoRA/head parameters; the answering Qwen3-0.6B stayed
+frozen. Training and complete serving audits passed. Source/model/causal choices
+were pushed in`6e7f720` before opening outcomes. These are new GSM8K train-held-out
+questions; scores are not pooled with the earlier128-question study below.
+
+| Same fresh128 questions | Accuracy | GPU USD/1,000 | Mean response seconds |
+| --- | ---: | ---: | ---: |
+| Fixed512, registered reference | 71.88% (92/128) | 0.651 | 22.22 |
+| **LoRA VoC budgeted1/1, primary** | **74.22% (95/128)** | **0.633** | **19.06** |
+| Frozen v2 guarded1/1 | 75.78% (97/128) | 0.660 | 22.62 |
+| LoRA VoC budgeted1.25/1.25 | 75.78% (97/128) | 0.889 | 23.11 |
+| Fixed1536 | 78.91% (101/128) | 1.258 | 31.93 |
+
+Against Fixed512, the primary gains **2.34pp accuracy**, saves **2.75% GPU dollars**
+and **14.23% mean time**. Paired-block95% intervals are[-3.91,+8.59]pp,
+[-0.20,+5.90]% and[+10.35,+17.68]% respectively: accuracy and dollar gains remain
+uncertain. Against the remeasured old v2 primary, it saves4.06% GPU dollars and
+15.73% time while answering two fewer questions correctly. It is not a general
+frontier win. All12 measurements, including unfavorable controls, are retained.
+
+| Three controlled experiments | Final fresh128-question finding |
+| --- | --- |
+| **1. Equal accuracy** | At75% sample accuracy, LoRA needs20.39% more GPU dollars; separately minimizing mean time gives2.40% less time. Bootstrap reachability is73.78%, so no unconditional95% interval.80% is unreachable. |
+| **2. Equal money or time** | At the primary'sUSD0.633/1,000 cap:74.22% versus baseline frontier75.04% (-0.82pp). At its19.06s mean-time cap:74.22% versus73.05% (+1.17pp). Both95% intervals include zero. |
+| **3. Both caps** | AtUSD0.633/1,000 and19.06s jointly:74.22% versus73.05%,+1.17pp (95%[-5.27,+5.24]). At Fixed512's more permissive caps, the difference is-1.15pp. |
+
+![Fresh128 equal accuracy](artifacts/lora-voc-20261111/figures/experiment-1-equal-accuracy.png)
+
+![Fresh128 equal resources](artifacts/lora-voc-20261111/figures/experiment-2-equal-budget.png)
+
+![Fresh128 joint resource contours](artifacts/lora-voc-20261111/figures/experiment-3-joint-resources.png)
+
+Blue contours and red conditional paths use expected mixtures of the actual
+measurements, not a preference-loss function or a forced U-shape. Mixture points
+are estimates, not new experimental observations. Eight controls, including old
+v2, define the baseline frontier. The strict3-vs9 comparison additionally treats
+accuracy-only LoRA as a control. The0.75 setting remains more GPU-expensive than
+1/1 despite lower mean tokens/time: batch physical-cost prediction still needs
+improvement. Single-checkpoint results do not establish repeated stopping control
+or wins over faithfully reproduced paper baselines.
+
+All GPUs are stopped. Final cumulative conservative planning is **USD53.404725<55**,
+carrying every prior session and reserves; this is not an invoice or a verified
+coupon balance. Cleanup of this round's temporary resources is recorded separately.
+
+[Full LoRA report](docs/LORA_VOC_CONFIRMATION_RESULTS.md) ·
+[Three-experiment table](artifacts/lora-voc-20261111/tables/three-experiment-summary.md) ·
+[All12 measurements](artifacts/lora-voc-20261111/figures/measurements.csv) ·
+[Primary uncertainty figure](artifacts/lora-voc-20261111/figures/primary-contrast-intervals.png) ·
+[Full audit](artifacts/lora-voc-20261111/AUDIT.json) ·
+[10,000-draw analysis](artifacts/lora-voc-20261111/analysis.json) ·
+[Allocation closeout](artifacts/lora-voc-20261111/FINAL_ALLOCATION.json).
+All six figure sets have PNG/PDF/SVG exports. All94 imported raw files retain
+their archive hashes; all six PNGs were visually inspected.
+
+### Previous independent128-question v2 study
+
+**Independent128 /24 configurations is complete and audited.**
 All3,072 test requests and384 batches finished with zero runtime errors. Source/model/
 causal choices were pushed in`7a53f00` before opening outcomes. All official grades,
 exact requests, features, token and physical-resource ledgers reproduce.
@@ -72,14 +131,11 @@ The original allocation closed at conservative cumulative planningUSD51.077836;
 all three VMs were stopped at that closeout. This is not a final invoice or
 verified coupon balance.[Original closeout](artifacts/joint-voc-20261111/FINAL_ALLOCATION.json).
 
-**Separate LoRA follow-up:** the same temporary L4 was then restarted under a
-fresh at-most-three-hour guard, carrying every prior expense. Worst-case cumulative
-planningUSD54.477836 remains belowUSD55. Both original VMs remain stopped.
-The separate BF16 controller trained1,216,850 LoRA/head parameters; the answering
-FP16 LLM remains frozen. Four outer fitting splits, actual tensor weights, OOF
-predictions and resource calibration pass the training audit. A new128-question/
-12-configuration confirmation is running; its outcomes remain sealed. No scores
-from different question cohorts are pooled into a single frontier.
+**Separate LoRA follow-up:** the same temporary L4 was restarted under a fresh
+at-most-three-hour guard after the original closeout. Training and128×12
+confirmation are now complete, with final results at the top of this README.
+The frozen answering model and separate trained encoder are preserved; distinct
+question cohorts remain separate. Closed cumulative planning isUSD53.404725.
 
 [LoRA protocol](docs/LORA_VOC_CONFIRMATION_PROTOCOL.md) ·
 [LoRA training audit](artifacts/lora-voc-20261111/TRAINING_PHASE_AUDIT.json) ·
