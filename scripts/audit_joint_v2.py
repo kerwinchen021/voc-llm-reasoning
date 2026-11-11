@@ -192,6 +192,23 @@ def audit(root,choice_commit,official_train):
     models={'original':json.loads(OLD.read_text()),'previous':json.loads(OLD_BATCH.read_text()),'joint':model}
     models['previous']['gpu_usd_per_hour']=model['gpu_usd_per_hour']
     price=json.loads(Path('artifacts/joint-voc-20261111/ACTIVE_PRICE.json').read_text())
+    from scripts.global_gpu_profiles import verify
+    public=Path('artifacts/joint-voc-20261111');snapshot=json.loads((public/'PRICE_BEFORE.json').read_text())
+    require(verify(snapshot,price['region'],price['machine_type'],price['gpu_type'],price['zone'])==price,
+        'Regional hardware/resource rates do not reproduce from official SKUs')
+    execution=json.loads((root/'study-plan.json').read_text());active=json.loads((public/'ACTIVE_RUN.json').read_text())
+    bundle=json.loads((public/'SOURCE_BUNDLE.json').read_text());commit=(root.parent/'EXECUTED_SOURCE_COMMIT').read_text().strip()
+    require(execution['source_commit']==bundle['source_commit']==active['source_commit']==commit and
+        execution['source_archive_sha256']==bundle['archive_sha256'] and execution['price_sha256']==digest(public/'ACTIVE_PRICE.json'),
+        'Executed allocation/source bundle/price changed')
+    require(execution['project_total_limit_usd']==55 and execution['allowance_reset'] is False and
+        execution['prior_conservative_project_planning_usd']>=41.910252621349656 and
+        execution['hourly_guard_usd']>=price['conservative_hourly_guard_usd'] and
+        0<execution['provider_deadline_epoch']-execution['provider_start_epoch']<=36000 and
+        execution['guest_deadline_epoch']<=execution['provider_deadline_epoch']-600 and
+        execution['prior_conservative_project_planning_usd']+math.ceil(execution['provider_deadline_epoch']-execution['provider_start_epoch'])*execution['hourly_guard_usd']/3600<55,
+        'Cumulative execution budget or independent deadlines changed')
+    require(0<=execution['provider_start_epoch']-utc(snapshot['retrieved_at_utc']).timestamp()<=7200,'Allocation price snapshot stale')
     require(model['gpu_usd_per_hour']==price['gpu_usd_per_hour'],'Regional price changed')
     complete=json.loads((root/'completed.json').read_text());freeze=json.loads((root/'MODEL_FREEZE.json').read_text());lock=json.loads((root/'TEST_SIZE_LOCK.json').read_text())
     require(complete['status']=='complete' and (root/'exit_code.txt').read_text().strip()=='0' and
@@ -201,7 +218,12 @@ def audit(root,choice_commit,official_train):
     training=audit_training(root,model,official,registry);_,timing=audit_evaluation(root,'timing8',models,official,registry)
     batches,test=audit_evaluation(root,'test',models,official,registry,sealed=True)
     require(test['questions']==lock['questions'],'Wrong test cohort size')
+    require(utc(json.loads((root/'test/manifest.json').read_text())['finished_at_utc']).timestamp()<=execution['guest_deadline_epoch'],
+        'Evaluation exceeded its registered guest deadline')
     return {'status':'passed','training':training,'timing':timing,'test':test,'price':price,
+        'execution_budget':{'status':'passed','source_commit':commit,'source_bundle_sha256':digest(public/'SOURCE_BUNDLE.json'),
+            'prior_conservative_planning_usd':execution['prior_conservative_project_planning_usd'],
+            'project_total_limit_usd':55,'allowance_reset':False,'independent_provider_guest_deadlines_verified':True},
         'summary':summarize_batches(batches,price['gpu_usd_per_hour'],price['cpu_memory_usd_per_hour']),
         'raw_files_rewritten':False,'choice_seal_commit':choice_commit,'committed_causal_files_sha256':sealed,'source_sha256':digest(__file__),
         'primary_configuration':MODEL+'::JointVoC_v2_guarded_cost_1_latency_1_batch_8','primary_baseline':MODEL+'::Fixed_512_batch_8',

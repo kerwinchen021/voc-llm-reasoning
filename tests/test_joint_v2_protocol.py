@@ -8,6 +8,7 @@ from scripts.measure_joint_actions_v2 import configurations,action_spec
 from scripts.run_joint_v2 import test_size
 from scripts.audit_joint_v2 import ledger
 from scripts.import_joint_v2_archive import accepted
+from scripts.analyze_joint_v2 import groups,objective_groups
 from voc_controller.state import State
 from voc_baseline.inference import Generation
 
@@ -70,6 +71,14 @@ class JointProtocolTests(unittest.TestCase):
         self.assertFalse(accepted('test.log','choices'))
         self.assertTrue(accepted('timing8/a/batches.jsonl','choices'))
         self.assertFalse(accepted('test/a/states.jsonl','training'))
+
+    def test_objective_comparison_counts_accuracy_and_token_ablations_as_controls(self):
+        cells=configurations();points=[{'configuration_id':c['configuration_id']} for c in cells]
+        family=groups(points);self.assertEqual(len(family['Joint VoC v2']),8);self.assertEqual(len(family['All baselines']),16)
+        ours,baseline=objective_groups(points);self.assertEqual(len(ours),6);self.assertEqual(len(baseline),18)
+        self.assertFalse(set(ours)&set(baseline));self.assertEqual(sorted(ours+baseline),list(range(24)))
+        for i,c in enumerate(cells):
+            if c.get('mode') in ('accuracy_only','token_only'):self.assertIn(i,baseline)
 
 
 if __name__=='__main__':unittest.main()

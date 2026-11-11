@@ -70,6 +70,17 @@ def export(analysis_path, audit_path, output):
             'baseline_accuracy_percent': None if row['baseline_accuracy'] is None else 100*row['baseline_accuracy'],
             'advantage_pp': row['advantage_pp'], **uncertainty(row['advantage_pp_interval'])})
     write_csv(output/'joint-budget.csv', rows)
+    strict=data['objective_isolation'];strict_rows=[]
+    for r in strict['equal_accuracy']:
+        strict_rows.append({'experiment':'equal_accuracy','metric':r['metric'],'target_or_cap':r['target_accuracy'],
+            'effect':r['saving_percent'],'effect_unit':'saving percent',**uncertainty(r['saving_percent_interval'])})
+    for r in strict['equal_budget']:
+        strict_rows.append({'experiment':'equal_budget','metric':r['metric'],'target_or_cap':r['resource_cap'],
+            'effect':r['advantage_pp'],'effect_unit':'percentage points',**uncertainty(r['advantage_pp_interval'])})
+    r=strict['joint_budget'];strict_rows.append({'experiment':'joint_budget','metric':'both physical caps',
+        'target_or_cap':json.dumps([r['gpu_usd_per_query_cap'],r['mean_latency_cap_seconds']]),
+        'effect':r['advantage_pp'],'effect_unit':'percentage points',**uncertainty(r['advantage_pp_interval'])})
+    write_csv(output/'objective-isolation-six-vs-eighteen.csv',strict_rows)
     def fmt(value):
         return 'N/A' if value is None else f'{value:+.2f}'
     eq = {r['metric']: r for r in data['equal_accuracy'] if r['target_accuracy'] == .75}
@@ -83,6 +94,8 @@ def export(analysis_path, audit_path, output):
 | ③ 联合约束 | 同时限制 **${joint['gpu_usd_per_query_cap']*1000:.3f}/千题、{joint['mean_latency_cap_seconds']:.2f}秒**，准确率差 **{fmt(joint['advantage_pp'])}pp**。 |
 
 正的节省/差值有利于VoC；负值有利于baseline。比较使用全部16个baseline/消融配置与8个新版VoC配置的样本预期混合前沿；混合内点不是新实测控制器。不可达样本保留，只有所有重采样均可达时才报告无条件95%区间。完整数值、区间和可达比例见同目录CSV；原始24点见图目录measurements.csv。
+
+额外的目标隔离检验见`objective-isolation-six-vs-eighteen.csv`：仅将6个同时考虑费用/时间的guarded或utility策略计为联合优化方法；accuracy-only与token-only也归入对照，共18个对照/消融。这是在新测试生成前补充登记的更严格机制对照，使用同一组配对重采样；不把这两项消融的胜出归功于联合资源优化。
 """
     (output/'three-experiment-summary.md').write_text(summary)
     proof = {'source_analysis_sha256': digest(analysis_path), 'source_audit_sha256': digest(audit_path),

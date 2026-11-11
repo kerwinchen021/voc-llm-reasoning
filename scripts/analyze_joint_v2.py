@@ -40,6 +40,44 @@ def interval(values):
             'feasible_resample_fraction': float(finite.mean()), 'total_draws': len(values)}
 
 
+def objective_groups(points):
+    """Do not credit accuracy-only or token-only ablations to joint optimization."""
+    cells={c['configuration_id']:c for c in configurations()}
+    ours=[i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='joint' and
+        cells[p['configuration_id']]['mode'] in ('guarded','utility')]
+    return ours,[i for i in range(len(points)) if i not in ours]
+
+
+def objective_comparison(points,observed,draws,baseline):
+    ours,bases=objective_groups(points);equal_accuracy=[];equal_budget=[]
+    for field in (2,3):
+        for target in (.6,.7,.75,.8):
+            a,b=[minimum_cost_at_quality(observed[s,field,None],observed[s,0,None],target)[0] for s in (ours,bases)]
+            aa,bb=[minimum_cost_at_quality(draws[:,s,field].T,draws[:,s,0].T,target) for s in (ours,bases)]
+            equal_accuracy.append({'metric':METRICS[field],'target_accuracy':target,
+                'voc_resource':float(a) if np.isfinite(a) else None,'baseline_resource':float(b) if np.isfinite(b) else None,
+                'saving_percent':float(100*(1-a/b)) if np.isfinite([a,b]).all() else None,
+                'saving_percent_interval':interval(100*(1-aa/bb))})
+        cap=observed[baseline,field]
+        a,b=[fixed_mixture_envelope(observed[s,field,None],observed[s,0,None],np.array([cap]))[0] for s in (ours,bases)]
+        aa,bb=[fixed_mixture_envelope(draws[:,s,field].T,draws[:,s,0].T,draws[:,baseline,field]) for s in (ours,bases)]
+        equal_budget.append({'metric':METRICS[field],'resource_cap':float(cap),
+            'voc_accuracy':float(a) if np.isfinite(a) else None,'baseline_accuracy':float(b) if np.isfinite(b) else None,
+            'advantage_pp':float(100*(a-b)) if np.isfinite([a,b]).all() else None,'advantage_pp_interval':interval(100*(aa-bb))})
+    def value(sample,selected):
+        return joint_optimum(sample[selected,2],sample[selected,3],sample[selected,0],*sample[baseline,[2,3]])
+    a,b=[value(observed,s) for s in (ours,bases)]
+    differences=[100*(value(sample,ours)-value(sample,bases)) for sample in draws]
+    return {'resource_aware_policy_count':len(ours),'baseline_and_ablation_count':len(bases),
+        'resource_aware_ids':[points[i]['configuration_id'] for i in ours],
+        'baseline_and_ablation_ids':[points[i]['configuration_id'] for i in bases],
+        'equal_accuracy':equal_accuracy,'equal_budget':equal_budget,
+        'joint_budget':{'gpu_usd_per_query_cap':float(observed[baseline,2]),'mean_latency_cap_seconds':float(observed[baseline,3]),
+            'voc_accuracy':a if np.isfinite(a) else None,'baseline_accuracy':b if np.isfinite(b) else None,
+            'advantage_pp':float(100*(a-b)) if np.isfinite([a,b]).all() else None,'advantage_pp_interval':interval(differences)},
+        'scope':'Additional objective-isolation check registered before any fresh held-out generation: six guarded/utility policies versus all18 others, including accuracy-only and token-only. Same common-block draws; exploratory expected-mixture comparison, no new observations.'}
+
+
 def one_dimensional(rows, metric, grid, inverse=False):
     c = np.array([p[metric] for p in rows]); a = np.array([p['accuracy'] for p in rows])
     if inverse:
@@ -196,6 +234,7 @@ def analyze(audit_path, root, samples=10000):
         'primary_direct_contrast': contrast, 'equal_accuracy': equal_accuracy, 'equal_budget': equal_budget,
         'joint_budget': joint_budget,
         'fits': fits, 'blocks': blocks, 'questions': audit['test']['questions'], 'bootstrap_draws': samples,'gpu_model':audit['price']['gpu_model'],
+        'objective_isolation':objective_comparison(points,observed,draws,baseline),
         'bootstrap_unit': 'The same eight-question block resampled jointly across all 24 configurations, same batch8.',
         'frontier_scope': 'Sample-estimated input-independent expected mixtures, no fitted superiority, switching/loading overhead excluded.',
         'selection_scope': 'One predeclared direct primary contrast. Matched frontiers and fitted slices exploratory; no simultaneous significance claim.',
