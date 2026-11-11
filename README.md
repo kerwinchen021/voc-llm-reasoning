@@ -17,7 +17,7 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Batch-aware update: a Singapore L4 is running the new study.**
+**Batch-aware update: independent generation is complete and the L4 is stopped; final outcomes await the choice seal and audit.**
 The59-configuration study is now on an actual NVIDIA L4 (23,034MiB) in
 `asia-southeast1-c`, after nine unsuccessful global profile requests.
 Both scheduler smokes completed:96 real requests, zero runtime errors.
@@ -27,7 +27,9 @@ uses frozen semantic features. All59 training-side timing configurations have
 completed (944 requests, 152 batches, zero runtime errors), and all grades,
 causal decisions, engine requests and physical-resource ledgers pass the timing
 audit. A runtime-only lock selected64 independent questions per configuration;
-the frozen held-out evaluation is now running. On the8-question development
+the frozen held-out evaluation has completed3,776 requests/608 batches with
+zero runtime errors. Its raw archive is downloaded; causal choices are being
+sealed before opening outcomes. On the8-question development
 smoke, continuous scheduling took230.90s versus239.57s for the legacy scheduler
 (3.62% less wall time); this is not a learned-controller or held-out advantage.
 174 local tests pass. Main results await the full run, choice seal and audit.
@@ -58,7 +60,9 @@ closure wasUSD35.510642, including historical/storage/network reserves and
 failed-request waiting; this is not an invoice or credit balance. The frozen
 evaluation reuses that stopped VM, solver and controller without retraining.
 Its new provider STOP is30,237 seconds at aUSD1.10/h guard, with worst-case
-cumulative planningUSD44.749725. The verified full-machine catalog rate remains
+cumulative planningUSD44.749725. The evaluation has now closed at cumulative
+conservative planningUSD41.660253, with the GPU stopped; final allocation records
+will accompany the complete audit. The verified full-machine catalog rate remains
 USD0.872018928/h. [Closed session](artifacts/global-gpu-study-20261110/INITIAL_SESSION_CLOSEOUT.json) ·
 [Pre-generation resume guard](artifacts/global-gpu-study-20261110/FROZEN_RESUME_BUDGET.json).
 Both original VMs remain stopped. The figures below belong to earlier studies.
