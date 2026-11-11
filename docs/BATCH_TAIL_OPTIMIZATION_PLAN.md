@@ -3,6 +3,12 @@
 2026-11-11, branch`panfeng-jiang`. This stage starts no GPU and changes no published
 evaluation. The existing cumulative USD55 authorization remains unchanged.
 
+**Historical CPU-stage plan:** the user subsequently replied“继续” toStageA's
+explicitUSD5 proposal. StageA is now authorized up to cumulativeUSD60 and has
+started; StageB remains unapproved. See[the frozen StageA protocol](BATCH_TAIL_STAGE_A_PROTOCOL.md)
+for the actual new training and small smoke design. The original proposal below
+is retained to preserve its spending gates and scope.
+
 ## Objective and present bottleneck
 
 The requested outcomes are: lower GPU dollars **and** mean time at the same

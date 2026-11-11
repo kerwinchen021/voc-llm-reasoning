@@ -25,8 +25,9 @@ from scripts.plot_resource_comparisons import resource_axis
 STYLES = {'Fixed budgets': (MUTED, 'o'), 'Original VoC': (TEAL, 'P'),
           'Fixed verify/restart': (GOLD, 'D'), 'Action ablations': (ROSE, 'X'),
           'Joint VoC v2': (BLUE, '*'), 'LoRA VoC': (BLUE, '*'),
-          'Frozen JointVoC v2': (TEAL, 'P'), 'All baselines': (INK, None)}
-CANDIDATE_LABELS=('Joint VoC v2','LoRA VoC')
+          'Frozen JointVoC v2': (TEAL, 'P'), 'All baselines': (INK, None),
+          'Tail VoC pilot': (BLUE,'*'), 'Published LoRA (shared features)': (TEAL,'P')}
+CANDIDATE_LABELS=('Joint VoC v2','LoRA VoC','Tail VoC pilot')
 METRICS = {'gpu_usd_per_query': ('GPU cost (USD / 1,000 questions)', 1000.),
            'request_latency_mean_seconds': ('Mean response time (seconds)', 1.)}
 
@@ -34,7 +35,8 @@ METRICS = {'gpu_usd_per_query': ('GPU cost (USD / 1,000 questions)', 1000.),
 def banner(fig, title, data, subtitle=None):
     fig.text(.065, .97, 'VALUE OF COMPUTATION / CONTROLLED RESOURCE EXPERIMENTS', fontsize=8, color=BLUE, weight='bold', va='top')
     fig.text(.065, .915, title, fontsize=22, weight='bold', va='top')
-    fig.text(.065, .845, subtitle or f"{data['questions']} fresh held-out questions · {len(data['points'])} real configurations · frozen Qwen3-0.6B / {data['gpu_model']}", fontsize=10, color=MUTED)
+    cohort='fresh pilot questions (exploratory)' if data.get('exploratory_pilot') else 'fresh held-out questions'
+    fig.text(.065, .845, subtitle or f"{data['questions']} {cohort} · {len(data['points'])} real configurations · frozen Qwen3-0.6B / {data['gpu_model']}", fontsize=10, color=MUTED)
 
 
 def legend(fig, names, y=.10, ncol=3, candidate_color=None,extra_handles=()):
@@ -263,12 +265,12 @@ def render(analysis_path,output):
     analysis_path,output=Path(analysis_path),Path(output);data=json.loads(analysis_path.read_text())
     require(data['status']=='complete' and not data['fitted_values_used_for_advantage_metrics'],'Require audited comparisons')
     points=data['points'];by_id={p['configuration_id']:p for p in points};groups={g:[by_id[i] for i in indices] for g,indices in data['groups'].items()}
-    require(len(points) in (12,24) and len(by_id)==len(points),'Require every registered measured configuration')
+    require((len(points) in (12,24) or (len(points)==10 and data.get('exploratory_pilot'))) and len(by_id)==len(points),'Require every registered measured configuration')
     output.mkdir(parents=True,exist_ok=False);configure()
     measured_figure(data,points,groups,output)
     curves=one_dimensional_figures(data,points,groups,output)
     joint=joint_figure(data,points,groups,output)
-    fitted_figure(data,points,output)
+    if data['fits']:fitted_figure(data,points,output)
     primary_figure(data,output)
     with (output/'measurements.csv').open('w',newline='') as handle:
         writer=csv.DictWriter(handle,fieldnames=list(points[0]),lineterminator='\n');writer.writeheader();writer.writerows(points)

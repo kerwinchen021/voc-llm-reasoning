@@ -17,6 +17,21 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**StageA is authorized and running: new allowanceUSD5, cumulative ceilingUSD60.**
+One temporary L4 in Singapore is collecting new paired action labels and mixed
+batch resource measurements. The original two VMs remain stopped. Source,
+question banks, four-epoch gain-focused training and ten pilot controls were
+frozen before the GPU run. The original solver core hash is unchanged.
+Training-bank runtime alone selects64/96/128 new training questions; a complete
+fresh32-question smoke runs only if protected time permits. No new accuracy or
+cost improvement is claimed before that measurement is complete and audited.
+[Fixed StageA protocol](docs/BATCH_TAIL_STAGE_A_PROTOCOL.md) ·
+[Authorization](artifacts/batch-tail-stage-a-20261111/AUTHORIZATION.json) ·
+[Allocated profile/deadlines](artifacts/batch-tail-stage-a-20261111/ALLOCATED_PROFILE.json).
+At the conservative runtime guard, worst-case cumulative planning isUSD58.404725,
+including the singleUSD0.60 storage/network/shutdown reserve. StageB is not
+authorized and will not start automatically. This is not a final invoice.
+
 **Batch8 cost optimization: CPU development completed; no new GPU result.**
 A separate19-feature paired cost model lowers grouped training batch-wall
 difference prediction RMSE from11.745s to10.085s (14.13%). This is a prediction
@@ -29,9 +44,9 @@ equal-accuracy efficiency improvement. Published studies below are unchanged.
 [CPU development evidence](artifacts/batch-tail-voc-20261111/development/DEVELOPMENT_REPORT.json).
 All232 local unit checks pass, including model-pair compatibility, exact small
 search, batch8 beam/reference retention and predicted-quality fallback behavior.
-No new GPU allocation has been requested. The current cumulative USD55 cap is
-unchanged; the proposed next allowances are USD5 for a gated training/calibration
-pilot and, only if useful, a separately authorized USD15 confirmation stage.
+At that CPU-stage checkpoint no GPU had been requested and the cap wasUSD55.
+The user subsequently authorized only theUSD5 StageA pilot described above;
+the proposed additionalUSD15 confirmation remains unapproved.
 
 **LoRA confirmation is complete and audited:128 fresh questions ×12 configurations.**
 All1,536 requests/192 batches finished without runtime errors. Actual controller

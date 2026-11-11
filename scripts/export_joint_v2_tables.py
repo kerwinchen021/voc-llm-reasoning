@@ -102,7 +102,8 @@ def export(analysis_path, audit_path, output):
     budget = {r['metric']: r for r in data['equal_budget'] if r['cap_reference'] == direct['baseline']}
     joint = next(r for r in data['joint_budget'] if r['cap_reference'] == direct['baseline'])
     money, time = budget['gpu_usd_per_query'], budget['request_latency_mean_seconds']
-    summary = f"""| 实验 | 独立{data['questions']}题的实测前沿比较 |
+    cohort_label=f"{data['questions']}题探索性试跑" if data.get('exploratory_pilot') else f"独立{data['questions']}题"
+    summary = f"""| 实验 | {cohort_label}的实测前沿比较 |
 | --- | --- |
 | ① 相同准确率 | 75%目标：GPU费用节省 **{fmt(eq['gpu_usd_per_query']['saving_percent'])}%**，平均时间节省 **{fmt(eq['request_latency_mean_seconds']['saving_percent'])}%**。完整目标与可达性见CSV。 |
 | ② 相同预算 | Fixed512费用预算 **${money['resource_cap']*1000:.3f}/千题**下准确率差 **{fmt(money['advantage_pp'])}pp**；其 **{time['resource_cap']:.2f}秒**平均时间预算下差 **{fmt(time['advantage_pp'])}pp**。 |
@@ -112,6 +113,8 @@ def export(analysis_path, audit_path, output):
 
 额外的目标隔离检验见`{strict_file}`：仅将{strict_count}个同时考虑费用/时间的策略计为联合优化方法；accuracy-only与token-only（若存在）也归入对照，共{strict_baselines}个对照/消融。这是预先登记的更严格机制对照，使用同一组配对重采样；不把只考虑准确率或token的消融胜出归功于联合资源优化。
 """
+    if data.get('exploratory_pilot'):
+        summary+='\n此轮只有32题、4个共同问题组、一次推理重复。重采样区间仅作探索性描述，不是论文级确认，也不证明总体准确率相等或非劣；不与之前题目的分数合并。论文方法的完整复现对比仍未完成。\n'
     (output/'three-experiment-summary.md').write_text(summary)
     proof = {'source_analysis_sha256': digest(analysis_path), 'source_audit_sha256': digest(audit_path),
         'source_sha256': digest(__file__), 'questions': data['questions'], 'configurations': count,

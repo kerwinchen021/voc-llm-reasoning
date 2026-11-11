@@ -25,12 +25,12 @@ METRICS = ('accuracy', 'full_generated_tokens', 'gpu_usd_per_query', 'request_la
 
 def groups(points,configurations_fn=configurations):
     cells={c['configuration_id']:c for c in configurations_fn()}
-    out={k:[] for k in ('Fixed budgets','Original VoC','Fixed verify/restart','Action ablations','Joint VoC v2','Frozen JointVoC v2','LoRA VoC')}
+    out={k:[] for k in ('Fixed budgets','Original VoC','Fixed verify/restart','Action ablations','Joint VoC v2','Frozen JointVoC v2','LoRA VoC','Tail VoC pilot','Published LoRA (shared features)')}
     names={'fixed':'Fixed budgets','original':'Original VoC','previous':'Original VoC',
         'action':'Fixed verify/restart','ablation':'Action ablations','joint':'Joint VoC v2',
-        'joint_v2':'Frozen JointVoC v2','lora':'LoRA VoC'}
+        'joint_v2':'Frozen JointVoC v2','lora':'LoRA VoC','tail':'Tail VoC pilot','lora_old':'Published LoRA (shared features)'}
     for i,p in enumerate(points):out[names[cells[p['configuration_id']]['family']]].append(i)
-    out['All baselines']=sorted(i for k,v in out.items() if k not in ('Joint VoC v2','LoRA VoC') for i in v)
+    out['All baselines']=sorted(i for k,v in out.items() if k not in ('Joint VoC v2','LoRA VoC','Tail VoC pilot') for i in v)
     return {k:v for k,v in out.items() if v}
 
 
@@ -44,8 +44,9 @@ def interval(values):
 def objective_groups(points,configurations_fn=configurations):
     """Do not credit accuracy-only or token-only ablations to joint optimization."""
     cells={c['configuration_id']:c for c in configurations_fn()}
-    ours=[i for i,p in enumerate(points) if cells[p['configuration_id']]['family'] in ('joint','lora') and
-        cells[p['configuration_id']]['mode'] in ('guarded','utility','budgeted')]
+    ours=[i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='tail' or
+        (cells[p['configuration_id']]['family'] in ('joint','lora') and
+        cells[p['configuration_id']]['mode'] in ('guarded','utility','budgeted'))]
     return ours,[i for i in range(len(points)) if i not in ours]
 
 
@@ -169,13 +170,14 @@ def direct_contrast(ids,observed,draws,primary,baseline):
     return contrast
 
 
-def analyze(audit_path, root, samples=10000,configurations_fn=configurations,candidate_label='Joint VoC v2'):
+def analyze(audit_path, root, samples=10000,configurations_fn=configurations,candidate_label='Joint VoC v2',
+            evaluation_directory='test',exploratory_pilot=False):
     audit_path, root = Path(audit_path), Path(root); audit = json.loads(audit_path.read_text())
     require(audit['status'] == 'passed' and not audit['raw_files_rewritten'] and not audit.get('fixture_only',False), 'Require real audited data')
     points = audit['summary']['configurations']; suite = groups(points,configurations_fn); ids = [p['configuration_id'] for p in points]
     blocks = audit['test']['questions'] // 8; matrix = np.zeros((blocks, len(points), len(METRICS)))
     for cell in configurations_fn():
-        i = ids.index(cell['configuration_id']); batches = read_jsonl(root / 'test' / cell['name'] / 'batches.jsonl')
+        i = ids.index(cell['configuration_id']); batches = read_jsonl(root / evaluation_directory / cell['name'] / 'batches.jsonl')
         for block in range(blocks):
             values = [b for b in batches if b['block_index'] == block]; queries = [q for b in values for q in b['queries']]
             require(len(queries) == 8 and len({q['problem_id'] for q in queries}) == 8, 'Unbalanced block')
@@ -184,7 +186,8 @@ def analyze(audit_path, root, samples=10000,configurations_fn=configurations,can
                 np.mean([q['latency_seconds'] for q in queries])]
     observed = np.array([[p[k] for k in METRICS] for p in points])
     require(np.max(np.abs(matrix.mean(axis=0) - observed)) < 1e-7, 'Block and whole-cohort means differ')
-    require(samples >= 1000 and blocks >= 8, 'Need adequate common-block draws')
+    require(samples >= 1000 and blocks >= (4 if exploratory_pilot else 8), 'Need adequate common-block draws')
+    require(not exploratory_pilot or audit['test']['role']=='fresh_small_pilot', 'Small-pilot flag requires an audited pilot role')
     rng = np.random.default_rng(20261111)
     indices = rng.integers(blocks, size=(samples, blocks))
     # Avoid a samples x blocks x policies x metrics allocation.
@@ -235,7 +238,7 @@ def analyze(audit_path, root, samples=10000,configurations_fn=configurations,can
         print(json.dumps({'joint_budget_bootstrap_complete': ids[endpoint], 'draws': samples}), flush=True)
     cells = {c['configuration_id']: c for c in configurations_fn()}
     slices={'Fixed budgets / batch 8':[i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='fixed']}
-    fits = {name: {metric: fitted_slice(points, selected, draws, metric) for metric in METRICS[2:]} for name,selected in slices.items()}
+    fits = {name: {metric: fitted_slice(points, selected, draws, metric) for metric in METRICS[2:]} for name,selected in slices.items() if len(selected)>=5}
     return {'status': 'complete', 'source_audit_sha256': digest(audit_path), 'source_sha256': digest(__file__),
         'points': points, 'groups': {name:[ids[i] for i in selected] for name,selected in suite.items()},
         'primary_direct_contrast': contrast, 'secondary_direct_contrasts':secondary,'equal_accuracy': equal_accuracy, 'equal_budget': equal_budget,
@@ -245,7 +248,9 @@ def analyze(audit_path, root, samples=10000,configurations_fn=configurations,can
         'bootstrap_unit': f'The same eight-question block resampled jointly across all {len(points)} configurations, same batch8.',
         'frontier_scope': 'Sample-estimated input-independent expected mixtures, no fitted superiority, switching/loading overhead excluded.',
         'selection_scope': 'One predeclared direct primary contrast. Matched frontiers and fitted slices exploratory; no simultaneous significance claim.',
-        'fitted_values_used_for_advantage_metrics': False, 'infeasible_resamples_dropped': False}
+        'fitted_values_used_for_advantage_metrics': False, 'infeasible_resamples_dropped': False,
+        'exploratory_pilot':bool(exploratory_pilot),
+        'interval_interpretation':'Four-block pilot percentile summaries are descriptive and do not establish population equality/noninferiority.' if exploratory_pilot else 'Pointwise paired-block bootstrap; no simultaneous guarantee.'}
 
 
 def main():
