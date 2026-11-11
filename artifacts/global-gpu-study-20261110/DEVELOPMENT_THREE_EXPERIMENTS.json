@@ -1,0 +1,166 @@
+{
+  "scope": "Development-only exploratory comparisons on 16 TRAINING-side questions; not independent performance or a population guarantee. Expected-mixture frontiers, no confidence interval with only two blocks.",
+  "primary": {
+    "configuration_id": "Qwen/Qwen3-0.6B::BatchVoC_cost_0.1_latency_0.05_batch_8",
+    "query_count": 16,
+    "batch_count": 2,
+    "accuracy": 0.8125,
+    "full_generated_tokens": 641.125,
+    "request_latency_mean_seconds": 17.21651327712476,
+    "request_latency_p50_seconds": 15.596296813999288,
+    "request_latency_p95_seconds": 28.495025862248895,
+    "allocated_gpu_seconds_per_query": 3.0141344497499745,
+    "allocated_vm_seconds_per_query": 3.0141344497499745,
+    "queries_per_vm_second": 0.33177020357633713,
+    "gpu_usd_per_query": 0.0005784807212878811,
+    "gpu_cpu_memory_usd_per_query": 0.000730106192144123,
+    "dollar_rates_supplied": true
+  },
+  "reference": {
+    "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+    "query_count": 16,
+    "batch_count": 2,
+    "accuracy": 0.75,
+    "full_generated_tokens": 915.4375,
+    "request_latency_mean_seconds": 24.048736300249857,
+    "request_latency_p50_seconds": 24.233927160500116,
+    "request_latency_p95_seconds": 30.4914478459998,
+    "allocated_gpu_seconds_per_query": 3.9123730095624865,
+    "allocated_vm_seconds_per_query": 3.9123730095624865,
+    "queries_per_vm_second": 0.2555993504596404,
+    "gpu_usd_per_query": 0.0007508730609899247,
+    "gpu_cpu_memory_usd_per_query": 0.000947684254926337,
+    "dollar_rates_supplied": true
+  },
+  "equal_accuracy": [
+    {
+      "metric": "gpu_usd_per_query",
+      "accuracy": 0.6,
+      "baseline": 0.0004278796875314391,
+      "voc": 0.00047569823255142103,
+      "saving_percent": -11.175698780154963
+    },
+    {
+      "metric": "gpu_usd_per_query",
+      "accuracy": 0.7,
+      "baseline": 0.00045744744596869474,
+      "voc": 0.0005163564181791266,
+      "saving_percent": -12.877757375098176
+    },
+    {
+      "metric": "gpu_usd_per_query",
+      "accuracy": 0.75,
+      "baseline": 0.0005757184797177178,
+      "voc": 0.0005434618752642636,
+      "saving_percent": 5.602843332260255
+    },
+    {
+      "metric": "gpu_usd_per_query",
+      "accuracy": 0.8,
+      "baseline": 0.0011368211470159358,
+      "voc": 0.0005705673323494006,
+      "saving_percent": 49.81028160435843
+    },
+    {
+      "metric": "request_latency_mean_seconds",
+      "accuracy": 0.6,
+      "baseline": 12.260633597937442,
+      "voc": 12.875991951687581,
+      "saving_percent": -5.018976783170959
+    },
+    {
+      "metric": "request_latency_mean_seconds",
+      "accuracy": 0.7,
+      "baseline": 13.865918590537568,
+      "voc": 14.286460089162176,
+      "saving_percent": -3.032914811079279
+    },
+    {
+      "metric": "request_latency_mean_seconds",
+      "accuracy": 0.75,
+      "baseline": 15.187124561187659,
+      "voc": 15.226772180811906,
+      "saving_percent": -0.2610607390787445
+    },
+    {
+      "metric": "request_latency_mean_seconds",
+      "accuracy": 0.8,
+      "baseline": 21.256240558587404,
+      "voc": 16.81856505786219,
+      "saving_percent": 20.8770477944766
+    }
+  ],
+  "equal_budget": [
+    {
+      "metric": "gpu_usd_per_query",
+      "cap_reference": "Fixed512",
+      "cap": 0.0007508730609899247,
+      "baseline_accuracy": 0.765608068850893,
+      "voc_accuracy": 0.8125,
+      "advantage_pp": 4.689193114910695
+    },
+    {
+      "metric": "gpu_usd_per_query",
+      "cap_reference": "primaryVoC",
+      "cap": 0.0005784807212878811,
+      "baseline_accuracy": 0.7502461440420043,
+      "voc_accuracy": 0.8125,
+      "advantage_pp": 6.225385595799571
+    },
+    {
+      "metric": "request_latency_mean_seconds",
+      "cap_reference": "Fixed512",
+      "cap": 24.048736300249857,
+      "baseline_accuracy": 0.8125,
+      "voc_accuracy": 0.8125,
+      "advantage_pp": 0.0
+    },
+    {
+      "metric": "request_latency_mean_seconds",
+      "cap_reference": "primaryVoC",
+      "cap": 17.21651327712476,
+      "baseline_accuracy": 0.7667189811234995,
+      "voc_accuracy": 0.8125,
+      "advantage_pp": 4.578101887650055
+    }
+  ],
+  "joint_caps": [
+    {
+      "factor": 0.75,
+      "gpu_usd_per_query_cap": 0.0005631547957424435,
+      "mean_latency_cap": 18.036552225187393,
+      "baseline_accuracy": 0.7446886048185143,
+      "voc_accuracy": 0.7863264866117645,
+      "advantage_pp": 4.163788179325023
+    },
+    {
+      "factor": 1.0,
+      "gpu_usd_per_query_cap": 0.0007508730609899247,
+      "mean_latency_cap": 24.048736300249857,
+      "baseline_accuracy": 0.7656080688508933,
+      "voc_accuracy": 0.8125,
+      "advantage_pp": 4.6891931149106725
+    },
+    {
+      "factor": 1.25,
+      "gpu_usd_per_query_cap": 0.0009385913262374059,
+      "mean_latency_cap": 30.06092037531232,
+      "baseline_accuracy": 0.7823356907450619,
+      "voc_accuracy": 0.8125,
+      "advantage_pp": 3.016430925493807
+    }
+  ],
+  "independent_outcomes_opened": false,
+  "recorded_at_utc": "2026-11-11T02:13:44.519907+00:00",
+  "source_timing_audit_sha256": "4cc347d897f9cab9513bf974a7baeae5178a8794b9efa1b1a5c4ea7faf7cd1ed",
+  "analysis_source_sha256": {
+    "scripts/analyze_batch_tradeoff.py": "34751a17e7e876d5ab6776fbd54f6b8114fd1df362ff78eb63f7bc1a4501dfdb",
+    "scripts/plot_batch_tradeoff.py": "0d10acb992ff0d053d418b61015cf7ae0ef77de804bd441f63bbea20febd81b0"
+  },
+  "baseline_pool_configurations": 35,
+  "voc_pool_configurations": 24,
+  "questions": 16,
+  "independent_question_blocks": 2,
+  "confidence_interval_available": false,
+  "scope_of_fractional_accuracy": "Expected mixtures of measured policies, not extra answered questions or new measured controllers."
+}

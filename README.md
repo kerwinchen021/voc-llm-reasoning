@@ -36,6 +36,10 @@ now shows primary VoC at13/16 versus Fixed512 at12/16, with22.96% lower GPU
 cost and28.41% lower mean latency. These questions were used for training;
 this is development evidence and does not establish a held-out advantage.
 The [earlier8-question snapshot](artifacts/global-gpu-study-20261110/development-preview/PREVIEW.json) is retained.
+The [three-experiment development preview](docs/BATCH_VOC_DEVELOPMENT_PREVIEW.md)
+also compares against the entire measured baseline envelope. It retains the
+low-accuracy regimes where baselines are cheaper and the equal-time regime
+where methods tie; these16 training questions are not independent evidence.
 
 [Work and compute progress](docs/BATCH_VOC_PROGRESS_20261110.md) ·
 [Registered protocol](docs/BATCH_VOC_PROTOCOL.md) ·
