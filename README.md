@@ -17,6 +17,22 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Batch8 cost optimization: CPU development completed; no new GPU result.**
+A separate19-feature paired cost model lowers grouped training batch-wall
+difference prediction RMSE from11.745s to10.085s (14.13%). This is a prediction
+diagnostic, not measured inference savings. A new bounded planner adds a quality
+floor and includes paid overhead; its risk-adjusted variant still falls back on
+all16 training blocks. Better action-gain learning is needed before claiming an
+equal-accuracy efficiency improvement. Published studies below are unchanged.
+[Optimization and staged compute plan](docs/BATCH_TAIL_OPTIMIZATION_PLAN.md) ·
+[What Fixed512 means and paper-baseline status](docs/BASELINE_COMPARISON_STATUS.md) ·
+[CPU development evidence](artifacts/batch-tail-voc-20261111/development/DEVELOPMENT_REPORT.json).
+All232 local unit checks pass, including model-pair compatibility, exact small
+search, batch8 beam/reference retention and predicted-quality fallback behavior.
+No new GPU allocation has been requested. The current cumulative USD55 cap is
+unchanged; the proposed next allowances are USD5 for a gated training/calibration
+pilot and, only if useful, a separately authorized USD15 confirmation stage.
+
 **LoRA confirmation is complete and audited:128 fresh questions ×12 configurations.**
 All1,536 requests/192 batches finished without runtime errors. Actual controller
 training updated1,216,850 LoRA/head parameters; the answering Qwen3-0.6B stayed
@@ -38,6 +54,9 @@ and **14.23% mean time**. Paired-block95% intervals are[-3.91,+8.59]pp,
 uncertain. Against the remeasured old v2 primary, it saves4.06% GPU dollars and
 15.73% time while answering two fewer questions correctly. It is not a general
 frontier win. All12 measurements, including unfavorable controls, are retained.
+Fixed512 uses the same solver with up to512 additional reasoning tokens after
+the256-token checkpoint, plus the common final-answer cap. It is not a separate
+pretrained model or a faithful implementation of either proposal paper.
 
 | Three controlled experiments | Final fresh128-question finding |
 | --- | --- |

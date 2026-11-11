@@ -196,3 +196,37 @@ copied environment image. The original twoVMs remainTERMINATED and both original
 The preserved disks can continue storage charges. The filtered provider record
 and private-state hashes are in`artifacts/lora-voc-20261111/CLEANUP_VERIFIED.json`.
 No new paid experiment is running or scheduled.
+
+## Batch8 CPU optimization and external-baseline audit
+
+The next request targets equal-accuracy dollar/time savings and both matched-cost
+and jointly constrained accuracy improvements. Added an independent19-feature
+paired physical-cost model, grouped calibration diagnostics and a bounded
+quality-floor allocator. The existing immediate per-request completion backend
+was already active; no duplicate barrier-removal gain is claimed. Causal tail,
+stage proxies and action interactions replace the insufficient seven-feature
+description. Old componentwise token pruning is not used because dispersion
+features invalidate its dominance assumption.
+
+On128 training questions/608 resource contexts, four grouped resource folds
+reduce batch-wall difference RMSE11.7454→10.0855s and mean-latency difference
+RMSE2.5364→2.2877s. Upstream LoRA OOF predictions remain fixed, so these are not
+nested whole-pipeline or independent confirmation results. Three inner resource
+folds fit the error buffers without outer held contexts. A risk-adjusted quality
+floor still falls back on all16 blocks; no new actual GPU savings are claimed.
+The point-floor ablation also fails to maintain training MC accuracy. This
+identifies action-gain reliability as the next training bottleneck.
+
+Official regional SKUs were refreshed read-only. Singapore L4/g2-standard-4
+remainsUSD0.872018928/hour for GPU+CPU+RAM, with aUSD1.10/hour conservative guard.
+The proposed stages are newUSD5 for at most4 GPU hours of training/calibration,
+then a conditional, separately authorized newUSD15 for at most12 GPU hours of
+confirmation. Neither budget increase is authorized; no launch guard was changed
+and no new GPU requested. Prior planningUSD53.404725 carries forward.
+
+Read the two proposal papers and the available Knowing When to Quit author code.
+Both papers already account for computation. Current Fixed512/old-VoC/objective
+ablations are not faithful prior-paper replications. Dynamic abstention differs
+from finalizing an answer, so coverage/selective accuracy and fallback costs need
+explicit treatment. The[baseline status](BASELINE_COMPARISON_STATUS.md) and
+[next compute plan](BATCH_TAIL_OPTIMIZATION_PLAN.md) document these requirements.
