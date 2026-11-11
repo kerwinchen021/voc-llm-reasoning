@@ -203,7 +203,7 @@ def audit(root,choice_commit,official_train):
     require(test['questions']==lock['questions'],'Wrong test cohort size')
     return {'status':'passed','training':training,'timing':timing,'test':test,'price':price,
         'summary':summarize_batches(batches,price['gpu_usd_per_hour'],price['cpu_memory_usd_per_hour']),
-        'choice_seal_commit':choice_commit,'committed_causal_files_sha256':sealed,'source_sha256':digest(__file__),
+        'raw_files_rewritten':False,'choice_seal_commit':choice_commit,'committed_causal_files_sha256':sealed,'source_sha256':digest(__file__),
         'primary_configuration':MODEL+'::JointVoC_v2_guarded_cost_1_latency_1_batch_8','primary_baseline':MODEL+'::Fixed_512_batch_8',
         'scope':'Fresh question-held-out train-split confirmation; one serving repeat. Dense empirical envelopes exploratory; no universal superiority claim.'}
 
