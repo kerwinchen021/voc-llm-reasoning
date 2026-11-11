@@ -3,10 +3,18 @@ from pathlib import Path
 import tempfile
 import unittest
 from scripts.audit_compare_study import digest
-from scripts.restart_lora_study import closed_account
+from scripts.restart_lora_study import closed_account,source_paths
 
 
 class LoraCloseoutChainTests(unittest.TestCase):
+    def test_bundle_contains_the_full_training_and_quotes_but_no_independent_outcome_directory(self):
+        paths=source_paths()
+        self.assertIn('artifacts/joint-voc-20261111/run/training',paths)
+        self.assertIn('artifacts/joint-voc-20261111/previous-action-training-items.json',paths)
+        self.assertIn('artifacts/joint-voc-20261111/run/model/controller.json',paths)
+        self.assertIn('artifacts/lora-voc-20261111',paths)
+        self.assertFalse(any(p.endswith('/test') or p=='artifacts/joint-voc-20261111' for p in paths))
+
     def test_restart_duration_and_failed_request_reserve_are_both_carried_forward(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); attempt = root/'attempt-000'; attempt.mkdir()

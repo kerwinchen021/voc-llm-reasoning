@@ -22,6 +22,15 @@ from scripts.global_gpu_search import Cloud, write, utcnow
 from scripts.lora_study_design import runtime_guard
 
 
+def source_paths():
+    # Exact fitting inputs and quotes; original independent outcome batches
+    # have no place in the controller's source bundle.
+    return ['pyproject.toml','voc_controller','voc_baseline','scripts','configs','examples/cohorts',
+        'artifacts/joint-voc-20261111/previous-action-training-items.json',
+        'artifacts/joint-voc-20261111/run/training',
+        'artifacts/joint-voc-20261111/run/model/controller.json','artifacts/lora-voc-20261111']
+
+
 def closed_account(directory):
     directory = Path(directory); account = json.loads((directory/'search_accounting.json').read_text())
     require(account['allocations'] and account['invoice_claim'] is False, 'Require the complete previous planning ledger')
@@ -102,7 +111,7 @@ def run(config):
         subprocess.run(['git', 'add', str(public/'ALLOCATED_PROFILE.json')], check=True)
         subprocess.run(['git', 'commit', '-m', 'Freeze the single restarted L4 allocation before fitting any LoRA parameters'], check=True)
         subprocess.run(['git', 'push', 'origin', 'panfeng-jiang'], check=True)
-        source = build(root/'source.tar.gz', public/'SOURCE_BUNDLE.json')
+        source = build(root/'source.tar.gz', public/'SOURCE_BUNDLE.json',paths=source_paths())
         remote = '/opt/voc-pilot/lora-study-'+root.name
         write(Path(config['control']), {'parent': str(root.resolve()), 'supervisor_pid': os.getpid(), 'vm': vm, 'zone': zone,
             'remote': remote, 'planning_before_usd': guard['prior_planning_with_reserve_usd'], 'provider_deadline_epoch': provider_deadline})

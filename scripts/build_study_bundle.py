@@ -9,11 +9,11 @@ import subprocess
 import tarfile
 
 
-def build(archive,manifest):
+def build(archive,manifest,paths=None):
     head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     remote=subprocess.check_output(['git','ls-remote','origin','refs/heads/panfeng-jiang'],text=True).split()[0]
     if head!=remote:raise ValueError('Source must be pushed before GPU execution')
-    paths=['pyproject.toml','voc_controller','voc_baseline','scripts','configs','examples/cohorts',
+    paths=paths if paths is not None else ['pyproject.toml','voc_controller','voc_baseline','scripts','configs','examples/cohorts',
         'artifacts/budget-large-20261109/run/controller.json','artifacts/full-budget-selection-20261109/controller.json',
         'artifacts/batch-voc-20261110/old-training-items.json','artifacts/global-gpu-study-20261110']
     raw=subprocess.check_output(['git','archive','--format=tar',head,*paths]);hashes={}
