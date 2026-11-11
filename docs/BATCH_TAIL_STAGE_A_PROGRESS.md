@@ -76,3 +76,11 @@ preserved old instances/disks, archive hash, elapsed allocation and the single
 reserve before publishing`FINAL_ALLOCATION.json`. Its catalog/planning figures
 are explicitly distinguished from invoices, coupon balance and deployment cost
 per question. This reporting code does not change the executing GPU protocol.
+
+Added a post-audit batch8 decomposition (`scripts/diagnose_tail_deployment.py`)
+for all10 configurations. It conserves the audited GPU-dollar and request-latency
+totals, exposes encoder/controller overhead and reports fallback/action counts.
+Its residual is explicitly action plus bookkeeping rather than invented finer
+timings. Two arithmetic/rejection checks passed: shared time is amortized for
+allocated dollars but never divided by eight for request latency. No new pilot
+outcomes have been opened to develop this reporting tool.
