@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "tail_stage_smoke",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "tail-stage-a-smoke32",
+    "backend": "vllm",
+    "purpose": "development",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": true
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "train",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/tail-stage-61111a/examples/cohorts/batch-tail-stage-a-20261111/smoke32.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "tail_stage_a_smoke32_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 2,
+    "actions": [
+      "STOP",
+      "CONTINUE",
+      "VERIFY",
+      "RESTART"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/tail-stage-61111a/examples/cohorts/batch-tail-stage-a-20261111/smoke32.jsonl",
+    "sha256": "1a03312d4042793853850760416569aec5c4dce74b5065d9f2f7002b1e34a7b4",
+    "split": "train",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:train:2163",
+      "gsm8k:train:1816",
+      "gsm8k:train:1992",
+      "gsm8k:train:7017",
+      "gsm8k:train:7462",
+      "gsm8k:train:1582",
+      "gsm8k:train:3729",
+      "gsm8k:train:6369",
+      "gsm8k:train:4296",
+      "gsm8k:train:621",
+      "gsm8k:train:5906",
+      "gsm8k:train:5956",
+      "gsm8k:train:5873",
+      "gsm8k:train:1168",
+      "gsm8k:train:7178",
+      "gsm8k:train:4703",
+      "gsm8k:train:3725",
+      "gsm8k:train:2417",
+      "gsm8k:train:4707",
+      "gsm8k:train:994",
+      "gsm8k:train:5564",
+      "gsm8k:train:2483",
+      "gsm8k:train:7089",
+      "gsm8k:train:2935",
+      "gsm8k:train:5782",
+      "gsm8k:train:1237",
+      "gsm8k:train:4455",
+      "gsm8k:train:1531",
+      "gsm8k:train:5414",
+      "gsm8k:train:207",
+      "gsm8k:train:7106",
+      "gsm8k:train:5163"
+    ]
+  },
+  "git_commit": "1aa43af10099889176b674f3c496bbef363e7201",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "configurations": [
+    {
+      "name": "FixedVerify512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::FixedVerify512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "action_id": "VERIFY512",
+      "budget": 512
+    },
+    {
+      "name": "Fixed_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 0
+    },
+    {
+      "name": "Fixed_128_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 128
+    },
+    {
+      "name": "Fixed_1536_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1536
+    },
+    {
+      "name": "Fixed_512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512
+    },
+    {
+      "name": "PublishedLoRA_budgeted_1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::PublishedLoRA_budgeted_1_batch_8",
+      "family": "lora_old",
+      "batch_size": 8,
+      "mode": "budgeted"
+    },
+    {
+      "name": "TailVoC_point_cost_0.9_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_point_cost_0.9_batch_8",
+      "family": "tail",
+      "batch_size": 8,
+      "quality_risk": 0.0,
+      "cost_ratio": 0.9,
+      "latency_ratio": 1.0
+    },
+    {
+      "name": "TailVoC_point_cost_1.1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_point_cost_1.1_batch_8",
+      "family": "tail",
+      "batch_size": 8,
+      "quality_risk": 0.0,
+      "cost_ratio": 1.1,
+      "latency_ratio": 1.0
+    },
+    {
+      "name": "TailVoC_point_cost_1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_point_cost_1_batch_8",
+      "family": "tail",
+      "batch_size": 8,
+      "quality_risk": 0.0,
+      "cost_ratio": 1.0,
+      "latency_ratio": 1.0
+    },
+    {
+      "name": "TailVoC_risk_cost_1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_risk_cost_1_batch_8",
+      "family": "tail",
+      "batch_size": 8,
+      "quality_risk": 0.1,
+      "cost_ratio": 1.0,
+      "latency_ratio": 1.0
+    }
+  ],
+  "pilot_only": true,
+  "blocks": 4,
+  "role": "smoke",
+  "evaluated_question_ids": [
+    "gsm8k:train:2163",
+    "gsm8k:train:1816",
+    "gsm8k:train:1992",
+    "gsm8k:train:7017",
+    "gsm8k:train:7462",
+    "gsm8k:train:1582",
+    "gsm8k:train:3729",
+    "gsm8k:train:6369",
+    "gsm8k:train:4296",
+    "gsm8k:train:621",
+    "gsm8k:train:5906",
+    "gsm8k:train:5956",
+    "gsm8k:train:5873",
+    "gsm8k:train:1168",
+    "gsm8k:train:7178",
+    "gsm8k:train:4703",
+    "gsm8k:train:3725",
+    "gsm8k:train:2417",
+    "gsm8k:train:4707",
+    "gsm8k:train:994",
+    "gsm8k:train:5564",
+    "gsm8k:train:2483",
+    "gsm8k:train:7089",
+    "gsm8k:train:2935",
+    "gsm8k:train:5782",
+    "gsm8k:train:1237",
+    "gsm8k:train:4455",
+    "gsm8k:train:1531",
+    "gsm8k:train:5414",
+    "gsm8k:train:207",
+    "gsm8k:train:7106",
+    "gsm8k:train:5163"
+  ],
+  "source_script_sha256": "be30f63d3dd4ec2a70d8c1d6d20cce532f88bf4a4d44df25eced94c1637a64f2",
+  "model_sha256": {
+    "new": "4b0df89bcc5d8660b6ca3f03bfea072d6d87aa2c8b66cf2ac47c206010346d67",
+    "cost": "95287e33b95a5f89d328cf96de5ca7de20aea9495c7de3e398980607ae63ff6d",
+    "old": "8048fbe42ee01e6008b538ec9347b9b771d2bba4b2dbdd0647857e122c742f83"
+  },
+  "feature_models": {
+    "lora_old": {
+      "model_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "adapter_and_head_sha256": "907c0750e76fac28c3cad296d5aa8362e7098c565aa90f2206901777ebac38d4"
+    },
+    "tail": {
+      "model_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "adapter_and_head_sha256": "525e183d1191588cb77d0a14e49cf7e99ddbafe8663d72a472955429c8345c00"
+    }
+  },
+  "source_registry_sha256": "6ddd4849e335654cae629f9da97c8540b72f9b7058c4dbc42a980e7f4f47175f",
+  "feature_extraction_shared_across_methods": true,
+  "old_policy_gpu_rate_repriced_only": 0.6909216,
+  "started_at_utc": "2026-11-11T23:18:44.983411+00:00",
+  "counts": {
+    "queries": 320,
+    "batches": 40,
+    "errors": 0
+  },
+  "wall_s": 1330.2197227470006,
+  "finished_at_utc": "2026-11-11T23:40:55.203693+00:00"
+}
