@@ -17,6 +17,12 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Round2 is in development: joint accuracy/cost/time control with a cumulative USD55 authorization.**
+The previous round closed at conservative planningUSD41.660253; no new GPU is
+running. The new prototype adds quality protection, explicit resource constraints
+and paid-overhead-aware fallback. It has no new measured performance result yet.
+[New design](docs/JOINT_VOC_V2_PLAN.md) · [Progress](docs/JOINT_VOC_V2_PROGRESS.md).
+
 **Independent64-question batch-aware study complete: a measured tradeoff, without a reliable general frontier improvement.**
 All59 configurations completed on the same frozen Qwen3-0.6B and Singapore L4:
 3,776 requests,608 batches,zero runtime errors. Complete causal choices were
