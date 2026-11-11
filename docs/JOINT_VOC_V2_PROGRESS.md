@@ -49,3 +49,26 @@ GPU启动前将保存全部源码、银行、测试与预算；完成后再发�
 截至2026-11-11约08:38UTC，前32题完整采集结束，157/608批、1256/4864条动作结果，0错误。新增的独立GPU smoke审计复现全部48请求的精确引擎事件、输入/输出token、预算和种子：Continue29、Restart8、Stop8、实际Verify3。前30份历史dataset manifest共886个唯一题目ID与新train128/test128均无交集；此检查补充原登记的题目文本排除规则。全套197项CPU测试通过，包含检查点差异与胜负记录保留测试。
 
 [新版方法文档](JOINT_VOC_V2_METHODS.md)已写明Fixed512参考三目标价值头、剩余批资源头、质量/费用/时间约束、付费回退、嵌套选择和三实验定义。历史论文草稿保留原结果，并明确其方法部分属于旧版本。新审计会保留跨策略在线检查点的不一致，不通过重试或删题改善结果。当前仍无新版独立准确率/资源优势结论。
+# 11 November,11:50UTC: authentication interruption
+
+Code phases`9c2e670` and`0277080` are pushed on`panfeng-jiang`. All214 local tests
+pass; training-only diagnostics and the separate CPU-validated LoRA prototype
+are documented in[the development report](JOINT_VOC_TRAINING_DIAGNOSTICS.md).
+No additional GPU or LoRA language-model training was started.
+
+Google Cloud CLI now requires reauthentication. Last successful observation:
+4,608/4,864 training action results,576/608 batches,zero errors at11:50:12UTC.
+The current remote state is unverified. Browser recovery was unavailable because
+the tool reported a locked Mac and disabled local browser access. The user has
+been asked to renew the original CLI account login; no alternate credentials or
+security bypass were attempted.
+
+The existing detached worker retries observation without replaying the job.
+Previously verified guest/provider protection remains scheduled for17:17/17:27UTC,
+with a registered worst-case cumulative planning totalUSD52.910253 belowUSD55.
+This is not a new observation of stopped hardware or a final invoice. Results
+remain on the persistent disk. Recovery must reconcile the original job and
+close its allocation ledger before any new allocation or archival restart.
+Independent test outcomes have not been opened, and no new performance result
+is claimed. The next step is immutable training/model preservation, then the
+causal-choice Git seal, complete audit and all three experiment exports.

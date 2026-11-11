@@ -17,8 +17,14 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Round2 is running: joint accuracy/cost/time control under the cumulative USD55 cap.**
-The source-sealed study is using one Singapore L4; both original VMs stay stopped.
+**Round2 launched: joint accuracy/cost/time control under the cumulative USD55 cap.**
+Cloud CLI authentication expired at11:50UTC on11 November. The last confirmed
+training progress was4,608/4,864 action results,576/608 batches,zero errors.
+Current remote progress and shutdown status are unverified pending renewed login.
+Previously verified protection schedules guest shutdown at17:17UTC and provider
+shutdown by17:27UTC; the registered worst-case planning total remainsUSD52.910253.
+[Connection interruption record](artifacts/joint-voc-20261111/AUTH_INTERRUPTION.json).
+The source-sealed study was last confirmed on one Singapore L4; both original VMs remain preserved.
 The previous round closed at conservative planningUSD41.660253; historical expenses carry forward. The new six-action pipeline adds VERIFY/RESTART values, grouped training-only
 model selection, quality protection, explicit resource constraints and fully paid fallback.
 The registered comparison covers24 configurations and a fresh64/96/128-question bank.
