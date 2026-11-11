@@ -30,7 +30,7 @@ audit. A runtime-only lock selected64 independent questions per configuration;
 the frozen held-out evaluation is now running. On the8-question development
 smoke, continuous scheduling took230.90s versus239.57s for the legacy scheduler
 (3.62% less wall time); this is not a learned-controller or held-out advantage.
-173 local tests pass. Main results await the full run, choice seal and audit.
+174 local tests pass. Main results await the full run, choice seal and audit.
 The [complete16-question training-side preview](artifacts/global-gpu-study-20261110/development-preview16/PREVIEW.json)
 now shows primary VoC at13/16 versus Fixed512 at12/16, with22.96% lower GPU
 cost and28.41% lower mean latency. These questions were used for training;

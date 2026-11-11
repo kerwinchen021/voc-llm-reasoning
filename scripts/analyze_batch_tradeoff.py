@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import linprog
 from scipy.special import expit, logit
 
 from scripts.audit_compare_study import digest, require
@@ -49,6 +50,26 @@ def one_dimensional(rows, metric, grid, inverse=False):
         return [float(minimum_cost_at_quality(c[:, None], a[:, None], float(q))[0]) for q in grid]
     return fixed_mixture_envelope(np.repeat(c[:, None], len(grid), axis=1),
                                  np.repeat(a[:, None], len(grid), axis=1), np.asarray(grid)).tolist()
+
+
+def joint_optimum(costs, latencies, accuracy, cost_cap, latency_cap):
+    """Exact attainable sample accuracy under BOTH physical-resource caps."""
+    c, l, a = (np.asarray(values, float) for values in (costs, latencies, accuracy))
+    require(c.ndim == 1 and len(c) > 0 and c.shape == l.shape == a.shape,
+            'Joint resources need aligned nonempty policy vectors')
+    require(np.isfinite(np.r_[c, l, a, cost_cap, latency_cap]).all() and
+            (c > 0).all() and (l > 0).all() and ((a >= -1e-12) & (a <= 1+1e-12)).all() and
+            cost_cap >= 0 and latency_cap >= 0, 'Invalid measured joint resources')
+    a = np.clip(a, 0., 1.)  # Roundoff in non-binary block weights, never raw grades.
+    cs, ls = c.max(), l.max()
+    solved = linprog(-a, A_ub=[c/cs, l/ls], b_ub=[cost_cap/cs, latency_cap/ls],
+        A_eq=np.ones((1, len(c))), b_eq=[1.], bounds=(0, None), method='highs')
+    if solved.status == 2:
+        return float('nan')
+    require(solved.success, 'Joint envelope optimization failed')
+    require(c@solved.x <= cost_cap + 1e-7*cs and l@solved.x <= latency_cap + 1e-7*ls,
+            'Joint envelope exceeded a measured resource cap')
+    return float(a@solved.x)
 
 
 def design(x, center=None, scale=None):
@@ -155,6 +176,22 @@ def analyze(audit_path, root, samples=10000):
                 'voc_accuracy': float(a) if np.isfinite(a) else None, 'baseline_accuracy': float(b) if np.isfinite(b) else None,
                 'advantage_pp': float(100*(a-b)) if np.isfinite([a,b]).all() else None,
                 'advantage_pp_interval': interval(100*(aa-bb))})
+    joint_budget = []
+    for endpoint in (primary, baseline):
+        cap = observed[endpoint, [2, 3]]
+        def value(sample, selected, caps):
+            return joint_optimum(sample[selected, 2], sample[selected, 3], sample[selected, 0], *caps)
+        a, b = (value(observed, selected, cap) for selected in (ours, bases))
+        # Both noisy caps move together with the same named policy in each
+        # common-block draw. Infeasible draws remain NaN for interval().
+        differences = [100*(value(sample, ours, sample[endpoint, [2, 3]]) -
+                            value(sample, bases, sample[endpoint, [2, 3]])) for sample in draws]
+        joint_budget.append({'cap_reference': ids[endpoint], 'gpu_usd_per_query_cap': float(cap[0]),
+            'mean_latency_cap_seconds': float(cap[1]),
+            'voc_accuracy': a if np.isfinite(a) else None, 'baseline_accuracy': b if np.isfinite(b) else None,
+            'advantage_pp': float(100*(a-b)) if np.isfinite([a, b]).all() else None,
+            'advantage_pp_interval': interval(differences)})
+        print(json.dumps({'joint_budget_bootstrap_complete': ids[endpoint], 'draws': samples}), flush=True)
     cells = {c['configuration_id']: c for c in configurations()}
     slices = {'Fixed budgets / batch 8': [i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='fixed' and cells[p['configuration_id']]['batch_size']==8],
         'Batch VoC / latency price 0.05': [i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='batch' and cells[p['configuration_id']]['latency_price']==.05]}
@@ -162,6 +199,7 @@ def analyze(audit_path, root, samples=10000):
     return {'status': 'complete', 'source_audit_sha256': digest(audit_path), 'source_sha256': digest(__file__),
         'points': points, 'groups': {name:[ids[i] for i in selected] for name,selected in suite.items()},
         'primary_direct_contrast': contrast, 'equal_accuracy': equal_accuracy, 'equal_budget': equal_budget,
+        'joint_budget': joint_budget,
         'fits': fits, 'blocks': blocks, 'questions': audit['test']['questions'], 'bootstrap_draws': samples,'gpu_model':audit['price']['gpu_model'],
         'bootstrap_unit': 'The same eight-question block resampled jointly across all 59 configurations, including batch 1/4 anchors.',
         'frontier_scope': 'Sample-estimated input-independent expected mixtures, no fitted superiority, switching/loading overhead excluded.',

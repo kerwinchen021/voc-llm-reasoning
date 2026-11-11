@@ -93,6 +93,11 @@ The audit reproduces grades, all action decisions, exact request prefixes/seeds,
 generated-token ledgers, feature hashes, configuration order and physical
 resource measurements. Analysis resamples the same eight-question blocks across
 all 59 configurations. Infeasible targets and negative savings remain visible.
+Joint-cap table comparisons at the predeclared primary and Fixed512 reference
+caps also use10,000 paired draws; both resource caps move with their reference
+within each draw. The numerical optimizer is shared with the contour plot,
+checked against an analytic two-constraint optimum and dollar-unit rescaling.
+Dense contour regions have no simultaneous confidence guarantee.
 
 Three main figures compare equal accuracy, equal resources, and joint dollar /
 mean-latency caps. Every marker is a real measured policy. Lines and blue

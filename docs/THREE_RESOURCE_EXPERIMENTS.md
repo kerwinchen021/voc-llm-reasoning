@@ -12,7 +12,7 @@ zero runtime errors. Its runtime-only lock selected 64 independent questions per
 configuration. That frozen evaluation is running; the three final figures remain
 pending its completion and audit. The separately preserved
 16-question development preview is training-side evidence, not confirmation of
-an independent advantage. All 173 local CPU tests pass.
+an independent advantage. All 174 local CPU tests pass.
 See the [registered protocol](BATCH_VOC_PROTOCOL.md).
 
 ## Experiment 1 — Equal accuracy, fewer resources
@@ -101,6 +101,14 @@ Resample the same eight-question blocks across every configuration,10,000 times.
 Retain infeasible draws and report feasibility; do not silently condition them
 away to manufacture a95% interval. The single primary contrast is predeclared;
 family envelopes, joint surfaces and fitted slices are exploratory.
+
+The joint-resource table uses two named cap pairs: the observed cost and mean
+latency of Fixed512/batch8 and of the predeclared primaryVoC. For each of10,000
+common-block draws, both caps move together with that same reference policy;
+the baseline and VoC joint linear programs are solved on the same draw.
+Infeasible draws remain in the reachability denominator and suppress an
+unconditional95% interval. These pointwise intervals apply to the named table
+comparisons, not the entire dense contour grid or a universal superiority claim.
 
 Supplementary smooth fits use only controlled slices: nine fixed budgets and
 five VoC cost prices with latency price held at.05. A bounded quadratic-log model

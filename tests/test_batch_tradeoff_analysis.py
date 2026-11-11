@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from scripts.analyze_batch_tradeoff import bounded_fit, groups, interval, one_dimensional
+from scripts.analyze_batch_tradeoff import bounded_fit, groups, interval, one_dimensional, joint_optimum
 from scripts.measure_batch_voc import configurations
 from scripts.plot_batch_tradeoff import linked_budget_path
 
@@ -34,6 +34,13 @@ class BatchTradeoffAnalysisTests(unittest.TestCase):
         curve = bounded_fit([1, 2, 3, 4, 5], [0, .3, .5, .8, 1.], 64, 1., np.linspace(1, 5, 20))
         self.assertTrue(np.isfinite(curve).all())
         self.assertTrue(((curve > 0) & (curve < 1)).all())
+
+    def test_joint_caps_match_analytic_solution_and_keep_dollar_units_stable(self):
+        costs, latencies, accuracy = np.array([1., 3., 5.]), [10., 5., 3.], [.5, .9, .95]
+        self.assertTrue(np.isnan(joint_optimum(costs, latencies, accuracy, 2., 6.)))
+        for scale in (1., .0001):
+            self.assertAlmostEqual(joint_optimum(costs*scale, latencies, accuracy, 3.5*scale, 4.5), .9125)
+            self.assertAlmostEqual(joint_optimum(costs*scale, latencies, accuracy, 2.*scale, 8.), .7)
 
     def test_linked_budget_optima_match_analytic_convex_mixtures(self):
         rows = [

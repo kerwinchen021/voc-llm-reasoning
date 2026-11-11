@@ -15,7 +15,7 @@ from matplotlib.ticker import MaxNLocator
 import numpy as np
 from scipy.optimize import linprog
 
-from scripts.analyze_batch_tradeoff import one_dimensional
+from scripts.analyze_batch_tradeoff import one_dimensional, joint_optimum
 from scripts.audit_compare_study import digest, require
 from scripts.plot_budget_trial import configure, style, save, INK, MUTED, BLUE, TEAL, GOLD, ROSE
 from scripts.plot_resource_comparisons import resource_axis
@@ -88,15 +88,10 @@ def one_dimensional_figures(data, points, groups, output):
 def surface(rows,cost_grid,latency_grid):
     """Value-only exact LP; no lexicographic location needed for contours."""
     accuracy=np.array([p['accuracy'] for p in rows]);cost=np.array([p['gpu_usd_per_query'] for p in rows]);latency=np.array([p['request_latency_mean_seconds'] for p in rows])
-    cscale=cost.max();lscale=latency.max();constraints=np.array([cost/cscale,latency/lscale])
     z=np.full((len(latency_grid),len(cost_grid)),np.nan)
     for j,l in enumerate(latency_grid):
         for i,c in enumerate(cost_grid):
-            solved=linprog(-accuracy,A_ub=constraints,b_ub=[c/cscale,l/lscale],A_eq=np.ones((1,len(rows))),b_eq=[1.],bounds=(0,None),method='highs')
-            if solved.status==2:continue
-            require(solved.success,'Joint envelope optimization failed')
-            require(cost@solved.x<=c+1e-7*cscale and latency@solved.x<=l+1e-7*lscale,'LP exceeded resources')
-            z[j,i]=accuracy@solved.x
+            z[j,i]=joint_optimum(cost,latency,accuracy,c,l)
     return z
 
 
