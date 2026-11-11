@@ -72,3 +72,29 @@ close its allocation ledger before any new allocation or archival restart.
 Independent test outcomes have not been opened, and no new performance result
 is claimed. The next step is immutable training/model preservation, then the
 causal-choice Git seal, complete audit and all three experiment exports.
+
+## 11 November,13:49UTC: recovered original job and saved training/model stage
+
+Renewed CLI login restored access to the same original L4. The two historical
+VMs were confirmed TERMINATED; no new allocation was created. Conservative
+cumulative planning wasUSD48.909614 at that observation, not a final invoice.
+The original provider36000-second bound andUSD55 cumulative ceiling were checked.
+
+Training completed608 batches/4,864 action results without errors. The512-question
+fit selected semantic_math with ridge alpha100; the model froze at12:05:27UTC.
+Training-side timing alone locked128 independent questions. The128×24 test started
+at12:18UTC and was still running at recovery, with no outcomes opened locally.
+
+The immutable training/model/freeze/hardware/study-plan files were downloaded,
+audited and imported separately. All4,864 original-gold labels, exact token and
+intervention ledgers reproduce. Local CPU re-fitting reproduces every numeric
+value/resource parameter within1.78e-14. The first64-question development subset
+also reproduces all seven file hashes from the completed128 collection. The
+small training-only archive transfer occurred during independent evaluation;
+no test batch is removed or rerun because of it.
+
+The full128-question nested training diagnostic is a negative result: all16
+validation blocks fall back to Fixed512, with identical76.9531% MC accuracy and
+zero token savings. Physical deployment overhead still requires independent
+measurement. The current frozen primary and all24 test configurations remain
+unchanged; these findings do not replace the upcoming test results.
