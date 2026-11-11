@@ -188,3 +188,11 @@ Batch diagnostics retain the0.75 setting's nonmonotonic physical cost, motivatin
 better batch-cost calibration and scheduling before another fresh evaluation.
 The final preservation is followed by cleanup of only this round's temporary
 VM/boot disk/image; the two original stopped VMs/disks are retained.
+
+Full results were pushed in`f8751de` before cleanup. Provider verification then
+confirmed deletion of the temporary Singapore VM, its100GB boot disk and the
+copied environment image. The original twoVMs remainTERMINATED and both original
+100GB disks remain. No routers, reserved addresses or pending operations remain.
+The preserved disks can continue storage charges. The filtered provider record
+and private-state hashes are in`artifacts/lora-voc-20261111/CLEANUP_VERIFIED.json`.
+No new paid experiment is running or scheduled.

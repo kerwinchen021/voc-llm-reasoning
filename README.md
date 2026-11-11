@@ -62,7 +62,10 @@ or wins over faithfully reproduced paper baselines.
 
 All GPUs are stopped. Final cumulative conservative planning is **USD53.404725<55**,
 carrying every prior session and reserves; this is not an invoice or a verified
-coupon balance. Cleanup of this round's temporary resources is recorded separately.
+coupon balance. This round's temporary VM,100GB boot disk and copied image have
+been deleted and verified. The two original VMs remain stopped and their disks
+are preserved; those retained disks can still incur storage charges.
+[Cleanup verification](artifacts/lora-voc-20261111/CLEANUP_VERIFIED.json).
 
 [Full LoRA report](docs/LORA_VOC_CONFIRMATION_RESULTS.md) ·
 [Three-experiment table](artifacts/lora-voc-20261111/tables/three-experiment-summary.md) ·

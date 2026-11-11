@@ -85,6 +85,9 @@ The highest observed new LoRA accuracy is75.78% at1.25/1.25. The primary1/1 is
 the most useful fixed-reference tradeoff point, not the highest-accuracy point.
 The earlier v2 Utility80.47% is from another bank and remains separately reported
 in[the v2 report](JOINT_VOC_V2_RESULTS.md); it was not evaluated on this new bank.
+The previously shared81.25%/49.81%-cost-saving preview used only16 training
+questions, as documented in[the development preview](BATCH_VOC_DEVELOPMENT_PREVIEW.md).
+It is not an independent final result.
 
 ![Primary contrast with uncertainty](../artifacts/lora-voc-20261111/figures/primary-contrast-intervals.png)
 
@@ -168,7 +171,11 @@ guard, orUSD2.226889, after carrying prior planningUSD51.077836 and aUSD0.10
 reserve. Cumulative conservative planning is **USD53.404725<55**. The session's
 catalog full-VM estimate is separate from its GPU-only figure costs. Planning
 is not an invoice or a verified coupon balance. Temporary resource cleanup is
-recorded separately; the two original stopped VM disks are preserved.
+complete: this round's temporary VM,100GB boot disk and copied image were deleted
+only after archive verification and the full-results push in`f8751de`. Provider
+queries confirm their absence, zero routers/reserved addresses/pending operations,
+and the two original VMs stillTERMINATED. Their two100GB disks are preserved and
+may continue storage charges. See[cleanup verification](../artifacts/lora-voc-20261111/CLEANUP_VERIFIED.json).
 
 - [Protocol](LORA_VOC_CONFIRMATION_PROTOCOL.md)
 - [Training audit](../artifacts/lora-voc-20261111/TRAINING_PHASE_AUDIT.json)
