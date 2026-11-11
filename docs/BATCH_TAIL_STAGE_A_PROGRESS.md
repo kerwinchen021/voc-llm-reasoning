@@ -64,3 +64,15 @@ The work continues through training, calibration, optional complete smoke,
 immutable preservation, audit, publication and confirmed stop/temporary-resource
 cleanup. StageB does not start automatically. A failed or incomplete stage will
 be preserved and reported without inventing a positive result.
+
+At21:38UTC,56/128 new questions had complete20-context blocks:1,120 raw
+action outcomes and140 complete batches, with zero collection errors. This
+remains training collection, not a new accuracy result.
+
+The local closeout command`python -m scripts.close_tail_allocation --config
+outputs/batch-tail-stage-a/cloud-config.json` is read-only toward Google Cloud.
+After the parent archives and stops, it rechecks the actual stopped instance,
+preserved old instances/disks, archive hash, elapsed allocation and the single
+reserve before publishing`FINAL_ALLOCATION.json`. Its catalog/planning figures
+are explicitly distinguished from invoices, coupon balance and deployment cost
+per question. This reporting code does not change the executing GPU protocol.
