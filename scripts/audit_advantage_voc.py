@@ -167,14 +167,15 @@ def heads(root, old, new, batches):
         boosted_tree_numerical_boundary_replay=tree_replay,tree_roundoff_audit_source_sha256=digest('scripts/audit_tree_roundoff.py'))
 
 
-def measurement(root,name,models,official,training_keys):
-    folder=root/name;m=json.loads((folder/'manifest.json').read_text());source_check(root,m,'measure_advantage_voc.py',phase_source(root,'evaluation'));reg=json.loads(REGISTRY.read_text())
+def measurement(root,name,models,official,training_keys,*,registry_path=None,source_commit=None):
+    registry=Path(registry_path or REGISTRY)
+    folder=root/name;m=json.loads((folder/'manifest.json').read_text());source_check(root,m,'measure_advantage_voc.py',source_commit or phase_source(root,'evaluation'));reg=json.loads(registry.read_text())
     n=len(m['dataset']['ids']);bank='timing8.jsonl' if name=='timing8' else f'test{n}.jsonl'
-    require(m['status']=='complete' and m['purpose']=='advantage_evaluation' and m['source_registry_sha256']==digest(REGISTRY)
+    require(m['status']=='complete' and m['purpose']=='advantage_evaluation' and m['source_registry_sha256']==digest(registry)
         and m['dataset']['sha256']==reg['cohort_sha256'][bank] and n in ((8,) if name=='timing8' else (64,128,192)),'Changed complete measurement')
     paths=dict(head=root/'model/head.json',cost=root/'model/resource-model.json',primary=root/'model/PRIMARY_LOCK.json',previous=ENCODER/'controller.json',previous_cost=ENCODER/'resource-model.json')
     require(m['model_sha256']=={k:digest(p) for k,p in paths.items()} and m['upstream_weights_sha256']==digest(ENCODER/'adapter_and_head.safetensors'),'Measurement model differs')
-    ids=[r['id'] for r in read_jsonl(REGISTRY.parent/bank)];random.Random(42).shuffle(ids)
+    ids=[r['id'] for r in read_jsonl(registry.parent/bank)];random.Random(42).shuffle(ids)
     require(m['dataset']['ids']==m['evaluated_question_ids']==ids,'Changed common question bank/order')
     cells=sorted(configurations(),key=lambda c:c['configuration_id']);require(m['configurations']==cells,'Changed strategy grid');k=len(cells)
     all_batches=[];queries=[];delta=delay=0.

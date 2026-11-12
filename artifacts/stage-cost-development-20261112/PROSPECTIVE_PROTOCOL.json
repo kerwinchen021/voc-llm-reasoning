@@ -1,0 +1,39 @@
+{
+  "registered_at_utc": "2026-11-12T11:47:18.398777+00:00",
+  "role": "training_only_phase_cost_diagnostic_after_A64",
+  "active_gpu_running": false,
+  "upstream_gain_and_total_token_predictions_frozen": true,
+  "gpu_started": false,
+  "new_confirmation_test_outcomes_inspected": false,
+  "source_sha256": {
+    "scripts/stage_fraction_cost.py": "54b40c6b84deca1ff70279d43169fad4cf7c457f326b83c1188c053cb6c26ef2",
+    "scripts/stage_fraction_policy.py": "815dcd8fff38202149bc9d9592174f275b96d6d3006fb2857813a3a8ec5b8fc1",
+    "scripts/train_stage_cost_refinement.py": "9dc50e36a3d03c947a9c4d678513f845afea0c173fc90ea5290521a80955a6e4",
+    "tests/test_stage_fraction_cost.py": "162cf2f2c5a5e7caa80e99812c978eefed0c3a2de1e467b801ebc06d73d406cc"
+  },
+  "candidates": [
+    [
+      "constant",
+      1000.0
+    ],
+    [
+      "summary",
+      100.0
+    ],
+    [
+      "summary",
+      1000.0
+    ],
+    [
+      "full",
+      100.0
+    ],
+    [
+      "full",
+      1000.0
+    ]
+  ],
+  "selection": "Minimum whole-block held-out wall-time RMSE; no held-out accuracy used for physical head selection.",
+  "gate": "Selected wall RMSE at least5% lower; new256 token-frontier score no more than0.005 below current frozen head; positive-price training primary MC accuracy at leastFixed512.",
+  "scope": "Use original training/model records only. A64 timing findings motivate the stage-cost hypothesis but none of its answers, stage lengths or costs are fitting labels. Entire future independent confirmation bank remains unused. No budget reset; cumulative ceilingUSD70."
+}

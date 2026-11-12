@@ -7,6 +7,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
 from matplotlib.lines import Line2D
+from matplotlib.ticker import StrMethodFormatter
 from scripts.plot_joint_v2 import banner,legend,footers,STYLES,CANDIDATE_LABELS,one_dimensional
 from scripts.plot_budget_trial import configure,style,save,INK,MUTED,BLUE
 from scripts.plot_resource_comparisons import resource_axis
@@ -64,7 +65,6 @@ def render(analysis_path,token_path,output):
         color=MUTED if name.startswith('Fixed') else BLUE;grid=np.array(fit['grid']);band=np.array([r['conditional_percentile_band'] or [np.nan,np.nan] for r in fit['uncertainty']])*100
         axes[0].plot(grid,np.array(fit['fitted_accuracy'])*100,color=color,lw=2);axes[0].fill_between(grid,band[:,0],band[:,1],color=color,alpha=.11)
         ratio=fit['selected']['leave_configuration_out_mse']/max(fit['constant_leave_configuration_out_mse'],1e-12);fit_details[name]={'leave_point_out_mse_over_constant':ratio}
-    axes[0].text(.01,.03,'Bounded log-token quadratic fits; shaded paired-block bands.\nPredictive error versus a constant is reported; fits do not determine gains.',transform=axes[0].transAxes,fontsize=8,color=MUTED,va='bottom')
     # Coincident token/accuracy coordinates can have distinct physical costs.
     # For this explicitly lower-cost interpolant use the cheapest measured one;
     # every original policy remains a separate marker and in the raw tables.
@@ -80,9 +80,11 @@ def render(analysis_path,token_path,output):
     axes[1].set_title('B   Measured-cost interpolation inside observed support',loc='left',fontsize=11,pad=18);axes[1].set_facecolor('#eff2f7')
     axes[1].plot([p['full_generated_tokens'] for p in hull],[100*p['accuracy'] for p in hull],color=red,lw=2.4,zorder=7)
     cb=fig.colorbar(filled,ax=axes[1],fraction=.04,pad=.03);cb.set_label('GPU USD / 1,000 questions')
+    cb.formatter=StrMethodFormatter('${x:.2f}');cb.update_ticks()
     handles=[Line2D([],[],color=STYLES[name][0],marker=STYLES[name][1],ls='none',label=name,markersize=8) for name in groups if name!='All baselines']
     handles.append(Line2D([],[],color=red,lw=2.3,label='Best sample token–accuracy frontier (all policies)'))
     fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.51,.13),ncol=3,frameon=False,fontsize=9)
+    fig.text(.065,.108,'Fits: bounded log-token quadratics with paired-block bands. Fits are descriptive and do not determine reported gains.',fontsize=8.4,color=MUTED)
     fig.text(.065,.082,'Blue contours interpolate measured GPU costs; gray has no support. Coincident coordinates use the cheapest observation for the surface only.',fontsize=8.4,color=MUTED)
     fig.text(.065,.045,'Red segments are expected mixtures of measured policies, including baselines. One backbone and the measured policies do not identify a universal or multi-model scaling law.',fontsize=8.4,color=MUTED)
     save(fig,output/'experiment-3-token-accuracy-contours')

@@ -28,7 +28,7 @@ def seal_paths(public):
     return sorted(p for p in paths if p.is_file())
 
 
-def import_archive(private, public, stage, seal_commit=None):
+def import_archive(private, public, stage, seal_commit=None, *, prefix=PREFIX):
     private, public = Path(private), Path(public); public.mkdir(parents=True, exist_ok=True)
     complete = json.loads((private/'completed.json').read_text()); archive = private/'results.tar.gz'
     require(complete['fresh_test_outcomes_inspected'] is False and digest(archive) == complete['archive_sha256'], 'Opaque archive changed')
@@ -44,8 +44,8 @@ def import_archive(private, public, stage, seal_commit=None):
     with tarfile.open(archive) as source:
         for member in source:
             if member.isdir(): continue
-            require(member.isfile() and member.name.startswith(PREFIX), 'Unexpected archive member')
-            name = member.name[len(PREFIX):]; parts = PurePosixPath(name)
+            require(member.isfile() and member.name.startswith(prefix), 'Unexpected archive member')
+            name = member.name[len(prefix):]; parts = PurePosixPath(name)
             require(not parts.is_absolute() and '..' not in parts.parts and name, 'Unsafe archive path')
             if not accepted(name, stage): continue
             data = source.extractfile(member).read(); target = root/name; target.parent.mkdir(parents=True, exist_ok=True)

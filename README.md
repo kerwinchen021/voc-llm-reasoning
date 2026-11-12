@@ -17,19 +17,26 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**New cumulative USD70 stage is running paired-data collection; no new test result yet.**
-The next controller learns direct action gains relative to STOP on new paired
-fitting questions, while keeping the answering LLM and previous LoRA encoder
-frozen. Eight positive-price candidates will be compared with fourteen controls,
-including three confidence-stop thresholds, on unused official GSM8K test
-questions. The carried planning total isUSD61.13170, leavingUSD8.86830 before
-reserves; the cap isUSD70 cumulative. Timing alone chooses registered cohort
-sizes. The prior fresh64 results below remain unchanged.
-[Running-stage progress](docs/ADVANTAGE_VOC_PROGRESS.md) ·
-[Training-only full-vector and intermediate-price extension](docs/ADVANTAGE_VOC_MODEL_BANK_EXTENSION.md) ·
-[Pretest amendment: matched confidence controls and semantic heads](docs/ADVANTAGE_VOC_PROTOCOL_AMENDMENT.md) ·
-[New prospective protocol](docs/ADVANTAGE_VOC_PROTOCOL.md) ·
-[Authorization](artifacts/advantage-voc-20261112/AUTHORIZATION.json).
+**Advantage VoC A64 is complete and audited: 256 new training questions, 22 measured configurations, 64 unused official-test questions.**
+The frozen Qwen3-0.6B and previous LoRA encoder feed a stop-relative gain head selected on new-question OOF data. Eight positive computation prices are compared with all fourteen controls, including matched-data confidence stopping.
+
+| Requested experiment | A64 measured-policy frontier estimate |
+| --- | --- |
+| ① Same accuracy | At80% sample accuracy: **17.08% fewer tokens,17.37% lower GPU dollars,16.63% less time**. Both families reach the target in60.93% of paired resamples; an unconditional95% savings interval is unavailable. |
+| ② Same resource | At Fixed512's936.78-token cap: **+3.17pp**; at its24.168-second cap:+3.24pp. At the broader$1.10381/1,000 cap:+3.06pp; at its lower$0.65947 cap:−0.54pp. |
+| ③ Joint constraints and relation | At$1.10381/1,000 and24.279 seconds:+3.29pp; at the lower Fixed512 joint caps:−0.52pp. All22 points, descriptive token fits and measured-cost contours remain visible. |
+
+These are exploratory sample mixture frontiers; intervals include zero where available. The prespecified price0.05 primary improves47/64 to50/64 (**+4.69pp**) but costs **67.38% more GPU dollars**, with essentially unchanged tokens/time. It does not establish a cheaper primary controller. Price0.2 is a separately retained operating point:49/64,653.30 tokens,$0.59324/1,000,17.106 seconds; compared with Fixed512 it saves30.26% tokens,10.04% GPU dollars,29.22% time and answers two more correctly. Stronger baseline frontiers, unfavorable points and all uncertainty remain included.
+
+![Same accuracy: tokens, GPU dollars and time](artifacts/advantage-voc-20261112/token-figures/experiment-1-equal-accuracy-tokens.png)
+
+![Same resource budget: accuracy](artifacts/advantage-voc-20261112/token-figures/experiment-2-equal-token-budget.png)
+
+![Token–accuracy relation and measured GPU-cost contours](artifacts/advantage-voc-20261112/token-figures/experiment-3-token-accuracy-contours.png)
+
+The A64 GPU is stopped. Closed conservative planning is **USD5.70967 incremental / USD66.84136 cumulative**, leavingUSD3.15864 below the cumulativeUSD70 cap; these are planning figures, not an invoice or credit balance. Thirteen additional CPU-only gain/cost variants failed their registered development gates and were not deployed. A frozen-policy fresh-question replication is being prepared within the remaining cap; A64 remains a separate endpoint.
+
+[Full A64 results and all22 configurations](docs/ADVANTAGE_VOC_RESULTS.md) · [Three-experiment tables](artifacts/advantage-voc-20261112/tables/) · [Token tables](artifacts/advantage-voc-20261112/token-tables/) · [Joint cost/time contours](artifacts/advantage-voc-20261112/figures/experiment-3-joint-resources.png) · [Passed audit](artifacts/advantage-voc-20261112/AUDIT.json) · [Ten-figure validation](artifacts/advantage-voc-20261112/RESULTS_VALIDATION.json) · [Training locations](artifacts/advantage-voc-20261112/TRAINING_HISTORY.json) · [Progress and source chain](docs/ADVANTAGE_VOC_PROGRESS.md).
 
 **Restart-risk follow-up is complete:64 fresh questions ×16 configurations.**
 The answering Qwen3-0.6B stayed frozen; the controller was trained on640 cached

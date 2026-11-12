@@ -32,7 +32,7 @@ def value_diagnostics(root):
  return dict(scope='New-fitting-question OOF means from two paired rollouts, not official-test calibration or a population guarantee. Unavailable actions excluded; zero STOP contrast is structural.',questions=len(new),selected_kind=report['primary_kind'],actions=rows)
 
 
-def diagnose(root,audit_path):
+def diagnose(root,audit_path,training_root=None):
  root=Path(root);a=json.loads(Path(audit_path).read_text());require(a['status']=='passed' and a['test']['questions'] in (64,128,192) and a['test']['configurations']==len(configurations()),'Require audited amended official-test study')
  proof=json.loads((root.parent/'IMPORT_FULL.json').read_text());cost=json.loads((root/'model/resource-model.json').read_text());old_cost=json.loads((ENCODER/'resource-model.json').read_text());n=a['test']['questions'];points={r['configuration_id']:r for r in a['summary']['configurations']};rows=[]
  for cell in configurations():
@@ -59,7 +59,7 @@ def diagnose(root,audit_path):
      upper=max(r['batch_seconds'],physical(cost['point'],inflate(vs,cost['token_tail']),ps)[0,0]+overhead+cost['residual_margin_seconds'][0])
     preds.append(dict(batch_id=b['batch_id'],point_wall_seconds=r['batch_seconds'],upper_wall_seconds=upper,actual_wall_seconds=b['wall_seconds'],actual_mean_latency_seconds=float(np.mean([q['latency_seconds'] for q in b['queries']]))))
   rows.append(dict(configuration_id=cell['configuration_id'],name=cell['name'],family=cell['family'],accuracy=p['accuracy'],query_count=p['query_count'],gpu_usd_per_1000_components=money,mean_latency_seconds_components=latency,action_counts=actions,all_reference_batches=reference_batches if cell['family']!='fixed' else None,reference_action_fraction=reference_requests/n,mean_encoder_seconds_per_batch=float(np.mean([b['feature_stage']['wall_seconds'] for b in batches])),mean_controller_seconds_per_batch=float(np.mean([b['controller_stage_wall_seconds'] for b in batches])),batch_predictions=preds,selected_action_token_predictions=tokens,selected_action_token_upper_coverage=float(np.mean([t['covered'] for t in tokens])) if tokens else None))
- return dict(scope='Actual same official-test cohort diagnostics, no refitting or test-based policy choice. Coverage is for adaptively selected observed actions, not a population guarantee.',questions=n,audit_sha256=digest(audit_path),source_sha256=digest(__file__),configurations=rows,training_value_diagnostics=value_diagnostics(root))
+ return dict(scope='Actual same official-test cohort diagnostics, no refitting or test-based policy choice. Coverage is for adaptively selected observed actions, not a population guarantee.',questions=n,audit_sha256=digest(audit_path),source_sha256=digest(__file__),configurations=rows,training_value_diagnostics=value_diagnostics(Path(training_root) if training_root else root))
 
 
 def plot(report,output):
@@ -93,7 +93,8 @@ def plot(report,output):
 if __name__=='__main__':
  p=argparse.ArgumentParser()
  for n in ('root','audit','output','figures'):p.add_argument('--'+n,required=True)
- a=p.parse_args();r=diagnose(a.root,a.audit);Path(a.output).write_text(json.dumps(r,indent=2,allow_nan=False)+'\n')
+ p.add_argument('--training-root')
+ a=p.parse_args();r=diagnose(a.root,a.audit,a.training_root);Path(a.output).write_text(json.dumps(r,indent=2,allow_nan=False)+'\n')
  with Path(a.output).with_suffix('.csv').open('w',newline='') as f:
   writer=csv.writer(f);writer.writerow(['configuration','accuracy','reference_batches','reference_action_fraction','encoder_seconds_per_batch','controller_seconds_per_batch','selected_action_upper_token_coverage'])
   for row in r['configurations']:writer.writerow([row['configuration_id'],row['accuracy'],row['all_reference_batches'],row['reference_action_fraction'],row['mean_encoder_seconds_per_batch'],row['mean_controller_seconds_per_batch'],row['selected_action_token_upper_coverage']])
