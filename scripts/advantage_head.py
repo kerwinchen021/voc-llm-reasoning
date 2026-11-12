@@ -13,6 +13,22 @@ from scripts.lora_value_math import numeric
 KINDS = ('ridge10', 'ridge100', 'boost40')
 
 
+def budget_accuracy(costs, accuracy, cap):
+    """Exact scalar one-resource mixture optimum, without plotting imports."""
+    costs, accuracy = np.asarray(costs, float), np.asarray(accuracy, float)
+    require(costs.ndim == accuracy.ndim == 1 and costs.shape == accuracy.shape
+        and len(costs) and np.isfinite(np.r_[costs, accuracy, cap]).all()
+        and (costs > 0).all(), 'Invalid measured mixture inputs')
+    best = max([float(a) for c, a in zip(costs, accuracy) if c <= cap+1e-10], default=-np.inf)
+    for i in range(len(costs)):
+        for j in range(i):
+            d = costs[i]-costs[j]
+            if abs(d) <= 1e-10: continue
+            weight = (cap-costs[j])/d
+            if 0 <= weight <= 1: best = max(best, float(accuracy[j]+weight*(accuracy[i]-accuracy[j])))
+    return best if np.isfinite(best) else float('nan')
+
+
 def inputs(states, values):
     require(len(states) == len(values), 'Mismatched causal inputs')
     result = []

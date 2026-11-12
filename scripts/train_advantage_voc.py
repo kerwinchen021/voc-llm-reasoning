@@ -4,13 +4,12 @@ from pathlib import Path
 import numpy as np
 from scripts.audit_compare_study import digest, require
 from scripts.advantage_design import ENCODER, PRICES
-from scripts.advantage_head import KINDS, fit, predict
+from scripts.advantage_head import KINDS, fit, predict, budget_accuracy
 from scripts.advantage_policy import plan
 from scripts.collect_advantage import Features
 from scripts.joint_confidence_value_v3 import predict as prior_predict
 from scripts.restart_risk_policy import calibrate, train_resources
 from scripts.train_restart_risk import cached
-from scripts.plot_comparison import fixed_mixture_envelope
 from voc_controller.pipeline import read_jsonl
 from voc_controller.state import State
 
@@ -69,8 +68,8 @@ def train(package, output, deadline):
         # Validation uses new questions excluded from both the frozen encoder's
         # fitting set and each contrast head's fit. Physical model calibration is
         # training-side, not a whole-pipeline nested performance estimate.
-        xx=np.array([[r['mc_full_generated_tokens']] for r in rows]); yy=np.array([[r['mc_accuracy']] for r in rows])
-        raw_scores=[float(fixed_mixture_envelope(xx, yy, np.array([ref_tokens*q]))[0]) for q in (.6, .8, 1., 1.2)]
+        xx=np.array([r['mc_full_generated_tokens'] for r in rows]); yy=np.array([r['mc_accuracy'] for r in rows])
+        raw_scores=[budget_accuracy(xx, yy, ref_tokens*q) for q in (.6, .8, 1., 1.2)]
         scores=[s if np.isfinite(s) else None for s in raw_scores]
         area=float(np.mean([s if s is not None else 0. for s in scores]))
         summary=dict(kind=kind, new_question_oof_token_frontier_score=area, cap_accuracies=scores, operating_points=rows)

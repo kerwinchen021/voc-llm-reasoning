@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import patch
 import numpy as np
-from scripts.advantage_head import fit, predict, fit_tree, tree_predict
+from scripts.advantage_head import fit, predict, fit_tree, tree_predict, budget_accuracy
 from scripts.advantage_policy import plan
 from scripts.advantage_design import guard, evaluation_size, configurations
 from scripts.collect_advantage import collection_size, contexts
@@ -17,6 +17,11 @@ def prior():
 
 
 class AdvantageTests(unittest.TestCase):
+    def test_training_frontier_matches_analytic_two_policy_solution(self):
+        self.assertAlmostEqual(budget_accuracy([100,300],[.5,.9],200),.7)
+        self.assertTrue(np.isnan(budget_accuracy([100,300],[.5,.9],50)))
+        self.assertAlmostEqual(budget_accuracy([100,100],[.5,.9],100),.9)
+
     def test_portable_tree_retains_repair_and_harm_after_serialization(self):
         x=np.linspace(-1,1,120)[:,None]
         y=np.c_[np.where(x[:,0]<0,-.2,.2),np.zeros((120,2))]
