@@ -80,3 +80,5 @@
 2026-11-12，34b7807推送代码/数据/图文；117fc6e另显式推送五个4.88MB控制器adapter（通用*.safetensors忽略规则原本排除），24个run文件与成功推送提交逐字节SHA一致。自动审批在执行前拒绝删除本轮VM/100GB盘/镜像，原因是此前具体授权属于另一批名称；未执行删除，GPU保持停止，已针对本轮三个新资源请求具体用户授权。清理程序增加具体授权文件检查，不绕过拒绝。CLEANUP_PENDING_APPROVAL为当前状态；新的算力阶段未启动。
 
 2026-11-12，用户已明确同意删除STOP收益阶段的三个指定临时资源，授权已记录；此前自动审批缺少具体授权的问题已解决。执行同一受限清理程序时，在第一条provider读取前遇到Google Cloud CLI Reauthentication failed，未执行任何删除或启动。已尝试浏览器恢复，工具返回Work settings禁用本地浏览器。旧登录脚本已核验为当前SDK/私有profile的通用auth login命令（无嵌入过期OAuth链接），需刷新现有登录后继续，无需再请求删除许可。
+
+2026-11-12，用户完成Google登录刷新后，按已记录的具体授权执行清理。voc-stop-gain-61112-000、其100GB启动盘与voc-stop-gain-env-20261112镜像均确认删除。原voc-pilot-001/us-central1-a和voc-pilot-search-001/us-east4-a两台VM与磁盘ID核对保留、均为TERMINATED；运行实例0。归档与五份GitHub权重备份保持，CLEANUP_VERIFIED保存provider前后证据SHA。全部清理/登录阻塞已解除，无新GPU启动；累计保守规划仍69.59186美元，原始保留磁盘仍有存储费。
