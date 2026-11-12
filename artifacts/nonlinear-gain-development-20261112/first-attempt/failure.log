@@ -1,0 +1,45 @@
+Matplotlib created a temporary cache directory at /var/folders/5g/05qctxzj46x4ldp4fk1m78lc0000gn/T/matplotlib-3o8cby2g because the default path (/Users/gavin0576/.matplotlib) is not a writable directory; it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Matplotlib is building the font cache; this may take a moment.
+
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.1.2 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+Traceback (most recent call last):  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/gavin0576/Documents/ChatGPT/LLM Generative AI/scripts/probe_nonlinear_gain.py", line 153, in <module>
+    report = probe(args.root, args.output)
+  File "/Users/gavin0576/Documents/ChatGPT/LLM Generative AI/scripts/probe_nonlinear_gain.py", line 77, in probe
+    model = fit([items[i] for i in ids], [priors[i] for i in ids], h[ids], **config)
+  File "/Users/gavin0576/Documents/ChatGPT/LLM Generative AI/scripts/nonlinear_gain_head.py", line 27, in fit
+    import torch
+  File "/opt/miniconda3/lib/python3.12/site-packages/torch/__init__.py", line 1477, in <module>
+    from .functional import *  # noqa: F403
+  File "/opt/miniconda3/lib/python3.12/site-packages/torch/functional.py", line 9, in <module>
+    import torch.nn.functional as F
+  File "/opt/miniconda3/lib/python3.12/site-packages/torch/nn/__init__.py", line 1, in <module>
+    from .modules import *  # noqa: F403
+  File "/opt/miniconda3/lib/python3.12/site-packages/torch/nn/modules/__init__.py", line 35, in <module>
+    from .transformer import TransformerEncoder, TransformerDecoder, \
+  File "/opt/miniconda3/lib/python3.12/site-packages/torch/nn/modules/transformer.py", line 20, in <module>
+    device: torch.device = torch.device(torch._C._get_default_device()),  # torch.device('cpu'),
+/opt/miniconda3/lib/python3.12/site-packages/torch/nn/modules/transformer.py:20: UserWarning: Failed to initialize NumPy: _ARRAY_API not found (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  device: torch.device = torch.device(torch._C._get_default_device()),  # torch.device('cpu'),
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/gavin0576/Documents/ChatGPT/LLM Generative AI/scripts/probe_nonlinear_gain.py", line 153, in <module>
+    report = probe(args.root, args.output)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gavin0576/Documents/ChatGPT/LLM Generative AI/scripts/probe_nonlinear_gain.py", line 78, in probe
+    values = predict(model, [items[i]['state'] for i in held], [priors[i] for i in held],
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gavin0576/Documents/ChatGPT/LLM Generative AI/scripts/nonlinear_gain_head.py", line 77, in predict
+    with torch.no_grad():correction=.25*torch.tanh(net(torch.tensor(x,dtype=torch.float32))).numpy()
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Numpy is not available

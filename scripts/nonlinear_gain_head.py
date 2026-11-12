@@ -74,7 +74,9 @@ def predict(model,states,priors,serving_values,hidden):
     x=np.clip((features(states,priors,hidden)-model['mean'])/model['scale'],-6,6)
     net=network(x.shape[1],model['width'])
     net.load_state_dict({k:torch.tensor(v,dtype=torch.float32) for k,v in model['weights'].items()});net.eval()
-    with torch.no_grad():correction=.25*torch.tanh(net(torch.tensor(x,dtype=torch.float32))).numpy()
+    # This Mac's older PyTorch lacks the NumPy2 tensor bridge. Lists preserve
+    # the exact float32 outputs without changing the model or training rule.
+    with torch.no_grad():correction=np.asarray((.25*torch.tanh(net(torch.tensor(x,dtype=torch.float32)))).tolist())
     result=[]
     for i,row in enumerate(serving_values):
         stop=row['STOP']['probability'];out={a:dict(v) for a,v in row.items()}
