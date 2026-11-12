@@ -1,6 +1,6 @@
 # What our baselines mean, and what has actually been compared
 
-2026-11-12. This is a comparison-status record. A64 is complete; the frozen B64 replication is running. Earlier studies stay separately labeled.
+2026-11-12. Both A64 and the frozen B64 replication are complete/audited; the favorable A64 frontier region did not repeat. Earlier studies stay separately labeled.
 
 ## Fixed512
 
@@ -12,11 +12,14 @@ generation. Full generated tokens include checkpoint, continuation and answer;
 the entire request is not limited to512 tokens. Prefix generation, finalization,
 tools and controller overhead are included in measured resources.
 
-The latest completed A64 primary comparison is Fixed51247/64 versus Advantage
-VoC50/64:4.69pp higher sample accuracy, but67.38% more GPU dollars and essentially
-unchanged tokens/time. The secondary price0.2 point answers49/64, saves30.26%
-tokens,10.04% GPU dollars and29.22% mean time against Fixed512. These direct
-contrasts differ from comparisons against the complete14-control envelope.
+The latest B64 primary and Fixed512 both answer48/64, while Advantage uses9.17%
+more tokens,45.80% more GPU dollars and9.89% more time. Price0.2 answers43/64,
+saves24.71% tokens/23.72% time and only1.90% dollars; the last interval includes
+zero. See the [B64 report](ADVANTAGE_REPLICATION_RESULTS.md).
+The earlier A64 primary answers50/64 versus47/64 but costs67.38% more; its price0.2
+answers49/64 and saves30.26% tokens/10.04% dollars/29.22% time. These direct
+contrasts differ from the complete14-control envelope. Both cohorts and all
+unfavorable points remain in the [A64/B64 comparison](../artifacts/advantage-comparison-20261112/three-experiment-comparison.md).
 Neither establishes superiority to the proposal papers. See the [A64 report](ADVANTAGE_VOC_RESULTS.md).
 The older128-question LoRA endpoint is separately retained in [its report](LORA_VOC_CONFIRMATION_RESULTS.md).
 
@@ -26,7 +29,7 @@ The older128-question LoRA endpoint is separately retained in [its report](LORA_
 | --- | --- | --- |
 | Fixed-budget policies | Complete on the same questions, multiple budgets | Basic compute-control references, not named prior-paper methods |
 | Fixed Verify/Restart policies | Latest A64 includes FixedVerify512; fixed Restart appears in earlier suites | Action controls; retain favorable and unfavorable comparisons |
-| Matched-new-head confidence stopping | Three thresholds measured in A64 alongside three frozen thresholds | Share new fitting data/STOP head; isolate action allocation from better confidence estimation |
+| Matched-new-head confidence stopping | Three thresholds measured in both A64/B64 alongside three frozen thresholds | Share new fitting data/STOP head; isolate action allocation from better confidence estimation |
 | Old VoC variants | Complete in their registered suites | Internal version comparisons, not external state of the art |
 | Accuracy-only/token-only controls | Complete where registered | Objective ablations, not a reproduction of a paper |
 | Knowing When to Quit | **No faithful implementation/measurement completed here** | Its selective-abstention metrics are different from always returning an answer |

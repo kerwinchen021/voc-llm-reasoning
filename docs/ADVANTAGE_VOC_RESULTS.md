@@ -76,3 +76,5 @@ Fixed512指共同的最多256-token checkpoint后允许最多512-token续推，�
 完整分配16068秒，GPU单项公开费率折算3.08381美元，GPU+CPU/RAM3.89211美元；按1.10美元/小时保守guard和单次0.80美元预留，本轮保守增量5.70967美元，累计66.84136美元，余3.15864美元至70上限。这是规划账，不是发票或优惠券余额。GPU已停止；临时磁盘/镜像保留到下一次受限复核完成并保存后统一清理，原两台停止VM和磁盘不动。
 
 [全部资源表](../artifacts/advantage-voc-20261112/tables/)、[Token控制表](../artifacts/advantage-voc-20261112/token-tables/)、[全部操作点对比](../artifacts/advantage-voc-20261112/OPERATING_POINT_CONTRASTS.json)、[训练地点与历史](../artifacts/advantage-voc-20261112/TRAINING_HISTORY.json)、[完整阶段进展](ADVANTAGE_VOC_PROGRESS.md)。
+
+后续状态：相同冻结模型的[B64独立复核](ADVANTAGE_REPLICATION_RESULTS.md)已完成，未重现本页高准确率前沿优势。两批结果和不利对照分别保留；最新关闭累计保守账68.91084美元。本页保持A64原结果，不用B64替换或合并其主要endpoint。

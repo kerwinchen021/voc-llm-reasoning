@@ -136,8 +136,6 @@ def figure(report, destination):
         ax.set_axisbelow(True)
         ax.set_title(title, loc='left', fontsize=13, fontweight='bold', pad=18)
         ax.set_xlabel(xlabel, labelpad=15)
-        ax.text(.01, -.16, '← Baseline favored     VoC favored →', transform=ax.transAxes,
-            fontsize=8.5, color='#63748a')
     fig.suptitle('Does the resource advantage repeat on fresh questions?', x=.105, y=.96,
         ha='left', fontsize=21, fontweight='bold')
     fig.text(.105, .885, 'Frozen Qwen3-0.6B · identical controller weights · 22 measured policies per cohort · 8 candidates vs all 14 controls',
@@ -145,6 +143,8 @@ def figure(report, destination):
     handles = [plt.Line2D([], [], marker='o' if label == 'A64' else 'D', color=color,
         ls='', markersize=7, label=label+' · separate 64 questions') for label, color in colors.items()]
     fig.legend(handles=handles, loc='lower left', bbox_to_anchor=(.10, .075), frameon=False, ncol=2, fontsize=10)
+    fig.text(.105, .145, 'Negative values favor the baseline envelope; positive values favor VoC.',
+        fontsize=9, color='#63748a')
     fig.text(.105, .059, 'Lines: within-cohort paired 95% intervals when available; missing intervals reflect infeasible resamples. All gains are exploratory family envelopes.',
         fontsize=8.4, color='#63748a')
     fig.text(.105, .027, 'Reference-policy caps use each cohort’s own measured resources. No pooling, additional observations, fitted gains or imposed curve shapes.',
@@ -179,7 +179,7 @@ def export(destination):
     (destination/'three-experiment-comparison.md').write_text('\n'.join(lines)+'\n')
     figure(report, destination)
     files = {p.name: digest(p) for p in sorted(destination.iterdir())
-        if p.is_file() and p.name != 'PROVENANCE.json'}
+        if p.is_file() and p.name not in ('PROVENANCE.json', 'VALIDATION.json')}
     (destination/'PROVENANCE.json').write_text(json.dumps(dict(source_sha256=digest(__file__),
         source_artifacts=report['source_artifacts'], compared_cohorts=2, actual_policies_per_cohort=22,
         question_overlap=0, pooled_inference=False, observations_added=False,
@@ -187,9 +187,47 @@ def export(destination):
     return report
 
 
+def validate(destination, visual_qa_confirmed):
+    from PIL import Image
+    import xml.etree.ElementTree as ET
+    destination = Path(destination)
+    require(visual_qa_confirmed, 'Inspect the final comparison PNG before confirming visual QA')
+    expected = collect()
+    require(read(destination/'COMPARISON.json') == expected, 'Cohort comparison differs from audited endpoints')
+    proof = read(destination/'PROVENANCE.json')
+    require(proof['source_sha256'] == digest(__file__) and len(proof['files']) == 6
+        and not proof['pooled_inference'] and not proof['observations_added'], 'Comparison provenance changed')
+    for name, sha in proof['files'].items():
+        require(digest(destination/name) == sha, 'A derived comparison export changed')
+    with (destination/'all-cohort-comparisons.csv').open() as handle:
+        rows = list(csv.DictReader(handle))
+    strings = [{k: json.dumps(v, allow_nan=False) if isinstance(v, (dict, list))
+        else '' if v is None else str(v) for k, v in row.items()}
+        for row in expected['comparisons']]
+    require(rows == strings and len(rows) == 46, 'All 46 cohort comparisons must be retained exactly')
+    with Image.open(destination/'three-experiment-replication.png') as im:
+        require(im.width >= 2000 and im.height >= 1000, 'Low-resolution comparison PNG')
+        im.verify()
+    require((destination/'three-experiment-replication.pdf').read_bytes().startswith(b'%PDF-')
+        and ET.parse(destination/'three-experiment-replication.svg').getroot().tag.endswith('svg'),
+        'Invalid vector comparison companion')
+    result = dict(status='passed', source_sha256=digest(__file__),
+        compared_cohorts=2, comparisons_verified=46, question_overlap=0,
+        frozen_models_identical=True, pooled_inference=False, observations_added=False,
+        png_visual_qa_confirmed=True, files=proof['files'])
+    (destination/'VALIDATION.json').write_text(json.dumps(result, indent=2)+'\n')
+    return result
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', default='artifacts/advantage-comparison-20261112')
+    parser.add_argument('--validate-only', action='store_true')
+    parser.add_argument('--visual-qa-confirmed', action='store_true')
     args = parser.parse_args()
-    result = export(args.output)
-    print(json.dumps(dict(status=result['status'], comparisons=len(result['comparisons']))))
+    if args.validate_only:
+        result = validate(args.output, args.visual_qa_confirmed)
+        print(json.dumps(dict(status=result['status'], comparisons=result['comparisons_verified'])))
+    else:
+        result = export(args.output)
+        print(json.dumps(dict(status=result['status'], comparisons=len(result['comparisons']))))

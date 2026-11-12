@@ -2,11 +2,11 @@
 
 Working manuscript, 2026-11-12. Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
 
-The current implementation is Advantage VoC. The [earlier manuscript](PAPER_DRAFT_20261110_HISTORY.md) and all historical negative results remain available. A64 is audited; a separately registered, unchanged-model B64 replication is running. Unfinished replication is not a result.
+The current implementation is Advantage VoC. The [earlier manuscript](PAPER_DRAFT_20261110_HISTORY.md) and all historical negative results remain available. Both A64 and the separately registered, unchanged-model B64 replication are complete and audited. Their results are reported separately.
 
 ## Abstract
 
-We study whether a small controller can allocate computation more effectively for a frozen reasoning model. Controlled continuations from identical intermediate prefixes supervise correctness gains relative to finalization and action token costs. A separate model estimates physical batch occupancy and response time. Deployment selects a joint action plan for eight requests using predicted gains and resource penalties. We evaluate three questions: resources required at matched accuracy, accuracy at matched resource budgets, and the joint attainable resource–accuracy surface. On an initial 64-question official GSM8K test cohort, exploratory high-accuracy frontiers improve by approximately 17% in tokens, GPU dollars and time, while the registered primary costs 67% more GPU dollars than Fixed512. Lower dollar budgets also favor controls. These results support conditional tradeoffs, not a general efficiency advantage. An additional fixed 64-question replication uses identical weights and all 22 configurations; its outcomes are not yet included here.
+We study whether a small controller can allocate computation more effectively for a frozen reasoning model. Controlled continuations from identical intermediate prefixes supervise correctness gains relative to finalization and action token costs. A separate model estimates physical batch occupancy and response time. Deployment selects a joint action plan for eight requests using predicted gains and resource penalties. We evaluate resources required at matched accuracy, accuracy at matched budgets, and the joint attainable resource–accuracy surface. On an initial64-question official GSM8K test cohort, exploratory high-accuracy frontiers improve by approximately17%, while the registered primary costs67% more GPU dollars than Fixed512. A separate fixed64-question replication with identical weights/all22 policies does not reproduce the frontier gains: the primary ties75% accuracy and costs46% more. A lower-cost policy saves25% tokens and24% time while losing7.81pp accuracy. These findings identify conditional action ranking and physical batch tails as unresolved problems; they do not establish a general efficiency advantage.
 
 ## 1. Research question and related work
 
@@ -33,7 +33,7 @@ Correctness \(Y\) uses the pinned numeric grader. Action tokens include continua
 
 The previous LoRA encoder and prior probability/token heads stay frozen. Residual heads use causal prefix features and, in selected variants, the 1,024-dimensional frozen representation. Training combines 640 earlier fitting questions and 256 new official-train questions. Four-fold new-question predictions exclude each held-out question from residual-head fitting. The encoder was fitted only on the earlier questions. Physical-resource calibration uses fitting-side contexts; model selection is not a wholly nested estimate of every pipeline component.
 
-Eight head specifications compete on training-side token-budget frontiers. The registered rule selects full_ridge1000 and positive price 0.05. Neither A64 nor B64 answers change these weights or this primary price. Two later CPU studies test eight gain-weight and five stage-cost variants; all fail their development gates and are not deployed.
+Eight head specifications compete on training-side token-budget frontiers. The registered rule selects full_ridge1000 and positive price0.05. Neither A64 nor B64 answers change these weights or this primary price. Three extra CPU development studies test eight gain-weight, five stage-cost and eight nonlinear/ranking variants; all fail their development gates and are not deployed.
 
 ## 3. Joint batch allocation
 
@@ -111,9 +111,22 @@ The registered primary answers 50/64 versus 47/64: +4.69pp, interval [−6.25,+1
 
 Price 0.2 is a retained secondary point: 49/64, 653.30 tokens, USD0.59324/1,000, 17.106 seconds. Against Fixed512 it saves 30.26% tokens, 10.04% GPU dollars and 29.22% time while answering two more correctly. It does not replace the primary or establish these savings against the complete baseline envelope.
 
-### B64: fixed replication pending
+### B64: the fixed replication does not reproduce the gain
 
-The [registered replication](ADVANTAGE_REPLICATION_PROTOCOL.md) is running with identical parameters and all 22 configurations. Insert results after provider STOP, archive verification, pushed choice sealing and independent audit. Partial grades do not determine the endpoint or policy.
+The [registered replication](ADVANTAGE_REPLICATION_PROTOCOL.md) completes all1,408 requests with identical model/inference helper bytes and no runtime errors. GPU STOP, archive verification and pushed choice sealing precede full import. Independent grades/decisions/resource ledgers pass, as do all ten figure sets and numerical exports. See [the B64 report](ADVANTAGE_REPLICATION_RESULTS.md).
+
+| Comparison against all14 controls | B64 exploratory estimate |
+| --- | --- |
+| Equal75% sample accuracy | 32.37% more tokens;43.14% more GPU dollars;33.15% more time |
+| Equal80% sample accuracy | Neither family reaches the target on this cohort |
+| Fixed512 token cap,886.58 tokens | 73.06% versus76.90%,−3.84pp |
+| Fixed512 dollar cap,USD0.67932/1,000 | −7.68pp |
+| Fixed512 time cap,22.351 seconds | −4.04pp |
+| Primary dollar/time caps | 75.00% versus78.03%,−3.03pp |
+
+The same-token and primary-joint intervals are[−7.88,+0.78]pp and[−6.33,+1.56]pp. Only74.91% of resamples make the75% target jointly reachable, so no unconditional95% resource-saving interval is reported. The registered primary ties Fixed512 at48/64, uses9.17% more tokens and45.80% more GPU dollars, and takes9.89% more mean time. Price0.2 saves24.71% tokens/23.72% time but answers five fewer questions; dollar saving is1.90%, with an interval including zero.
+
+The [separate-cohort comparison](../artifacts/advantage-comparison-20261112/three-experiment-comparison.md) preserves all46 target/cap comparisons. Reference caps have each cohort's measured values. No adaptive pooled significance or best-cohort replacement is used. A64's favorable exploratory region is insufficient evidence of a repeatable method advantage.
 
 ## 7. What the batch8 diagnosis says
 
@@ -127,6 +140,6 @@ A [fixed eight-setting nonlinear/ranking development study](NONLINEAR_GAIN_DEVEL
 
 ## 8. Evidence still needed
 
-The current deliverable is an audited conditional-allocation experiment and a concrete physical-cost failure mode. A stronger paper needs a repeatable independent frontier improvement, on-policy batch-cost calibration, faithful budget-matched published-method controls, more official-test questions, MATH-500, question-only/multiple-prefix controls and another backbone. These are outstanding requirements. Further paid work needs a frozen protocol and a concrete allowance.
+The current deliverable is an audited conditional-allocation experiment with a failed replication and a concrete physical-cost failure mode. A stronger paper needs a repeatable independent frontier improvement, on-policy batch-cost calibration, faithful budget-matched published-method controls, more official-test questions, MATH-500, question-only/multiple-prefix controls and another backbone. These are outstanding requirements. Both GPUs are stopped; closed conservative planning isUSD68.91084 under theUSD70 cap. The next data/calibration/confirmation stage is estimated at one L4 for4–5 hours, approximatelyUSD7 additional, and is not started.
 
 [Reproduction](ADVANTAGE_VOC_REPRODUCTION.md) · [source-chain progress](ADVANTAGE_VOC_PROGRESS.md) · [training locations](TRAINING_HISTORY.md) · [baseline status](BASELINE_COMPARISON_STATUS.md) · [earlier manuscript](PAPER_DRAFT_20261110_HISTORY.md).

@@ -46,4 +46,25 @@ python -m scripts.build_advantage_training_history
 
 审计重新核对官方问题与评分、相同prefix和动作rollout账、物理GPU事件、所有fold/最终头、OOF选择、成本校准、因果决策重放、计时决定的测试题数与预算。若失败则调查实际原因，不通过修改实验记录来通过审计。
 
-实际查看全部10张PNG后，执行`python -m scripts.validate_advantage_exports --visual-qa-confirmed`核验原始SHA、数值CSV和30个PNG/PDF/SVG。更新README并推送真实结果后，`cleanup_advantage_resources --results-commit ...`才允许删除本轮已停止临时VM、自动删除的启动盘与临时环境镜像；程序验证原资源保持停止、归档已推送和没有残留operation，最后保存清理证据。
+实际查看全部10张PNG后，执行`python -m scripts.validate_advantage_exports --visual-qa-confirmed`核验原始SHA、数值CSV和30个PNG/PDF/SVG。由于后续B64复用环境镜像，A64临时资源保留至两轮均完成；当前应使用下述联合清理程序，不能在B64仍需镜像时运行旧的单阶段清理程序。
+
+## B64冻结复核与两批对比的离线复现
+
+B64实际执行源码为`6f37fe8e339e7a3dc833d4dffbd4d79ed5e1c2e5`，模型/因果选择封存commit为`afc396f6cae961c6462f5a8fdf8c53b22a9593aa`。B64仅复用A64模型，不训练；原始75文件、全部1408请求已审计。A64封存commit为`b4044b199353efba3d657eb8c0514af56a6b2e61`。两批不合并显著性结论，保留46个目标/上限对比。
+
+以下只复算已保存数据，不创建GPU。与A64相同，需要原固定官方parquet快照；哈希不符会停止。为了保留原出版图与来源SHA，建议在单独checkout运行分析，不将重新生成的文件当作新增实验。
+
+```sh
+python -m scripts.audit_advantage_replication --root artifacts/advantage-replication-20261112/run --choice-seal afc396f6cae961c6462f5a8fdf8c53b22a9593aa --train outputs/pinned-gsm8k/train.parquet --test outputs/pinned-gsm8k/test.parquet --output artifacts/advantage-replication-20261112/AUDIT.json
+python -m scripts.analyze_advantage_voc --audit artifacts/advantage-replication-20261112/AUDIT.json --root artifacts/advantage-replication-20261112/run --output artifacts/advantage-replication-20261112/analysis.json
+python -m scripts.export_joint_v2_tables --analysis artifacts/advantage-replication-20261112/analysis.json --audit artifacts/advantage-replication-20261112/AUDIT.json --output artifacts/advantage-replication-20261112/tables
+python -m scripts.plot_joint_v2 --analysis artifacts/advantage-replication-20261112/analysis.json --output artifacts/advantage-replication-20261112/figures
+python -m scripts.analyze_advantage_tokens --analysis artifacts/advantage-replication-20261112/analysis.json --root artifacts/advantage-replication-20261112/run --output artifacts/advantage-replication-20261112/TOKEN_EXPERIMENTS.json --tables artifacts/advantage-replication-20261112/token-tables
+python -m scripts.plot_advantage_tokens --analysis artifacts/advantage-replication-20261112/analysis.json --tokens artifacts/advantage-replication-20261112/TOKEN_EXPERIMENTS.json --output artifacts/advantage-replication-20261112/token-figures
+python -m scripts.diagnose_advantage --root artifacts/advantage-replication-20261112/run --audit artifacts/advantage-replication-20261112/AUDIT.json --output artifacts/advantage-replication-20261112/DEPLOYMENT_DIAGNOSTICS.json --figures artifacts/advantage-replication-20261112/figures --training-root artifacts/advantage-voc-20261112/run
+python -m scripts.compare_advantage_operating_points --analysis artifacts/advantage-replication-20261112/analysis.json --root artifacts/advantage-replication-20261112/run --output artifacts/advantage-replication-20261112/OPERATING_POINT_CONTRASTS.json --tables artifacts/advantage-replication-20261112/operating-tables
+```
+
+B64的TRAINING_HISTORY复制的是A64已审计的五个正式训练阶段，不得把B64复核写成第六次训练。全部10图实际查看后，运行`python -m scripts.validate_advantage_exports --public artifacts/advantage-replication-20261112 --visual-qa-confirmed`。两轮都通过后，运行`python -m scripts.compare_advantage_cohorts`，实际查看并排PNG，再运行`python -m scripts.compare_advantage_cohorts --validate-only --visual-qa-confirmed`。
+
+最后，全部原始数据/验证结果/README推送到panfeng-jiang，再使用`scripts.cleanup_advantage_studies`提供两份私有cloud配置与已推送的results commit，才可删除两轮已停止临时VM、自动启动盘和共享镜像。程序校验归档SHA、逐文件已推送字节、provider身份和停止时间，保存原两台VM/盘并检查残留operations/网络资源。私有登录、SSH密钥和配置不上传仓库。实际关闭累计保守账为68.91084美元，当前没有下一轮收费任务。

@@ -17,6 +17,33 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Frozen B64 replication is complete and audited: the A64 advantage did not repeat.**
+The same Qwen3-0.6B, LoRA, gain/cost weights and all22 configurations were evaluated on64 different unused official-test questions. All1,408 requests/176 batches completed without runtime errors. Models/choices were pushed before unblinding; B64 has no retraining or test-based retuning.
+
+| Requested experiment:8 candidates vs all14 controls | New B64 result |
+| --- | --- |
+| ① Same accuracy | At75% sample accuracy, VoC needs**32.37% more tokens,43.14% more GPU dollars,33.15% more time** than the complete baseline envelope.80% is unreachable for both families on this sample. |
+| ② Same resources | At Fixed512's886.58-token cap:**−3.84pp**; at its$0.67932/1,000 GPU cap:−7.68pp; at its22.351-second cap:−4.04pp. |
+| ③ Joint budgets and relation | At the primary's$0.99049/1,000 and24.563-second caps:**−3.03pp**; at Fixed512's joint caps:−7.68pp. All22 observations, descriptive fits and measured-cost contours remain visible. |
+
+The prespecified price0.05 primary and Fixed512 both answer48/64, but primary GPU cost rises**45.80%**; tokens/time rise9.17%/9.89%. Price0.2 saves24.71% tokens and23.72% time but answers**five fewer questions**; GPU saving is1.90%, with a95% interval including zero. This is a measured quality–resource tradeoff, not an equal-quality gain. Same-token and broader-joint accuracy intervals also include zero; unreachable bootstrap draws are preserved. These pilots do not establish universal dominance, a cross-model scaling law or superiority to the proposal papers.
+
+![Same sample accuracy: required tokens, GPU dollars and time](artifacts/advantage-replication-20261112/token-figures/experiment-1-equal-accuracy-tokens.png)
+
+![Same resources: attainable accuracy and every baseline](artifacts/advantage-replication-20261112/token-figures/experiment-2-equal-token-budget.png)
+
+![Token–accuracy relation and measured-dollar contours; red frontier includes baselines](artifacts/advantage-replication-20261112/token-figures/experiment-3-token-accuracy-contours.png)
+
+![Separate A64 and B64 three-experiment comparison](artifacts/advantage-comparison-20261112/three-experiment-replication.png)
+
+All10 B64 figure sets/30 PNG–PDF–SVG files,75 raw-file hashes and numerical exports pass validation; all46 separate-cohort comparisons are retained. A64 remains separate below. Twenty-one additional CPU candidates failed their registered gates and were not deployed; the latest eight nonlinear/ranking settings save all40 fitted heads and reproduce49,152 prediction scalars exactly. All280 local checks pass.
+
+The GPUs are stopped. Closed conservative planning is**USD2.06947 for B64 / USD68.91084 cumulative**, below the cumulativeUSD70 cap; this is not an invoice or verified credit balance. Results and README are saved before deleting the two temporary study VMs/disks and shared image; original stopped resources are preserved. No new paid stage starts. A further complete data/calibration/confirmation stage is estimated at one L4 for4–5 hours, approximatelyUSD7 extra, rather than an unplanned repeat on opened test questions.
+
+[Full B64 report and all22 measurements](docs/ADVANTAGE_REPLICATION_RESULTS.md) · [Three-experiment tables](artifacts/advantage-replication-20261112/tables/) · [Token tables](artifacts/advantage-replication-20261112/token-tables/) · [All46 A64/B64 comparisons](artifacts/advantage-comparison-20261112/three-experiment-comparison.md) · [Joint money/time contours](artifacts/advantage-replication-20261112/figures/experiment-3-joint-resources.png) · [Cost breakdown](artifacts/advantage-replication-20261112/figures/batch8-resource-breakdown.png) · [Passed audit](artifacts/advantage-replication-20261112/AUDIT.json) · [Ten-figure validation](artifacts/advantage-replication-20261112/RESULTS_VALIDATION.json) · [Comparison validation](artifacts/advantage-comparison-20261112/VALIDATION.json) · [Training diagnosis](docs/ADVANTAGE_TRAINING_DIAGNOSIS.md) · [Nonlinear development](docs/NONLINEAR_GAIN_DEVELOPMENT_RESULTS.md) · [Training locations](docs/TRAINING_HISTORY.md) · [Current manuscript](docs/PAPER_DRAFT.md).
+
+**Earlier A64 endpoint, retained separately.**
+
 **Advantage VoC A64 is complete and audited: 256 new training questions, 22 measured configurations, 64 unused official-test questions.**
 The frozen Qwen3-0.6B and previous LoRA encoder feed a stop-relative gain head selected on new-question OOF data. Eight positive computation prices are compared with all fourteen controls, including matched-data confidence stopping.
 
@@ -34,7 +61,7 @@ These are exploratory sample mixture frontiers; intervals include zero where ava
 
 ![Token–accuracy relation and measured GPU-cost contours](artifacts/advantage-voc-20261112/token-figures/experiment-3-token-accuracy-contours.png)
 
-The A64 GPU is stopped. Closed conservative planning is **USD5.70967 incremental / USD66.84136 cumulative**, leavingUSD3.15864 below the cumulativeUSD70 cap; these are planning figures, not an invoice or credit balance. Thirteen additional CPU-only gain/cost variants failed their registered development gates and were not deployed. A frozen-policy fresh-question replication is being prepared within the remaining cap; A64 remains a separate endpoint.
+The A64 GPU is stopped. Closed conservative planning is **USD5.70967 incremental / USD66.84136 cumulative**, leavingUSD3.15864 below the cumulativeUSD70 cap; these are planning figures, not an invoice or credit balance. Thirteen additional CPU-only gain/cost variants failed their registered development gates and were not deployed. The fixed B64 replication is now complete and reported above; its unfavorable result is retained separately from A64.
 
 [Full A64 results and all22 configurations](docs/ADVANTAGE_VOC_RESULTS.md) · [Three-experiment tables](artifacts/advantage-voc-20261112/tables/) · [Token tables](artifacts/advantage-voc-20261112/token-tables/) · [Joint cost/time contours](artifacts/advantage-voc-20261112/figures/experiment-3-joint-resources.png) · [Passed audit](artifacts/advantage-voc-20261112/AUDIT.json) · [Ten-figure validation](artifacts/advantage-voc-20261112/RESULTS_VALIDATION.json) · [Training locations](artifacts/advantage-voc-20261112/TRAINING_HISTORY.json) · [Progress and source chain](docs/ADVANTAGE_VOC_PROGRESS.md).
 
