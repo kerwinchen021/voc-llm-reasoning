@@ -41,13 +41,13 @@ def draw():
         'xtick.color': '#52677B', 'ytick.color': '#52677B', 'pdf.fonttype': 42, 'svg.fonttype': 'none'})
     fig, axes = plt.subplots(1, 2, figsize=(14.6, 6.5), gridspec_kw={'width_ratios': [1.65, 1.]})
     fig.patch.set_facecolor('#F6F8FC')
-    fig.subplots_adjust(left=.066, right=.97, bottom=.20, top=.74, wspace=.30)
-    fig.text(.066, .94, 'Can a better value representation improve allocation?', fontsize=19, fontweight='bold')
+    fig.subplots_adjust(left=.066, right=.97, bottom=.26, top=.74, wspace=.30)
+    fig.text(.066, .94, 'STOP-relative LoRA: development tradeoffs', fontsize=19, fontweight='bold')
     fig.text(.066, .886, 'One fixed STOP-relative LoRA update  /  896 fitting questions  /  256 question-held-out predictions',
         fontsize=11, color='#52677B')
     ax = axes[0]; ax.set_facecolor('white')
     ax.scatter([p['mc_full_generated_tokens'] for p in baseline], [100*p['mc_accuracy'] for p in baseline],
-        s=18, color='#8799AE', alpha=.25, linewidths=0, label='All312 development control points', zorder=2)
+        s=18, color='#8799AE', alpha=.25, linewidths=0, label='312 development control points', zorder=2)
     for rows, color, label in ((baseline, '#244F77', 'Complete control mixture frontier'),
             (positive, '#C3414A', 'New LoRA mixture frontier')):
         h = frontier(rows); ax.plot(h[:, 0], 100*h[:, 1], color=color, lw=2.7, label=label, zorder=3)
@@ -62,7 +62,7 @@ def draw():
     ax.legend(fontsize=8, frameon=False, loc='lower right', labelspacing=.7)
     gap = report['fixed512_token_cap_accuracy_advantage_pp']
     gap_text = 'unreachable' if gap is None else f'{gap:+.2f} percentage points'
-    fig.text(.066, .133, 'At Fixed512’s token cap: '+gap_text+' versus the complete control frontier.',
+    fig.text(.066, .155, 'At Fixed512’s token cap: '+gap_text+' versus the complete control frontier.',
         fontsize=10, color='#182D43')
     ax = axes[1]; ax.set_facecolor('white')
     old = diagnostics['value_metrics']
@@ -79,7 +79,7 @@ def draw():
     for bar, value in zip(bars, ranking):
         ax.text(value+1.4, bar.get_y()+bar.get_height()/2, f'{value:.1f}%', va='center', fontsize=10, fontweight='bold')
     ax.set(xlabel='Correct ordering of unequal-outcome pairs (%)',
-        title='B   Is the predicted action ordering useful?')
+        title='B   Action ordering on development holdouts')
     ax.grid(axis='x', color='#E6ECF3', lw=.7); ax.set_axisbelow(True)
     fig.text(.066, .067, 'DEVELOPMENT ONLY  •  Existing two-rollout labels;565 unequal-outcome pairs are not independent samples.',
         fontsize=9, color='#52677B')
@@ -91,6 +91,8 @@ def draw():
     plt.close(fig)
     provenance = dict(source_sha256=digest(__file__), report_sha256=digest(ART/'DEVELOPMENT_REPORT.json'),
         diagnostics_sha256=digest('artifacts/transition-gain-development-20261112/NOISE_DIAGNOSTICS.json'),
+        pre_import_plot_source_sha256=json.loads((ART/'ANALYSIS_PREFLIGHT.json').read_text())['plot_source_sha256'],
+        layout_only_revision_after_first_png_review=True, numerical_analysis_changed=False,
         development_only=True, new_serving_results=False, visual_qa_pending=True,
         baseline_points=312, new_positive_price_points=8,
         files={extension: digest(output.with_suffix('.'+extension)) for extension in ('png', 'pdf', 'svg')})

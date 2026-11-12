@@ -77,3 +77,5 @@ Report paired uncertainty and infeasibility, with independent test questions and
 no selection using test answers. A mixed-policy envelope is an estimate from
 actual policy measurements, not a new measured controller. The full original
 paper/backbone replication is not covered by a small batch-cost pilot budget.
+
+后续STOP收益LoRA只增加一次896题训练和256题OOF开发重放；不是新独立服务对比，也不是上述论文复现。同token相对完整312点开发对照−3.002pp，未通过门槛。所有旧A64/B64测量仍保留；详情和新图见[STOP_GAIN_LORA_RESULTS](STOP_GAIN_LORA_RESULTS.md)。
