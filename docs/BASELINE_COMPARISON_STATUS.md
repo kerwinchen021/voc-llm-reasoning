@@ -1,6 +1,6 @@
 # What our baselines mean, and what has actually been compared
 
-2026-11-11. This is a comparison-status record, not a new experimental result.
+2026-11-12. This is a comparison-status record. A64 is complete; the frozen B64 replication is running. Earlier studies stay separately labeled.
 
 ## Fixed512
 
@@ -12,18 +12,21 @@ generation. Full generated tokens include checkpoint, continuation and answer;
 the entire request is not limited to512 tokens. Prefix generation, finalization,
 tools and controller overhead are included in measured resources.
 
-The latest fresh128-question primary comparison was Fixed51292/128 versus LoRA
-VoC95/128:2.34pp higher observed accuracy,2.75% lower GPU-only deployment cost and
-14.23% lower mean time. Accuracy/dollar intervals include zero. This says nothing
-yet about beating either proposal paper. Full data and limitations are in
-[the final LoRA report](LORA_VOC_CONFIRMATION_RESULTS.md).
+The latest completed A64 primary comparison is Fixed51247/64 versus Advantage
+VoC50/64:4.69pp higher sample accuracy, but67.38% more GPU dollars and essentially
+unchanged tokens/time. The secondary price0.2 point answers49/64, saves30.26%
+tokens,10.04% GPU dollars and29.22% mean time against Fixed512. These direct
+contrasts differ from comparisons against the complete14-control envelope.
+Neither establishes superiority to the proposal papers. See the [A64 report](ADVANTAGE_VOC_RESULTS.md).
+The older128-question LoRA endpoint is separately retained in [its report](LORA_VOC_CONFIRMATION_RESULTS.md).
 
 ## Current evidence
 
 | Comparator | Measured status | Interpretation |
 | --- | --- | --- |
 | Fixed-budget policies | Complete on the same questions, multiple budgets | Basic compute-control references, not named prior-paper methods |
-| Fixed Verify/Restart policies | Present in earlier v2 suite; not both in latest LoRA suite | Action controls; retain favorable and unfavorable comparisons |
+| Fixed Verify/Restart policies | Latest A64 includes FixedVerify512; fixed Restart appears in earlier suites | Action controls; retain favorable and unfavorable comparisons |
+| Matched-new-head confidence stopping | Three thresholds measured in A64 alongside three frozen thresholds | Share new fitting data/STOP head; isolate action allocation from better confidence estimation |
 | Old VoC variants | Complete in their registered suites | Internal version comparisons, not external state of the art |
 | Accuracy-only/token-only controls | Complete where registered | Objective ablations, not a reproduction of a paper |
 | Knowing When to Quit | **No faithful implementation/measurement completed here** | Its selective-abstention metrics are different from always returning an answer |

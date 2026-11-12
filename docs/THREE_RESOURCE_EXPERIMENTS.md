@@ -1,10 +1,22 @@
 # Main paper: three controlled resource experiments
 
 The final empirical narrative has exactly three main experiments: equal
-accuracy, equal resources, and jointly varying money and response time.
+accuracy, equal resources, and jointly varying resources/accuracy. Tokens,
+GPU dollars and mean response time are reported separately; the joint dollar/time
+surface supplements the token–accuracy relationship.
 Historical A/B/C/E studies remain separately labeled evidence or appendices.
 
-**Status, 2026-11-11:** all three independent comparisons are complete and
+**Current status, 2026-11-12:** the22-configuration Advantage A64 endpoint is
+audited and all three experiments are in the [A64 results](ADVANTAGE_VOC_RESULTS.md).
+It shows exploratory high-quality frontier gains, a negative primary dollar
+comparison and baseline-favored low-cost regions. A separate [unchanged-model
+B64 replication](ADVANTAGE_REPLICATION_PROTOCOL.md) is running. The current
+[manuscript](PAPER_DRAFT.md) specifies the five trained actions, all14 controls,
+token experiment and measured-cost contours. The design details below describe
+the earlier59-configuration batch-aware study and are retained as historical
+evidence; they are not the22-configuration registry.
+
+**Historical status, 2026-11-11:** all three independent comparisons are complete and
 published in the [64-question results](BATCH_VOC_INDEPENDENT_RESULTS.md).
 All3776 grades, choices and resource measurements pass the audit; all174 local
 CPU tests pass. The primary controller saves33.53% GPU dollars and27.44% mean
