@@ -78,8 +78,10 @@ Fixed512; the action execution and batch tails remain the main issue.
 GPU is stopped. Closed conservative planning is**USD3.77717 new / USD61.13170
 cumulative**, below the incrementalUSD4 authorization, including idle time and
 oneUSD0.60 reserve. This is not an invoice or verified coupon balance. Full results
-are being saved before deleting this stage's temporary resources; original stopped
-VMs/disks remain preserved. No further GPU stage has started.
+were pushed before this stage's temporary VM,100GB disk and copied image were
+deleted and verified. Original stopped VMs/disks remain preserved and can still
+incur storage charges. No further GPU stage has started.
+[Cleanup verification](artifacts/restart-risk-20261111/CLEANUP_VERIFIED.json) ·
 [Closed allocation](artifacts/restart-risk-20261111/FINAL_ALLOCATION.json) ·
 [Transport recovery without modifying results](artifacts/restart-risk-20261111/TRANSPORT_RECOVERY.json) ·
 [Frozen protocol](docs/RESTART_RISK_PROTOCOL.md).

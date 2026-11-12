@@ -122,7 +122,7 @@ python -m unittest discover -s tests -q
 
 本轮已停止GPU，保守新增费用**$3.77717 < $4**，累计保守规划费用**$61.13170**，低于追加授权后的$61.35453上限。累计额继承此前所有阶段，并非仍停留在旧$45或$55上限。这是带储存/网络/停机预留的规划估计，不是Google账单或已核实的优惠券余额。单次allocation时长10,398秒，包含训练、评测、闲置及连接恢复等待；并未从预算中删除闲置。
 
-远端实验退出码0。下载连接中断后重新取回完整归档并匹配原远端SHA，保留原失败/部分下载证据，没有重跑或修改结果。[归档恢复证据](../artifacts/restart-risk-20261111/TRANSPORT_RECOVERY.json) · [关闭账目](../artifacts/restart-risk-20261111/FINAL_ALLOCATION.json)。临时VM、100GB磁盘和复制镜像将在完整结果推送后删除；核验记录会在同分支追加。原有两个停止VM及其磁盘保留，旧磁盘仍可能有储存费用。
+远端实验退出码0。下载连接中断后重新取回完整归档并匹配原远端SHA，保留原失败/部分下载证据，没有重跑或修改结果。[归档恢复证据](../artifacts/restart-risk-20261111/TRANSPORT_RECOVERY.json) · [关闭账目](../artifacts/restart-risk-20261111/FINAL_ALLOCATION.json)。完整结果先推送于`4e75def`，随后已删除本轮临时VM、100GB磁盘和复制镜像，核实运行实例与未完成操作均为0。[资源清理核验](../artifacts/restart-risk-20261111/CLEANUP_VERIFIED.json)。原有两个停止VM及其磁盘保留，旧磁盘仍可能有储存费用。
 
 ## 10. 下一步改进优先级
 
