@@ -1,5 +1,10 @@
 # Restart-risk study progress
 
+**Remote experiment complete; recovered archive verified and GPU stopped.**
+All64 fresh questions/16 strategies completed1024 requests/128 batches with zero
+runtime errors. Model/causal-choice preservation precedes local fresh-score
+import. The entries below preserve preparation and runtime history.
+
 2026-11-11 local date, branch panfeng-jiang. New authorizationUSD4 carries forward
 StageA's closed conservativeUSD57.354530. No further stage is authorized.
 
@@ -30,3 +35,30 @@ training-side timing rule says the complete bank fits. No fresh correctness
 outcomes have been opened. Post-allocation local audit/report tools are separate
 from the already frozen GPU source. Work continues through archive, stop,
 model/choice seal, full audit, three experiments/figures, README and cleanup.
+
+## Completion and connection recovery
+
+All five fits, training-side timing and the complete64-question evaluation
+finished remotely at2026-11-12T02:30:18UTC with exit0. Local connectivity/DNS
+interruption stalled the original SCP download and delayed local completion
+detection. A scheduled guest shutdown's nologin state blocked an ordinary
+reconnect; an authorized root SSH recovery canceled that schedule and replaced
+it with a six-minute systemd poweroff guard while preserving the provider cap.
+The opaque37,645,213-byte archive was downloaded through a fresh connection and
+matched the original remote SHA256 before explicit stop. No experiment was
+restarted and no model, decision or raw outcome was changed.
+
+The original failed transport and accounting files remain unchanged. Separate
+recovery evidence establishes remote exit0, an unchanged archive and confirmed
+TERMINATED allocation. Closed allocation10,398 seconds; new conservative planning
+USD3.777167 and carried totalUSD61.131697, including the single.60 reserve. The
+connection-related idle time is included rather than hidden. This is not an
+invoice or coupon balance. See TRANSPORT_RECOVERY and FINAL_ALLOCATION artifacts.
+
+Training audit independently reproduced cached golds, all new LoRA heads, OOF
+values, probability/tail calibration and the pre-evaluation primary selection.
+Maximum reproduced probability error6.22e-8, token error0.000141 and calibration
+error1.45e-14. The local expansion to matched tokens and token–accuracy fits was
+specified at the user's request before opening fresh scores, keeping all six
+positive-price candidates and all ten controls. All252 checks passed. The
+unchanged GPU execution source remainsedd4a36; newer analysis code is separate.

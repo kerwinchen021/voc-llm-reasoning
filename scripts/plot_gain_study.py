@@ -57,8 +57,12 @@ def minimum_cost_at_quality(costs, accuracies, target):
     costs, accuracies = np.asarray(costs, float), np.asarray(accuracies, float)
     if costs.ndim != 2 or costs.shape != accuracies.shape or not len(costs):
         raise ValueError('Expected matching nonempty policy-by-draw matrices')
+    target = np.asarray(target, float)
+    if target.ndim > 1 or (target.ndim == 1 and target.shape != (costs.shape[1],)):
+        raise ValueError('Targets must be scalar or one per joint draw')
     if (not np.isfinite(costs).all() or not np.isfinite(accuracies).all() or (costs < 0).any()
-            or (accuracies < 0).any() or (accuracies > 1).any() or not 0 <= target <= 1):
+            or (accuracies < 0).any() or (accuracies > 1).any()
+            or not np.isfinite(target).all() or (target < 0).any() or (target > 1).any()):
         raise ValueError('Costs and accuracies must be finite; costs nonnegative')
     best = np.full(costs.shape[1], np.inf)
     for cost, accuracy in zip(costs, accuracies):

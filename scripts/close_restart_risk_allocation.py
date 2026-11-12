@@ -27,7 +27,17 @@ def close(config):
     require(len(attempts) == 1, 'Require exactly one allocated pilot instance')
     before_path = attempts[0]; after_path = before_path.with_name('instance_after.json')
     before = json.loads(before_path.read_text()); after = json.loads(after_path.read_text())
-    require(account['error'] is None and account['archive_present']
+    ordinary = account['error'] is None and account['archive_present']
+    recovered = False
+    if complete.get('transport_recovered'):
+        recovery = json.loads((private/'RECONNECT_RECOVERY.json').read_text())
+        recovered = (recovery['status'] == 'opaque_archive_recovered_hash_verified'
+            and recovery['fresh_outcomes_inspected'] is False
+            and recovery['remote_experiment_exit_code'] == 0
+            and recovery['archive_sha256'] == complete['archive_sha256']
+            and complete['original_accounting_sha256'] == digest(private/'search_accounting.json')
+            and isinstance(account['error'], str) and account['error'].startswith('Archive/source transfer failed'))
+    require((ordinary or recovered)
         and complete['fresh_test_outcomes_inspected'] is False
         and digest(private/'results.tar.gz') == complete['archive_sha256']
         and digest(before_path) == account['instance_before_sha256']
@@ -82,6 +92,7 @@ def close(config):
         'allocated_gpu_only_catalog_usd': seconds*price['gpu_usd_per_hour']/3600,
         'allocated_gpu_cpu_memory_catalog_usd': seconds*price['gpu_cpu_memory_usd_per_hour']/3600,
         'invoice_claim': False, 'coupon_balance_claim': False, 'further_stage_started': False,
+        'archive_transport_recovered': recovered,
         'cost_scope': 'Allocation estimates include collection, fitting, evaluation and idle time. '
             'Per-query deployment GPU costs in the experiment are a separate measurement.',
         'reserve_scope': 'Single USD0.60 planning reserve for this stage storage/network/shutdown; '
