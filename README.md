@@ -17,17 +17,72 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**New USD4 restart-risk follow-up is authorized and registered.**
-Reuse640 fitting questions; retrain utility-aware action values and empirical
-tail-risk calibration, then compare16 strategies on64 fresh questions. The six
-positive-price policies must beat an envelope that retains the accuracy-only,
-no-tail-risk and confidence controls. All-reference choices are explicitly
-logged, and no hard quality/resource guarantee is claimed for the new soft
-utility family. CPU/unit validation precedes the one protected GPU request.
-The carried conservative account starts atUSD57.354530; the incremental ceiling
-isUSD4, with no allowance reset or automatic further stage.
-[Frozen follow-up protocol](docs/RESTART_RISK_PROTOCOL.md) ·
-[Authorization](artifacts/restart-risk-20261111/AUTHORIZATION.json).
+**Restart-risk follow-up is complete:64 fresh questions ×16 configurations.**
+The answering Qwen3-0.6B stayed frozen; the controller was trained on640 cached
+fitting questions. All1,024 requests completed and the training/serving audits
+passed. Models and choices were pushed in`ced1f4f` before importing fresh outcomes;
+actual GPU source was`edd4a36`. This is a new GSM8K train-held-out cohort, separate
+from every older study below. It does not establish a paper-baseline or universal
+frontier win.
+
+| Same fresh64 questions | Correct / accuracy | Full generated tokens | GPU USD/1,000 | Mean response seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed512, registered reference | 53/64 ·82.81% | 874.53 | 0.66084 | 22.04 |
+| Confidence stop0.8, control | 53/64 ·82.81% | 605.56 | 0.62803 | 15.46 |
+| RiskVoC0.2, secondary exploratory point | 52/64 ·81.25% | 548.27 | 0.48508 | 14.05 |
+| **RiskVoC0.05, registered primary** | **51/64 ·79.69%** | **785.41** | **0.81390** | **19.91** |
+| Fixed1024 | 54/64 ·84.38% | 1092.81 | 0.98049 | 27.38 |
+
+RiskVoC0.2 saves**37.31% tokens,26.60% GPU dollars and36.25% time** versus
+Fixed512, while answering**one fewer question**. This is a measured tradeoff,
+not equal accuracy. The confidence control has the same observed53/64 and saves
+30.76% tokens,4.97% dollars and29.85% time; its dollar-saving interval includes
+zero, and it remains a baseline. The registered primary is negative:two fewer
+correct,23.16% more GPU dollars. All16 measurements and uncertainty are retained.
+
+| Requested controlled experiment: six RiskVoC policies vs all ten controls | Current finding |
+| --- | --- |
+| ① Same accuracy: tokens, dollars, time | At80%, savings are0.18%,2.20% and−1.68% respectively.82.81% is unreachable for the new family. |
+| ② Same tokens or cost | At Fixed512's874.53-token cap:81.25% vs83.68%,−2.43pp. At its dollar cap:81.25% vs82.96%,−1.71pp. |
+| ③ Token–accuracy relation and measured-cost contours | One backbone,16 actual configurations. Descriptive fixed-budget saturation; no stable RiskVoC or cross-model scaling law. The red frontier includes baselines. |
+
+![Same accuracy: full tokens, GPU dollars and response time](artifacts/restart-risk-20261111/token-figures/experiment-1-equal-accuracy-tokens.png)
+
+![Same resource budgets: attainable accuracy](artifacts/restart-risk-20261111/token-figures/experiment-2-equal-token-budget.png)
+
+![Token–accuracy relationship and measured GPU-cost contours](artifacts/restart-risk-20261111/token-figures/experiment-3-token-accuracy-contours.png)
+
+Blue contours interpolate measured GPU dollars inside the observed token/accuracy
+hull; gray has no support. They are not an identified cost law or a forced
+U-shaped preference loss. Red segments are expected mixtures of measured policies,
+including controls. Frontier comparisons are exploratory with eight paired blocks,
+10,000 draws and one serving repeat; infeasibility is retained. Tokens include
+checkpoint, action and final-answer generation; GPU cost and latency also account
+for controller/tool occupancy. Equal tokens does not imply equal dollars.
+
+Both primary and0.2 actually change actions, with0/8 all-reference batches. The
+primary's selected restart upper bounds cover6/6 observations, but this small,
+selected sample is not a general tail guarantee. It still costs more than
+Fixed512; the action execution and batch tails remain the main issue.
+
+[Full results, all16 measurements and next steps](docs/RESTART_RISK_RESULTS.md) ·
+[Training locations/history](docs/TRAINING_HISTORY.md) ·
+[Equal-accuracy tokens/dollars/time CSV](artifacts/restart-risk-20261111/token-tables/equal-accuracy.csv) ·
+[Equal-token CSV](artifacts/restart-risk-20261111/token-tables/equal-token-budget.csv) ·
+[All exploratory operating-point contrasts](artifacts/restart-risk-20261111/OPERATING_POINT_CONTRASTS.json) ·
+[Batch8 cost breakdown](artifacts/restart-risk-20261111/figures/batch8-resource-breakdown.png) ·
+[Joint money/time contours](artifacts/restart-risk-20261111/figures/experiment-3-joint-resources.png) ·
+[Passed audit](artifacts/restart-risk-20261111/AUDIT.json) ·
+[Ten-figure export validation](artifacts/restart-risk-20261111/RESULTS_VALIDATION.json).
+
+GPU is stopped. Closed conservative planning is**USD3.77717 new / USD61.13170
+cumulative**, below the incrementalUSD4 authorization, including idle time and
+oneUSD0.60 reserve. This is not an invoice or verified coupon balance. Full results
+are being saved before deleting this stage's temporary resources; original stopped
+VMs/disks remain preserved. No further GPU stage has started.
+[Closed allocation](artifacts/restart-risk-20261111/FINAL_ALLOCATION.json) ·
+[Transport recovery without modifying results](artifacts/restart-risk-20261111/TRANSPORT_RECOVERY.json) ·
+[Frozen protocol](docs/RESTART_RISK_PROTOCOL.md).
 
 **StageA is complete and audited; this batch8 pilot did not improve the frontier.**
 Collected128 new training questions/2,560 action outcomes, then trained four
