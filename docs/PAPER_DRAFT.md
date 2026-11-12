@@ -123,6 +123,8 @@ The 13 later CPU candidates fail their training-side gates. The best learned sta
 
 A further [training-only diagnostic](ADVANTAGE_TRAINING_DIAGNOSIS.md) finds 60.53% correct ordering among unequal observed-outcome action pairs. Picking the best action on the same two repeats gives an optimistic 88.09% score, but selecting with one repeat and scoring the other gives 74.41%, below Fixed512's 79.10% training MC accuracy. These paid-outcome selectors are not deployable policies. They expose label noise and weak conditional ranking rather than a guaranteed 88% opportunity.
 
+A [fixed eight-setting nonlinear/ranking development study](NONLINEAR_GAIN_DEVELOPMENT_RESULTS.md), registered before B64 outcomes, also fails its engineering gates. All40 CPU-fitted fold/final heads are retained, with49,152 serialized predictions reproduced exactly. The best same-token difference is−0.78pp against its complete fitting-side control envelope. These models are not deployed; the study adds no GPU expense or new held-out efficiency result.
+
 ## 8. Evidence still needed
 
 The current deliverable is an audited conditional-allocation experiment and a concrete physical-cost failure mode. A stronger paper needs a repeatable independent frontier improvement, on-policy batch-cost calibration, faithful budget-matched published-method controls, more official-test questions, MATH-500, question-only/multiple-prefix controls and another backbone. These are outstanding requirements. Further paid work needs a frozen protocol and a concrete allowance.

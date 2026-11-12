@@ -10,7 +10,7 @@
 | 本轮Restart-risk | 640 | 多费用权重LoRA训练＋成功率/尾部费用校准 | asia-southeast1-c，L4 / g2-standard-4 |
 | Advantage A64 | 640旧题＋256新题 | L4生成3072次新动作试验/提取特征；云端CPU拟合8种收益头并选择full_ridge1000；既有LoRA不变 | asia-southeast1-c，L4 / g2-standard-4 |
 | Advantage B64复核 | 不增加训练数据、不训练 | 相同冻结模型在另外64道官方test题上复核全部22策略 | asia-southeast1-c，L4 / g2-standard-4 |
-| A64之后的本地开发 | 复用拟合数据 | Mac CPU拟合8个收益权重和5个阶段成本候选；全部未通过门槛、未部署 | 本机CPU，无新GPU训练 |
+| A64之后的本地开发 | 复用拟合数据 | Mac CPU拟合8个收益权重、5个阶段成本及8个非线性/排序候选；全部未通过门槛、未部署 | 本机CPU，无新GPU训练 |
 
 各阶段数据与评测题数不同，不合并成同一条准确率曲线。美国/欧洲等区域的容量查询或早期推理试跑，与正式LoRA训练记录分别核对。五个正式训练阶段的provider位置/分配证明见[TRAINING_HISTORY.json](../artifacts/advantage-voc-20261112/TRAINING_HISTORY.json)。B64只评测，不能算作第六次模型训练。
 

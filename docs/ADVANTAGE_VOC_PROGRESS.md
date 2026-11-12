@@ -47,3 +47,7 @@
 在剩余累计额度内，已分配新加坡L4临时VM `voc-rep-61112b-000`。实际源码为`6f37fe8e339e7a3dc833d4dffbd4d79ed5e1c2e5`；模型与原测量引擎文件字节和A64完全相同，明确入口仅切换到独立B64 registry。本轮不训练、不替换price或删去不利对照。Provider9000秒、guest提前600秒保护，最坏累计保守规划69.92803美元。
 
 已实际确认VM内detached systemd任务和guest停机计时器均处于运行状态。[实际保护证据](../artifacts/advantage-replication-20261112/DETACHED_GUARD_VERIFIED.json)与[原始源码归档](../artifacts/advantage-replication-20261112/SOURCE_BUNDLE.json)已保存。只查看批次数与运行错误，不读中途正确率。先完整归档/STOP、推送所有选择，再独立核验评分和资源并画图。最后先保存A64/B64结果和README，再统一删除两台临时VM/盘与共享镜像；原两台停止VM/盘保持不动。
+
+## B64运行期间完成非线性/排序CPU开发
+
+新增固定8候选在B64解盲前登记，成功CPU拟合91.80秒，40个fold/最终头全部保存；首次数组转换兼容失败及等价修复也保留。49,152个预测、72个操作点和全部门槛独立重现，8候选均失败、未部署。B64模型、题数与22策略不变。详细见[本地开发结果](NONLINEAR_GAIN_DEVELOPMENT_RESULTS.md)。
