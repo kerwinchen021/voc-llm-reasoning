@@ -41,5 +41,16 @@ class RestartRiskTests(unittest.TestCase):
         self.assertEqual(sum(r['family']=='risk' for r in rows),6)
         self.assertEqual(sum(r['family']=='risk_accuracy' for r in rows),1)
         self.assertEqual(sum(r['family']=='risk_ablation' for r in rows),1)
+        from scripts.analyze_restart_risk import analysis_configurations
+        from scripts.analyze_joint_v2 import groups,objective_groups
+        points=[{'configuration_id':r['configuration_id']} for r in rows]
+        g=groups(points,analysis_configurations);a,b=objective_groups(points,analysis_configurations)
+        self.assertEqual((len(g['Risk-aware VoC']),len(g['All baselines'])),(6,10))
+        self.assertEqual((len(a),len(b)),(6,10))
+    def test_fresh_outcomes_remain_opaque_until_pushed_seal(self):
+        from scripts.import_restart_risk import accepted
+        for name in ('test64.log','test64/RiskVoC_NoTailSelected_batch_8/batches.jsonl'):
+            self.assertFalse(accepted(name,'choices'));self.assertTrue(accepted(name,'full'))
+        self.assertTrue(accepted('model/PRIMARY_LOCK.json','choices'))
 
 if __name__=='__main__':unittest.main()

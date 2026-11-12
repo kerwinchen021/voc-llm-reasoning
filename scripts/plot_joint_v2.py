@@ -26,8 +26,9 @@ STYLES = {'Fixed budgets': (MUTED, 'o'), 'Original VoC': (TEAL, 'P'),
           'Fixed verify/restart': (GOLD, 'D'), 'Action ablations': (ROSE, 'X'),
           'Joint VoC v2': (BLUE, '*'), 'LoRA VoC': (BLUE, '*'),
           'Frozen JointVoC v2': (TEAL, 'P'), 'All baselines': (INK, None),
-          'Tail VoC pilot': (BLUE,'*'), 'Prior LoRA (shared features)': (TEAL,'P')}
-CANDIDATE_LABELS=('Joint VoC v2','LoRA VoC','Tail VoC pilot')
+          'Tail VoC pilot': (BLUE,'*'), 'Prior LoRA (shared features)': (TEAL,'P'),
+          'Risk-aware VoC': (BLUE,'*'), 'Confidence stopping': ('#8b6b26','v')}
+CANDIDATE_LABELS=('Joint VoC v2','LoRA VoC','Tail VoC pilot','Risk-aware VoC')
 METRICS = {'gpu_usd_per_query': ('GPU cost (USD / 1,000 questions)', 1000.),
            'request_latency_mean_seconds': ('Mean response time (seconds)', 1.)}
 
@@ -209,8 +210,8 @@ def measured_figure(data,points,groups,output):
 
 
 def fitted_figure(data,points,output):
-    fig,axes=plt.subplots(len(data['fits']),2,figsize=(14.2,7.4),squeeze=False);fig.subplots_adjust(left=.075,right=.96,top=.72,bottom=.26,wspace=.24,hspace=.65)
-    banner(fig,'Fixed budgets: how much curvature does the data support?',data)
+    fig,axes=plt.subplots(len(data['fits']),2,figsize=(14.2,7.4+3.8*(len(data['fits'])-1)),squeeze=False);fig.subplots_adjust(left=.075,right=.96,top=.72,bottom=.26,wspace=.24,hspace=.65)
+    banner(fig,'Controlled sweeps: how much curvature does the data support?',data)
     by_id={p['configuration_id']:p for p in points}
     for row,(name,metrics) in zip(axes,data['fits'].items()):
         color=MUTED if name.startswith('Fixed') else BLUE
@@ -265,7 +266,7 @@ def render(analysis_path,output):
     analysis_path,output=Path(analysis_path),Path(output);data=json.loads(analysis_path.read_text())
     require(data['status']=='complete' and not data['fitted_values_used_for_advantage_metrics'],'Require audited comparisons')
     points=data['points'];by_id={p['configuration_id']:p for p in points};groups={g:[by_id[i] for i in indices] for g,indices in data['groups'].items()}
-    require((len(points) in (12,24) or (len(points)==10 and data.get('exploratory_pilot'))) and len(by_id)==len(points),'Require every registered measured configuration')
+    require((len(points) in (12,24) or (len(points)==10 and data.get('exploratory_pilot')) or (len(points)==16 and data.get('registered_restart_risk'))) and len(by_id)==len(points),'Require every registered measured configuration')
     output.mkdir(parents=True,exist_ok=False);configure()
     measured_figure(data,points,groups,output)
     curves=one_dimensional_figures(data,points,groups,output)

@@ -25,12 +25,13 @@ METRICS = ('accuracy', 'full_generated_tokens', 'gpu_usd_per_query', 'request_la
 
 def groups(points,configurations_fn=configurations):
     cells={c['configuration_id']:c for c in configurations_fn()}
-    out={k:[] for k in ('Fixed budgets','Original VoC','Fixed verify/restart','Action ablations','Joint VoC v2','Frozen JointVoC v2','LoRA VoC','Tail VoC pilot','Prior LoRA (shared features)')}
+    out={k:[] for k in ('Fixed budgets','Original VoC','Fixed verify/restart','Action ablations','Joint VoC v2','Frozen JointVoC v2','LoRA VoC','Tail VoC pilot','Prior LoRA (shared features)','Risk-aware VoC','Confidence stopping')}
     names={'fixed':'Fixed budgets','original':'Original VoC','previous':'Original VoC',
         'action':'Fixed verify/restart','ablation':'Action ablations','joint':'Joint VoC v2',
-        'joint_v2':'Frozen JointVoC v2','lora':'LoRA VoC','tail':'Tail VoC pilot','lora_old':'Prior LoRA (shared features)'}
+        'joint_v2':'Frozen JointVoC v2','lora':'LoRA VoC','tail':'Tail VoC pilot','lora_old':'Prior LoRA (shared features)',
+        'risk':'Risk-aware VoC','risk_accuracy':'Action ablations','risk_ablation':'Action ablations','confidence':'Confidence stopping'}
     for i,p in enumerate(points):out[names[cells[p['configuration_id']]['family']]].append(i)
-    out['All baselines']=sorted(i for k,v in out.items() if k not in ('Joint VoC v2','LoRA VoC','Tail VoC pilot') for i in v)
+    out['All baselines']=sorted(i for k,v in out.items() if k not in ('Joint VoC v2','LoRA VoC','Tail VoC pilot','Risk-aware VoC') for i in v)
     return {k:v for k,v in out.items() if v}
 
 
@@ -44,7 +45,7 @@ def interval(values):
 def objective_groups(points,configurations_fn=configurations):
     """Do not credit accuracy-only or token-only ablations to joint optimization."""
     cells={c['configuration_id']:c for c in configurations_fn()}
-    ours=[i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='tail' or
+    ours=[i for i,p in enumerate(points) if cells[p['configuration_id']]['family'] in ('tail','risk') or
         (cells[p['configuration_id']]['family'] in ('joint','lora') and
         cells[p['configuration_id']]['mode'] in ('guarded','utility','budgeted'))]
     return ours,[i for i in range(len(points)) if i not in ours]
@@ -238,6 +239,8 @@ def analyze(audit_path, root, samples=10000,configurations_fn=configurations,can
         print(json.dumps({'joint_budget_bootstrap_complete': ids[endpoint], 'draws': samples}), flush=True)
     cells = {c['configuration_id']: c for c in configurations_fn()}
     slices={'Fixed budgets / batch 8':[i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='fixed']}
+    risk_indices=[i for i,p in enumerate(points) if cells[p['configuration_id']]['family']=='risk']
+    if risk_indices:slices['Risk-aware VoC / price sweep']=risk_indices
     fits = {name: {metric: fitted_slice(points, selected, draws, metric) for metric in METRICS[2:]} for name,selected in slices.items() if len(selected)>=5}
     return {'status': 'complete', 'source_audit_sha256': digest(audit_path), 'source_sha256': digest(__file__),
         'points': points, 'groups': {name:[ids[i] for i in selected] for name,selected in suite.items()},
