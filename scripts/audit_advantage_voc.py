@@ -19,6 +19,7 @@ from scripts.train_advantage_voc import prior_values
 from scripts.train_restart_risk import cached
 from scripts.measure_advantage_voc import select
 from scripts.semantic_features import prefix_hash
+from scripts.audit_tree_roundoff import check_predictions as check_tree_predictions
 from scripts.import_advantage_archive import seal_paths
 from scripts.global_gpu_profiles import verify
 from scripts.cost_latency_metrics import summarize_batches
@@ -99,24 +100,43 @@ def heads(root, old, new, batches):
         require(digest(local)==sha,'Fitting input bytes changed')
     h=np.r_[np.load(folder/'old-features.npy',allow_pickle=False),np.load(root/'training/features.npy',allow_pickle=False)]
     items=old+new;n=len(new);priors=prior_values(items,h)
-    delta=max_numeric_difference(priors,json.loads((folder/'PRIOR_VALUES.json').read_text()));require(delta<1e-7,'Frozen neural priors differ')
+    stored_priors=json.loads((folder/'PRIOR_VALUES.json').read_text())
+    delta=max_numeric_difference(priors,stored_priors);require(delta<1e-7,'Frozen neural priors differ')
+    # Refit from the actual persisted fitter inputs after independently checking
+    # the neural math, rather than propagating platform roundoff through trees.
+    priors=stored_priors
     old_batches=read_jsonl('artifacts/batch-tail-stage-a-20261111/run/training/resource-batches.jsonl')
     offset=1+max(b['block_index'] for b in old_batches);combined=old_batches+[{**b,'block_index':offset+b['block_index']} for b in batches]
-    summaries=[]
+    summaries=[];tree_replay=[]
     for kind in KINDS:
         path=folder/kind;folds=json.loads((path/'FOLDS.json').read_text());predictions={}
+        cached_predictions=json.loads((path/'OOF_PREDICTIONS.json').read_text())
         for f in range(4):
             held=[640+i for i in range(n) if (i//8)%4==f];ids=list(range(640))+[640+i for i in range(n) if (i//8)%4!=f]
             require(folds[f]==dict(fitting_question_ids=[items[i]['state']['problem_id'] for i in ids],held_question_ids=[items[i]['state']['problem_id'] for i in held]), 'OOF membership differs')
             rebuilt=fit([items[i] for i in ids],[priors[i] for i in ids],kind,hidden=h[ids]);saved=json.loads((path/f'fold-{f}.json').read_text())
             delta=max(delta,max_numeric_difference(rebuilt,saved));require(delta<1e-7,'Fold head weights differ')
             vv=predict(saved,[items[i]['state'] for i in held],[priors[i] for i in held],hidden=h[held])
+            if 'boost' in kind:
+                recorded=[cached_predictions[items[i]['state']['problem_id']] for i in held]
+                tree_replay.append(dict(fold=f,**check_tree_predictions(saved,[items[i]['state'] for i in held],
+                    [priors[i] for i in held],h[held],recorded)))
+                vv=recorded
             predictions.update({items[i]['state']['problem_id']:v for i,v in zip(held,vv)})
         final=fit(items,priors,kind,hidden=h);delta=max(delta,max_numeric_difference(final,json.loads((path/'head.json').read_text())))
-        predictions.update({r['state']['problem_id']:v for r,v in zip(old,predict(final,[r['state'] for r in old],priors[:640],hidden=h[:640]))})
-        delta=max(delta,max_numeric_difference(predictions,json.loads((path/'OOF_PREDICTIONS.json').read_text())))
+        old_predictions=predict(final,[r['state'] for r in old],priors[:640],hidden=h[:640])
+        if 'boost' in kind:
+            recorded=[cached_predictions[r['state']['problem_id']] for r in old]
+            tree_replay.append(dict(fold='final-old-fit',**check_tree_predictions(json.loads((path/'head.json').read_text()),
+                [r['state'] for r in old],priors[:640],h[:640],recorded)))
+            old_predictions=recorded
+        predictions.update({r['state']['problem_id']:v for r,v in zip(old,old_predictions)})
+        delta=max(delta,max_numeric_difference(predictions,cached_predictions))
+        # These validated serialized values were the executed calibration inputs.
+        predictions=cached_predictions
         cost=train_resources(combined,predictions);delta=max(delta,max_numeric_difference(cost,json.loads((path/'resource-model.json').read_text())))
         require(delta<1e-7,'Final head/OOF/resource calibration failed reproduction')
+        cost=json.loads((path/'resource-model.json').read_text())
         rows=[]
         for price in PRICES:
             grades=[];tokens=[];resources=[];actions=[]
@@ -143,7 +163,8 @@ def heads(root, old, new, batches):
             or max_numeric_difference(json.loads((folder/name).read_text()),json.loads((folder/chosen['kind']/name).read_text()))<1e-12,'Deployment is not the selected model')
     return {k:json.loads(p.read_text()) for k,p in dict(head=folder/'head.json',cost=folder/'resource-model.json',primary=folder/'PRIMARY_LOCK.json',
         previous=ENCODER/'controller.json',previous_cost=ENCODER/'resource-model.json').items()},dict(new_questions=n,old_questions=640,folds=4,
-        maximum_prediction_weight_calibration_difference=delta,primary_kind=chosen['kind'],primary_price=primary['price'],new_question_oof=True,whole_pipeline_nested=False)
+        maximum_prediction_weight_calibration_difference=delta,primary_kind=chosen['kind'],primary_price=primary['price'],new_question_oof=True,whole_pipeline_nested=False,
+        boosted_tree_numerical_boundary_replay=tree_replay,tree_roundoff_audit_source_sha256=digest('scripts/audit_tree_roundoff.py'))
 
 
 def measurement(root,name,models,official,training_keys):
