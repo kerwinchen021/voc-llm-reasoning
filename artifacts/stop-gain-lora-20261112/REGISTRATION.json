@@ -1,0 +1,182 @@
+{
+  "registered_at_utc": "2026-11-12T21:43:29.160418+00:00",
+  "after_A64_B64_and_32_cpu_settings": true,
+  "settings": 1,
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "source_sha256": {
+    "scripts/stop_gain_lora.py": "9e8d36d610df2d12a3bd06a07e71cc73306936aae294cd8195ea14d42497596a",
+    "scripts/stop_gain_budget.py": "a71870025987ffc1303dc44da92892ff062d717680d1cc71200792edfec64e0b",
+    "scripts/run_stop_gain_cloud.py": "857cabd734fd27b3786779b532ec6b603451afd1a965715b34b96f7637c51c5c",
+    "scripts/gcp_stop_gain_vm.sh": "4b922d089ee92a440f20aeb0b79bad349d4d94c6aa6e8e7b2ef7a186f672ddde",
+    "tests/test_stop_gain_training.py": "f410fa0d375439d47d9bd2bc5822f6865e715892946a0336f1e7a185adb15987",
+    "docs/STOP_GAIN_LORA_PROTOCOL.md": "8bd520386105b93266b7de24917eba59510021501d678ab870ccb3988074118d"
+  },
+  "training_input_sha256": {
+    "artifacts/batch-tail-stage-a-20261111/old512-training-items.json": "deadbb8a67fd135e22002fff423fe8019aac1481bcae466c28ef5492af2dcc14",
+    "artifacts/batch-tail-stage-a-20261111/run/training/new-training-items.json": "85b45488c12af72c1f970448b68b5155bba16088e9496f9975dc4d63fada211f",
+    "artifacts/advantage-voc-20261112/run/training/new-training-items.json": "141f8e61518d686215db8134a360e30b35285f32aa5fb2982259d562bc206b99"
+  },
+  "prior_account_sha256": {
+    "artifacts/advantage-replication-20261112/FINAL_ALLOCATION.json": "b23ea71fbb8b1d93ab356d52debc6552dddce90865d3d2ef04c028251c66255d",
+    "artifacts/advantage-replication-20261112/CLEANUP_VERIFIED.json": "016e26d7eaaad100b2fc5e05b9ea0e4c3c283cc4234d989c091b9b17ba95a848",
+    "artifacts/advantage-voc-20261112/FINAL_ALLOCATION.json": "6dd97ba3ed73d6339639b0a2159e9754096274e8542a826ba79215f9589d2a02"
+  },
+  "price_snapshot_sha256": "68a32e0dbf3dea23d27ea899f5de87a03f8b246bbf0407efc0f2a8013d7d1db2",
+  "prior_closed_planning_usd": 68.91083595468298,
+  "cumulative_authorized_limit_usd": 70.0,
+  "new_dollars_authorized": 0.0,
+  "allowance_reset": false,
+  "preflight_budget": {
+    "prior_closed_planning_usd": 68.91083595468298,
+    "project_total_limit_usd": 70.0,
+    "allowance_reset": false,
+    "hourly_guard_usd": 1.1,
+    "storage_network_reserve_usd": 0.3,
+    "failed_request_reserve_usd": 0.0,
+    "provider_seconds_limit": 2200,
+    "guest_seconds_limit": 1760,
+    "shutdown_cushion_seconds": 120,
+    "worst_cumulative_planning_usd": 69.91972484357187
+  },
+  "timing_evidence": [
+    {
+      "path": "artifacts/restart-risk-20261111/run/model/final/controller.json",
+      "sha256": "c3de4d916d944bc732b03c929e1148a18628655f6833918d6682ba178da0b538",
+      "old_fitting_questions": 640,
+      "observed_four_epoch_seconds": 152.42853627399995,
+      "new_fitting_questions": 896,
+      "linear_time_estimate_seconds": 213.39995078359993
+    },
+    {
+      "path": "artifacts/restart-risk-20261111/run/model/outer-0/controller.json",
+      "sha256": "c808b7fe6af507deacd9bd3ade55e11d6f443138d4f4b8ee041598df9b76f50b",
+      "old_fitting_questions": 608,
+      "observed_four_epoch_seconds": 146.245264863,
+      "new_fitting_questions": 832,
+      "linear_time_estimate_seconds": 200.1250992862105
+    },
+    {
+      "path": "artifacts/restart-risk-20261111/run/model/outer-1/controller.json",
+      "sha256": "1924c88d0da55445bafd3639fd452b587c01f3ca7f32995765811f9051faa8a0",
+      "old_fitting_questions": 608,
+      "observed_four_epoch_seconds": 144.298050057,
+      "new_fitting_questions": 832,
+      "linear_time_estimate_seconds": 197.46048955168422
+    },
+    {
+      "path": "artifacts/restart-risk-20261111/run/model/outer-2/controller.json",
+      "sha256": "82787e38932d91955bc17fd2bed0cdaa9aa9e9819d70723665683d69f67f7dcc",
+      "old_fitting_questions": 608,
+      "observed_four_epoch_seconds": 145.01975098999998,
+      "new_fitting_questions": 832,
+      "linear_time_estimate_seconds": 198.44808030210524
+    },
+    {
+      "path": "artifacts/restart-risk-20261111/run/model/outer-3/controller.json",
+      "sha256": "7b1b6e042edd23a720bcad15a1b0b5bf2366f1fb73b6c1fad962559ada2eb2f9",
+      "old_fitting_questions": 608,
+      "observed_four_epoch_seconds": 145.08401524099997,
+      "new_fitting_questions": 832,
+      "linear_time_estimate_seconds": 198.53602085610524
+    }
+  ],
+  "linear_training_seconds": 1007.9696407797052,
+  "conservative_guest_time_estimate_seconds": 1659.9620509746314,
+  "preflight_scope": "Historical timings extrapolate832/896 versus608/640. 25% compute margin plus400 seconds setup/load/predict/export; hard deadlines take precedence over completion.",
+  "physical_serving_test_planned": false,
+  "new_rollouts_planned": 0,
+  "independent_test_accuracy_claim": false,
+  "profiles": [
+    {
+      "status": "passed",
+      "currency": "USD",
+      "region": "asia-southeast1",
+      "zone": null,
+      "provisioning_model": "STANDARD",
+      "machine_type": "g2-standard-4",
+      "gpu_type": "nvidia-l4",
+      "gpu_model": "NVIDIA L4",
+      "gpu_count": 1,
+      "vcpus": 4,
+      "ram_gib": 16,
+      "gpu_usd_per_hour": 0.6909216,
+      "cpu_memory_usd_per_hour": 0.181097328,
+      "gpu_cpu_memory_usd_per_hour": 0.872018928,
+      "conservative_hourly_guard_usd": 1.1,
+      "resource_skus": {
+        "gpu": {
+          "sku_id": "0117-733F-6A96",
+          "description": "Nvidia L4 GPU running in Singapore",
+          "effective_time": "2026-11-12T08:00:00Z",
+          "usd_per_unit_hour": 0.6909216,
+          "usage_unit": "h"
+        },
+        "cpu": {
+          "sku_id": "B5E8-8750-8D07",
+          "description": "G2 Instance Core running in Singapore",
+          "effective_time": "2026-11-12T08:00:00Z",
+          "usd_per_unit_hour": 0.03082796,
+          "usage_unit": "h"
+        },
+        "ram": {
+          "sku_id": "1930-29C0-2AFB",
+          "description": "G2 Instance Ram running in Singapore",
+          "effective_time": "2026-11-12T08:00:00Z",
+          "usd_per_unit_hour": 0.003611593,
+          "usage_unit": "GiBy.h"
+        }
+      },
+      "source_url": "https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus",
+      "catalog_retrieved_at_utc": "2026-11-12T21:35:59.753938+00:00",
+      "invoice_claim": false,
+      "coupon_credits_applied": false,
+      "scope": "Public standard single-GPU resource rates before credits/taxes. Serving wall time and full session expenses are distinct."
+    },
+    {
+      "status": "passed",
+      "currency": "USD",
+      "region": "europe-west4",
+      "zone": null,
+      "provisioning_model": "STANDARD",
+      "machine_type": "g2-standard-4",
+      "gpu_type": "nvidia-l4",
+      "gpu_model": "NVIDIA L4",
+      "gpu_count": 1,
+      "vcpus": 4,
+      "ram_gib": 16,
+      "gpu_usd_per_hour": 0.588630286,
+      "cpu_memory_usd_per_hour": 0.15428576,
+      "gpu_cpu_memory_usd_per_hour": 0.7429160459999999,
+      "conservative_hourly_guard_usd": 1.0,
+      "resource_skus": {
+        "gpu": {
+          "sku_id": "E975-984D-BEFA",
+          "description": "Nvidia L4 GPU running in Netherlands",
+          "effective_time": "2026-11-12T08:00:00Z",
+          "usd_per_unit_hour": 0.588630286,
+          "usage_unit": "h"
+        },
+        "cpu": {
+          "sku_id": "CB1A-E671-2608",
+          "description": "G2 Instance Core running in Netherlands",
+          "effective_time": "2026-11-12T08:00:00Z",
+          "usd_per_unit_hour": 0.02626386,
+          "usage_unit": "h"
+        },
+        "ram": {
+          "sku_id": "8BFF-12ED-8AD9",
+          "description": "G2 Instance Ram running in Netherlands",
+          "effective_time": "2026-11-12T08:00:00Z",
+          "usd_per_unit_hour": 0.003076895,
+          "usage_unit": "GiBy.h"
+        }
+      },
+      "source_url": "https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus",
+      "catalog_retrieved_at_utc": "2026-11-12T21:35:59.753938+00:00",
+      "invoice_claim": false,
+      "coupon_credits_applied": false,
+      "scope": "Public standard single-GPU resource rates before credits/taxes. Serving wall time and full session expenses are distinct."
+    }
+  ]
+}
