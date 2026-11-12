@@ -57,3 +57,8 @@
 全部1408请求/176批完成、零错误；5791秒实际分配已停止，累计保守账68.91084美元。冻结模型/全部因果选择先在`afc396f`推送，再打开答案；实际执行源码`6f37fe8`，原模型和推理helper字节均未变。75个原始文件、1408评分/决策、token/物理时钟独立重现，测试预测最大差7.96e-13。10套图/30个PNG-PDF-SVG全部实际查看并通过导出验证；A64/B64共46个对比单独保存，另280项本地检查通过。
 
 本次未重现A64优势：主策略与Fixed512均48/64，但费用多45.80%；75%目标下资源不省，同token前沿差-3.84pp，较宽联合预算差-3.03pp。price0.2少24.71% tokens、23.72%时间，但少答对5题。原A64的正面与负面结果都保留，不合并挑选。详见[B64三实验报告](ADVANTAGE_REPLICATION_RESULTS.md)与[并排图表](../artifacts/advantage-comparison-20261112/three-experiment-comparison.md)。本检查点GPU停止，待完整结果/README推送后统一清理临时资源；不再开启收费任务。
+
+
+## 结果已推送；删除权限为最后待办
+
+完整B64原始记录、10套图/全部表、两批46个对比、README与论文稿已在6b9eef8推送。14:04 UTC只读再次确认四台VM都已停止、没有pending operation。自动审批以“未明确授权删除具体资源”为由拒绝删除两个本轮VM/100GB盘与共享镜像，因此删除命令未执行、不绕过。原两台VM和磁盘保留。累计关闭保守账68.91084美元；GPU不再运行，保留存储仍有费用。具体待删除ID和归档已推送证明见[CLEANUP_PENDING_APPROVAL](../artifacts/advantage-replication-20261112/CLEANUP_PENDING_APPROVAL.json)。当前没有新的收费任务。
