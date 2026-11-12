@@ -47,7 +47,7 @@ def render(analysis_path,token_path,output):
             else:
                 ax.set_xlabel(label+' budget');ax.set_ylabel('Best attainable accuracy (%)');ax.set_ylim(100*min(p['accuracy'] for p in points)-2,100*max(p['accuracy'] for p in points)+2);resource_axis(ax,[p[metric]*scale for p in points],'x')
         legend(fig,groups,y=.11,ncol=3)
-        footers(fig,'Markers: all 19 measured policies. Lines: input-independent expected-mixture frontiers. Tokens include checkpoint, continuation and final answer.',
+        footers(fig,f'Markers: all {len(points)} measured policies. Lines: input-independent expected-mixture frontiers. Tokens include checkpoint, continuation and final answer.',
             'All fourteen controls remain in the baseline envelope. Matched accuracy is a sample target; paired uncertainty and infeasibility are in the CSV tables.',y=.045)
         save(fig,output/stem)
     fig,axes=plt.subplots(1,2,figsize=(16.8,8.4));fig.subplots_adjust(left=.065,right=.95,top=.74,bottom=.28,wspace=.27);banner(fig,'03  |  Token–accuracy relation and measured GPU-cost contours',data)
@@ -84,7 +84,7 @@ def render(analysis_path,token_path,output):
     handles.append(Line2D([],[],color=red,lw=2.3,label='Best sample token–accuracy frontier (all policies)'))
     fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.51,.13),ncol=3,frameon=False,fontsize=9)
     fig.text(.065,.082,'Blue contours interpolate measured GPU costs; gray has no support. Coincident coordinates use the cheapest observation for the surface only.',fontsize=8.4,color=MUTED)
-    fig.text(.065,.045,'Red segments are expected mixtures of measured policies, including baselines. One backbone and 19 policies do not identify a universal or multi-model scaling law.',fontsize=8.4,color=MUTED)
+    fig.text(.065,.045,'Red segments are expected mixtures of measured policies, including baselines. One backbone and the measured policies do not identify a universal or multi-model scaling law.',fontsize=8.4,color=MUTED)
     save(fig,output/'experiment-3-token-accuracy-contours')
     proof=dict(source_analysis_sha256=digest(analysis_path),source_token_report_sha256=digest(token_path),source_sha256=digest(__file__),actual_measurements=len(points),backbones=1,observations_added=False,contour_method='Piecewise linear interpolation within the measured token/accuracy convex hull; minimum measured GPU cost for coincident coordinates. Not an identified physical law.',global_token_frontier=[dict(configuration_id=p['configuration_id'],tokens=p['full_generated_tokens'],accuracy=p['accuracy']) for p in hull],fit_diagnostics=fit_details,files={p.name:digest(p) for p in sorted(output.iterdir())})
     (output/'TOKEN_FIGURE_PROVENANCE.json').write_text(json.dumps(proof,indent=2,allow_nan=False)+'\n');return proof

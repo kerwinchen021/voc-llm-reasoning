@@ -20,12 +20,13 @@ stopping, and budget-matched metacognitive control.
 **New cumulative USD70 stage is running paired-data collection; no new test result yet.**
 The next controller learns direct action gains relative to STOP on new paired
 fitting questions, while keeping the answering LLM and previous LoRA encoder
-frozen. Five positive-price candidates will be compared with fourteen controls,
+frozen. Eight positive-price candidates will be compared with fourteen controls,
 including three confidence-stop thresholds, on unused official GSM8K test
 questions. The carried planning total isUSD61.13170, leavingUSD8.86830 before
 reserves; the cap isUSD70 cumulative. Timing alone chooses registered cohort
 sizes. The prior fresh64 results below remain unchanged.
 [Running-stage progress](docs/ADVANTAGE_VOC_PROGRESS.md) ·
+[Training-only full-vector and intermediate-price extension](docs/ADVANTAGE_VOC_MODEL_BANK_EXTENSION.md) ·
 [Pretest amendment: matched confidence controls and semantic heads](docs/ADVANTAGE_VOC_PROTOCOL_AMENDMENT.md) ·
 [New prospective protocol](docs/ADVANTAGE_VOC_PROTOCOL.md) ·
 [Authorization](artifacts/advantage-voc-20261112/AUTHORIZATION.json).

@@ -36,13 +36,24 @@ def project(model,hidden):
     h=np.asarray(hidden,float)
     require(h.ndim==2 and h.shape[1]==model['embedding_width'] and np.isfinite(h).all(),'Changed semantic geometry')
     h=(h-h.mean(1,keepdims=True))/np.maximum(h.std(1,keepdims=True),1e-6)
+    if model['schema']=='row_normalized_full_v1':return h
     return (h-model['center'])@np.asarray(model['basis']).T
 
 
+def weighted_ridge(design,target,weights,penalty):
+    """Weighted ridge with exact dual solve when frozen features exceed rows."""
+    if design.shape[1]<=len(design):
+        return np.linalg.solve(design.T@(weights[:,None]*design)+np.diag(penalty),design.T@(weights[:,None]*target))
+    scaled=design/np.sqrt(penalty);z=scaled*np.sqrt(weights[:,None])
+    dual=np.linalg.solve(z@z.T+np.eye(len(z)),np.sqrt(weights[:,None])*target)
+    return (z.T@dual)/np.sqrt(penalty[:,None])
+
+
 def fit(items,values,kind,hidden,old_count=640):
-    require(kind in ('semantic_ridge10','semantic_ridge100','semantic_boost40') and len(items)==len(values)==len(hidden)
+    require(kind in ('semantic_ridge10','semantic_ridge100','semantic_boost40','full_ridge100','full_ridge1000') and len(items)==len(values)==len(hidden)
         and len(items)>old_count,'Invalid semantic contrast fit')
-    projection=fit_projection(hidden);x=np.c_[inputs([r['state'] for r in items],values),project(projection,hidden)]
+    projection=dict(schema='row_normalized_full_v1',embedding_width=np.asarray(hidden).shape[1]) if kind.startswith('full_') else fit_projection(hidden)
+    x=np.c_[inputs([r['state'] for r in items],values),project(projection,hidden)]
     mean=x.mean(0);scale=x.std(0);scale[scale<1e-6]=1;x=np.clip((x-mean)/scale,-6,6)
     baseline=prior_targets(values);weights=np.ones(len(items));weights[:old_count]=.25;heads={}
     for j,a in enumerate(ACTION_IDS):
@@ -51,8 +62,8 @@ def fit(items,values,kind,hidden,old_count=640):
         if j:truth[:,0]-=np.array([items[i]['observed']['STOP'][0] for i in ids])
         truth[:,1:]=np.log1p(truth[:,1:]);residual=truth-baseline[ids,j];xx=x[ids];w=weights[ids]
         if 'ridge' in kind:
-            design=np.c_[np.ones(len(xx)),xx];alpha=float(kind.rsplit('ridge',1)[1]);penalty=np.eye(design.shape[1])*alpha;penalty[0,0]=1.
-            coef=np.linalg.solve(design.T@(w[:,None]*design)+penalty,design.T@(w[:,None]*residual))
+            design=np.c_[np.ones(len(xx)),xx];alpha=float(kind.rsplit('ridge',1)[1]);penalty=np.full(design.shape[1],alpha);penalty[0]=1.
+            coef=weighted_ridge(design,residual,w,penalty)
             heads[a]=dict(coefficients=coef.tolist(),observed_labels=len(ids))
         else:
             bias=(w[:,None]*residual).sum(0)/(w.sum()+10.);current=np.tile(bias,(len(ids),1));trees=[]

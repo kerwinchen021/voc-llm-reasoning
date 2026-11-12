@@ -268,7 +268,9 @@ def render(analysis_path,output):
     analysis_path,output=Path(analysis_path),Path(output);data=json.loads(analysis_path.read_text())
     require(data['status']=='complete' and not data['fitted_values_used_for_advantage_metrics'],'Require audited comparisons')
     points=data['points'];by_id={p['configuration_id']:p for p in points};groups={g:[by_id[i] for i in indices] for g,indices in data['groups'].items()}
-    require((len(points) in (12,24) or (len(points)==10 and data.get('exploratory_pilot')) or (len(points)==16 and data.get('registered_restart_risk'))) and len(by_id)==len(points),'Require every registered measured configuration')
+    require((len(points) in (12,24) or (len(points)==10 and data.get('exploratory_pilot'))
+        or (len(points)==16 and data.get('registered_restart_risk'))
+        or (len(points) in (19,22) and data.get('registered_advantage_voc'))) and len(by_id)==len(points),'Require every registered measured configuration')
     output.mkdir(parents=True,exist_ok=False);configure()
     measured_figure(data,points,groups,output)
     curves=one_dimensional_figures(data,points,groups,output)

@@ -29,7 +29,9 @@ from voc_controller.state import State
 
 def phase_source(root,phase):
     proof=json.loads((root/'SOURCE_AMENDMENT.json').read_text())
-    return proof['orchestration_source_commit'] if phase=='collection' else proof['phase_source_commit']
+    if phase=='collection':return proof['orchestration_source_commit']
+    later=root/'SOURCE_AMENDMENT_2.json'
+    return json.loads(later.read_text())['phase_source_commit'] if later.exists() else proof['phase_source_commit']
 
 
 def training(root, official):
@@ -205,11 +207,22 @@ def audit(root,seal,train_path,test_path):
     amendment=json.loads((root/'SOURCE_AMENDMENT.json').read_text());deployed=json.loads((root/'SOURCE_DEPLOYED.json').read_text())
     require((root/'SOURCE_AMENDMENT.json').read_bytes()==(public/'SOURCE_AMENDMENT.json').read_bytes()
         and amendment['orchestration_source_commit']==commit and amendment['base_registry_sha256']==digest(BASE_REGISTRY)
-        and amendment['new_registry_sha256']==digest(REGISTRY) and deployed['phase_source_commit']==amendment['phase_source_commit']
+        and deployed['phase_source_commit']==amendment['phase_source_commit']
         and deployed['before_head_fitting'] and deployed['before_test_generation'],'Missing prospective amendment proof')
+    later=json.loads((root/'SOURCE_AMENDMENT_2.json').read_text());deployed2=json.loads((root/'SOURCE_DEPLOYED_2.json').read_text())
+    previous_registry=REGISTRY.with_name('manifest-v2.json')
+    require((root/'SOURCE_AMENDMENT_2.json').read_bytes()==(public/'SOURCE_AMENDMENT_2.json').read_bytes()
+        and amendment['new_registry_sha256']==digest(previous_registry)
+        and later['previous_registry_sha256']==digest(previous_registry) and later['new_registry_sha256']==digest(REGISTRY)
+        and later['previous_phase_source_commit']==amendment['phase_source_commit']
+        and deployed2['phase_source_commit']==later['phase_source_commit'] and deployed2['before_registered_head_fitting']
+        and deployed2['before_test_generation'],'Missing second prospective amendment chain')
     require(json.loads(BASE_REGISTRY.read_text())['cohort_sha256']==reg['cohort_sha256']
         and json.loads(BASE_REGISTRY.read_text())['config_sha256']==reg['config_sha256'],'Amendment changed questions or solver settings')
-    effective={**bundle['file_sha256'],**amendment['remote_files_sha256']}
+    effective={**bundle['file_sha256'],**amendment['remote_files_sha256'],**later['remote_files_sha256']}
+    for record in (amendment,later):
+        for name,sha in record['remote_files_sha256'].items():
+            require(hashlib.sha256(subprocess.check_output(['git','show',record['phase_source_commit']+':'+name])).hexdigest()==sha,'Amended source was not in its declared Git commit')
     helpers=('advantage_head.py','advantage_policy.py','advantage_design.py','train_advantage_voc.py',
         'collect_advantage.py','measure_advantage_voc.py','lora_value_math.py','lora_value_controller.py',
         'measure_tail_stage.py','restart_risk_policy.py','batch_tail_cost.py','batch_tail_allocator.py',
@@ -224,7 +237,7 @@ def audit(root,seal,train_path,test_path):
     for name,sha in proof['imported_raw_sha256'].items():require(digest(root/name)==sha,'Imported raw bytes changed')
     for p in seal_paths(public):require(hashlib.sha256(subprocess.check_output(['git','show',seal+':'+p.as_posix()])).hexdigest()==digest(p),'Sealed model/choice bytes changed')
     old,new,batches,collection=training(root,official);models,fitting=heads(root,old,new,batches)
-    require(utc(deployed['verified_at_utc'])<utc(models['primary']['started_at_utc']),'Source amended after head fitting')
+    require(utc(deployed['verified_at_utc'])<utc(deployed2['verified_at_utc'])<utc(models['primary']['started_at_utc']),'Source amended after registered head fitting')
     training_keys={r['question_key'] for r in old+new};_,timing=measurement(root,'timing8',models,official,training_keys)
     batches,test=measurement(root,'test',models,official,training_keys)
     price=json.loads((public/'ACTIVE_PRICE.json').read_text());snap=json.loads((public/'PRICE_SNAPSHOT.json').read_text())
@@ -251,7 +264,7 @@ def audit(root,seal,train_path,test_path):
         collection=collection,training=fitting,timing=timing,test=test,price=price,
         summary=summarize_batches(batches,price['gpu_usd_per_hour'],price['cpu_memory_usd_per_hour']),primary_configuration=primary,primary_baseline=baseline,
         secondary_baselines=['Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8','Qwen/Qwen3-0.6B::MatchedConfidenceStop80_batch_8','Qwen/Qwen3-0.6B::PreviousRisk02_batch_8'],
-        phase_source_commits=dict(collection=commit,fitting=amendment['phase_source_commit'],evaluation=amendment['phase_source_commit']),
+        phase_source_commits=dict(collection=commit,fitting=later['phase_source_commit'],evaluation=later['phase_source_commit']),
         checkpoint_pairing=checkpoint_pairing(batches,primary,baseline),choice_seal_commit=seal,closed_allocation_sha256=digest(public/'FINAL_ALLOCATION.json'),
         scope='One frozen backbone, unused official test cohort, common eight-question blocks. No old cohort pooling, oracle selection, or paper-baseline claim.')
 

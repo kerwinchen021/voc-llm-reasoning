@@ -3,12 +3,12 @@ from scripts import advantage_head as base
 from scripts import semantic_advantage_head as semantic
 from scripts.audit_compare_study import require
 
-KINDS=(*base.KINDS,'semantic_ridge10','semantic_ridge100','semantic_boost40')
+KINDS=(*base.KINDS,'semantic_ridge10','semantic_ridge100','semantic_boost40','full_ridge100','full_ridge1000')
 
 
 def fit(items,values,kind,old_count=640,hidden=None):
     require(kind in KINDS,'Unknown contrast candidate')
-    if kind.startswith('semantic_'):
+    if kind.startswith(('semantic_','full_')):
         require(hidden is not None,'Semantic candidate needs exact frozen features')
         return semantic.fit(items,values,kind,hidden,old_count)
     return base.fit(items,values,kind,old_count)

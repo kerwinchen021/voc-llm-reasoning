@@ -5,11 +5,11 @@ from scripts.audit_compare_study import digest, require
 
 ART = Path('artifacts/advantage-voc-20261112')
 BASE_REGISTRY = Path('examples/cohorts/advantage-voc-20261112/manifest.json')
-REGISTRY = Path('examples/cohorts/advantage-voc-20261112/manifest-v2.json')
+REGISTRY = Path('examples/cohorts/advantage-voc-20261112/manifest-v3.json')
 PREVIOUS = Path('artifacts/restart-risk-20261111')
 ENCODER = PREVIOUS/'run/model'
 MODEL = 'Qwen/Qwen3-0.6B'
-PRICES = (0., .025, .05, .1, .2, .4)
+PRICES = (0., .025, .05, .075, .1, .15, .2, .3, .4)
 TRAIN_ACTIONS = ('STOP', 'CONTINUE128', 'CONTINUE512', 'CONTINUE1536', 'RESTART512')
 
 
@@ -24,7 +24,7 @@ def configurations():
     for t in (.7, .8, .9): add('MatchedConfidenceStop'+str(round(t*100)), 'matched_confidence', threshold=t)
     add('PreviousRisk02', 'risk_previous', price=.2, tail_weight=.35)
     for p in PRICES: add('AdvantageVoC_price_'+f'{p:g}', 'advantage' if p else 'advantage_accuracy', price=p)
-    require(len(rows) == 19, 'Changed amended prospective grid')
+    require(len(rows) == 22, 'Changed amended prospective grid')
     return rows
 
 

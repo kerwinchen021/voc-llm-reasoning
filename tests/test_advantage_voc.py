@@ -32,9 +32,9 @@ class AdvantageTests(unittest.TestCase):
         from scripts.analyze_advantage_voc import analysis_configurations
         cells=analysis_configurations();points=[{'configuration_id':c['configuration_id']} for c in cells]
         suite=groups(points,analysis_configurations);ours,bases=objective_groups(points,analysis_configurations)
-        self.assertEqual(len(suite['Advantage VoC']),5)
+        self.assertEqual(len(suite['Advantage VoC']),8)
         self.assertEqual(len(suite['All baselines']),14)
-        self.assertEqual(len(ours),5);self.assertEqual(len(bases),14)
+        self.assertEqual(len(ours),8);self.assertEqual(len(bases),14)
         self.assertTrue(all(i in bases for i,c in enumerate(cells) if c['family'] in ('advantage_accuracy','risk_previous','confidence','matched_confidence')))
 
     def test_matched_confidence_uses_the_new_shared_head(self):
@@ -102,7 +102,7 @@ class AdvantageTests(unittest.TestCase):
         self.assertEqual(evaluation_size(400.,8500),128)
         self.assertEqual(evaluation_size(400.,1000),0)
         self.assertEqual(collection_size(300.,22000),256)
-        cells=configurations();self.assertEqual(len(cells),19)
+        cells=configurations();self.assertEqual(len(cells),22)
         self.assertEqual(sum(c['family']=='confidence' for c in cells),3)
         self.assertEqual(sum(c['family']=='matched_confidence' for c in cells),3)
         rows=contexts(0);self.assertEqual(len(rows),12)
