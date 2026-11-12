@@ -17,6 +17,18 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**New USD4 restart-risk follow-up is authorized and registered.**
+Reuse640 fitting questions; retrain utility-aware action values and empirical
+tail-risk calibration, then compare16 strategies on64 fresh questions. The six
+positive-price policies must beat an envelope that retains the accuracy-only,
+no-tail-risk and confidence controls. All-reference choices are explicitly
+logged, and no hard quality/resource guarantee is claimed for the new soft
+utility family. CPU/unit validation precedes the one protected GPU request.
+The carried conservative account starts atUSD57.354530; the incremental ceiling
+isUSD4, with no allowance reset or automatic further stage.
+[Frozen follow-up protocol](docs/RESTART_RISK_PROTOCOL.md) ·
+[Authorization](artifacts/restart-risk-20261111/AUTHORIZATION.json).
+
 **StageA is complete and audited; this batch8 pilot did not improve the frontier.**
 Collected128 new training questions/2,560 action outcomes, then trained four
 question-held-out adapters and one final controller on640 fitting questions.
