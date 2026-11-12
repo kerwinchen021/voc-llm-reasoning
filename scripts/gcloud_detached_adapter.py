@@ -91,7 +91,7 @@ print('DETACHED_GUEST_ACCEPTED '+UNIT)
 
 def is_detached_study(command):
     return command is not None and any(s in command for s in (
-        'scripts/gcp_gain_vm.sh','scripts/gcp_resource_vm.sh','scripts/gcp_batch_vm.sh','scripts/gcp_resume_batch_vm.sh','scripts/gcp_joint_v2_vm.sh','scripts/gcp_lora_vm.sh','scripts/gcp_tail_stage_vm.sh','scripts/gcp_restart_risk_vm.sh'))
+        'scripts/gcp_gain_vm.sh','scripts/gcp_resource_vm.sh','scripts/gcp_batch_vm.sh','scripts/gcp_resume_batch_vm.sh','scripts/gcp_joint_v2_vm.sh','scripts/gcp_lora_vm.sh','scripts/gcp_tail_stage_vm.sh','scripts/gcp_restart_risk_vm.sh','scripts/gcp_advantage_vm.sh'))
 
 
 def main():

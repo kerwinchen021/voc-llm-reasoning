@@ -17,10 +17,25 @@ def prior():
 
 
 class AdvantageTests(unittest.TestCase):
+    def test_new_cloud_script_is_recognized_by_detached_transport(self):
+        from scripts.gcloud_detached_adapter import is_detached_study
+        self.assertTrue(is_detached_study('sudo VOC_DEADLINE_EPOCH=123 bash /opt/task/scripts/gcp_advantage_vm.sh'))
+        self.assertFalse(is_detached_study('cat /opt/task/outputs/advantage-voc/current_phase.json'))
+
     def test_training_frontier_matches_analytic_two_policy_solution(self):
         self.assertAlmostEqual(budget_accuracy([100,300],[.5,.9],200),.7)
         self.assertTrue(np.isnan(budget_accuracy([100,300],[.5,.9],50)))
         self.assertAlmostEqual(budget_accuracy([100,100],[.5,.9],100),.9)
+
+    def test_accuracy_only_and_previous_risk_stay_in_strong_control_envelope(self):
+        from scripts.analyze_joint_v2 import groups, objective_groups
+        from scripts.analyze_advantage_voc import analysis_configurations
+        cells=analysis_configurations();points=[{'configuration_id':c['configuration_id']} for c in cells]
+        suite=groups(points,analysis_configurations);ours,bases=objective_groups(points,analysis_configurations)
+        self.assertEqual(len(suite['Advantage VoC']),5)
+        self.assertEqual(len(suite['All baselines']),11)
+        self.assertEqual(len(ours),5);self.assertEqual(len(bases),11)
+        self.assertTrue(all(i in bases for i,c in enumerate(cells) if c['family'] in ('advantage_accuracy','risk_previous','confidence')))
 
     def test_portable_tree_retains_repair_and_harm_after_serialization(self):
         x=np.linspace(-1,1,120)[:,None]
