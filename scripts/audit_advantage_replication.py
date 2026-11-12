@@ -36,6 +36,10 @@ def audit(root,seal,train_path,test_path):
  official={'train':pq.read_table(train_path).to_pylist(),'test':pq.read_table(test_path).to_pylist()}
  batches,test=measurement(root,'test',models,official,keys,registry_path=REGISTRY,source_commit=commit)
  freeze=json.loads((root/'MODEL_FREEZE.json').read_text());manifest=json.loads((root/'test/manifest.json').read_text());done=json.loads((root/'completed.json').read_text())
+ original_manifest=json.loads((PARENT/'run/test/manifest.json').read_text())
+ require(manifest['model']['versions']==original_manifest['model']['versions']
+  and manifest['run_config']['sampling']==original_manifest['run_config']['sampling']
+  and json.loads((root/'hardware.json').read_text())['nvidia_smi'].startswith('NVIDIA L4,'),'Changed replication runtime or sampling')
  require(freeze['sha256']==reg['model_sha256']==done['model_sha256'] and utc(freeze['frozen_at_utc'])<utc(manifest['started_at_utc'])
   and not freeze['fresh_generation_started'] and done['status']=='complete' and done['fresh_questions']==64 and not done['training_performed']
   and (root/'exit_code.txt').read_text().strip()=='0','Incomplete or unfrozen replication')

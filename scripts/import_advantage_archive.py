@@ -20,7 +20,7 @@ def accepted(name, stage):
 def seal_paths(public):
     public = Path(public); root = public/'run'
     paths = [public/'EXECUTED_SOURCE_COMMIT', root/'MODEL_FREEZE.json', root/'EVALUATION_LOCK.json']
-    paths += [p for p in (root/'SOURCE_AMENDMENT.json',root/'SOURCE_DEPLOYED.json',root/'SOURCE_AMENDMENT_2.json',root/'SOURCE_DEPLOYED_2.json') if p.exists()]
+    paths += [p for p in (root/'SOURCE_AMENDMENT.json',root/'SOURCE_DEPLOYED.json',root/'SOURCE_AMENDMENT_2.json',root/'SOURCE_DEPLOYED_2.json',root/'REPLICATION_ENTRYPOINT.json') if p.exists()]
     paths += list((root/'model').rglob('*'))
     paths += list((root/'test').rglob('states.jsonl'))
     paths += list((root/'test').rglob('features.npy'))
@@ -65,6 +65,6 @@ def import_archive(private, public, stage, seal_commit=None, *, prefix=PREFIX):
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     for n in ('private', 'public', 'stage'): p.add_argument('--'+n, required=True)
-    p.add_argument('--seal-commit'); a = p.parse_args()
-    r = import_archive(a.private, a.public, a.stage, a.seal_commit)
+    p.add_argument('--seal-commit'); p.add_argument('--prefix',default=PREFIX); a = p.parse_args()
+    r = import_archive(a.private, a.public, a.stage, a.seal_commit,prefix=a.prefix)
     print(json.dumps({'stage': a.stage, 'imported_files': len(r['imported_raw_sha256'])}))
