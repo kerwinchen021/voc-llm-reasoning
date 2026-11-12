@@ -1,0 +1,88 @@
+{
+  "status": "complete_exploratory_training_diagnostic",
+  "source_sha256": "a7f743e585b6e3fe0be15c525adae228649f19f45841da643ae4bc8a6a325f15",
+  "questions": 256,
+  "paired_repeats": 2,
+  "bootstrap_draws": 10000,
+  "bootstrap_unit": "Common8-question blocks; fixed paired seeds",
+  "source_validation_sha256": "d8cc49e368a4fd8e53a376f338587031d1389f5bd4bb9ddd8848a11d9343351c",
+  "selected_model_index": 5,
+  "value_metrics": {
+    "Original state head": {
+      "gain_mse": 0.11640267568486432,
+      "unequal_outcome_action_pair_ranking_accuracy": 0.6053097345132743,
+      "unequal_outcome_pairs": 565
+    },
+    "New correction/harm head": {
+      "gain_mse": 0.113143299184865,
+      "unequal_outcome_action_pair_ranking_accuracy": 0.6265486725663717,
+      "unequal_outcome_pairs": 565
+    },
+    "Mean-only OOF diagnostic": {
+      "gain_mse": 0.10174602932400173,
+      "unequal_outcome_action_pair_ranking_accuracy": 0.6867256637168142,
+      "unequal_outcome_pairs": 565
+    }
+  },
+  "variance_diagnostics": [
+    {
+      "action": "CONTINUE128",
+      "observed_two_repeat_gain_variance": 0.07346430759803922,
+      "estimated_noise_variance_of_mean": 0.0712890625,
+      "noise_variance_bootstrap_95": [
+        0.052734375,
+        0.0908203125
+      ],
+      "estimated_between_prefix_gain_variance": 0.0027573529411764703,
+      "between_prefix_variance_bootstrap_95": [
+        -0.02412798713235294,
+        0.029075520833333323
+      ]
+    },
+    {
+      "action": "CONTINUE512",
+      "observed_two_repeat_gain_variance": 0.09650352328431372,
+      "estimated_noise_variance_of_mean": 0.0673828125,
+      "noise_variance_bootstrap_95": [
+        0.048828125,
+        0.0869140625
+      ],
+      "estimated_between_prefix_gain_variance": 0.028890931372549018,
+      "between_prefix_variance_bootstrap_95": [
+        0.00416513480392157,
+        0.054411764705882354
+      ]
+    },
+    {
+      "action": "CONTINUE1536",
+      "observed_two_repeat_gain_variance": 0.10672487745098039,
+      "estimated_noise_variance_of_mean": 0.060546875,
+      "noise_variance_bootstrap_95": [
+        0.044921875,
+        0.0771484375
+      ],
+      "estimated_between_prefix_gain_variance": 0.046001838235294114,
+      "between_prefix_variance_bootstrap_95": [
+        0.018595664828431373,
+        0.07254901960784314
+      ]
+    },
+    {
+      "action": "RESTART512",
+      "observed_two_repeat_gain_variance": 0.1287032781862745,
+      "estimated_noise_variance_of_mean": 0.0830078125,
+      "noise_variance_bootstrap_95": [
+        0.06640625,
+        0.1015625
+      ],
+      "estimated_between_prefix_gain_variance": 0.04583333333333333,
+      "between_prefix_variance_bootstrap_95": [
+        0.01568627450980392,
+        0.07732919730392156
+      ]
+    }
+  ],
+  "test_outcomes_used": false,
+  "new_gpu_started": false,
+  "scope": "Training diagnostics after A64/B64, not independent validation. Mean-only gains use the other192 questions per fold and no state inputs; it is not a measured serving controller. Cross-repeat covariance estimates variation of expected action gains under independent-seed assumptions; finite-sample estimates/intervals may be negative although true variance cannot. Estimated noise is not a certified irreducible floor."
+}
