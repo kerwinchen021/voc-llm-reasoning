@@ -1,0 +1,117 @@
+{
+  "status": "complete_training_only_diagnostic",
+  "source_sha256": "4cad00831055d26b26e06e76be52f2dc7d107fbd6915afa3497dac6921a32107",
+  "questions": 256,
+  "model_kind": "full_ridge1000",
+  "primary_price": 0.05,
+  "new_test_outcomes_used": false,
+  "any_model_refitted": false,
+  "any_policy_deployed": false,
+  "physical_gpu_savings_estimated": false,
+  "source_files_sha256": {
+    "artifacts/advantage-voc-20261112/run/training/new-training-items.json": "141f8e61518d686215db8134a360e30b35285f32aa5fb2982259d562bc206b99",
+    "artifacts/advantage-voc-20261112/run/training/resource-batches.jsonl": "4f29c43100e8c5ac1e31c52e17959cf01b22005e61b736fa68bbdfa3f5294fc9",
+    "artifacts/advantage-voc-20261112/run/model/PRIMARY_LOCK.json": "0c585bbe5a287b2615e08d4aeb83827ad05af45d11c460fe38e1053594b5dba2",
+    "artifacts/advantage-voc-20261112/run/model/full_ridge1000/OOF_PREDICTIONS.json": "34c436ea67fde164960e0520204b9ecdd07e8d0d65bf599962e75c5795475e68"
+  },
+  "training_stop_accuracy": 0.7109375,
+  "training_fixed512_accuracy": 0.791015625,
+  "optimistic_same_sample_action_oracle_accuracy": 0.880859375,
+  "optimistic_same_sample_action_oracle_full_tokens": 570.08984375,
+  "leave_one_repeat_out_action_selection_accuracy": 0.744140625,
+  "leave_one_repeat_out_action_selection_full_tokens": 522.869140625,
+  "opposite_repeat_action_disagreement_fraction": 0.25,
+  "non_stop_gain_rmse": 0.3411783634477197,
+  "non_stop_gain_spearman": -0.009258818814113966,
+  "unequal_observed_outcome_action_pair_ranking_accuracy": 0.6053097345132743,
+  "unequal_observed_outcome_action_pairs": 565,
+  "per_action": {
+    "CONTINUE128": {
+      "rows": 256,
+      "observed_mean_gain": 0.044921875,
+      "predicted_mean_gain": 0.027161526467404683,
+      "gain_rmse": 0.29222610923893577
+    },
+    "CONTINUE512": {
+      "rows": 256,
+      "observed_mean_gain": 0.080078125,
+      "predicted_mean_gain": 0.07911922197254576,
+      "gain_rmse": 0.3332432716377898
+    },
+    "CONTINUE1536": {
+      "rows": 256,
+      "observed_mean_gain": 0.11328125,
+      "predicted_mean_gain": 0.11844149680116493,
+      "gain_rmse": 0.35038974447119803
+    },
+    "RESTART512": {
+      "rows": 256,
+      "observed_mean_gain": 0.041015625,
+      "predicted_mean_gain": 0.04351345904947049,
+      "gain_rmse": 0.38261018373284533
+    }
+  },
+  "primary": {
+    "price": 0.05,
+    "training_mc_accuracy": 0.791015625,
+    "training_mc_full_tokens": 952.95703125,
+    "optimistic_two_repeat_oracle_gap_pp": 8.984375
+  },
+  "all_registered_training_operating_points": [
+    {
+      "price": 0.0,
+      "training_mc_accuracy": 0.802734375,
+      "training_mc_full_tokens": 1015.078125,
+      "optimistic_two_repeat_oracle_gap_pp": 7.8125
+    },
+    {
+      "price": 0.025,
+      "training_mc_accuracy": 0.798828125,
+      "training_mc_full_tokens": 983.638671875,
+      "optimistic_two_repeat_oracle_gap_pp": 8.203125
+    },
+    {
+      "price": 0.05,
+      "training_mc_accuracy": 0.791015625,
+      "training_mc_full_tokens": 952.95703125,
+      "optimistic_two_repeat_oracle_gap_pp": 8.984375
+    },
+    {
+      "price": 0.075,
+      "training_mc_accuracy": 0.78125,
+      "training_mc_full_tokens": 892.29296875,
+      "optimistic_two_repeat_oracle_gap_pp": 9.9609375
+    },
+    {
+      "price": 0.1,
+      "training_mc_accuracy": 0.767578125,
+      "training_mc_full_tokens": 839.583984375,
+      "optimistic_two_repeat_oracle_gap_pp": 11.328125
+    },
+    {
+      "price": 0.15,
+      "training_mc_accuracy": 0.75390625,
+      "training_mc_full_tokens": 756.533203125,
+      "optimistic_two_repeat_oracle_gap_pp": 12.6953125
+    },
+    {
+      "price": 0.2,
+      "training_mc_accuracy": 0.740234375,
+      "training_mc_full_tokens": 672.0,
+      "optimistic_two_repeat_oracle_gap_pp": 14.0625
+    },
+    {
+      "price": 0.3,
+      "training_mc_accuracy": 0.734375,
+      "training_mc_full_tokens": 582.310546875,
+      "optimistic_two_repeat_oracle_gap_pp": 14.6484375
+    },
+    {
+      "price": 0.4,
+      "training_mc_accuracy": 0.734375,
+      "training_mc_full_tokens": 511.044921875,
+      "optimistic_two_repeat_oracle_gap_pp": 14.6484375
+    }
+  ],
+  "scope": "Training diagnostics only. The same-sample best-action oracle is optimistically biased by two-repeat maximization and is not an achievable bound. Leave-one-repeat-out chooses using paid outcomes of all eligible actions on one repeat and scores the other; it is not a deployable controller or an independent question test. OOF residual heads exclude new questions; physical calibration is fitting-side, not wholly nested. No physical serving claim follows."
+}
