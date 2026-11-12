@@ -112,3 +112,8 @@ price0.2相对Fixed512省24.71% tokens、1.90% GPU费用、23.72%时间，少答
 14:04 UTC只读核验确认四台VM均为TERMINATED，无待处理operation。两台本轮临时VM为新加坡voc-adv-61112g-000与voc-rep-61112b-000，各自100GB启动盘仍在；共享镜像voc-adv-env-20261112仍在。原voc-pilot-001与voc-pilot-search-001及其磁盘保持停止、未修改。
 
 删除这些具体临时资源的命令被自动审批拒绝，理由是缺少用户明确删除授权；命令没有执行，不尝试绕过。GPU已停止，保留的磁盘/镜像仍可能产生储存费。实验结果、README和完整归档已经保存，本实验完成；资源删除仍待明确允许。[只读核验与具体资源](../artifacts/advantage-replication-20261112/CLEANUP_PENDING_APPROVAL.json)。
+
+
+## 已获明确授权并完成清理
+
+用户随后明确选择“同意删除这些临时资源”。两台本轮临时VM、各自100GB启动盘及共享镜像均已删除；原两台VM/100GB盘维持停止保留，没有待处理operation或本轮网络残留。此前等待授权的记录作为历史保留，不代表当前仍在等待。[明确授权记录](../artifacts/advantage-replication-20261112/CLEANUP_AUTHORIZATION.json) · [实际删除与原资源保留核验](../artifacts/advantage-replication-20261112/CLEANUP_VERIFIED.json)。累计保守关闭账仍为68.91084美元；清理没有启动新GPU。用户要求继续优化，后续先做CPU训练侧开发，不把A64/B64用于新模型的测试选优。
