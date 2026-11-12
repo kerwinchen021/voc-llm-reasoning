@@ -53,9 +53,16 @@ def write_results():
     decision = '通过训练侧工程门槛；仍不得部署或宣称独立优势' if report['engineering_gate_passed'] else '未通过训练侧工程门槛，不部署'
     gap = report['fixed512_token_cap_accuracy_advantage_pp']
     gap_text = '不可达' if gap is None else f'{gap:+.3f}pp'
-    cleanup = ('本轮临时VM、启动盘和镜像已验证删除；原始两台VM和磁盘保留。' if (ART/'CLEANUP_VERIFIED.json').exists()
-        else '本轮GPU已停止，临时VM、100GB启动盘和镜像尚保留；自动审批要求针对这三个新资源的具体授权，[清理待批准记录](../artifacts/stop-gain-lora-20261112/CLEANUP_PENDING_APPROVAL.json)。原始两台VM和磁盘保留，保留的存储仍有费用。'
-        if (ART/'CLEANUP_PENDING_APPROVAL.json').exists() else '临时资源清理状态以本阶段元数据为准，原始两台VM和磁盘保留。')
+    pending_path = ART/'CLEANUP_PENDING_APPROVAL.json'
+    pending = json.loads(pending_path.read_text()) if pending_path.exists() else {}
+    if (ART/'CLEANUP_VERIFIED.json').exists():
+        cleanup = '本轮临时VM、启动盘和镜像已验证删除；原始两台VM和磁盘保留。'
+    elif pending.get('status') == 'authorized_awaiting_cloud_reauthentication':
+        cleanup = '用户已明确授权删除本轮三个临时资源；Google Cloud命令行登录过期，删除尚未执行。浏览器工具当前被工作设置禁用，需刷新现有Google登录后继续。无需再次请求删除许可。[已授权清理状态](../artifacts/stop-gain-lora-20261112/CLEANUP_PENDING_APPROVAL.json)。原始两台VM和磁盘保留，保留的存储仍有费用。'
+    elif pending:
+        cleanup = '本轮GPU已停止，临时VM、100GB启动盘和镜像尚保留；自动审批要求针对这三个新资源的具体授权，[清理待批准记录](../artifacts/stop-gain-lora-20261112/CLEANUP_PENDING_APPROVAL.json)。原始两台VM和磁盘保留，保留的存储仍有费用。'
+    else:
+        cleanup = '临时资源清理状态以本阶段元数据为准，原始两台VM和磁盘保留。'
     text = f'''# STOP收益LoRA再训练结果
 
 2026-11-12。**{decision}。** 本阶段实际完成一次新加坡L4训练。回答LLM仍冻结，只更新独立控制器的1,216,850个LoRA/头参数。复用已有640道旧拟合题及A64阶段256道拟合题缓存，没有新增答案生成；四个832题训练/64题留出的模型及最终896题模型全部完成4epochs。实际执行源`{audit['source_commit']}`。
