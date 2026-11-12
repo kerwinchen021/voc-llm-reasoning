@@ -15,3 +15,11 @@
 远端在确认仍处于采集阶段、收益头拟合和测试均未初始化后，核验并部署了版本化修订。采集继续使用原`e2dd4da`版本；后续拟合/评测来源`0bb57d583efa76c38348c4af8bac053ad0bb81a1`。原manifest保留，新增manifest-v2；全部cohort、采样和冻结权重SHA保持一致。新增三个共享新训练数据与STOP头的置信度对照，总计19配置、5个资源候选和14个对照；收益头候选从3个扩充为6个，语义版本复用同一次付费特征前向，PCA仅在拟合fold中训练。
 
 264项本地检查通过。原provider/guest停机时限和累计70美元上限均未重置。[修订说明](ADVANTAGE_VOC_PROTOCOL_AMENDMENT.md) · [原/新源码与文件SHA](../artifacts/advantage-voc-20261112/SOURCE_AMENDMENT.json) · [远端部署边界核验](../artifacts/advantage-voc-20261112/SOURCE_DEPLOYED.json)。当前尚无新的官方测试成绩。
+
+## 08:31 UTC最终训练侧扩充已部署
+
+前128道拟合题的训练侧交叉验证诊断已保存，包括全部八个原型及不利操作点。正式拟合前保留完整向量ridge100/ridge1000两个候选，并增加0.075/0.15/0.3三个中间price；原有19配置全部保留，总计22配置、8个正price候选与14个对照，候选头为8个。全部问题、采样、actor/上游编码器与停机计时保持原值。
+
+最终拟合/评测来源`97b89fa3d23b6000462aba28e3900e3a9f573460`；采集和外层驱动来源仍为原`e2dd4da`，首份修订`0bb57d5`也保留在链中。远端确认部署时仍为采集阶段，正式收益头和测试均未初始化。266项本地检查通过；最近运行查询为176道训练题、2112次动作试验、0运行错误。没有官方测试结果。
+
+[训练侧扩充说明](ADVANTAGE_VOC_MODEL_BANK_EXTENSION.md) · [第二份源码边界](../artifacts/advantage-voc-20261112/SOURCE_AMENDMENT_2.json) · [第二次部署核验](../artifacts/advantage-voc-20261112/SOURCE_DEPLOYED_2.json)。后续保持最终候选集合固定，由预定OOF规则选头，再做独立官方测试；不根据测试效果调参。
