@@ -15,6 +15,10 @@ def clean(config):
     require(not (ART/'CLEANUP_VERIFIED.json').exists(), 'Cleanup already verified; never replay deletion')
     closed = json.loads((ART/'FINAL_ALLOCATION.json').read_text())
     imported = json.loads((ART/'IMPORT.json').read_text())
+    authorization = json.loads((ART/'CLEANUP_AUTHORIZATION.json').read_text())
+    require(authorization.get('user_approved') is True and authorization.get('vm') == closed['vm']
+        and authorization.get('zone') == closed['zone'] and authorization.get('boot_disk') == closed['vm']
+        and authorization.get('image') == IMAGE, 'Specific user approval for these three resource names is required')
     require(closed['archive_sha256'] == imported['archive_sha256'] == digest(private/'results.tar.gz')
         and json.loads((ART/'TRAINING_AUDIT.json').read_text())['status'] == 'passed'
         and json.loads((ART/'DEVELOPMENT_VALIDATION.json').read_text())['status'] == 'passed', 'Complete verified backups required')
@@ -61,6 +65,7 @@ def clean(config):
     require({v['name']: (v['id'], next(d['id'] for d in disks if d['name'] == v['name'])) for v in fleet} == preserved,
         'Original resource identities differ')
     result = dict(status='temporary_resources_deleted_originals_preserved', verified_at_utc=utcnow(),
+        authorization_sha256=digest(ART/'CLEANUP_AUTHORIZATION.json'),
         results_pushed_commit=head, deleted_temporary_vm=vm, auto_deleted_boot_disk=vm,
         deleted_temporary_image=IMAGE, preserved_original_names=sorted(preserved), original_disks_preserved=True,
         running_instances=0, retained_original_disks_have_storage_charges=True,
@@ -72,10 +77,17 @@ def clean(config):
     closed['temporary_vm_disk_image_cleanup_pending'] = False
     (ART/'FINAL_ALLOCATION.json').write_text(json.dumps(closed, indent=2)+'\n')
     complete = json.loads((ART/'STAGE_COMPLETE.json').read_text())
-    complete.update(temporary_storage_cleanup_pending=False, cleanup_completed_at_utc=result['verified_at_utc'],
+    complete.update(temporary_storage_cleanup_pending=False, cleanup_blocked_by_auto_review=False,
+        cleanup_completed_at_utc=result['verified_at_utc'],
         cleanup_verification_sha256=digest(ART/'CLEANUP_VERIFIED.json'))
     complete['report_sha256']['FINAL_ALLOCATION.json'] = digest(ART/'FINAL_ALLOCATION.json')
     (ART/'STAGE_COMPLETE.json').write_text(json.dumps(complete, indent=2)+'\n')
+    pending_path = ART/'CLEANUP_PENDING_APPROVAL.json'
+    if pending_path.exists():
+        pending = json.loads(pending_path.read_text())
+        pending.update(status='resolved_user_authorized_cleanup_completed',
+            resolved_at_utc=result['verified_at_utc'], deletion_executed=True)
+        pending_path.write_text(json.dumps(pending, indent=2)+'\n')
     return result
 
 

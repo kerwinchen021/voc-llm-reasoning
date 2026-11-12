@@ -25,6 +25,8 @@ The new controller's development action ranking is**57.35%**, compared with60.53
 
 The GPU is confirmed stopped. This stage adds**USD0.68103 conservative planning**, bringing the carried total to**USD69.59186**, below theUSD70 cap; this is not an invoice or coupon balance. The next stronger data/calibration/confirmation stage is estimated at one24GB L4 for5–6 hours and aboutUSD7–8 additional, requiring further authorization. [New results and all nine rows](docs/STOP_GAIN_LORA_RESULTS.md) · [Weights/head audit](artifacts/stop-gain-lora-20261112/TRAINING_AUDIT.json) · [Policy/gate audit](artifacts/stop-gain-lora-20261112/DEVELOPMENT_VALIDATION.json) · [CSV](artifacts/stop-gain-lora-20261112/operating-points.csv) · [Closed allocation](artifacts/stop-gain-lora-20261112/FINAL_ALLOCATION.json).
 
+All five compact LoRA adapters and the complete24-file run are verified against pushed commit117fc6e. Automatic approval review requires specific user consent to delete this stage's new temporary VM,100GB boot disk and copied image; these remain stored with the GPU stopped. The earlier A64/B64 cleanup approval covered different names. [Verified model backup](artifacts/stop-gain-lora-20261112/MODEL_BACKUP_VERIFIED.json) · [Current cleanup request](artifacts/stop-gain-lora-20261112/CLEANUP_PENDING_APPROVAL.json). Original VMs/disks are preserved; retained storage can still incur charges.
+
 **Frozen B64 replication is complete and audited: the A64 advantage did not repeat.**
 The same Qwen3-0.6B, LoRA, gain/cost weights and all22 configurations were evaluated on64 different unused official-test questions. All1,408 requests/176 batches completed without runtime errors. Models/choices were pushed before unblinding; B64 has no retraining or test-based retuning.
 

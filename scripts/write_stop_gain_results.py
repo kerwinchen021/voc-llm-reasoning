@@ -53,6 +53,9 @@ def write_results():
     decision = '通过训练侧工程门槛；仍不得部署或宣称独立优势' if report['engineering_gate_passed'] else '未通过训练侧工程门槛，不部署'
     gap = report['fixed512_token_cap_accuracy_advantage_pp']
     gap_text = '不可达' if gap is None else f'{gap:+.3f}pp'
+    cleanup = ('本轮临时VM、启动盘和镜像已验证删除；原始两台VM和磁盘保留。' if (ART/'CLEANUP_VERIFIED.json').exists()
+        else '本轮GPU已停止，临时VM、100GB启动盘和镜像尚保留；自动审批要求针对这三个新资源的具体授权，[清理待批准记录](../artifacts/stop-gain-lora-20261112/CLEANUP_PENDING_APPROVAL.json)。原始两台VM和磁盘保留，保留的存储仍有费用。'
+        if (ART/'CLEANUP_PENDING_APPROVAL.json').exists() else '临时资源清理状态以本阶段元数据为准，原始两台VM和磁盘保留。')
     text = f'''# STOP收益LoRA再训练结果
 
 2026-11-12。**{decision}。** 本阶段实际完成一次新加坡L4训练。回答LLM仍冻结，只更新独立控制器的1,216,850个LoRA/头参数。复用已有640道旧拟合题及A64阶段256道拟合题缓存，没有新增答案生成；四个832题训练/64题留出的模型及最终896题模型全部完成4epochs。实际执行源`{audit['source_commit']}`。
@@ -92,7 +95,7 @@ price0是accuracy-only对照，其余8档为候选。对Fixed512的单点对比�
 
 全部五份adapter/头共6,084,250个参数值已检查，27,648个预测标量从序列化权重和保存特征独立重算；该复核不在本机重跑完整Qwen编码器。2,304次动作选择、9个MC操作点、全部312点对照及门槛已重算。最终拟合896题的预测只用于序列化核验及明确标记的拟合诊断，不进入OOF结果。
 
-GPU已停止。本轮完整分配{closed['rounded_allocated_seconds']}秒，保守增量${closed['closed_incremental_conservative_planning_usd']:.5f}，累计${closed['closed_cumulative_conservative_planning_usd']:.5f}；距已授权70美元上限约${closed['remaining_to_authorized_cap_usd']:.5f}。这是包含存储/网络预留的保守规划，不是发票或优惠券余额。临时VM/磁盘/镜像的清理状态以CLEANUP_VERIFIED.json为准，原两台VM/磁盘保留。
+GPU已停止。本轮完整分配{closed['rounded_allocated_seconds']}秒，保守增量${closed['closed_incremental_conservative_planning_usd']:.5f}，累计${closed['closed_cumulative_conservative_planning_usd']:.5f}；距已授权70美元上限约${closed['remaining_to_authorized_cap_usd']:.5f}。这是包含存储/网络预留的保守规划，不是发票或优惠券余额。{cleanup}
 
 下一轮应先改善收益标签并做on-policy混合批次校准，再冻结模型到未使用问题确认。最小计划为128道新开发题、每动作4次配对重复，保留必要强对照并进行新64题确认；预计需要1张24GB L4约5–6小时、额外预算约7–8美元，须另行授权后才能启动。更多检查点、MATH-500及跨backbone的论文确认不在此估算内。
 
