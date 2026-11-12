@@ -78,6 +78,7 @@ def clean(config):
     (ART/'FINAL_ALLOCATION.json').write_text(json.dumps(closed, indent=2)+'\n')
     complete = json.loads((ART/'STAGE_COMPLETE.json').read_text())
     complete.update(temporary_storage_cleanup_pending=False, cleanup_blocked_by_auto_review=False,
+        cleanup_authorized=True, cleanup_blocker=None,
         cleanup_completed_at_utc=result['verified_at_utc'],
         cleanup_verification_sha256=digest(ART/'CLEANUP_VERIFIED.json'))
     complete['report_sha256']['FINAL_ALLOCATION.json'] = digest(ART/'FINAL_ALLOCATION.json')
@@ -85,7 +86,9 @@ def clean(config):
     pending_path = ART/'CLEANUP_PENDING_APPROVAL.json'
     if pending_path.exists():
         pending = json.loads(pending_path.read_text())
-        pending.update(status='resolved_user_authorized_cleanup_completed',
+        pending.update(previous_blocker_reason=pending.get('reason'),
+            reason='Verified deletion of exactly the three resources after explicit user approval.',
+            status='resolved_user_authorized_cleanup_completed',
             resolved_at_utc=result['verified_at_utc'], deletion_executed=True)
         pending_path.write_text(json.dumps(pending, indent=2)+'\n')
     return result
