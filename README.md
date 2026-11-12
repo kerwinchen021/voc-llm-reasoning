@@ -17,6 +17,17 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**New cumulative USD70 stage is registered; no new result yet.**
+The next controller learns direct action gains relative to STOP on new paired
+fitting questions, while keeping the answering LLM and previous LoRA encoder
+frozen. Five positive-price candidates will be compared with eleven controls,
+including three confidence-stop thresholds, on unused official GSM8K test
+questions. The carried planning total isUSD61.13170, leavingUSD8.86830 before
+reserves; the cap isUSD70 cumulative. Timing alone chooses registered cohort
+sizes. The prior fresh64 results below remain unchanged.
+[New prospective protocol](docs/ADVANTAGE_VOC_PROTOCOL.md) ·
+[Authorization](artifacts/advantage-voc-20261112/AUTHORIZATION.json).
+
 **Restart-risk follow-up is complete:64 fresh questions ×16 configurations.**
 The answering Qwen3-0.6B stayed frozen; the controller was trained on640 cached
 fitting questions. All1,024 requests completed and the training/serving audits
