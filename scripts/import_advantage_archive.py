@@ -20,6 +20,7 @@ def accepted(name, stage):
 def seal_paths(public):
     public = Path(public); root = public/'run'
     paths = [public/'EXECUTED_SOURCE_COMMIT', root/'MODEL_FREEZE.json', root/'EVALUATION_LOCK.json']
+    paths += [p for p in (root/'SOURCE_AMENDMENT.json',root/'SOURCE_DEPLOYED.json') if p.exists()]
     paths += list((root/'model').rglob('*'))
     paths += list((root/'test').rglob('states.jsonl'))
     paths += list((root/'test').rglob('features.npy'))

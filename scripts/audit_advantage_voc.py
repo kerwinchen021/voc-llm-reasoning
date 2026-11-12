@@ -7,8 +7,9 @@ from scripts.audit_compare_study import digest, require
 from scripts.audit_gain_study import check_grades, max_numeric_difference
 from scripts.audit_joint_v2 import source_check, ledger, checkpoint_pairing
 from scripts.audit_batch_study import trace_check
-from scripts.advantage_design import ART, REGISTRY, ENCODER, PREVIOUS, PRICES, configurations, evaluation_size
-from scripts.advantage_head import KINDS, fit, predict, budget_accuracy
+from scripts.advantage_design import ART, REGISTRY, BASE_REGISTRY, ENCODER, PREVIOUS, PRICES, configurations, evaluation_size
+from scripts.advantage_head import budget_accuracy
+from scripts.advantage_models import KINDS, fit, predict
 from scripts.advantage_policy import plan
 from scripts.collect_advantage import contexts, collection_size
 from scripts.collect_joint_v2 import requested_actions
@@ -26,11 +27,17 @@ from voc_controller.pipeline import read_jsonl
 from voc_controller.state import State
 
 
+def phase_source(root,phase):
+    proof=json.loads((root/'SOURCE_AMENDMENT.json').read_text())
+    return proof['orchestration_source_commit'] if phase=='collection' else proof['phase_source_commit']
+
+
 def training(root, official):
-    directory=root/'training';m=json.loads((directory/'manifest.json').read_text());source_check(root,m,'collect_advantage.py')
+    directory=root/'training';m=json.loads((directory/'manifest.json').read_text());source_check(root,m,'collect_advantage.py',phase_source(root,'collection'))
     reg=json.loads(REGISTRY.read_text());new=json.loads((directory/'new-training-items.json').read_text());n=len(new)
     require(m['status']=='complete' and m['purpose']=='advantage_fitting' and n==m['new_training_questions']
-        and n in (128,192,256) and m['dataset']['sha256']==reg['cohort_sha256']['train256.jsonl'], 'Changed fitting cohort')
+        and n in (128,192,256) and m['dataset']['sha256']==reg['cohort_sha256']['train256.jsonl']
+        and m['source_registry_sha256']==digest(BASE_REGISTRY), 'Changed fitting cohort')
     ids=[r['id'] for r in read_jsonl(REGISTRY.parent/'train256.jsonl')];random.Random(42).shuffle(ids)
     require(m['dataset']['ids']==ids and m['collected_question_ids']==ids[:n]
         and [r['state']['problem_id'] for r in new]==ids[:n], 'Changed fitting IDs/order')
@@ -74,9 +81,12 @@ def training(root, official):
 def heads(root, old, new, batches):
     reg=json.loads(REGISTRY.read_text());folder=root/'model';report=json.loads((folder/'PRIMARY_LOCK.json').read_text())
     for path,sha in reg['fitting_input_sha256'].items():require(digest(path)==sha,'Frozen fitting source changed')
-    commit=(root.parent/'EXECUTED_SOURCE_COMMIT').read_text().strip()
+    commit=phase_source(root,'fitting')
+    require(report['phase_source_commit']==commit and report['model_kinds']==list(KINDS),'Unexpected amended head bank')
     for name,field in [('train_advantage_voc.py','source_sha256'),('advantage_head.py','head_source_sha256')]:
         require(hashlib.sha256(subprocess.check_output(['git','show',commit+':scripts/'+name])).hexdigest()==report[field],'Executed trainer/head differs')
+    for name,sha in report['supporting_source_sha256'].items():
+        require(hashlib.sha256(subprocess.check_output(['git','show',commit+':scripts/'+name])).hexdigest()==sha,'Amended model helper differs')
     require(not report['fresh_outcomes_used'] and not report['solver_modified'] and not report['upstream_encoder_modified']
         and report['old_fitting_questions']==640 and report['new_training_questions']==len(new)
         and report['upstream_encoder_sha256']==digest(ENCODER/'controller.json')
@@ -96,12 +106,12 @@ def heads(root, old, new, batches):
         for f in range(4):
             held=[640+i for i in range(n) if (i//8)%4==f];ids=list(range(640))+[640+i for i in range(n) if (i//8)%4!=f]
             require(folds[f]==dict(fitting_question_ids=[items[i]['state']['problem_id'] for i in ids],held_question_ids=[items[i]['state']['problem_id'] for i in held]), 'OOF membership differs')
-            rebuilt=fit([items[i] for i in ids],[priors[i] for i in ids],kind);saved=json.loads((path/f'fold-{f}.json').read_text())
+            rebuilt=fit([items[i] for i in ids],[priors[i] for i in ids],kind,hidden=h[ids]);saved=json.loads((path/f'fold-{f}.json').read_text())
             delta=max(delta,max_numeric_difference(rebuilt,saved));require(delta<1e-7,'Fold head weights differ')
-            vv=predict(saved,[items[i]['state'] for i in held],[priors[i] for i in held])
+            vv=predict(saved,[items[i]['state'] for i in held],[priors[i] for i in held],hidden=h[held])
             predictions.update({items[i]['state']['problem_id']:v for i,v in zip(held,vv)})
-        final=fit(items,priors,kind);delta=max(delta,max_numeric_difference(final,json.loads((path/'head.json').read_text())))
-        predictions.update({r['state']['problem_id']:v for r,v in zip(old,predict(final,[r['state'] for r in old],priors[:640]))})
+        final=fit(items,priors,kind,hidden=h);delta=max(delta,max_numeric_difference(final,json.loads((path/'head.json').read_text())))
+        predictions.update({r['state']['problem_id']:v for r,v in zip(old,predict(final,[r['state'] for r in old],priors[:640],hidden=h[:640]))})
         delta=max(delta,max_numeric_difference(predictions,json.loads((path/'OOF_PREDICTIONS.json').read_text())))
         cost=train_resources(combined,predictions);delta=max(delta,max_numeric_difference(cost,json.loads((path/'resource-model.json').read_text())))
         require(delta<1e-7,'Final head/OOF/resource calibration failed reproduction')
@@ -135,7 +145,7 @@ def heads(root, old, new, batches):
 
 
 def measurement(root,name,models,official,training_keys):
-    folder=root/name;m=json.loads((folder/'manifest.json').read_text());source_check(root,m,'measure_advantage_voc.py');reg=json.loads(REGISTRY.read_text())
+    folder=root/name;m=json.loads((folder/'manifest.json').read_text());source_check(root,m,'measure_advantage_voc.py',phase_source(root,'evaluation'));reg=json.loads(REGISTRY.read_text())
     n=len(m['dataset']['ids']);bank='timing8.jsonl' if name=='timing8' else f'test{n}.jsonl'
     require(m['status']=='complete' and m['purpose']=='advantage_evaluation' and m['source_registry_sha256']==digest(REGISTRY)
         and m['dataset']['sha256']==reg['cohort_sha256'][bank] and n in ((8,) if name=='timing8' else (64,128,192)),'Changed complete measurement')
@@ -143,7 +153,7 @@ def measurement(root,name,models,official,training_keys):
     require(m['model_sha256']=={k:digest(p) for k,p in paths.items()} and m['upstream_weights_sha256']==digest(ENCODER/'adapter_and_head.safetensors'),'Measurement model differs')
     ids=[r['id'] for r in read_jsonl(REGISTRY.parent/bank)];random.Random(42).shuffle(ids)
     require(m['dataset']['ids']==m['evaluated_question_ids']==ids,'Changed common question bank/order')
-    cells=sorted(configurations(),key=lambda c:c['configuration_id']);require(m['configurations']==cells,'Changed strategy grid')
+    cells=sorted(configurations(),key=lambda c:c['configuration_id']);require(m['configurations']==cells,'Changed strategy grid');k=len(cells)
     all_batches=[];queries=[];delta=delay=0.
     for cell in cells:
         d=folder/cell['name'];choices=read_jsonl(d/'states.jsonl');batches=read_jsonl(d/'batches.jsonl');mapping={(r['batch_id'],r['state_id']):r for r in choices}
@@ -177,13 +187,13 @@ def measurement(root,name,models,official,training_keys):
             require(min(q['latency_seconds'] for q in qs)+1e-6>=b['prefix_stage_wall_seconds']+f['wall_seconds']+b['controller_stage_wall_seconds'],'Shared paid work omitted')
             all_batches.append(b)
         require(not mapping and (not uses or sorted(seen)==list(range(n))),'Unmatched features/choices')
-    require(m['counts']==dict(queries=n*16,batches=n//8*16,errors=0),'Incomplete service counts')
+    require(m['counts']==dict(queries=n*k,batches=n//8*k,errors=0),'Incomplete service counts')
     shuffled=configurations();random.Random(42).shuffle(shuffled);expected=[]
     for block in range(n//8):
-        rot=7*block%16;expected.extend(f'block{block}:{c["name"]}:0' for c in shuffled[rot:]+shuffled[:rot])
+        rot=7*block%k;expected.extend(f'block{block}:{c["name"]}:0' for c in shuffled[rot:]+shuffled[:rot])
     require([b['batch_id'] for b in sorted(all_batches,key=lambda b:utc(b['admitted_at_utc']))]==expected,'Counterbalancing differs')
     grades=check_grades([{'state':q['state']} for q in queries],[q['action_record'] for q in queries],official,'numeric_v2')
-    return all_batches,dict(questions=n,configurations=16,queries=len(queries),grades_reproduced=grades,
+    return all_batches,dict(questions=n,configurations=k,queries=len(queries),grades_reproduced=grades,
         maximum_prediction_difference=delta,maximum_trace_resolution_delay=delay,role='training_timing' if name=='timing8' else 'official_test_confirmation')
 
 
@@ -192,12 +202,20 @@ def audit(root,seal,train_path,test_path):
     root=Path(root);public=root.parent;reg=json.loads(REGISTRY.read_text());commit=(public/'EXECUTED_SOURCE_COMMIT').read_text().strip()
     bundle=json.loads((public/'SOURCE_BUNDLE.json').read_text())
     require(bundle['source_commit']==commit, 'Source archive commit changed')
+    amendment=json.loads((root/'SOURCE_AMENDMENT.json').read_text());deployed=json.loads((root/'SOURCE_DEPLOYED.json').read_text())
+    require((root/'SOURCE_AMENDMENT.json').read_bytes()==(public/'SOURCE_AMENDMENT.json').read_bytes()
+        and amendment['orchestration_source_commit']==commit and amendment['base_registry_sha256']==digest(BASE_REGISTRY)
+        and amendment['new_registry_sha256']==digest(REGISTRY) and deployed['phase_source_commit']==amendment['phase_source_commit']
+        and deployed['before_head_fitting'] and deployed['before_test_generation'],'Missing prospective amendment proof')
+    require(json.loads(BASE_REGISTRY.read_text())['cohort_sha256']==reg['cohort_sha256']
+        and json.loads(BASE_REGISTRY.read_text())['config_sha256']==reg['config_sha256'],'Amendment changed questions or solver settings')
+    effective={**bundle['file_sha256'],**amendment['remote_files_sha256']}
     helpers=('advantage_head.py','advantage_policy.py','advantage_design.py','train_advantage_voc.py',
         'collect_advantage.py','measure_advantage_voc.py','lora_value_math.py','lora_value_controller.py',
         'measure_tail_stage.py','restart_risk_policy.py','batch_tail_cost.py','batch_tail_allocator.py',
-        'collect_joint_v2.py','measure_lora_study.py','measure_batch_voc.py','continuous_backend.py')
+        'collect_joint_v2.py','measure_lora_study.py','measure_batch_voc.py','continuous_backend.py','advantage_models.py','semantic_advantage_head.py')
     for name in helpers:
-        require(digest('scripts/'+name)==bundle['file_sha256']['scripts/'+name], 'Replay helper differs from executed source')
+        require(digest('scripts/'+name)==effective['scripts/'+name], 'Replay helper differs from executed source')
     old_physical='artifacts/batch-tail-stage-a-20261111/run/training/resource-batches.jsonl'
     require(digest(old_physical)==bundle['file_sha256'][old_physical], 'Cached physical fitting input changed')
     require(digest(train_path)==reg['source_parquet_sha256']['train'] and digest(test_path)==reg['source_parquet_sha256']['test'],'Official gold snapshot changed')
@@ -206,6 +224,7 @@ def audit(root,seal,train_path,test_path):
     for name,sha in proof['imported_raw_sha256'].items():require(digest(root/name)==sha,'Imported raw bytes changed')
     for p in seal_paths(public):require(hashlib.sha256(subprocess.check_output(['git','show',seal+':'+p.as_posix()])).hexdigest()==digest(p),'Sealed model/choice bytes changed')
     old,new,batches,collection=training(root,official);models,fitting=heads(root,old,new,batches)
+    require(utc(deployed['verified_at_utc'])<utc(models['primary']['started_at_utc']),'Source amended after head fitting')
     training_keys={r['question_key'] for r in old+new};_,timing=measurement(root,'timing8',models,official,training_keys)
     batches,test=measurement(root,'test',models,official,training_keys)
     price=json.loads((public/'ACTIVE_PRICE.json').read_text());snap=json.loads((public/'PRICE_SNAPSHOT.json').read_text())
@@ -231,7 +250,8 @@ def audit(root,seal,train_path,test_path):
     return dict(status='passed',fixture_only=False,raw_files_rewritten=False,source_sha256=digest(__file__),source_commit=commit,
         collection=collection,training=fitting,timing=timing,test=test,price=price,
         summary=summarize_batches(batches,price['gpu_usd_per_hour'],price['cpu_memory_usd_per_hour']),primary_configuration=primary,primary_baseline=baseline,
-        secondary_baselines=['Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8','Qwen/Qwen3-0.6B::PreviousRisk02_batch_8'],
+        secondary_baselines=['Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8','Qwen/Qwen3-0.6B::MatchedConfidenceStop80_batch_8','Qwen/Qwen3-0.6B::PreviousRisk02_batch_8'],
+        phase_source_commits=dict(collection=commit,fitting=amendment['phase_source_commit'],evaluation=amendment['phase_source_commit']),
         checkpoint_pairing=checkpoint_pairing(batches,primary,baseline),choice_seal_commit=seal,closed_allocation_sha256=digest(public/'FINAL_ALLOCATION.json'),
         scope='One frozen backbone, unused official test cohort, common eight-question blocks. No old cohort pooling, oracle selection, or paper-baseline claim.')
 

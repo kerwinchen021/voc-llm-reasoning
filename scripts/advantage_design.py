@@ -4,7 +4,8 @@ import hashlib, json, math
 from scripts.audit_compare_study import digest, require
 
 ART = Path('artifacts/advantage-voc-20261112')
-REGISTRY = Path('examples/cohorts/advantage-voc-20261112/manifest.json')
+BASE_REGISTRY = Path('examples/cohorts/advantage-voc-20261112/manifest.json')
+REGISTRY = Path('examples/cohorts/advantage-voc-20261112/manifest-v2.json')
 PREVIOUS = Path('artifacts/restart-risk-20261111')
 ENCODER = PREVIOUS/'run/model'
 MODEL = 'Qwen/Qwen3-0.6B'
@@ -20,9 +21,10 @@ def configurations():
     for budget in (0, 128, 512, 1024, 1536): add('Fixed_'+str(budget), 'fixed', budget=budget)
     add('FixedVerify512', 'fixed', budget=512, action_id='VERIFY512')
     for t in (.7, .8, .9): add('ConfidenceStop'+str(round(t*100)), 'confidence', threshold=t)
+    for t in (.7, .8, .9): add('MatchedConfidenceStop'+str(round(t*100)), 'matched_confidence', threshold=t)
     add('PreviousRisk02', 'risk_previous', price=.2, tail_weight=.35)
     for p in PRICES: add('AdvantageVoC_price_'+f'{p:g}', 'advantage' if p else 'advantage_accuracy', price=p)
-    require(len(rows) == 16, 'Changed prospective grid')
+    require(len(rows) == 19, 'Changed amended prospective grid')
     return rows
 
 

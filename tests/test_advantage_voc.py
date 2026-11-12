@@ -33,9 +33,19 @@ class AdvantageTests(unittest.TestCase):
         cells=analysis_configurations();points=[{'configuration_id':c['configuration_id']} for c in cells]
         suite=groups(points,analysis_configurations);ours,bases=objective_groups(points,analysis_configurations)
         self.assertEqual(len(suite['Advantage VoC']),5)
-        self.assertEqual(len(suite['All baselines']),11)
-        self.assertEqual(len(ours),5);self.assertEqual(len(bases),11)
-        self.assertTrue(all(i in bases for i,c in enumerate(cells) if c['family'] in ('advantage_accuracy','risk_previous','confidence')))
+        self.assertEqual(len(suite['All baselines']),14)
+        self.assertEqual(len(ours),5);self.assertEqual(len(bases),14)
+        self.assertTrue(all(i in bases for i,c in enumerate(cells) if c['family'] in ('advantage_accuracy','risk_previous','confidence','matched_confidence')))
+
+    def test_matched_confidence_uses_the_new_shared_head(self):
+        from scripts.measure_advantage_voc import select
+        state=State('q','12 pens.',(1,2),(3,4),'12 + 1 = 13.','length',5632,42,0.,0.)
+        old=prior();new=prior();old['STOP']['probability']=.2;new['STOP']['probability']=.99
+        with patch('scripts.measure_advantage_voc.prior_values',return_value=[old]),patch('scripts.measure_advantage_voc.gain_predict',return_value=[new]):
+            frozen=select(dict(family='confidence',threshold=.8),[state],np.zeros((1,1024)),{},0.,0.)
+            matched=select(dict(family='matched_confidence',threshold=.8),[state],np.zeros((1,1024)),{'head':{}},0.,0.)
+        self.assertEqual(frozen[0],['CONTINUE512']);self.assertEqual(matched[0],['STOP'])
+        self.assertEqual(matched[2],[new])
 
     def test_portable_tree_retains_repair_and_harm_after_serialization(self):
         x=np.linspace(-1,1,120)[:,None]
@@ -92,8 +102,9 @@ class AdvantageTests(unittest.TestCase):
         self.assertEqual(evaluation_size(400.,8500),128)
         self.assertEqual(evaluation_size(400.,1000),0)
         self.assertEqual(collection_size(300.,22000),256)
-        cells=configurations();self.assertEqual(len(cells),16)
+        cells=configurations();self.assertEqual(len(cells),19)
         self.assertEqual(sum(c['family']=='confidence' for c in cells),3)
+        self.assertEqual(sum(c['family']=='matched_confidence' for c in cells),3)
         rows=contexts(0);self.assertEqual(len(rows),12)
         self.assertEqual(sum(kind=='uniform' for kind,_,_ in rows),10)
 

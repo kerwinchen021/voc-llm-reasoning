@@ -25,8 +25,8 @@ from voc_controller.pipeline import read_jsonl
 from voc_controller.state import State,eligible,verification
 
 
-def source_check(root,m,filename):
-    commit=(root.parent/'EXECUTED_SOURCE_COMMIT').read_text().strip()
+def source_check(root,m,filename,expected_commit=None):
+    commit=expected_commit or (root.parent/'EXECUTED_SOURCE_COMMIT').read_text().strip()
     require(m['git_commit']==commit and m['source_sha256']==CORE_SHA and not m['fixture_only'],'Changed solver/source')
     for name,sha in {filename:m['source_script_sha256'],**m.get('supporting_source_sha256',{})}.items():
         require(hashlib.sha256(subprocess.check_output(['git','show',commit+':scripts/'+name])).hexdigest()==sha,'Changed executed helper '+name)

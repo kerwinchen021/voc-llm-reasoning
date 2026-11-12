@@ -30,6 +30,9 @@ def plan(values, states, cost, price, prefix_seconds=0., feature_seconds=0., con
         risk = mean+.2*(upper-mean)
         return quality, quality, risk
     plans, exact = candidate_plans(allowed, confidence, evaluate, anchor, 256)
+    matched_plans=[[0 if v['STOP']['probability']>=threshold or r==0 else r for v,r in zip(values,refs)]
+        for threshold in (.7,.8,.9)]
+    plans=np.unique(np.r_[plans,np.asarray(matched_plans,np.int8)],axis=0)
     quality, _, risk = evaluate(plans)
     full_tokens = prefix_tokens+tokens[np.arange(len(states))[None, :], plans].mean(1)
     normalized = ((risk/np.maximum(anchor, .001)).sum(1)+full_tokens/max(anchor_tokens, 1))/3
@@ -40,6 +43,7 @@ def plan(values, states, cost, price, prefix_seconds=0., feature_seconds=0., con
         candidate_plans=len(plans), predicted_gain_over_stop=float(quality[i]), predicted_full_generated_tokens=float(full_tokens[i]),
         reference_actions=[ACTION_IDS[j] for j in refs], reference_selected=bool(np.array_equal(chosen, refs)),
         reference_action_fraction=float(np.mean(chosen == refs)), confidence_plan_selected=bool(np.array_equal(chosen, confidence)),
+        matched_confidence_plan_selected=bool(any(np.array_equal(chosen,p) for p in matched_plans)),
         fallback=False, hard_caps_enforced=False, hard_quality_floor_enforced=False,
         known_prefix_seconds=prefix_seconds, paid_feature_seconds=feature_seconds,
         controller_reserve_seconds=controller_reserve_seconds,

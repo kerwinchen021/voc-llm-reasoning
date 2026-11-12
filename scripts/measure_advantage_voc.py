@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from scripts.audit_compare_study import digest, require
 from scripts.advantage_design import ENCODER, REGISTRY, configurations
-from scripts.advantage_head import predict as gain_predict
+from scripts.advantage_models import predict as gain_predict
 from scripts.advantage_policy import plan
 from scripts.collect_advantage import Features
 from scripts.train_advantage_voc import prior_values
@@ -32,13 +32,13 @@ def select(cell, states, features, models, prefix_s, feature_s):
         budgets=[SPECS[a][1] for a in aa]
     else:
         priors=prior_values([{'state':s.to_dict()} for s in states],features)
-        if family=='confidence':
-            values=priors
+        if family in ('confidence','matched_confidence'):
+            values=priors if family=='confidence' else gain_predict(models['head'],states,priors,hidden=features)
             aa=['STOP' if s.finish_reason!='length' or v['STOP']['probability']>=cell['threshold'] else REFERENCE for s,v in zip(states,values)]
-            meta=dict(policy='Frozen prior STOP probability threshold',threshold=cell['threshold'],fallback=False,
+            meta=dict(policy='Frozen prior STOP probability threshold' if family=='confidence' else 'Matched new head STOP probability threshold',threshold=cell['threshold'],fallback=False,
                 reference_selected=all(a==REFERENCE for a in aa))
         else:
-            values=gain_predict(models['head'],states,priors)
+            values=gain_predict(models['head'],states,priors,hidden=features)
             aa,resources,meta=plan(values,states,models['cost'],cell['price'],prefix_seconds=prefix_s,feature_seconds=feature_s)
         budgets=[SPECS[a][1] for a in aa]
     return aa,budgets,values,resources,meta

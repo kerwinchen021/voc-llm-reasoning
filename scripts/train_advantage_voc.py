@@ -1,10 +1,12 @@
 """Fit contrast residuals on new paired data; upstream LoRA and solver stay frozen."""
 import argparse, json, time
+from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 from scripts.audit_compare_study import digest, require
 from scripts.advantage_design import ENCODER, PRICES
-from scripts.advantage_head import KINDS, fit, predict, budget_accuracy
+from scripts.advantage_head import budget_accuracy
+from scripts.advantage_models import KINDS, fit, predict
 from scripts.advantage_policy import plan
 from scripts.collect_advantage import Features
 from scripts.joint_confidence_value_v3 import predict as prior_predict
@@ -24,14 +26,15 @@ def train(package, output, deadline):
     manifest = json.loads((package/'manifest.json').read_text()); require(manifest['status'] == 'complete', 'Incomplete fitting data')
     old = cached(); new = json.loads((package/'new-training-items.json').read_text()); items = old+new; n = len(new)
     require(len(old) == 640 and n in (128, 192, 256) and len({r['question_key'] for r in items}) == len(items), 'Changed fitting lineage')
-    started = time.perf_counter(); extractor = Features(); hidden = []
+    started = time.perf_counter(); started_at = datetime.now(timezone.utc).isoformat(); extractor = Features(); hidden = []
     for offset in range(0, 640, 8):
         h, _ = extractor.extract([State.from_dict(r['state']) for r in old[offset:offset+8]])
         hidden.extend(h.copy())
     old_hidden = np.asarray(hidden, np.float32); np.save(output/'old-features.npy', old_hidden, allow_pickle=False)
     new_hidden = np.load(package/'features.npy', allow_pickle=False)
     require(new_hidden.shape == (n, 1024), 'Wrong exact-prefix features')
-    priors = prior_values(items, np.r_[old_hidden, new_hidden]); del extractor
+    hidden_all=np.r_[old_hidden, new_hidden]
+    priors = prior_values(items, hidden_all); del extractor
     batches = read_jsonl('artifacts/batch-tail-stage-a-20261111/run/training/resource-batches.jsonl')
     old_blocks = 1+max(b['block_index'] for b in batches)
     batches += [{**b, 'block_index': b['block_index']+old_blocks} for b in read_jsonl(package/'resource-batches.jsonl')]
@@ -44,12 +47,12 @@ def train(package, output, deadline):
         for fold in range(4):
             held = [640+i for i in range(n) if (i//8)%4 == fold]
             ids = list(range(640))+[640+i for i in range(n) if (i//8)%4 != fold]
-            model = fit([items[i] for i in ids], [priors[i] for i in ids], kind)
-            values = predict(model, [items[i]['state'] for i in held], [priors[i] for i in held])
+            model = fit([items[i] for i in ids], [priors[i] for i in ids], kind, hidden=hidden_all[ids])
+            values = predict(model, [items[i]['state'] for i in held], [priors[i] for i in held], hidden=hidden_all[held])
             for i, v in zip(held, values): predictions[items[i]['state']['problem_id']] = v
             (folder/f'fold-{fold}.json').write_text(json.dumps(model)+'\n')
             folds.append(dict(fitting_question_ids=[items[i]['state']['problem_id'] for i in ids], held_question_ids=[items[i]['state']['problem_id'] for i in held]))
-        model = fit(items, priors, kind); values_old = predict(model, [r['state'] for r in old], priors[:640])
+        model = fit(items, priors, kind, hidden=hidden_all); values_old = predict(model, [r['state'] for r in old], priors[:640], hidden=hidden_all[:640])
         predictions.update({r['state']['problem_id']: v for r, v in zip(old, values_old)})
         cost = train_resources(batches, predictions); rows = []
         for price in PRICES:
@@ -86,6 +89,8 @@ def train(package, output, deadline):
         primary_kind=chosen['kind'], primary_price=primary['price'], primary_configuration='Qwen/Qwen3-0.6B::AdvantageVoC_price_'+f"{primary['price']:g}"+'_batch_8',
         new_reference_mc_accuracy=float(ref), new_reference_mc_full_tokens=float(ref_tokens), all_models=all_summaries,
         fresh_outcomes_used=False, source_sha256=digest(__file__), head_source_sha256=digest('scripts/advantage_head.py'), wall_seconds=time.perf_counter()-started,
+        model_kinds=list(KINDS), phase_source_commit=Path('SOURCE_COMMIT').read_text().strip(), started_at_utc=started_at,
+        supporting_source_sha256={name:digest('scripts/'+name) for name in ('advantage_models.py','semantic_advantage_head.py','advantage_policy.py')},
         input_sha256={str(p):digest(p) for p in (package/'manifest.json', package/'new-training-items.json', package/'features.npy', package/'resource-batches.jsonl')},
         scope='Head and price selection on new-question OOF paired training outcomes. Frozen encoder was fitted only on old640. Resource calibration/selection not whole-pipeline nested confirmation.')
     for name,value in [('head.json', model), ('resource-model.json', cost), ('PRIMARY_LOCK.json', report)]:

@@ -13,7 +13,7 @@ FIELDS=('accuracy','full_generated_tokens','gpu_usd_per_query','request_latency_
 
 def analyze(analysis_path,root):
  data=json.loads(Path(analysis_path).read_text());root=Path(root)
- require(data['status']=='complete' and data['questions'] in (64,128,192) and data['registered_advantage_voc'],'Require audited fresh64 analysis')
+ require(data['status']=='complete' and data['questions'] in (64,128,192) and data['registered_advantage_voc'],'Require audited official-test analysis')
  points=data['points'];ids=[p['configuration_id'] for p in points];blocks=data['questions']//8;matrix=np.zeros((blocks,len(points),4));cells=analysis_configurations()
  for cell in cells:
   i=ids.index(cell['configuration_id']);batches=read_jsonl(root/'test'/cell['name']/'batches.jsonl')
@@ -50,7 +50,7 @@ def analyze(analysis_path,root):
  fits={}
  for name,s in (('Fixed budget sweep',anchors),('Stop-relative advantage price sweep',ours)):
   if len(s)>=5:fits[name]=fitted_slice(points,s,draw,'full_generated_tokens')
- return dict(status='complete',source_analysis_sha256=digest(analysis_path),source_sha256=digest(__file__),questions=data['questions'],backbones=1,backbone='Qwen3-0.6B',configurations=16,candidate_ids=[ids[i] for i in ours],baseline_ids=[ids[i] for i in bases],equal_accuracy=equal,equal_token_budget=budgets,all_measured_equal_accuracy_pairs=measured,token_accuracy_fits=fits,scope='Full generated tokens = checkpoint + action continuation + final answer. Input/tool/controller costs remain in measured GPU dollars and latency. Common eight-question blocks,10000 paired draws. Empirical mixtures and descriptive fits, not a universal scaling law or population equivalence. Named-baseline targets/caps move together within every draw; no fresh outcomes selected policy parameters.')
+ return dict(status='complete',source_analysis_sha256=digest(analysis_path),source_sha256=digest(__file__),questions=data['questions'],backbones=1,backbone='Qwen3-0.6B',configurations=len(points),candidate_ids=[ids[i] for i in ours],baseline_ids=[ids[i] for i in bases],equal_accuracy=equal,equal_token_budget=budgets,all_measured_equal_accuracy_pairs=measured,token_accuracy_fits=fits,scope='Full generated tokens = checkpoint + action continuation + final answer. Input/tool/controller costs remain in measured GPU dollars and latency. Common eight-question blocks,10000 paired draws. Empirical mixtures and descriptive fits, not a universal scaling law or population equivalence. Named-baseline targets/caps move together within every draw; no fresh outcomes selected policy parameters.')
 
 
 def export(report,output):

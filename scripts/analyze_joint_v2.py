@@ -25,12 +25,13 @@ METRICS = ('accuracy', 'full_generated_tokens', 'gpu_usd_per_query', 'request_la
 
 def groups(points,configurations_fn=configurations):
     cells={c['configuration_id']:c for c in configurations_fn()}
-    out={k:[] for k in ('Fixed budgets','Original VoC','Fixed verify/restart','Action ablations','Joint VoC v2','Frozen JointVoC v2','LoRA VoC','Tail VoC pilot','Prior LoRA (shared features)','Risk-aware VoC','Confidence stopping','Advantage VoC','Previous RiskVoC')}
+    out={k:[] for k in ('Fixed budgets','Original VoC','Fixed verify/restart','Action ablations','Joint VoC v2','Frozen JointVoC v2','LoRA VoC','Tail VoC pilot','Prior LoRA (shared features)','Risk-aware VoC','Confidence stopping','Advantage VoC','Previous RiskVoC','Matched confidence stopping')}
     names={'fixed':'Fixed budgets','original':'Original VoC','previous':'Original VoC',
         'action':'Fixed verify/restart','ablation':'Action ablations','joint':'Joint VoC v2',
         'joint_v2':'Frozen JointVoC v2','lora':'LoRA VoC','tail':'Tail VoC pilot','lora_old':'Prior LoRA (shared features)',
         'risk':'Risk-aware VoC','risk_accuracy':'Action ablations','risk_ablation':'Action ablations','confidence':'Confidence stopping',
-        'advantage':'Advantage VoC','advantage_accuracy':'Action ablations','risk_previous':'Previous RiskVoC'}
+        'advantage':'Advantage VoC','advantage_accuracy':'Action ablations','risk_previous':'Previous RiskVoC',
+        'matched_confidence':'Matched confidence stopping'}
     for i,p in enumerate(points):out[names[cells[p['configuration_id']]['family']]].append(i)
     out['All baselines']=sorted(i for k,v in out.items() if k not in ('Joint VoC v2','LoRA VoC','Tail VoC pilot','Risk-aware VoC','Advantage VoC') for i in v)
     return {k:v for k,v in out.items() if v}

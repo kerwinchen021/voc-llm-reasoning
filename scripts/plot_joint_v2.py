@@ -28,7 +28,8 @@ STYLES = {'Fixed budgets': (MUTED, 'o'), 'Original VoC': (TEAL, 'P'),
           'Frozen JointVoC v2': (TEAL, 'P'), 'All baselines': (INK, None),
           'Tail VoC pilot': (BLUE,'*'), 'Prior LoRA (shared features)': (TEAL,'P'),
           'Risk-aware VoC': (BLUE,'*'), 'Confidence stopping': ('#8b6b26','v'),
-          'Advantage VoC': (BLUE,'*'), 'Previous RiskVoC': (TEAL,'P')}
+          'Advantage VoC': (BLUE,'*'), 'Previous RiskVoC': (TEAL,'P'),
+          'Matched confidence stopping': ('#805c9e','^')}
 CANDIDATE_LABELS=('Joint VoC v2','LoRA VoC','Tail VoC pilot','Risk-aware VoC','Advantage VoC')
 METRICS = {'gpu_usd_per_query': ('GPU cost (USD / 1,000 questions)', 1000.),
            'request_latency_mean_seconds': ('Mean response time (seconds)', 1.)}
