@@ -17,6 +17,8 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Updated Chinese research history (2026-11-13):** [38-page PDF: all methods, results and the latest confirmation](output/pdf/VoC_全阶段方法与结果总结_2026-11-13.pdf). Fourteen new pages cover tonight's training, failed development gates, all three requested experiments, eight figure sets and the closed conservative budget. The original24-page report remains intact as a dated historical appendix. [Locked sources and hashes](output/pdf/VoC_全阶段方法与结果总结_2026-11-13.sources.json) · [Rendering and visual QA](output/pdf/VoC_全阶段方法与结果总结_2026-11-13.qa.json). The GPU is stopped; the report correctly records that the temporary VM, boot disk and image are retained pending explicit deletion approval.
+
 **Latest frozen confirmation, 2026-11-13:64 fresh official-test questions ×19 configurations, all1,216 requests completed and independently audited.** The registered joint0.12 primary answers**51/64 versus52/64** for Fixed512. It uses15.77% fewer full generated tokens and15.70% less mean response time, but**33.35% more GPU dollars**. Its accuracy-difference interval is[-9.38,+6.25]pp. The earlier selected equal-quality saving did not fully replicate.
 
 The prespecified token0.04 secondary answers**54/64 (84.38%) versus52/64 (81.25%)**, with**8.49% fewer tokens and7.66% less mean response time**, but6.81% more GPU dollars. Its unadjusted accuracy interval is[-4.69,+9.38]pp. This is a fixed secondary result, not a replacement primary or proof of population superiority.
