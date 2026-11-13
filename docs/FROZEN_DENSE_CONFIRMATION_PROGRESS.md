@@ -32,4 +32,4 @@
 
 ## 临时资源状态
 
-只读核对：项目0台运行实例，原两台VM/磁盘保留。本轮voc-dense-stop-61113-000及其100GB启动盘、voc-dense-stop-env-20261113镜像仍保留。自动审批认为此前批准未覆盖这三个具体目标，拒绝不可逆删除，需用户明确批准。GPU已停止，存储费仍可能继续。[核对记录](../artifacts/frozen-dense-confirm-20261113/CLEANUP_PENDING_APPROVAL.json)。
+11 月 13 日 19:32:58 UTC，Google Cloud 清单确认本轮临时 VM `voc-dense-stop-61113-000`、其同名 100 GB 启动盘和环境镜像 `voc-dense-stop-env-20261113` 均已删除。项目有 0 台运行实例、0 项待处理操作。`voc-pilot-001` 和 `voc-pilot-search-001` 均已停止，各自保留的 100 GB 磁盘仍会产生存储费。这次清理没有分配 GPU，四个计算区间的累计保守规划金额为 79.536725 美元。[云端核验](../artifacts/frozen-dense-confirm-20261113/CLEANUP_VERIFIED.json) · [本轮授权](../artifacts/frozen-dense-confirm-20261113/CLEANUP_AUTHORIZATION.json)。
