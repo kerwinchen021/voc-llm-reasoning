@@ -1,6 +1,6 @@
 # What our baselines mean, and what has actually been compared
 
-2026-11-12. Both A64 and the frozen B64 replication are complete/audited; the favorable A64 frontier region did not repeat. Earlier studies stay separately labeled.
+2026-11-13. Both A64 and the frozen B64 replication are complete/audited; the favorable A64 frontier region did not repeat. Dense Stop subsequently measures35 settings; its preselected token primary loses two correct answers, while an exploratory joint0.12 point matches48/64 and saves21.08% tokens/20.16% time against Fixed512. That selected point is now undergoing a frozen64-question,19-configuration confirmation with all15 original controls. It is not a prior-paper reproduction. Earlier studies stay separately labeled.
 
 ## Fixed512
 

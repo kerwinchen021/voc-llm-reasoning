@@ -87,6 +87,13 @@ def plot(analysis_path,output):
     hull=frontier(points);ax.plot([r['full_generated_tokens'] for r in hull],[100*r['accuracy'] for r in hull],color=RED,lw=2.5,zorder=6)
     primary=byid[data['primary_direct_contrast']['candidate']]
     ax.scatter(primary['full_generated_tokens'],100*primary['accuracy'],s=155,marker='o',facecolors='none',edgecolors=INK,linewidths=1.2,zorder=7)
+    baseline=byid[data['primary_direct_contrast']['baseline']]
+    ax.scatter(baseline['full_generated_tokens'],100*baseline['accuracy'],s=115,marker='s',facecolors='none',edgecolors=INK,linewidths=1.1,zorder=7)
+    for point,label,offset in ((primary,'Registered VoC primary',(10,-25)),(baseline,'Fixed512 reference',(10,16))):
+        ax.annotate(label,(point['full_generated_tokens'],100*point['accuracy']),xytext=offset,textcoords='offset points',
+            fontsize=8,color=INK,ha='left',va='center',zorder=8,
+            bbox=dict(boxstyle='round,pad=.25',fc='white',ec='#d4dfeb',alpha=.92,lw=.6),
+            arrowprops=dict(arrowstyle='-',color=INK,lw=.7))
     # Leave visible room around boundary measurements; the unsupported padding
     # stays gray rather than extending the interpolation beyond its hull.
     xpad=max(15.,.025*np.ptp(v[:,0]));ypad=max(.65,2.5*np.ptp(v[:,1]))
@@ -97,7 +104,8 @@ def plot(analysis_path,output):
     cb.formatter=StrMethodFormatter('${x:.2f}');cb.update_ticks();cb.ax.tick_params(labelsize=8,colors=MUTED)
     handles=[Line2D([],[],color=color,marker=marker,ls='none',markersize=7,label=name) for name,(color,marker) in STYLES.items() if name in groups]
     handles += [Line2D([],[],color=RED,lw=2,label='Best sample token-accuracy frontier (all policies)'),
-        Line2D([],[],color=INK,marker='o',markerfacecolor='none',ls='none',label='Registered primary')]
+        Line2D([],[],color=INK,marker='o',markerfacecolor='none',ls='none',label='Registered primary'),
+        Line2D([],[],color=INK,marker='s',markerfacecolor='none',ls='none',label='Fixed512 reference')]
     fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.51,.12),ncol=3,frameon=False,fontsize=8.5)
     fig.text(.085,.077,'Blue lines interpolate measured costs; gray is outside support. Coincident coordinates use the cheapest observation for the surface only.',fontsize=8,color=MUTED)
     fig.text(.085,.046,'Red segments are expected mixtures, including baselines. One backbone and a sparse outcome plane do not identify a universal cost law.',fontsize=8,color=MUTED)

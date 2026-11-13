@@ -2,7 +2,7 @@
 
 Working manuscript, updated2026-11-13. Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
 
-The Advantage formulation below and its A64/B64 endpoints remain frozen history. A further Dense Stop experiment adds four-repeat training and35 measured configurations; its independent endpoint is reported separately in Section6. A conditional repair/harm representation update completes both registered recipes and fails its development gates; no independent test is run for those rejected models. A frozen confirmation of the earlier selected joint policy is being prepared. The [earlier manuscript](PAPER_DRAFT_20261110_HISTORY.md) and all historical negative results remain available.
+The Advantage formulation below and its A64/B64 endpoints remain frozen history. A further Dense Stop experiment adds four-repeat training and35 measured configurations; its independent endpoint is reported separately in Section6. A conditional repair/harm representation update completes both registered recipes and fails its development gates; no independent test is run for those rejected models. A frozen confirmation of the earlier selected joint policy is running on64 unused questions and19 fixed configurations; no current outcomes have been opened. The [earlier manuscript](PAPER_DRAFT_20261110_HISTORY.md) and all historical negative results remain available.
 
 ## Abstract
 

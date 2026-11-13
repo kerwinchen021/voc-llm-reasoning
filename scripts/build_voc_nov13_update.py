@@ -56,6 +56,7 @@ def build(commit):
     transfer=read(transfer_root/'TRANSFER.json')
     require(read(transfer_root/'VALIDATION.json')['png_visual_qa_confirmed'],
         'Inspect the frozen-curve prediction check before PDF authoring')
+    next_estimate=read(Path('artifacts/research-next-compute-20261113/ESTIMATE.json'))
     clocks=read(FINAL/'batch-clocks/BATCH_CLOCKS.json')
     agreement=read(FINAL/'SERVING_AGREEMENT.json')
     joint_agreement=next(r for r in agreement['records'] if r['configuration_id']==direct['candidate'])
@@ -68,7 +69,9 @@ def build(commit):
         sources[path.as_posix()]=dict(sha256=sha256(data).hexdigest(),bytes=len(data))
     source_paths=[OLD,OLD.with_suffix('.sources.json'),Path('docs/TRAINING_HISTORY.md'),Path('docs/DENSE_STOP_RESULTS.md'),
         Path('docs/PAIRED_REPAIR_LONG_RESULTS.md'),Path('docs/FROZEN_DENSE_CONFIRMATION_RESULTS.md'),
-        Path('docs/FROZEN_DENSE_CONFIRMATION_PROTOCOL.md'),Path('scripts/build_voc_nov13_update.py'),
+        Path('docs/FROZEN_DENSE_CONFIRMATION_PROTOCOL.md'),Path('docs/NEXT_OPTIMIZATION_COMPUTE.md'),
+        Path('artifacts/research-next-compute-20261113/PRELIMINARY.json'),Path('artifacts/research-next-compute-20261113/ESTIMATE.json'),
+        Path('scripts/build_voc_nov13_update.py'),Path('scripts/build_voc_methods_report.py'),
         Path('artifacts/repair-stop-anchor-20261113/run/PROBE.json'),Path('artifacts/isoaccuracy-qualification-20261113/QUALIFICATION.json')]
     source_paths.extend(transfer_root/name for name in ('REGISTRATION.json','FROZEN_MODEL.json','TRANSFER.json','VALIDATION.json'))
     for p in (FIRST,Path('artifacts/paired-repair-20261113'),REPAIR,FINAL):
@@ -203,7 +206,7 @@ def build(commit):
         h.text(f'累计USD{total:.5f}低于80美元，保留停机/存储等保守规划余量。该数值依据provider运行区间、保护小时费率及阶段预留计算；不是Google发票或优惠券剩余额度。原两台停止VM的保留磁盘仍可能产生存储费。'),
         h.section('性能改进应针对什么'),
         h.text('第一，新增不同训练题的同前缀真实配对，分开估计纠错、误伤及其不确定性，减少在同一小样本上扫price。第二，按完整对照前沿预先设定同质量/同token门槛；未通过时保留负结果。第三，独立测量混合动作的批次完成时间，做调度/同动作成组的受控实验。最后再冻结一个主设置，在更大未用测试集确认。'),
-        h.text('后续完整训练/校准/验证预计需要单张L4 24GB约8-10小时，按1.1美元/小时保护口径预留约10-12美元；这只是待单独核对的下一轮估算。本报告不启动任何新GPU，也不承诺达到40%节省或+5pp。','small'),
+        h.text(f"用完整实测速度规划，后续256新拟合题＋64题×19配置的小轮原型约{next_estimate['compute_scenarios'][0]['total_gpu_hours']:.1f} L4小时、{next_estimate['compute_scenarios'][0]['conservative_planning_usd']:.2f}美元；建议预留10-12美元。扩到512题×19配置约{next_estimate['compute_scenarios'][1]['conservative_planning_usd']:.2f}美元，建议预留22-25美元。均为下一轮估算，不启动新GPU，也不保证40%节省或+5pp。",'small'),
         h.section('可复核范围'),
         h.text(f'证据快照{commit[:12]}，分支panfeng-jiang。{blocks}个共同8题块、10,000次bootstrap；不可达抽样保留。所有源码、模型、正式输出、CSV与图均上传；基础模型为外部固定依赖。未忠实复现proposal两篇论文，不宣称击败它们。','small'),
         refs(FINAL/'AUDIT.json',FINAL/'MODEL_BACKUP_VERIFIED.json',FINAL/'CLEANUP_VERIFIED.json','docs/TRAINING_HISTORY.md'))
@@ -237,12 +240,15 @@ def build(commit):
     for i,p in enumerate(old_reader.pages):
         require(result.pages[len(pages)+i].get_contents().get_data()==p.get_contents().get_data()
             and texts[len(pages)+i]==p.extract_text(),'Historical page content was altered')
+    import reportlab,pypdf
     manifest=dict(title='VoC 全阶段方法与结果总结',as_of='2026-11-13',evidence_commit=commit,branch='panfeng-jiang',
         input_files=sources,pdf_sha256=sha256((ROOT/PDF).read_bytes()).hexdigest(),pages=36,update_pages=12,
         preserved_historical_pages=24,historical_page_streams_and_extracted_text_unchanged=True,
         historical_report_as_of='2026-11-12',cohorts_pooled=False,new_cloud_work=False,new_llm_inference=False,new_training=False,
         closed_cumulative_conservative_planning_usd=total,invoice_claim=False,original_disks_preserved=True,
         page_text_characters=[len(t) for t in texts],source_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),python=sys.version,
+        reportlab_version=reportlab.Version,pypdf_version=pypdf.__version__,
+        font_sha256={p:sha256(Path(p).read_bytes()).hexdigest() for p in ('/Library/Fonts/Arial Unicode.ttf','/System/Library/Fonts/STHeiti Medium.ttc')},
         note='Render and visually inspect all12 update pages before delivery; historical24 pages retain their original date and page numbering.')
     (ROOT/MANIFEST).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     (ROOT/TMP/'extracted-text.txt').write_text('\n\n'.join(f'PAGE {i+1}\n{t}' for i,t in enumerate(texts)))

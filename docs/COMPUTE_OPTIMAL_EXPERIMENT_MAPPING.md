@@ -15,9 +15,9 @@ as our inference dollars, nor should its curve shape be imposed on our data.
 
 | VoC experiment | Quantity held fixed | Main reported effect |
 | --- | --- | --- |
-| 1. Matched accuracy | A target answer accuracy on the common question set | Minimum GPU dollars and, separately, minimum mean response time for each policy family; percentage savings and reachability |
-| 2. Matched resources | A named dollar cap or mean-time cap | Maximum attainable accuracy and the percentage-point difference against the complete baseline frontier |
-| 3. Joint constraints | Both dollar and mean-time caps, swept over a grid | Empirical attainable-accuracy contours, baseline advantage regions and conditional optimal paths |
+| 1. Matched accuracy | A target answer accuracy on the common question set | Minimum full generated tokens, GPU dollars and mean response time separately; percentage savings and reachability |
+| 2. Matched resources | A named token, dollar or mean-time cap | Maximum attainable accuracy and the percentage-point difference against the complete baseline frontier |
+| 3. Joint constraints and relation | Token/time or dollar/time caps; fixed-backbone budget sweeps | Joint attainable accuracy, token–accuracy observations, measured-cost contours and predictive checks of fitted relationships |
 
 Every actual setting must remain visible. Expected mixtures of settings are
 calculated frontier estimates rather than newly observed controllers. Statistical
@@ -34,3 +34,16 @@ controller-training/session expenses must remain separate in all views.
 
 This mapping is methodological context, not new result evidence. The requested
 three resource views are frozen in[the StageA protocol](BATCH_TAIL_STAGE_A_PROTOCOL.md).
+
+2026-11-13 supplement: Dense Stop measures35 configurations, including nine
+fixed reasoning allowances, on64 fresh official-test questions. The subsequent
+frozen confirmation retains the same nine fixed configurations and15 controls
+in its complete19-setting design. Before opening the confirmation outcomes,
+the old fixed-budget logistic-quadratic curve is frozen for a cross-cohort
+prediction challenge. Its RMSE/MAE are compared with an old-cohort constant on
+the identical in-support settings. All out-of-support observations remain,
+with no extrapolated prediction. This plan was fixed after generation began,
+before target unblinding; it does not change the controller or primary test.
+[Plan and frozen coefficients](../artifacts/dense-curve-transfer-20261113/REGISTRATION.json).
+This remains a single-backbone prediction check, not Chinchilla's parameter/token
+scaling law or nine independent experiments.
