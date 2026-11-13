@@ -22,14 +22,16 @@ from voc_controller.pipeline import read_jsonl
 from voc_controller.state import State
 
 
-def official(reader_python=None,reader_path=None):
+def official(reader_python=None,reader_path=None,*,splits=('train','test')):
     # Native pyarrow can live in a separate local runtime from NumPy/SciPy.
     # Gold is always re-read from the hash-locked official parquet, not copied
     # from the study's per-question files.
-    code="import json,pyarrow.parquet as pq; print(json.dumps({s:pq.read_table('outputs/pinned-gsm8k/'+s+'.parquet').to_pylist() for s in ('train','test')}))"
+    if not splits or any(split not in ('train','test') for split in splits):
+        raise ValueError('Expected official GSM8K splits')
+    code="import sys,json,pyarrow.parquet as pq; print(json.dumps({s:pq.read_table('outputs/pinned-gsm8k/'+s+'.parquet').to_pylist() for s in sys.argv[1:]}))"
     env=os.environ.copy()
     if reader_path:env['PYTHONPATH']=reader_path
-    raw=subprocess.check_output([reader_python or sys.executable,'-c',code],env=env)
+    raw=subprocess.check_output([reader_python or sys.executable,'-c',code,*splits],env=env)
     return json.loads(raw)
 
 

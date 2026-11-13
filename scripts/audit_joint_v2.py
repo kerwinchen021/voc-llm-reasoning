@@ -36,12 +36,12 @@ def source_check(root,m,filename,expected_commit=None):
         m['run_config']['seeds']==[42],'Changed grading/sampling')
 
 
-def ledger(q,repeat=0,deployment=True):
+def ledger(q,repeat=0,deployment=True,*,run_seed=42):
     s=State.from_dict(q['state']);r=q['action_record'];c=r['cost'];d=q['decision'];action=d['action'];budget=d['budget']
-    require(s.id==r['state_id'] and s.problem_id==r['problem_id'] and s.remaining==5632 and s.prefix_seed==42 and
+    require(s.id==r['state_id'] and s.problem_id==r['problem_id'] and s.remaining==5632 and s.prefix_seed==run_seed and
         0<len(s.reasoning)<=256 and s.finish_reason in ('length','think_end'),'Changed state identity')
     require(action in eligible(s,max(1,budget),4096,[action]),'Ineligible action')
-    seed=derived_seed(42,s.id,f'rollout:{repeat}')
+    seed=derived_seed(run_seed,s.id,f'rollout:{repeat}')
     require(r['seed']==seed and r['action']==action and not r['fixture_only'] and r['error'] is None and c['complete'] and
         r['status'] in ('ok','invalid_answer','premature_eos') and q['correct']==r['correct'] and type(r['correct']) is bool,'Invalid action/grade')
     continuation,answer=r['continuation'],r['answer'];prefix=d['intervention_prefix_token_ids']
@@ -52,7 +52,7 @@ def ledger(q,repeat=0,deployment=True):
     check=verification(s.text) if action=='VERIFY' else None
     require(r['verification']==d['verification']==check,'Verifier result changed')
     require(bool(continuation)==(action!='STOP'),'Unexpected continuation')
-    requests=[(token_hash(s.prompt),256,derived_seed(42,s.problem_id,'checkpoint'),True,len(s.reasoning))] if deployment else []
+    requests=[(token_hash(s.prompt),256,derived_seed(run_seed,s.problem_id,'checkpoint'),True,len(s.reasoning))] if deployment else []
     if continuation:
         require(0<len(continuation['token_ids'])<=budget and r['intervention_prefix_token_ids']==prefix+continuation['token_ids'],'Changed continuation prefix/allowance')
         requests.append((token_hash(prefix),budget,derived_seed(seed,s.id,'continuation'),True,len(continuation['token_ids'])))

@@ -14,7 +14,6 @@ from scripts.advantage_models import predict
 from scripts.audit_compare_study import digest
 from scripts.collect_advantage import Features
 from scripts.continuous_backend import ContinuousBackend
-from scripts.dense_stop_design import OLD
 from scripts.joint_actions_v2 import SPECS
 from scripts.measure_dense_stop import select as original_select
 from scripts.measure_lora_study import measured
@@ -44,6 +43,14 @@ def load_models(calibration):
                 means=read(PARENT/'mean-gains.json'),tail=read(STUDY/'tail-model.json'),calibration=calibration)
 
 
+def formal_order(problems, registered_ids):
+    """Restore the predeclared physical blocks after the generic loader shuffles a bank."""
+    by_id = {p.id: p for p in problems}
+    if len(by_id) != len(problems) or len(problems) != len(registered_ids) or set(registered_ids) != set(by_id):
+        raise ValueError('Loaded questions differ from the registered formal bank')
+    return [by_id[pid] for pid in registered_ids]
+
+
 def evaluate(phase,names,calibration):
     reg=json.loads((COHORT/'manifest.json').read_text()); seed=1337 if phase=='repeat128' else 42
     expected={'cal64':64,'dev64':64,'test512':512,'repeat128':128}[phase]
@@ -55,6 +62,10 @@ def evaluate(phase,names,calibration):
             or manifest['source_sha256']!='6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7'
             or digest(STUDY/'tail-model.json')!=reg['tail_model_sha256']):
         raise ValueError('Real frozen model, physical inputs and registered bank required')
+    if phase in ('test512','repeat128'):
+        ids = [row['id'] for row in read_jsonl(COHORT/(phase+'.jsonl'))]
+        problems = formal_order(problems, ids)
+        manifest['dataset'].update(ids=ids, serving_order='registered physical blocks')
     grid=[c for c in cells() if c['name'] in names]; random.Random(42).shuffle(grid)
     if len(grid)!=len(names):raise ValueError('Unknown or duplicate configuration')
     models=load_models(calibration); extractor=Features(); examples={}; handles={}
