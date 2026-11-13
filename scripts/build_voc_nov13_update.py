@@ -95,12 +95,13 @@ def build(commit):
     def page(title,subtitle,*items):pages.append((title,[h.text(title,'title'),h.text(subtitle,'subtitle'),*items]))
     def interval(r):
         b=r['bootstrap_95']
-        return f'[{b[0]:+.2f}, {b[1]:+.2f}]' if b is not None else f"无无条件区间；可达{100*r['feasible_resample_fraction']:.1f}%"
+        return f'[{b[0]:+.2f}, {b[1]:+.2f}]' if b is not None else f"未给无条件区间；可达{100*r['feasible_resample_fraction']:.2f}%"
     def resource(metric,v):return val(None if v is None else v*(1000 if metric=='gpu_usd_per_query' else 1),3 if metric=='gpu_usd_per_query' else 2)
     labels={'full_generated_tokens':'tokens/题','gpu_usd_per_query':'GPU美元/千题','request_latency_mean_seconds':'响应秒/题'}
     blocks=a['blocks'];total=allocations[-1]['closed_cumulative_conservative_planning_usd']
     page('VoC：全阶段方法与结果总结','2026-11-13更新 · 当前结果置前，随后保留2026-11-12原24页历史档案',
         h.note(f"本次冻结确认：VoC {round(primary['accuracy']*n)}/{n}，Fixed512 {round(baseline['accuracy']*n)}/{n}；准确率差{direct['accuracy_difference_pp']:+.2f}pp，tokens节省{direct['token_saving_percent']:+.2f}%，响应节省{direct['latency_saving_percent']:+.2f}%，GPU美元节省{direct['gpu_dollar_saving_percent']:+.2f}%。"),
+        h.text('预先次要token0.04答对54/64 vs52/64，少8.49% tokens、7.66%平均响应，但GPU美元多6.81%；准确率差未校正区间[-4.69,+9.38]pp。它保留为次要结果，不替换主设置。','small'),
         h.section('三个实验：以全部对照前沿为参照'),
         h.table(['实验','本次新题样本结果'],[
             ['① 同为75%样本准确率','；'.join(labels[r['metric']]+'节省'+gap(r['saving_percent'],'%') for r in a['equal_accuracy'] if r['target_accuracy']==.75)],
@@ -130,7 +131,7 @@ def build(commit):
             ['探索性joint0.12','48/64 vs 48/64；省21.08% tokens、20.16%时间、4.62%GPU美元。准确率差95%区间[-7.81,+7.81]pp。'],
             ['完整20 vs15前沿','75%样本准确率省17.77% tokens；Fixed512 token上限下-0.32pp。前沿不能替换预选主设置。'],
         ],[1.2,3.8],tiny=True),
-        image(FIRST/'figures/03-measured-cost-support.png',height=300),
+        image(FIRST/'figures/03-measured-cost-support.png'),
         h.text('这35个点全部实测。插值只在观测凸包内，红线包含baseline；不强制U形。原测试题不用于本次确认，也不与本次样本适应性合并。','small'),
         refs('docs/DENSE_STOP_RESULTS.md',FIRST/'analysis/ANALYSIS.json'))
     page('新LoRA：两轮训练均未通过','负结果同样完整保留；没有把开发数据包装成新独立测试',
@@ -141,11 +142,11 @@ def build(commit):
             ['固定STOP锚点','三动作-2.728pp；四动作-1.794pp','两项均未通过'],
             ['同质量15%节省筛选',f"实际节省{qualification['token_saving_percent']:+.2f}%（即更多tokens）",'未通过'],
         ],[1.2,2.75,1.05],tiny=True),
-        image(REPAIR/'development/repair-development.png',height=205),
+        image(REPAIR/'development/repair-development.png'),
         h.text('四动作主设置训练MC准确率79.10% vs Fixed512 78.71%，但tokens为1103.38 vs868.82，多27.00%。完整对照前沿在相同质量下约803.68tokens，故该筛选更差。两个比较参照不同，应分别解释。','small'),
         refs('docs/PAIRED_REPAIR_LONG_RESULTS.md',REPAIR/'run/round-long/PRIMARY_LOCK.json','artifacts/isoaccuracy-qualification-20261113/QUALIFICATION.json'))
-    page('为什么新控制器仍然没学好','训练数据诊断：不使用本次正在确认的新题结果，不新增选择器',
-        image(REPAIR/'generalization/repair-generalization.png',height=420),
+    page('为什么新控制器仍然没学好','训练数据诊断：在本次确认答案打开前完成，不新增选择器',
+        image(REPAIR/'generalization/repair-generalization.png'),
         h.text('128道新训练题中，68道四次STOP全部正确，因此没有修复试验；83道最多只有一次修复试验，另25道没有误伤试验。四动作模型留出题对长推理的平均成功率预测90.7%，实际采样80.5%；状态收益的Spearman相关仅0.12-0.17。'),
         h.text('C512平均预测收益11.17pp，配对观测均值10.55pp，二者接近但逐状态相关仅0.139。平均概率校准与算力分配是不同问题；仅修改STOP概率的固定锚点也已失败。','small'),
         h.text('拟合与留出分数差距、条件事件稀疏和概率偏乐观均为实际诊断。它们支持优先增加多样问题上的真实配对及独立校准，而不是只增加epoch；不能单凭这张图确定唯一失败原因或宣称已修复。OOF仍复用上游数据和选参，不是完整嵌套泛化估计。','small'),

@@ -2,7 +2,13 @@
 from pathlib import Path
 import argparse,json
 from scripts.audit_compare_study import digest,require
-from scripts.write_dense_stop_report import NAMES,number,resources,uncertainty
+from scripts.write_dense_stop_report import NAMES,number,resources
+
+
+def uncertainty(record):
+    ci=record['bootstrap_95']
+    if ci is None:return f"未给无条件95%区间；共同可达{100*record['feasible_resample_fraction']:.2f}%"
+    return f'[{ci[0]:+.2f}, {ci[1]:+.2f}]'
 
 
 def render(public,output):
