@@ -17,6 +17,8 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Complete Chinese research history (2026-11-12):** [24-page PDF: all methods and results](output/pdf/VoC_全阶段方法与结果总结_2026-11-12.pdf). It covers every completed method family, the three requested tradeoff experiments, all 32 CPU development settings, all 22 A64 and 22 B64 configurations, training locations and the closed planning budget. Favorable pilots, failed replication and development-only findings are kept separate. [Locked sources and hashes](output/pdf/VoC_全阶段方法与结果总结_2026-11-12.sources.json). The report uses existing data and adds no GPU work.
+
 **Latest optimization: a new STOP-relative LoRA controller was trained, audited and rejected on development data.** One L4 trained four832-question fit/64-question held-out models plus the final896-question model,4epochs each. All640 earlier and256 A64-stage fitting questions were reused from cache; no new answers were generated. The answering Qwen3-0.6B stayed frozen. Training took17.2 minutes.
 
 The new controller's development action ranking is**57.35%**, compared with60.53% for the old gain head and68.67% for a mean-gain diagnostic. At Fixed512's token cap, its MC accuracy is**3.00pp below the complete312-point development control frontier**. Fitting ranking reaches93.63% on seen questions, exposing a large fitting/generalization gap. These are development diagnostics; they do not replace the separate A64/B64 results. All five adapters, all nine price points and negative outcomes are retained. The candidate is not deployed.
