@@ -13,7 +13,7 @@ from scripts.dense_stop_design import evaluation_size,ENCODER
 from scripts.global_gpu_profiles import verify
 from scripts.import_advantage_archive import seal_paths
 from scripts.measure_paired_repair import paths,select
-from scripts.paired_repair_design import ART,REGISTRY,configurations
+from scripts.paired_repair_design import REGISTRY,configurations
 from scripts.semantic_features import prefix_hash
 from scripts.verify_resource_prices import utc
 from scripts.verify_study_source import verify as verify_source
@@ -108,6 +108,11 @@ def audit(public,seal,reader_python=None,reader_path=None):
     require((root/'exit_code.txt').read_text().strip()=='0' and complete['status']=='complete','No complete independent repair measurement')
     for p in seal_paths(public):require(hashlib.sha256(subprocess.check_output(['git','show',seal+':'+p.as_posix()])).hexdigest()==digest(p),'Sealed model or choice changed')
     training=json.loads((public/'TRAINING_AUDIT.json').read_text());require(training['status']=='passed','Audit the trained representation first')
+    if complete['selected_branch']=='long':
+        long_labels=json.loads((public/'LONG_LABEL_AUDIT.json').read_text())
+        require(long_labels['status']=='passed' and long_labels['collection_complete'] and long_labels['persisted_requests']==768,
+            'Re-grade the complete long-action bank and token/engine ledgers first')
+    else:long_labels=None
     freeze=json.loads((root/'MODEL_FREEZE.json').read_text());require(all(digest(root/'model'/p)==h for p,h in freeze['sha256'].items()),'Pretest model changed')
     shared=json.loads((root/'SHARED_BACKBONE_CHECK.json').read_text());require(shared['status']=='passed' and not shared['test_outcomes_used'],'Shared-encoder compatibility not established')
     source=verify_source(public);gold=official(reader_python,reader_path);models={k:json.loads(p.read_text()) for k,p in paths(root/'model').items()}
@@ -116,10 +121,14 @@ def audit(public,seal,reader_python=None,reader_path=None):
     reg=json.loads(REGISTRY.read_text())
     for split,sha in reg['dataset_sha256'].items():require(digest(f'outputs/pinned-gsm8k/{split}.parquet')==sha,'Official snapshot changed')
     test_ids={q['problem_id'] for b in batches for q in b['queries']};require(not test_ids&set(models['repair']['training_question_ids']),'Question overlap')
-    price=verify(json.loads((ART/'PRICE_SNAPSHOT.json').read_text()),json.loads((ART/'ALLOCATED_PROFILE.json').read_text())['price']['region'],'g2-standard-4','nvidia-l4')
+    profile=json.loads((public/'ALLOCATED_PROFILE.json').read_text());plan=json.loads((root/'study-plan.json').read_text())
+    require(plan['source_commit']==(public/'EXECUTED_SOURCE_COMMIT').read_text().strip()
+        and plan['source_archive_sha256']==json.loads((public/'SOURCE_BUNDLE.json').read_text())['archive_sha256']
+        and plan['provider_start_epoch']==profile['provider_start_epoch'],'Serving allocation/source does not match this stage')
+    price=verify(json.loads((public/'PRICE_SNAPSHOT.json').read_text()),profile['price']['region'],'g2-standard-4','nvidia-l4',profile['zone'])
     primary=json.loads((root/'model/PRIMARY_LOCK.json').read_text());require(primary['engineering_gate_passed'] and not primary['test_outcomes_read'],'No training gate or test-based primary')
     baseline='Qwen/Qwen3-0.6B::Fixed_512_batch_8';summary=summarize_batches(batches,price['gpu_usd_per_hour'],price['cpu_memory_usd_per_hour'])
-    result=dict(status='passed',raw_files_rewritten=False,fixture_only=False,source_integrity=source,training=training,calibration=cal,timing=timing,test=test,
+    result=dict(status='passed',raw_files_rewritten=False,fixture_only=False,source_integrity=source,training=training,long_training_labels=long_labels,calibration=cal,timing=timing,test=test,
         configuration_definitions=configurations(),previous_controller_label='Previous Dense Stop',price=price,summary=summary,
         primary_configuration=primary['primary_configuration'],primary_baseline=baseline,
         secondary_baselines=['Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8','Qwen/Qwen3-0.6B::MeanGain_price_0.1_batch_8'],
