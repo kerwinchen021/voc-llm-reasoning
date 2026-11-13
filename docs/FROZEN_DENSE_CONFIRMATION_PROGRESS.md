@@ -29,3 +29,7 @@
 旧固定预算曲线在新结果打开前冻结，在7/9支持档位上预测RMSE7.60pp，旧常数9.30pp；未在新题重新拟合，不证明跨模型规律。后续原型预留10-12美元，更大512题完整确认预留22-25美元，均尚未启动。
 
 [三实验完整表格及8套图](FROZEN_DENSE_CONFIRMATION_RESULTS.md) · [官方评分/策略/时钟审计](../artifacts/frozen-dense-confirm-20261113/AUDIT.json) · [原始导入清单](../artifacts/frozen-dense-confirm-20261113/IMPORT_FULL.json) · [源代码核对](../artifacts/frozen-dense-confirm-20261113/SOURCE_INTEGRITY.json) · [图表导出验证](../artifacts/frozen-dense-confirm-20261113/EXPORT_VALIDATION.json) · [训练地点](TRAINING_HISTORY.md) · [下一轮算力](NEXT_OPTIMIZATION_COMPUTE.md)。
+
+## 临时资源状态
+
+只读核对：项目0台运行实例，原两台VM/磁盘保留。本轮voc-dense-stop-61113-000及其100GB启动盘、voc-dense-stop-env-20261113镜像仍保留。自动审批认为此前批准未覆盖这三个具体目标，拒绝不可逆删除，需用户明确批准。GPU已停止，存储费仍可能继续。[核对记录](../artifacts/frozen-dense-confirm-20261113/CLEANUP_PENDING_APPROVAL.json)。

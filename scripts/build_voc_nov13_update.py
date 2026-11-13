@@ -34,10 +34,13 @@ def build(commit):
     require(subprocess.check_output(['git','ls-remote','origin','refs/heads/panfeng-jiang'],text=True).split()[0]==commit,
         'Push the complete evidence before PDF authoring')
     a=read(FINAL/'analysis/ANALYSIS.json');old=read(FIRST/'analysis/ANALYSIS.json')
-    audit=read(FINAL/'AUDIT.json');cleanup=read(FINAL/'CLEANUP_VERIFIED.json')
+    cleanup_name='CLEANUP_VERIFIED.json' if (ROOT/FINAL/'CLEANUP_VERIFIED.json').exists() else 'CLEANUP_PENDING_APPROVAL.json'
+    audit=read(FINAL/'AUDIT.json');cleanup=read(FINAL/cleanup_name)
     require(audit['status']=='passed' and read(FINAL/'EXPORT_VALIDATION.json')['png_visual_qa_confirmed']
         and cleanup['running_instances']==0 and cleanup['original_disks_preserved'],
-        'Finish audits, figure inspection and cleanup first')
+        'Require audited results, inspected figures and verified stopped-resource status')
+    deleted=cleanup['status']=='temporary_resources_deleted_originals_preserved'
+    require(deleted or cleanup['status']=='temporary_stopped_retained_pending_user_approval','Unknown cleanup status')
     require(read(REPAIR/'TRAINING_AUDIT.json')['status']=='passed'
         and read(REPAIR/'LONG_LABEL_AUDIT.json')['collection_complete'],'Require complete negative training evidence')
     allocations=[read(p/'FINAL_ALLOCATION.json') for p in (FIRST,Path('artifacts/paired-repair-20261113'),REPAIR,FINAL)]
@@ -80,7 +83,7 @@ def build(commit):
         source_paths.extend(p/nm for nm in ('AUDIT.json','analysis/ANALYSIS.json','analysis/measurements.csv','analysis/EXPLORATORY_CONTRASTS.json','EXPORT_VALIDATION.json'))
     source_paths.extend(REPAIR/nm for nm in ('TRAINING_AUDIT.json','LONG_LABEL_AUDIT.json','GENERALIZATION_DIAGNOSTICS.json',
         'GENERALIZATION_VALIDATION.json','run/round-short/PRIMARY_LOCK.json','run/round-long/PRIMARY_LOCK.json'))
-    source_paths.extend(FINAL/nm for nm in ('CLEANUP_VERIFIED.json','MODEL_BACKUP_VERIFIED.json','SERVING_AGREEMENT.json','FORECAST_CHECK.json',
+    source_paths.extend(FINAL/nm for nm in (cleanup_name,'MODEL_BACKUP_VERIFIED.json','SERVING_AGREEMENT.json','FORECAST_CHECK.json',
         'batch-clocks/BATCH_CLOCKS.json','curve-fits/CURVE_FITS.json','figures/FIGURE_PROVENANCE.json','run/model/CONFIRMATION_LOCK.json','run/EVALUATION_LOCK.json'))
     source_paths.extend(FINAL/name for name in ('joint-surfaces/SURFACES.json','joint-surfaces/FIGURE_PROVENANCE.json'))
     source_paths.extend(FINAL/name for name in ('tail-trace/TAIL_TRACE.json','tail-trace/FIGURE_PROVENANCE.json'))
@@ -106,9 +109,9 @@ def build(commit):
         ],[1,4]),
         h.section('今晚完成了什么'),
         h.text('35配置新题研究完成后，又训练了两轮共10份纠错/误伤LoRA模型，均未通过开发门槛；保留负结果，不部署。随后用未用过的新题冻结确认旧joint0.12，保留全部19配置及15个对照。'),
-        h.text(f'四个区间累计保守规划USD{total:.5f}，上限USD80。全部GPU已停止；本轮临时VM、启动盘和镜像已删除；原两台停止VM及磁盘保留。该金额不是Google账单或优惠券余额。','small'),
+        h.text(f'四个区间累计保守规划USD{total:.5f}，上限USD80。全部GPU已停止；'+('本轮临时VM、启动盘和镜像已删除。' if deleted else '本轮临时VM、启动盘和镜像仍保留，自动审批要求用户明确批准这三个目标后才能删除，存储费仍可能继续。')+'原两台停止VM及磁盘保留。该金额不是Google账单或优惠券余额。','small'),
         h.text('阅读顺序：本更新先给出方法、三个实验、完整配置表、计时诊断和预算；后附原24页历史。原档案中的“当前结果/预算”仅代表2026-11-12，不是今天的最终状态。','small'),
-        refs(FINAL/'analysis/ANALYSIS.json',FINAL/'FINAL_ALLOCATION.json',FINAL/'CLEANUP_VERIFIED.json'))
+        refs(FINAL/'analysis/ANALYSIS.json',FINAL/'FINAL_ALLOCATION.json',FINAL/cleanup_name))
     page('今晚的方法、数据与训练地点','固定基础LLM；训练的是独立控制器，不是从头训练回答模型',
         h.table(['阶段','真实计算与结果','地点'],[
             ['Dense Stop','128新拟合题；1792动作请求；32题资源校准；64新test题×35配置。原LoRA不变，CPU拟合残差头。','新加坡L4'],
@@ -223,7 +226,7 @@ def build(commit):
         h.text(f"用完整实测速度规划，后续256新拟合题＋64题×19配置的小轮原型约{next_estimate['compute_scenarios'][0]['total_gpu_hours']:.1f} L4小时、{next_estimate['compute_scenarios'][0]['conservative_planning_usd']:.2f}美元；建议预留10-12美元。扩到512题×19配置约{next_estimate['compute_scenarios'][1]['conservative_planning_usd']:.2f}美元，建议预留22-25美元。均为下一轮估算，不启动新GPU，也不保证40%节省或+5pp。",'small'),
         h.section('可复核范围'),
         h.text(f'证据快照{commit[:12]}，分支panfeng-jiang。{blocks}个共同8题块、10,000次bootstrap；不可达抽样保留。所有源码、模型、正式输出、CSV与图均上传；基础模型为外部固定依赖。未忠实复现proposal两篇论文，不宣称击败它们。','small'),
-        refs(FINAL/'AUDIT.json',FINAL/'MODEL_BACKUP_VERIFIED.json',FINAL/'CLEANUP_VERIFIED.json','docs/TRAINING_HISTORY.md'))
+        refs(FINAL/'AUDIT.json',FINAL/'MODEL_BACKUP_VERIFIED.json',FINAL/cleanup_name,'docs/TRAINING_HISTORY.md'))
     require(len(pages)==14,'Unexpected update page count')
     def header(c,doc):
         c.setFillColor(h.TEAL);c.rect(0,h.H-7,h.W,7,fill=1,stroke=0)
@@ -260,6 +263,7 @@ def build(commit):
         preserved_historical_pages=24,historical_page_streams_and_extracted_text_unchanged=True,
         historical_report_as_of='2026-11-12',cohorts_pooled=False,new_cloud_work=False,new_llm_inference=False,new_training=False,
         closed_cumulative_conservative_planning_usd=total,invoice_claim=False,original_disks_preserved=True,
+        temporary_resources_deleted=deleted,cleanup_status=cleanup['status'],
         page_text_characters=[len(t) for t in texts],source_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),python=sys.version,
         reportlab_version=reportlab.Version,pypdf_version=pypdf.__version__,
         font_sha256={p:sha256(Path(p).read_bytes()).hexdigest() for p in ('/Library/Fonts/Arial Unicode.ttf','/System/Library/Fonts/STHeiti Medium.ttc')},
