@@ -95,7 +95,9 @@ def run(config,phase):
         raise ValueError('Wrong or incomplete environment image')
     # Reserve disk, transfer and termination time even if the host disconnects.
     seconds=math.floor((stage_cap-prior-.50)/RATE*3600)-180
-    if seconds<5000:raise ValueError('Insufficient allocated time for this phase')
+    # The diagnostic has 24 measured batches; the earlier studies require at least 88.
+    minimum_seconds=1800 if phase=='stable-speed' else 5000
+    if seconds<minimum_seconds:raise ValueError('Insufficient allocated time for this phase')
     write(root/'request.json',dict(vm=vm,phase=phase,utc=utcnow(),duration_s=seconds,cap_usd=stage_cap,source=source['source_commit']))
     try:
         result=cloud.command(['compute','instances','bulk','create','--predefined-names='+vm,'--region='+REGION,'--count=1','--min-count=1',
