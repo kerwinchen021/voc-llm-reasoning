@@ -8,7 +8,8 @@ from scripts.frozen_dense_confirmation import PRIMARY,REGISTRY
 
 STEMS=('figures/01-equal-accuracy','figures/02-equal-resources',
     'figures/03-measured-cost-support','curve-fits/04-descriptive-token-curves',
-    'batch-clocks/05-batch-clock-breakdown')
+    'batch-clocks/05-batch-clock-breakdown','joint-surfaces/06-joint-token-time',
+    'joint-surfaces/07-joint-gpu-time')
 
 
 def check_rows(path,expected,complex_json=True):
@@ -50,6 +51,9 @@ def validate(public,visual_qa_confirmed=False):
     contrasts=read('analysis/EXPLORATORY_CONTRASTS.json')
     require({r['candidate'] for r in contrasts['contrasts']}==ours
         and sum(r['registered_primary'] for r in contrasts['contrasts'])==1
+        and sum(r['prespecified_secondary'] for r in contrasts['contrasts'])==3
+        and not any(r['post_selection_scope'] for r in contrasts['contrasts'])
+        and contrasts['prespecified_secondary_registry_sha256']==digest(REGISTRY)
         and contrasts['source_analysis_sha256']==digest(public/'analysis/ANALYSIS.json'),
         'Secondary comparisons lost their fixed roles')
     check_rows(public/'analysis/EXPLORATORY_CONTRASTS.csv',contrasts['contrasts'])
@@ -66,6 +70,15 @@ def validate(public,visual_qa_confirmed=False):
     require(clocks['configuration_count']==19 and {r['configuration_id'] for r in clocks['rows']}==ids,
         'Batch clock export lost a configuration')
     check_rows(public/'batch-clocks/batch-clocks.csv',clocks['rows'])
+    surfaces=read('joint-surfaces/SURFACES.json')
+    require(surfaces['source_analysis_sha256']==digest(public/'analysis/ANALYSIS.json')
+        and set(surfaces['candidates'])==ours and set(surfaces['controls'])==ids-ours
+        and surfaces['resource_feasibility_and_accuracy_monotonicity_checked']
+        and all(len(s['main_table_caps_checked'])==2 and not s['grid_is_new_observations']
+            and not s['pointwise_significance_claim'] for s in surfaces['surfaces'].values()),
+        'Joint-resource surfaces differ from the complete comparison tables')
+    joint_proof=read('joint-surfaces/FIGURE_PROVENANCE.json')
+    for name,sha in joint_proof['files'].items():require(digest(public/'joint-surfaces'/name)==sha,'Joint surface export changed')
     images={}
     for stem in STEMS:
         png=public/(stem+'.png');svg=public/(stem+'.svg')
@@ -73,9 +86,9 @@ def validate(public,visual_qa_confirmed=False):
             require(im.width>=2000 and im.height>=1000,'Scientific figure resolution too low')
             images[stem]=[im.width,im.height];im.verify()
         require(ET.parse(svg).getroot().tag.endswith('svg'),'Invalid vector figure')
-    require(visual_qa_confirmed,'Inspect all five PNGs before confirming visual QA')
+    require(visual_qa_confirmed,'Inspect all seven PNGs before confirming visual QA')
     paths=[public/n for n in ('AUDIT.json','IMPORT_FULL.json','FINAL_ALLOCATION.json','SERVING_AGREEMENT.json','FORECAST_CHECK.json')]
-    paths += [p for folder in ('analysis','figures','curve-fits','batch-clocks') for p in sorted((public/folder).iterdir()) if p.is_file()]
+    paths += [p for folder in ('analysis','figures','curve-fits','batch-clocks','joint-surfaces') for p in sorted((public/folder).iterdir()) if p.is_file()]
     return dict(status='passed',questions=a['questions'],actual_measured_configurations=19,
         candidate_count=4,baseline_count=15,primary_configuration=PRIMARY,primary_unchanged=True,
         raw_import_files_checked=len(imported['imported_raw_sha256']),png_visual_qa_confirmed=True,

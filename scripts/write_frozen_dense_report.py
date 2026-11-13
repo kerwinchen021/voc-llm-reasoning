@@ -18,6 +18,7 @@ def render(public,output):
     require(lock['primary_configuration']==contrast['candidate']==registration['primary_configuration']
         and len(a['points'])==19 and len(a['groups']['All baselines'])==15,'Changed registered comparison')
     n=a['questions'];short=lambda s:s.split('::')[-1]
+    pct=lambda v:'不可达' if v is None else f'{100*v:.2f}%'
     link=lambda f:'../'+public.as_posix()+'/'+f
     correct=lambda r:round(n*r['accuracy'])
     lines=[f'# 冻结 Dense Stop 独立确认：{n} 道新题、19 个实测配置','',
@@ -54,7 +55,6 @@ def render(public,output):
         '| 预算来源 | 资源上限 | VoC准确率 | 对照前沿准确率 | 差值 | 95% 区间 / 可达性 |','|---|---|---:|---:|---:|---|']
     for r in a['equal_budget']:
         m=r['metric'];gap='不可达' if r['advantage_pp'] is None else f"{r['advantage_pp']:+.2f} pp"
-        pct=lambda v:number(None if v is None else 100*v)+'%'
         lines.append(f"| {short(r['cap_reference'])} | {NAMES[m]} ≤ {resources(r['resource_cap'],m)} | {pct(r['voc_accuracy'])} | {pct(r['baseline_accuracy'])} | {gap} | {uncertainty(r['advantage_pp_interval'])} |")
     lines+=['',f"![同资源准确率]({link('figures/02-equal-resources.png')})",'',
         '## ③ 联合资源约束、token–accuracy关系与实测费用等高线','',
@@ -63,7 +63,10 @@ def render(public,output):
         caps='；'.join(NAMES[m]+' ≤ '+resources(v,m) for m,v in zip(r['metrics'],r['resource_caps']))
         gap='不可达' if r['advantage_pp'] is None else f"{r['advantage_pp']:+.2f} pp"
         lines.append(f"| {short(r['cap_reference'])} | {caps} | {pct(r['voc_accuracy'])} | {pct(r['baseline_accuracy'])} | {gap} | {uncertainty(r['advantage_pp_interval'])} |")
-    lines+=['',f"![实测费用支持域内等高线]({link('figures/03-measured-cost-support.png')})",'',
+    lines+=['',f"![同时限制tokens和时间]({link('joint-surfaces/06-joint-token-time.png')})",'',
+        f"![同时限制GPU美元和时间]({link('joint-surfaces/07-joint-gpu-time.png')})",'',
+        '这两张联合资源图的蓝线表示相同可达样本准确率，右侧显示相同两个上限下VoC减对照的百分点差。路径按Fixed512的两个上限同步缩放，先最大化样本准确率、再处理资源并列；不是额外实测控制器。所有19个实测点保留，网格不增加样本，没有逐格显著性宣称；表中配对区间仍是必要依据。','',
+        f"![实测费用支持域内等高线]({link('figures/03-measured-cost-support.png')})",'',
         '蓝色等高线由本次19个实测配置的GPU成本在token/准确率坐标的观测凸包内插值得到。灰色区域没有观测支持；相同坐标只在费用面构造时取最低实测费用，全部原始点保留。红线包含所有策略的样本token–accuracy前沿，允许经过baseline。既不强制U形，也不以绘图网格冒充新的测量。','',
         '固定预算组有9个真实档位，可做描述性有界曲线拟合及留配置检验。候选token组仅1点、joint组仅3点，不对它们强拟合连续曲线。一种backbone的小样本不足以给出跨模型比例定律。拟合值完全不参与收益计算。','',
         f"![受控档位描述性曲线]({link('curve-fits/04-descriptive-token-curves.png')})",'',

@@ -82,6 +82,7 @@ def build(commit):
         'GENERALIZATION_VALIDATION.json','run/round-short/PRIMARY_LOCK.json','run/round-long/PRIMARY_LOCK.json'))
     source_paths.extend(FINAL/nm for nm in ('CLEANUP_VERIFIED.json','MODEL_BACKUP_VERIFIED.json','SERVING_AGREEMENT.json','FORECAST_CHECK.json',
         'batch-clocks/BATCH_CLOCKS.json','curve-fits/CURVE_FITS.json','figures/FIGURE_PROVENANCE.json','run/model/CONFIRMATION_LOCK.json','run/EVALUATION_LOCK.json'))
+    source_paths.extend(FINAL/name for name in ('joint-surfaces/SURFACES.json','joint-surfaces/FIGURE_PROVENANCE.json'))
     for p in dict.fromkeys(source_paths):remember(p)
     def image(path,height=None):
         remember(path);im=Image(str(ROOT/path));return Image(str(ROOT/path),width=h.CW,height=height or h.CW*im.imageHeight/im.imageWidth)
@@ -174,6 +175,12 @@ def build(commit):
         h.text(f"前批64题曲线在打开新答案前冻结，本次不重新拟合。新9档中{transfer['supported_configurations']}档处于旧token支持范围；曲线预测RMSE为{val(transfer['curve_rmse_pp'])}pp，旧常数预测为{val(transfer['constant_rmse_pp'])}pp。仅作聚合档位预测诊断，不把共享题目的9点当作9个独立试验。",'small'),
         h.text('当前仅一种backbone，不能推导跨模型比例定律；候选token组1点、joint组3点不强拟合。所有节省使用原始均值。单批受控拟合和完整留配置误差另存CSV/JSON。','small'),
         refs(FINAL/'analysis/ANALYSIS.json',transfer_root/'TRANSFER.json',FINAL/'curve-fits/CURVE_FITS.json'))
+    page('联合资源曲线：两个上限同时成立','左/中为两个固定策略集合，右为相同双上限下的准确率差',
+        image(FINAL/'joint-surfaces/06-joint-token-time.png'),
+        image(FINAL/'joint-surfaces/07-joint-gpu-time.png'),
+        h.text('这里蓝线的值是可达样本准确率。横纵轴分别约束tokens/响应时间或GPU美元/响应时间；灰色不可达，右图可支持任一方。红路径同步缩放Fixed512两项上限求样本最优混合，不是新增策略或总体优势证明。','small'),
+        h.text('网格只计算已测整批策略的期望混合，未新增观测或逐格显著性检验。下一页的蓝线则是token–accuracy坐标内的实测费用插值，两种图的坐标与等高量不同。','small'),
+        refs(FINAL/'joint-surfaces/SURFACES.json',FINAL/'analysis/ANALYSIS.json'))
     page('实测费用等高线：只画有支持的部分','横轴完整生成tokens，纵轴准确率；蓝色为实测GPU美元插值',
         image(FINAL/'figures/03-measured-cost-support.png'),
         h.section('如何解读红线与蓝线'),
@@ -210,7 +217,7 @@ def build(commit):
         h.section('可复核范围'),
         h.text(f'证据快照{commit[:12]}，分支panfeng-jiang。{blocks}个共同8题块、10,000次bootstrap；不可达抽样保留。所有源码、模型、正式输出、CSV与图均上传；基础模型为外部固定依赖。未忠实复现proposal两篇论文，不宣称击败它们。','small'),
         refs(FINAL/'AUDIT.json',FINAL/'MODEL_BACKUP_VERIFIED.json',FINAL/'CLEANUP_VERIFIED.json','docs/TRAINING_HISTORY.md'))
-    require(len(pages)==12,'Unexpected update page count')
+    require(len(pages)==13,'Unexpected update page count')
     def header(c,doc):
         c.setFillColor(h.TEAL);c.rect(0,h.H-7,h.W,7,fill=1,stroke=0)
         c.setFont('CN',8);c.setFillColor(h.GREY);c.drawString(h.LEFT,h.H-32,'VoC | 2026-11-13研究更新')
@@ -236,23 +243,23 @@ def build(commit):
         '/Subject':'Audited inference tradeoff experiments and preserved methods history'})
     with (ROOT/PDF).open('wb') as f:writer.write(f)
     result=PdfReader(ROOT/PDF);texts=[p.extract_text() for p in result.pages]
-    require(len(texts)==36 and all(len(t)>100 and '\ufffd' not in t for t in texts),'Invalid merged report text/pages')
+    require(len(texts)==37 and all(len(t)>100 and '\ufffd' not in t for t in texts),'Invalid merged report text/pages')
     for i,p in enumerate(old_reader.pages):
         require(result.pages[len(pages)+i].get_contents().get_data()==p.get_contents().get_data()
             and texts[len(pages)+i]==p.extract_text(),'Historical page content was altered')
     import reportlab,pypdf
     manifest=dict(title='VoC 全阶段方法与结果总结',as_of='2026-11-13',evidence_commit=commit,branch='panfeng-jiang',
-        input_files=sources,pdf_sha256=sha256((ROOT/PDF).read_bytes()).hexdigest(),pages=36,update_pages=12,
+        input_files=sources,pdf_sha256=sha256((ROOT/PDF).read_bytes()).hexdigest(),pages=37,update_pages=13,
         preserved_historical_pages=24,historical_page_streams_and_extracted_text_unchanged=True,
         historical_report_as_of='2026-11-12',cohorts_pooled=False,new_cloud_work=False,new_llm_inference=False,new_training=False,
         closed_cumulative_conservative_planning_usd=total,invoice_claim=False,original_disks_preserved=True,
         page_text_characters=[len(t) for t in texts],source_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),python=sys.version,
         reportlab_version=reportlab.Version,pypdf_version=pypdf.__version__,
         font_sha256={p:sha256(Path(p).read_bytes()).hexdigest() for p in ('/Library/Fonts/Arial Unicode.ttf','/System/Library/Fonts/STHeiti Medium.ttc')},
-        note='Render and visually inspect all12 update pages before delivery; historical24 pages retain their original date and page numbering.')
+        note='Render and visually inspect all13 update pages before delivery; historical24 pages retain their original date and page numbering.')
     (ROOT/MANIFEST).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     (ROOT/TMP/'extracted-text.txt').write_text('\n\n'.join(f'PAGE {i+1}\n{t}' for i,t in enumerate(texts)))
-    print(json.dumps(dict(pdf=str(ROOT/PDF),pages=36,update_pages=12,manifest=str(ROOT/MANIFEST)),ensure_ascii=False))
+    print(json.dumps(dict(pdf=str(ROOT/PDF),pages=37,update_pages=13,manifest=str(ROOT/MANIFEST)),ensure_ascii=False))
 
 
 if __name__=='__main__':
