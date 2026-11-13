@@ -49,6 +49,13 @@ def build(commit):
     short_lock,long_lock=[read(REPAIR/f'run/round-{r}/PRIMARY_LOCK.json') for r in ('short','long')]
     qualification=read(Path('artifacts/isoaccuracy-qualification-20261113/QUALIFICATION.json'))
     anchor=read(Path('artifacts/repair-stop-anchor-20261113/run/PROBE.json'))
+    generalization=read(REPAIR/'GENERALIZATION_DIAGNOSTICS.json')
+    require(read(REPAIR/'GENERALIZATION_VALIDATION.json')['png_visual_qa_confirmed'],
+        'Inspect the training diagnosis figure before PDF authoring')
+    transfer_root=Path('artifacts/dense-curve-transfer-20261113')
+    transfer=read(transfer_root/'TRANSFER.json')
+    require(read(transfer_root/'VALIDATION.json')['png_visual_qa_confirmed'],
+        'Inspect the frozen-curve prediction check before PDF authoring')
     clocks=read(FINAL/'batch-clocks/BATCH_CLOCKS.json')
     agreement=read(FINAL/'SERVING_AGREEMENT.json')
     joint_agreement=next(r for r in agreement['records'] if r['configuration_id']==direct['candidate'])
@@ -63,13 +70,15 @@ def build(commit):
         Path('docs/PAIRED_REPAIR_LONG_RESULTS.md'),Path('docs/FROZEN_DENSE_CONFIRMATION_RESULTS.md'),
         Path('docs/FROZEN_DENSE_CONFIRMATION_PROTOCOL.md'),Path('scripts/build_voc_nov13_update.py'),
         Path('artifacts/repair-stop-anchor-20261113/run/PROBE.json'),Path('artifacts/isoaccuracy-qualification-20261113/QUALIFICATION.json')]
+    source_paths.extend(transfer_root/name for name in ('REGISTRATION.json','FROZEN_MODEL.json','TRANSFER.json','VALIDATION.json'))
     for p in (FIRST,Path('artifacts/paired-repair-20261113'),REPAIR,FINAL):
         source_paths.extend(p/nm for nm in ('FINAL_ALLOCATION.json','SOURCE_INTEGRITY.json') if (ROOT/p/nm).exists())
     for p in (FIRST,FINAL):
         source_paths.extend(p/nm for nm in ('AUDIT.json','analysis/ANALYSIS.json','analysis/measurements.csv','analysis/EXPLORATORY_CONTRASTS.json','EXPORT_VALIDATION.json'))
-    source_paths.extend(REPAIR/nm for nm in ('TRAINING_AUDIT.json','LONG_LABEL_AUDIT.json','run/round-short/PRIMARY_LOCK.json','run/round-long/PRIMARY_LOCK.json'))
+    source_paths.extend(REPAIR/nm for nm in ('TRAINING_AUDIT.json','LONG_LABEL_AUDIT.json','GENERALIZATION_DIAGNOSTICS.json',
+        'GENERALIZATION_VALIDATION.json','run/round-short/PRIMARY_LOCK.json','run/round-long/PRIMARY_LOCK.json'))
     source_paths.extend(FINAL/nm for nm in ('CLEANUP_VERIFIED.json','MODEL_BACKUP_VERIFIED.json','SERVING_AGREEMENT.json','FORECAST_CHECK.json',
-        'batch-clocks/BATCH_CLOCKS.json','curve-fits/CURVE_FITS.json','run/model/CONFIRMATION_LOCK.json','run/EVALUATION_LOCK.json'))
+        'batch-clocks/BATCH_CLOCKS.json','curve-fits/CURVE_FITS.json','figures/FIGURE_PROVENANCE.json','run/model/CONFIRMATION_LOCK.json','run/EVALUATION_LOCK.json'))
     for p in dict.fromkeys(source_paths):remember(p)
     def image(path,height=None):
         remember(path);im=Image(str(ROOT/path));return Image(str(ROOT/path),width=h.CW,height=height or h.CW*im.imageHeight/im.imageWidth)
@@ -86,7 +95,7 @@ def build(commit):
         h.note(f"本次冻结确认：VoC {round(primary['accuracy']*n)}/{n}，Fixed512 {round(baseline['accuracy']*n)}/{n}；准确率差{direct['accuracy_difference_pp']:+.2f}pp，tokens节省{direct['token_saving_percent']:+.2f}%，平均响应节省{direct['latency_saving_percent']:+.2f}%。"),
         h.section('三个实验：以全部对照前沿为参照'),
         h.table(['实验','本次新题样本结果'],[
-            ['① 同样准确率','；'.join(labels[r['metric']]+'节省'+gap(r['saving_percent'],'%') for r in a['equal_accuracy'] if r['target_accuracy']==.75)],
+            ['① 同为75%样本准确率','；'.join(labels[r['metric']]+'节省'+gap(r['saving_percent'],'%') for r in a['equal_accuracy'] if r['target_accuracy']==.75)],
             ['② 相同资源','；'.join(labels[r['metric']]+'上限：'+gap(r['advantage_pp']) for r in a['equal_budget'] if r['cap_reference']==direct['baseline'])],
             ['③ 联合约束','；'.join('/'.join(labels[m] for m in r['metrics'])+'：'+gap(r['advantage_pp']) for r in a['joint_budget'] if r['cap_reference']==direct['baseline'])],
         ],[1,4]),
@@ -127,6 +136,11 @@ def build(commit):
         image(REPAIR/'development/repair-development.png',height=205),
         h.text('四动作主设置训练MC准确率79.10% vs Fixed512 78.71%，但tokens为1103.38 vs868.82，多27.00%。完整对照前沿在相同质量下约803.68tokens，故该筛选更差。两个比较参照不同，应分别解释。','small'),
         refs('docs/PAIRED_REPAIR_LONG_RESULTS.md',REPAIR/'run/round-long/PRIMARY_LOCK.json','artifacts/isoaccuracy-qualification-20261113/QUALIFICATION.json'))
+    page('为什么新控制器仍然没学好','训练数据诊断：不使用本次正在确认的新题结果，不新增选择器',
+        image(REPAIR/'generalization/repair-generalization.png',height=420),
+        h.text('128道新训练题中，68道四次STOP全部正确，因此没有修复试验；83道最多只有一次修复试验，另25道没有误伤试验。四动作模型留出题对长推理的平均成功率预测90.7%，实际采样80.5%；状态收益的Spearman相关仅0.12-0.17。'),
+        h.text('拟合与留出分数差距、条件事件稀疏和概率偏乐观均为实际诊断。它们支持优先增加多样问题上的真实配对及独立校准，而不是只增加epoch；不能单凭这张图确定唯一失败原因或宣称已修复。OOF仍复用上游数据和选参，不是完整嵌套泛化估计。','small'),
+        refs(REPAIR/'GENERALIZATION_DIAGNOSTICS.json',REPAIR/'GENERALIZATION_VALIDATION.json'))
     page('实验①：相同准确率，资源少多少','VoC四个固定候选 vs 全部15个对照；前沿是探索性样本混合',
         h.table(['目标','资源','VoC / 对照','节省','95%区间/可达性'],[
             [pct(r['target_accuracy']),labels[r['metric']],resource(r['metric'],r['voc_resource'])+' / '+resource(r['metric'],r['baseline_resource']),
@@ -153,9 +167,10 @@ def build(commit):
             for r in a['joint_budget']
         ],[.8,2.1,1.3,.8],tiny=True),
         h.section('token和accuracy能否拟合共同关系'),
-        image(FINAL/'curve-fits/04-descriptive-token-curves.png'),
-        h.text('固定预算组有9个实测档位，可检验有界log-token二次曲线的留配置误差。token候选仅1点、joint候选仅3点，不强行拟合。当前只有一种backbone，不能推导跨模型通用比例关系；所有收益指标使用原始均值，不使用拟合值。','small'),
-        refs(FINAL/'analysis/ANALYSIS.json',FINAL/'curve-fits/CURVE_FITS.json'))
+        image(transfer_root/'figures/frozen-curve-transfer.png'),
+        h.text(f"前批64题曲线在打开新答案前冻结，本次不重新拟合。新9档中{transfer['supported_configurations']}档处于旧token支持范围；曲线预测RMSE为{val(transfer['curve_rmse_pp'])}pp，旧常数预测为{val(transfer['constant_rmse_pp'])}pp。仅作聚合档位预测诊断，不把共享题目的9点当作9个独立试验。",'small'),
+        h.text('当前仅一种backbone，不能推导跨模型比例定律；候选token组1点、joint组3点不强拟合。所有节省使用原始均值。单批受控拟合和完整留配置误差另存CSV/JSON。','small'),
+        refs(FINAL/'analysis/ANALYSIS.json',transfer_root/'TRANSFER.json',FINAL/'curve-fits/CURVE_FITS.json'))
     page('实测费用等高线：只画有支持的部分','横轴完整生成tokens，纵轴准确率；蓝色为实测GPU美元插值',
         image(FINAL/'figures/03-measured-cost-support.png'),
         h.section('如何解读红线与蓝线'),
@@ -192,7 +207,7 @@ def build(commit):
         h.section('可复核范围'),
         h.text(f'证据快照{commit[:12]}，分支panfeng-jiang。{blocks}个共同8题块、10,000次bootstrap；不可达抽样保留。所有源码、模型、正式输出、CSV与图均上传；基础模型为外部固定依赖。未忠实复现proposal两篇论文，不宣称击败它们。','small'),
         refs(FINAL/'AUDIT.json',FINAL/'MODEL_BACKUP_VERIFIED.json',FINAL/'CLEANUP_VERIFIED.json','docs/TRAINING_HISTORY.md'))
-    require(len(pages)==11,'Unexpected update page count')
+    require(len(pages)==12,'Unexpected update page count')
     def header(c,doc):
         c.setFillColor(h.TEAL);c.rect(0,h.H-7,h.W,7,fill=1,stroke=0)
         c.setFont('CN',8);c.setFillColor(h.GREY);c.drawString(h.LEFT,h.H-32,'VoC | 2026-11-13研究更新')
@@ -218,20 +233,20 @@ def build(commit):
         '/Subject':'Audited inference tradeoff experiments and preserved methods history'})
     with (ROOT/PDF).open('wb') as f:writer.write(f)
     result=PdfReader(ROOT/PDF);texts=[p.extract_text() for p in result.pages]
-    require(len(texts)==35 and all(len(t)>100 and '\ufffd' not in t for t in texts),'Invalid merged report text/pages')
+    require(len(texts)==36 and all(len(t)>100 and '\ufffd' not in t for t in texts),'Invalid merged report text/pages')
     for i,p in enumerate(old_reader.pages):
         require(result.pages[len(pages)+i].get_contents().get_data()==p.get_contents().get_data()
             and texts[len(pages)+i]==p.extract_text(),'Historical page content was altered')
     manifest=dict(title='VoC 全阶段方法与结果总结',as_of='2026-11-13',evidence_commit=commit,branch='panfeng-jiang',
-        input_files=sources,pdf_sha256=sha256((ROOT/PDF).read_bytes()).hexdigest(),pages=35,update_pages=11,
+        input_files=sources,pdf_sha256=sha256((ROOT/PDF).read_bytes()).hexdigest(),pages=36,update_pages=12,
         preserved_historical_pages=24,historical_page_streams_and_extracted_text_unchanged=True,
         historical_report_as_of='2026-11-12',cohorts_pooled=False,new_cloud_work=False,new_llm_inference=False,new_training=False,
         closed_cumulative_conservative_planning_usd=total,invoice_claim=False,original_disks_preserved=True,
         page_text_characters=[len(t) for t in texts],source_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),python=sys.version,
-        note='Render and visually inspect all11 update pages before delivery; historical24 pages retain their original date and page numbering.')
+        note='Render and visually inspect all12 update pages before delivery; historical24 pages retain their original date and page numbering.')
     (ROOT/MANIFEST).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     (ROOT/TMP/'extracted-text.txt').write_text('\n\n'.join(f'PAGE {i+1}\n{t}' for i,t in enumerate(texts)))
-    print(json.dumps(dict(pdf=str(ROOT/PDF),pages=35,update_pages=11,manifest=str(ROOT/MANIFEST)),ensure_ascii=False))
+    print(json.dumps(dict(pdf=str(ROOT/PDF),pages=36,update_pages=12,manifest=str(ROOT/MANIFEST)),ensure_ascii=False))
 
 
 if __name__=='__main__':

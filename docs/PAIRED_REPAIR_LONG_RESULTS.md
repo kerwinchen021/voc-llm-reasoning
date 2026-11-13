@@ -33,3 +33,7 @@ STOP锚点比较包括两个完整父模型的控制和原始价格；四动作�
 剩余额度将用于对之前探索性联合price0.12及固定相邻配置的独立确认，保持旧模型/费用模型冻结并保留全部15个原对照。最多64道真正未使用的新题，规模只依赖计时，累计上限仍80美元。详见[独立确认协议](FROZEN_DENSE_CONFIRMATION_PROTOCOL.md)。
 
 [全部开发点CSV](../artifacts/repair-long-rescue-20261113/development/operating-points.csv) · [模型审计](../artifacts/repair-long-rescue-20261113/TRAINING_AUDIT.json) · [768条标签审计](../artifacts/repair-long-rescue-20261113/LONG_LABEL_AUDIT.json) · [输入快照一致性](../artifacts/repair-long-rescue-20261113/TRAINING_SNAPSHOT_MATCH.json) · [STOP锚点全结果](../artifacts/repair-stop-anchor-20261113/run/PROBE.json) · [同质量筛选](../artifacts/isoaccuracy-qualification-20261113/QUALIFICATION.json) · [闭账](../artifacts/repair-long-rescue-20261113/FINAL_ALLOCATION.json)。
+
+## 后续训练诊断（不改变选择）
+
+128道新训练题中68道没有修复试验，83道最多只有一次；四动作长推理的留出成功率平均预测90.65%，实际四次采样80.47%，状态收益相关仅约0.12-0.17。拟合/留出差距、条件事件支持和全部14行预测评分另见[诊断与下一步](PAIRED_REPAIR_DIAGNOSIS.md)。这是CPU开发分析，不读取新的冻结确认答案、不选择新模型、不增加GPU请求，也不替换原失败门槛。
