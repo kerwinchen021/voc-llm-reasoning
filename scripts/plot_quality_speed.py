@@ -1,4 +1,5 @@
-"""Plot the four measured operating points and paired speed effects."""
+"""Plot the primary speed study and its fixed-order diagnostic."""
+import argparse
 import csv
 import json
 
@@ -81,5 +82,76 @@ def draw():
     save_figure(fig,STUDY/'02-token-accuracy');plt.close(fig)
 
 
-if __name__=='__main__':
-    draw()
+def draw_stable():
+    folder = STUDY / 'stable-speed'
+    results = json.loads((folder / 'RESULTS.json').read_text())
+    metrics = {row['name']: row for row in results['measurements']}
+    comparisons = results['comparisons']
+    with (folder / 'batches.csv').open() as stream:
+        batches = list(csv.DictReader(stream))
+
+    ink, muted = '#20333d', '#526a77'
+    plt.rcParams.update({'font.family': 'DejaVu Sans', 'text.color': ink,
+                         'axes.labelcolor': ink, 'svg.fonttype': 'none'})
+    fig, (times, outcomes) = plt.subplots(1, 2, figsize=(12.6, 5.4),
+                                         gridspec_kw={'width_ratios': [1.10, 1]})
+    fig.subplots_adjust(left=.23, right=.975, top=.72, bottom=.245, wspace=.23)
+    fig.text(.052, .935, 'Faster decoding with a fixed request order', size=18, weight='bold')
+    fig.text(.053, .866, 'GSM8K  ·  first 64 of the original 128 questions  ·  eight matched batches  ·  one NVIDIA L4',
+             size=10, color=muted)
+    times.set_title('A   Seconds until all eight answers return', loc='left', size=11, weight='semibold', pad=15)
+    methods = [('original/eager/Fixed384', 'Original eager · Fixed384', '#71828c'),
+               ('stable/eager/Fixed384', 'Ordered eager · Fixed384', '#34597a'),
+               ('stable/graph/Fixed384', 'Ordered graph · Fixed384', '#147e81'),
+               ('stable/graph/QualityVoC', 'Ordered graph · VoC', '#a72d41')]
+    max_value = max(float(row['wall_s']) for row in batches)
+    for y, (name, label, color) in enumerate(methods):
+        values = sorted(float(row['wall_s']) for row in batches if row['name'] == name)
+        offsets = np.linspace(-.10, .10, len(values))
+        times.scatter(values, y + offsets, color=color, s=19, alpha=.45, lw=0, zorder=2)
+        mean = metrics[name]['mean_batch_s']
+        times.plot(mean, y, '|', color=color, ms=18, mew=2.6, zorder=3)
+        times.text(max_value*1.045, y, f'{mean:.2f} s', va='center', fontsize=9, color=color, weight='semibold')
+    times.set(xlim=(0, max_value*1.23), ylim=(3.55, -.55), xlabel='Measured batch time (seconds)')
+    times.set_yticks(range(4), [item[1] for item in methods], size=9.2)
+    times.tick_params(axis='y', length=0, pad=8)
+    times.xaxis.set_major_locator(MaxNLocator(5))
+    times.set_axisbelow(True)
+    times.grid(axis='x', color='#dfe7e9', linewidth=.7)
+    for side in ('top', 'left', 'right'):
+        times.spines[side].set_visible(False)
+    times.spines['bottom'].set_color('#97a9b1')
+
+    outcomes.set_title('B   Which answers changed?', loc='left', size=11, weight='semibold', pad=15)
+    outcomes.set(xlim=(0, 1), ylim=(0, 1))
+    outcomes.axis('off')
+    outcomes.text(0, .96, 'Comparison', size=9, color=muted)
+    for x, label in ((.69, 'Lost'), (.88, 'Gained')):
+        outcomes.text(x, .96, label, ha='center', size=9, color=muted)
+    rows = [('stable/graph/QualityVoC', 'stable/eager/Fixed384', 'Ordered VoC vs\nordered eager fixed'),
+            ('stable/graph/QualityVoC', 'original/eager/Fixed384', 'Ordered VoC vs\noriginal eager fixed'),
+            ('stable/graph/QualityVoC', 'stable/graph/Fixed384', 'Ordered VoC vs fixed\non the same graph'),
+            ('stable/eager/Fixed384', 'original/eager/Fixed384', 'Ordered eager vs original\nwith Fixed384 on both')]
+    for i, (candidate, reference, label) in enumerate(rows):
+        y = .81 - i*.23
+        pair = comparisons[f'{candidate} vs {reference}']
+        outcomes.axhline(y+.10, color='#e0e8eb', linewidth=.8)
+        outcomes.text(0, y, label, size=9, va='center', linespacing=1.22)
+        outcomes.text(.69, y, str(pair['losses']), ha='center', va='center', size=15, weight='semibold', color='#a72d41')
+        outcomes.text(.88, y, str(pair['wins']), ha='center', va='center', size=15, weight='semibold', color='#147e81')
+    fig.text(.053, .099, 'Dots show the eight physical batches for each method. Vertical strokes and labels mark the mean.',
+             color=muted, size=8.5)
+    fig.text(.053, .054, 'Lost counts previously correct answers that became incorrect. This diagnostic reuses 64 questions from the main study.',
+             color=muted, size=8.5)
+    save_figure(fig, folder / '03-ordered-execution')
+    plt.close(fig)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--stable-only', action='store_true')
+    args = parser.parse_args()
+    if args.stable_only:
+        draw_stable()
+    else:
+        draw()
