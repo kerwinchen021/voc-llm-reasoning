@@ -3,6 +3,7 @@ from pathlib import Path
 from collections import Counter
 import argparse,hashlib,importlib.util,json,os,random,subprocess,sys
 import numpy as np
+from scripts.calibrate_dense_stop import records as calibration_records,fit as calibration_fit
 from scripts.audit_compare_study import digest,require
 from scripts.audit_gain_study import check_grades,max_numeric_difference
 from scripts.audit_joint_v2 import source_check,ledger,checkpoint_pairing
@@ -15,6 +16,7 @@ from scripts.import_advantage_archive import seal_paths
 from scripts.measure_dense_stop import select
 from scripts.semantic_features import prefix_hash
 from scripts.train_dense_stop import validate_paired
+from scripts.verify_resource_prices import utc
 from voc_controller.pipeline import read_jsonl
 from voc_controller.state import State
 
@@ -56,36 +58,43 @@ def training(root,gold):
     return dict(questions=128,paired_repeats=4,graded_requests=count,maximum_trace_delay=delay)
 
 
-def measurement(root,name,models,gold):
+def measurement(root,name,models,gold,expected_cost_sha=None):
     folder=root/name;m=json.loads((folder/'manifest.json').read_text());source_check(root,m,'measure_dense_stop.py')
-    reg=json.loads(REGISTRY.read_text());n=len(m['dataset']['ids']);bank='timing8.jsonl' if name=='timing8' else f'test{n}.jsonl'
-    require(m['status']=='complete' and m['purpose']=='dense_stop_measurement' and m['role']==('timing' if name=='timing8' else 'test')
+    reg=json.loads(REGISTRY.read_text());n=len(m['dataset']['ids']);bank={'timing8':'timing8.jsonl','calibration':'cal32.jsonl'}.get(name,f'test{n}.jsonl')
+    role={'timing8':'timing','calibration':'calibration','test':'test'}[name]
+    require(m['status']=='complete' and m['purpose']=='dense_stop_measurement' and m['role']==role
         and m['dataset']['sha256']==reg['cohort_sha256'][bank] and m['source_registry_sha256']==digest(REGISTRY),'Changed measurement role/bank')
     ids=[r['id'] for r in read_jsonl(REGISTRY.parent/bank)];random.Random(42).shuffle(ids)
     require(ids==m['dataset']['ids']==m['evaluated_question_ids'],'Changed common question order')
-    cells=sorted(configurations(),key=lambda c:c['configuration_id']);require(m['configurations']==cells,'Changed35-policy grid')
+    cells=configurations()
+    if name=='calibration':cells=[c for c in cells if c['family']=='dense_stop' and c['objective']=='joint' and c['price'] in (.025,.12,.34)]
+    cells=sorted(cells,key=lambda c:c['configuration_id']);require(m['configurations']==cells,'Changed registered policy grid')
     paths=dict(head=root/'model/head.json',cost=root/'model/resource-model.json',means=root/'model/mean-gains.json',
         previous=OLD/'model/head.json',previous_cost=OLD/'model/resource-model.json')
-    require(m['model_sha256']=={k:digest(p) for k,p in paths.items()}
+    hashes={k:digest(p) for k,p in paths.items()}
+    if expected_cost_sha:hashes['cost']=expected_cost_sha
+    require(m['model_sha256']==hashes
         and m['upstream_weights_sha256']==digest(ENCODER/'adapter_and_head.safetensors'),'Frozen measurement model changed')
     batches=[];queries=[];delta=delay=0.
     for cell in cells:
         d=folder/cell['name'];choices=read_jsonl(d/'states.jsonl');records=read_jsonl(d/'batches.jsonl')
         mapping={(r['batch_id'],r['state_id']):r for r in choices};uses=cell['family']!='fixed'
-        features=np.load(d/'features.npy',allow_pickle=False) if uses else None
+        features=np.load(d/'features.npy',allow_pickle=False) if uses else None;seen=[]
         require(len(mapping)==len(choices)==n and len(records)==n//8,'Lost choice or batch')
         if uses:require(features.shape==(n,1024) and features.dtype==np.float32 and np.isfinite(features).all(),'Changed paid features')
         for block,b in enumerate(records):
             qs=b['queries'];states=[State.from_dict(q['state']) for q in qs];f=b['feature_stage'];bid=f'block{block}:{cell["name"]}:0'
             require(b['batch_id']==bid and b['block_index']==block and b['configuration']==cell and b['status']=='complete'
-                and b['actual_batch_size']==8 and b['requested_batch_size']==8 and b['gpu_count']==1 and not b['fixture_only']
+                and b['configuration_id']==cell['configuration_id'] and b['actual_batch_size']==8 and b['requested_batch_size']==8
+                and b['gpu_count']==1 and not b['fixture_only'] and b['offline_grading_excluded'] and b['checkpoint_barrier_shared_with_baselines']
                 and [s.problem_id for s in states]==ids[8*block:8*(block+1)],'Changed deployment batch')
             hidden=[];expected=[]
             for s,q in zip(states,qs):
-                choice=mapping[(bid,s.id)];require(choice['state']==q['state'] and choice['decision']==q['decision'],'Unsealed deployment choice')
+                choice=mapping.pop((bid,s.id));require(choice['state']==q['state'] and choice['decision']==q['decision']
+                    and choice['configuration_id']==cell['configuration_id'] and not choice['fixture_only'],'Unsealed deployment choice')
                 expected+=ledger(q);queries.append(q)
                 if uses:
-                    index=q['decision']['feature_index'];v=features[index]
+                    index=q['decision']['feature_index'];require(type(index) is int and 0<=index<n,'Invalid feature index');seen.append(index);v=features[index]
                     require(hashlib.sha256(v.tobytes()).hexdigest()==q['decision']['feature_vector_sha256'],'Feature vector changed')
                     hidden.append(v)
             if uses:require(f['prefix_sha256']==[prefix_hash(s) for s in states] and f['gpu_forward_calls']==1,'Paid encoding differs')
@@ -96,12 +105,49 @@ def measurement(root,name,models,gold):
                 delta=max(delta,max_numeric_difference(resources,q['decision']['predicted_resources']),max_numeric_difference(meta,q['decision']['joint_metadata']))
             if uses:
                 delta=max(delta,max_numeric_difference(values,[q['decision']['predictions'] for q in qs]))
+            elapsed=(utc(b['completed_at_utc'])-utc(b['admitted_at_utc'])).total_seconds()
+            require(abs(elapsed-b['wall_seconds'])<.1 and b['wall_seconds']+1e-6>=max(q['latency_seconds'] for q in qs),'Changed batch clocks')
+            require(min(q['latency_seconds'] for q in qs)+1e-6>=b['prefix_stage_wall_seconds']+f['wall_seconds']+b['controller_stage_wall_seconds'],'Shared paid stages omitted')
             delay=max(delay,trace_check(b,expected));batches.append(b)
+        require(not mapping and (not uses or sorted(seen)==list(range(n))),'Unmatched choices/features')
+    shuffled=configurations()
+    if name=='calibration':shuffled=[c for c in shuffled if c['family']=='dense_stop' and c['objective']=='joint' and c['price'] in (.025,.12,.34)]
+    random.Random(42).shuffle(shuffled)
+    expected_order=[]
+    for block in range(n//8):
+        rotation=7*block%len(shuffled)
+        expected_order.extend(f'block{block}:{c["name"]}:0' for c in shuffled[rotation:]+shuffled[:rotation])
+    require([b['batch_id'] for b in sorted(batches,key=lambda b:utc(b['admitted_at_utc']))]==expected_order,'Counterbalanced order changed')
     require(delta<1e-6,'Decision forecasts/calibration do not reproduce')
     grades=check_grades([{'state':q['state']} for q in queries],[q['action_record'] for q in queries],gold,'numeric_v2')
-    require(m['counts']==dict(queries=n*35,batches=n//8*35,errors=0),'Measurement counters differ')
+    require(m['counts']==dict(queries=n*len(cells),batches=n//8*len(cells),errors=0),'Measurement counters differ')
     return batches,dict(questions=n,role='fresh_small_pilot' if n==32 and name=='test' else m['role'],
-        configurations=35,requests=grades,maximum_prediction_delta=delta,maximum_trace_delay=delay)
+        configurations=len(cells),requests=grades,maximum_prediction_delta=delta,maximum_trace_delay=delay)
+
+
+def calibration(root,models,gold):
+    report=json.loads((root/'model/ON_POLICY_CALIBRATION.json').read_text())
+    cost=json.loads(json.dumps(models['cost']));cost.pop('plan_calibration',None)
+    before_sha=hashlib.sha256((json.dumps(cost,indent=2,allow_nan=False)+'\n').encode()).hexdigest()
+    require(before_sha==report['model_before_sha256'],'Pre-calibration resource model changed')
+    raw_models={**models,'cost':cost}
+    batches,result=measurement(root,'calibration',raw_models,gold,before_sha)
+    # Original runner concatenates configuration files in sorted-manifest order.
+    x,y,p,blocks=calibration_records(batches);held=np.empty_like(y)
+    require(len(x)==12 and len(set(blocks))==4,'Changed resource calibration size')
+    for block in sorted(set(blocks)):
+        mask=blocks==block;coef=calibration_fit(x[~mask],(y-p)[~mask]);held[mask]=np.maximum(.001,p[mask]+x[mask]@coef)
+    before=np.sqrt(np.mean((p-y)**2,axis=0));after=np.sqrt(np.mean((held-y)**2,axis=0))
+    accepted=bool((after<=before).all() and after[0]<=.95*before[0]);coef=calibration_fit(x,y-p)
+    reproduced=dict(status='complete',accepted=accepted,question_blocks=4,measured_batches=12,
+        before_rmse=before.tolist(),held_block_rmse=after.tolist(),coefficients=coef.tolist(),
+        model_before_sha256=before_sha,source_sha256=digest('scripts/calibrate_dense_stop.py'),
+        calibration_manifest_sha256=digest(root/'calibration/manifest.json'),correctness_fields_used=False,gain_or_primary_refit=False,
+        scope='Resource-only calibration on disjoint development questions. Small grouped validation, not a future coverage or physical-cost guarantee.')
+    delta=max_numeric_difference(reproduced,report);require(delta<1e-6,'Resource calibration does not reproduce')
+    if accepted:cost['plan_calibration']=dict(coefficients=coef.tolist(),features=['intercept','one_minus_plan_concentration'],ridge=10.)
+    require(max_numeric_difference(cost,models['cost'])<1e-6,'Saved resource correction changed')
+    return {**result,'accepted':accepted,'maximum_calibration_delta':delta,'correctness_used_for_calibration':False}
 
 
 def audit(public,seal_commit,reader_python=None,reader_path=None):
@@ -118,7 +164,7 @@ def audit(public,seal_commit,reader_python=None,reader_path=None):
     primary=json.loads((root/'model/PRIMARY_LOCK.json').read_text())
     require(not primary['fresh_outcomes_used'] and not primary['encoder_modified'] and not primary['solver_modified'],'Invalid fitting declaration')
     models={k:json.loads(p.read_text()) for k,p in dict(head=root/'model/head.json',cost=root/'model/resource-model.json',means=root/'model/mean-gains.json',previous=OLD/'model/head.json',previous_cost=OLD/'model/resource-model.json').items()}
-    gold=official(reader_python,reader_path);fit=training(root,gold)
+    gold=official(reader_python,reader_path);fit=training(root,gold);cal=calibration(root,models,gold)
     timing_batches,timing=measurement(root,'timing8',models,gold);batches,test=measurement(root,'test',models,gold)
     lock=json.loads((root/'EVALUATION_LOCK.json').read_text())
     require(evaluation_size(lock['timing_seconds'],lock['remaining_seconds'])==lock['questions']==test['questions'],'Test size was not timing-only')
@@ -130,7 +176,7 @@ def audit(public,seal_commit,reader_python=None,reader_path=None):
     pairing=checkpoint_pairing(batches,primary_id,baseline)
     hashes={p.relative_to(root).as_posix():digest(p) for p in root.rglob('*') if p.is_file()}
     return dict(status='passed',raw_files_rewritten=False,fixture_only=False,executed_source_commit=commit,choice_seal_commit=seal_commit,
-        training=fit,timing=timing,test=test,price=price,summary=summary,primary_configuration=primary_id,primary_baseline=baseline,
+        training=fit,calibration=cal,timing=timing,test=test,price=price,summary=summary,primary_configuration=primary_id,primary_baseline=baseline,
         secondary_baselines=['Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8','Qwen/Qwen3-0.6B::MeanGain_price_0.1_batch_8'],
         checkpoint_pairing=pairing,raw_file_sha256=hashes,source_sha256=digest(__file__),
         full_encoder_rerun_locally=False,scope='Official grading, complete tokens, frozen decision and physical ledger reproduction. Full GPU encoder forward is not rerun locally; head fitting reproduction is a separate validation.')
