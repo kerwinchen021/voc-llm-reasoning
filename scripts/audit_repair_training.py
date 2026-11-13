@@ -91,11 +91,20 @@ def audit(root,output):
     for name,package in [('round-short',PREVIOUS/'run/training'),('round-long',root/'training-long')]:
         if (root/name/'PRIMARY_LOCK.json').exists():rounds[name]=audit_round(root/name,package)
     require(bool(rounds),'No completed repair training round')
-    completed=json.loads((root/'completed.json').read_text())
+    terminal=root/'completed.json';completed=json.loads(terminal.read_text()) if terminal.exists() else {}
+    failed=[]
+    if not terminal.exists():
+        require((root/'exit_code.txt').exists() and int((root/'exit_code.txt').read_text())!=0,'Missing completion without terminal failure evidence')
+        failed=[p.name for p in root.glob('*-phase.json') if json.loads(p.read_text()).get('exit_code') not in (None,0)]
+        require(bool(failed) and not (root/'model').exists() and not (root/'test').exists(),
+            'Do not validate a missing completion as a selected/tested pipeline')
     if (root/'model/PRIMARY_LOCK.json').exists():
         branch=completed['selected_branch'];chosen=json.loads((root/('round-'+branch)/'PRIMARY_LOCK.json').read_text());selected=json.loads((root/'model/PRIMARY_LOCK.json').read_text())
         selected.pop('primary_configuration');require(chosen==selected and chosen['engineering_gate_passed'],'Selected model differs from training decision')
-    r=dict(status='passed',rounds=rounds,models_checked=sum(x['models'] for x in rounds.values()),raw_files_changed=False,source_sha256=digest(__file__))
+    r=dict(status='passed',rounds=rounds,models_checked=sum(x['models'] for x in rounds.values()),raw_files_changed=False,source_sha256=digest(__file__),
+        pipeline_completion_record_present=terminal.exists(),failed_terminal_phases=failed,
+        incomplete_rounds_not_scored=[n for n in ('round-short','round-long') if (root/n).exists() and n not in rounds],
+        scope='Completed training rounds only. A passed weight/head audit does not turn a failed or interrupted pipeline into a completed serving evaluation.')
     output.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(dict(status='passed',models_checked=r['models_checked'])));return r
 
 
