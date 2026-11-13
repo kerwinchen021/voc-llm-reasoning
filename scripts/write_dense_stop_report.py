@@ -37,6 +37,13 @@ def render(public,output):
         f"| 准确率 | {100*p['accuracy']:.2f}% | {100*b['accuracy']:.2f}% | {contrast['accuracy_difference_pp']:+.2f} pp | {uncertainty(contrast['accuracy_difference_pp_interval'])} |"]
     for metric,key in [('full_generated_tokens','token_saving_percent'),('gpu_usd_per_query','gpu_dollar_saving_percent'),('request_latency_mean_seconds','latency_saving_percent')]:
         lines.append(f"| {NAMES[metric]} | {resources(p[metric],metric)} | {resources(b[metric],metric)} | {contrast[key]:+.2f}% | {uncertainty(contrast[key+'_interval'])} |")
+    exploratory=json.loads((public/'analysis/EXPLORATORY_CONTRASTS.json').read_text())
+    selected=next(r for r in exploratory['contrasts'] if r['candidate'].endswith('::DenseStop_joint_price_0.12_batch_8'))
+    lines+=['',
+        '**主实验结论：**主设置少答对2题，不能将节省解释为同准确率改进。', '',
+        '## 探索性候选：联合控制 price 0.12', '',
+        f"完整网格中，这一配置与Fixed512均答对{selected['candidate_correct']}/{selected['questions']}题；相对Fixed512少用**{selected['token_saving_percent']:.2f}% tokens、{selected['latency_saving_percent']:.2f}%响应时间、{selected['gpu_dollar_saving_percent']:.2f}% GPU美元**。它纠正{selected['question_paired_corrections']}道Fixed512错误，同时损失{selected['question_paired_harms']}道Fixed512原先正确的题。", '',
+        f"准确率差的配对95%区间为{uncertainty(selected['accuracy_difference_pp_interval'])}pp；tokens节省区间{uncertainty(selected['token_saving_percent_interval'])}%，时间节省{uncertainty(selected['latency_saving_percent_interval'])}%，GPU美元节省{uncertainty(selected['gpu_dollar_saving_percent_interval'])}%。这些区间没有对事后选择进行多重比较校正。样本正确数相同不证明总体等效，也不改变预先锁定的主设置。全部20个候选对Fixed512的对比均保存在[JSON](../"+public.as_posix()+"/analysis/EXPLORATORY_CONTRASTS.json)与[CSV](../"+public.as_posix()+"/analysis/EXPLORATORY_CONTRASTS.csv)。", '']
     lines+=['',
         '**Fixed512 的含义：**所有策略先生成最多256个思考token；Fixed512再追加最多512个思考token，之后有独立最多4096个回答token。表中tokens完整计入前缀、追加推理和最终回答，绝不是只数512这个限额。输入prefill与控制器工作通过实测时间/账本另计。', '',
         '以下三实验比较完整20个新VoC配置与全部15个对照的样本前沿。线段表示不依赖题目答案的整批随机混合策略；不等于又执行了中间配置。它们是探索性结果；主设置的直接比较见上表。正节省表示VoC更省，正pp表示VoC准确率更高。', '',
@@ -70,6 +77,7 @@ def render(public,output):
         f"- CPU从保存的训练特征重新拟合{refit['json_artifacts_compared']}份模型/OOF/选择等JSON，最大数值差{refit['maximum_numeric_difference']:.3g}；未再次运行GPU编码器forward。资源校准的接受/拒绝也已单独复算。",
         f"- 对{a['blocks']}个共同8题块进行{a['bootstrap_draws']:,}次配对重采样；任何一次不可达就不将剩余可达抽样的区间写成无条件95%区间。前沿是有限样本估计，准确率相等不能直接解释为总体等效。",
         '- 对照包括9个固定预算、3个共享新头的置信度停止、1个平均收益控制、旧Advantage控制器与1个仅优化准确率的新头。尚未实现proposal两篇论文的忠实复现，因此不能据此声称胜过这两篇论文。',
+        '- batch=8资源预测也保留实际误差：联合price0.12的批次墙钟平均低估5.74%，平均响应低估1.25%；主设置批次墙钟高估4.04%，响应高估0.71%。控制器按预测选择动作，不构成实际费用硬约束。进一步训练独立学习纠错/误伤条件概率，并在新的训练题校准后才评测；不使用本批测试结果重新拟合。详见[FORECAST_CHECK.json](../'+public.as_posix()+'/FORECAST_CHECK.json)。',
         f"- 图中GPU美元是活动批次GPU秒按经核验的L4目录单价折算（{audit['price']['gpu_usd_per_hour']:.7f}美元/时），不是Google账单。模型加载、空闲、存储和本轮全部训练费用由独立阶段总账记录。", '',
         f"原始结果、全部35点CSV、区间、模型、复核和图均位于[`{public.as_posix()}`](../{public.as_posix()})。", '']
     output.write_text('\n'.join(lines));return output
