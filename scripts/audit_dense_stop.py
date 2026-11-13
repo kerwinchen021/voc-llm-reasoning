@@ -17,6 +17,7 @@ from scripts.measure_dense_stop import select
 from scripts.semantic_features import prefix_hash
 from scripts.train_dense_stop import validate_paired
 from scripts.verify_resource_prices import utc
+from scripts.verify_study_source import verify as verify_source
 from voc_controller.pipeline import read_jsonl
 from voc_controller.state import State
 
@@ -164,6 +165,7 @@ def audit(public,seal_commit,reader_python=None,reader_path=None):
     primary=json.loads((root/'model/PRIMARY_LOCK.json').read_text())
     require(not primary['fresh_outcomes_used'] and not primary['encoder_modified'] and not primary['solver_modified'],'Invalid fitting declaration')
     models={k:json.loads(p.read_text()) for k,p in dict(head=root/'model/head.json',cost=root/'model/resource-model.json',means=root/'model/mean-gains.json',previous=OLD/'model/head.json',previous_cost=OLD/'model/resource-model.json').items()}
+    source_integrity=verify_source(public)
     gold=official(reader_python,reader_path);fit=training(root,gold);cal=calibration(root,models,gold)
     timing_batches,timing=measurement(root,'timing8',models,gold);batches,test=measurement(root,'test',models,gold)
     lock=json.loads((root/'EVALUATION_LOCK.json').read_text())
@@ -176,7 +178,7 @@ def audit(public,seal_commit,reader_python=None,reader_path=None):
     pairing=checkpoint_pairing(batches,primary_id,baseline)
     hashes={p.relative_to(root).as_posix():digest(p) for p in root.rglob('*') if p.is_file()}
     return dict(status='passed',raw_files_rewritten=False,fixture_only=False,executed_source_commit=commit,choice_seal_commit=seal_commit,
-        training=fit,calibration=cal,timing=timing,test=test,price=price,summary=summary,primary_configuration=primary_id,primary_baseline=baseline,
+        source_integrity=source_integrity,training=fit,calibration=cal,timing=timing,test=test,price=price,summary=summary,primary_configuration=primary_id,primary_baseline=baseline,
         secondary_baselines=['Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8','Qwen/Qwen3-0.6B::MeanGain_price_0.1_batch_8'],
         checkpoint_pairing=pairing,raw_file_sha256=hashes,source_sha256=digest(__file__),
         full_encoder_rerun_locally=False,scope='Official grading, complete tokens, frozen decision and physical ledger reproduction. Full GPU encoder forward is not rerun locally; head fitting reproduction is a separate validation.')

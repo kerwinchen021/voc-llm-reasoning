@@ -15,6 +15,7 @@ from scripts.plot_advantage_tokens import frontier
 INK='#172b43';MUTED='#6e8095';RED='#cb3f50'
 STYLES={'Fixed budgets':('#78889a','o'),'Matched confidence':('#ad842b','v'),
     'Mean gain control':('#9b69b3','X'),'Previous Advantage':('#d69343','P'),
+    'Previous Dense Stop':('#d69343','P'),
     'Accuracy only':('#c36e8e','x'),'Token VoC':('#365bff','*'),'Joint VoC':('#008f91','D'),
     'Confidence stopping':('#ad842b','v'),'Matched confidence stopping':('#9b69b3','^'),
     'Fixed verify/restart':('#d69343','D'),'Action ablations':('#c36e8e','x'),

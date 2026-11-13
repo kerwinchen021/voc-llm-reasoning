@@ -19,17 +19,18 @@ from voc_controller.pipeline import initialize,read_jsonl,write_json
 from voc_controller.state import State
 
 
-def aggregate(original,batches,repeats):
+def aggregate(original,batches,repeats,actions=None):
     byid={r['state']['problem_id']:r for r in original};samples={p:{} for p in byid}
     require(len(byid)==len(original),'Duplicate saved prefix')
+    observed_actions={p:list(r['observed']) if actions is None else [a for a in actions if a in available(State.from_dict(r['state']))] for p,r in byid.items()}
     for b in batches:
         expected=[]
         for q in b['queries']:
             p=q['state']['problem_id'];require(p in byid and State.from_dict(q['state']).id==State.from_dict(byid[p]['state']).id,'Paired extension changed its prefix')
             expected+=ledger(q,repeat=b['repeat'],deployment=False)
             if b['kind']!='uniform':continue
-            a=b['target_action_id'];require(a in ACTIONS and 0<=b['repeat']<repeats,'Changed paired extension action/seed')
-            if a not in byid[p]['observed']:continue
+            a=b['target_action_id'];require(a in (ACTIONS if actions is None else actions) and 0<=b['repeat']<repeats,'Changed paired extension action/seed')
+            if a not in observed_actions[p]:continue
             require(q['decision']['action_id']==a,'Eligible extension intervention changed')
             row=samples[p].setdefault(a,{})
             require(b['repeat'] not in row,'Duplicate extension seed')
@@ -39,7 +40,7 @@ def aggregate(original,batches,repeats):
     result=[]
     for r in original:
         labels={}
-        for a in r['observed']:
+        for a in observed_actions[r['state']['problem_id']]:
             rows=samples[r['state']['problem_id']].get(a,{})
             require(set(rows)==set(range(repeats)),'Incomplete actual extended labels')
             labels[a]=np.mean(list(rows.values()),axis=0).tolist()

@@ -9,16 +9,19 @@ from scripts.audit_compare_study import require
 from scripts.advantage_head import inputs
 from scripts.dense_stop_design import ACTIONS
 from scripts.semantic_advantage_head import fit_projection,project
+from voc_controller.state import State
 
 
-def paired_counts(items,batches,repeats=4):
+def paired_counts(items,batches,repeats=4,actions=ACTIONS):
     require(type(repeats) is int and repeats>=2,'Conditional labels need paired repeats')
     outcomes={r['state']['problem_id']:{} for r in items}
+    state_ids={r['state']['problem_id']:State.from_dict(r['state']).id for r in items if 'question' in r['state']}
     for b in batches:
         if b['kind']!='uniform':continue
         a=b['target_action_id']
         for q in b['queries']:
             pid=q['state']['problem_id']
+            if pid in state_ids:require(State.from_dict(q['state']).id==state_ids[pid],'Paired conditional prefix differs')
             if a not in next(r['observed'] for r in items if r['state']['problem_id']==pid):continue
             key=a,b['repeat'];require(key not in outcomes[pid],'Duplicate paired event')
             require(type(q['correct']) is bool and q['decision']['action_id']==a,'Invalid paired event')
@@ -26,7 +29,7 @@ def paired_counts(items,batches,repeats=4):
     result=[]
     for r in items:
         labels=outcomes[r['state']['problem_id']];row={}
-        for a in ACTIONS[1:]:
+        for a in actions[1:]:
             if a not in r['observed']:continue
             require(all((b,k) in labels for b in ('STOP',a) for k in range(repeats)),'Missing paired conditional outcomes')
             stop=np.array([labels['STOP',k] for k in range(repeats)]);action=np.array([labels[a,k] for k in range(repeats)])

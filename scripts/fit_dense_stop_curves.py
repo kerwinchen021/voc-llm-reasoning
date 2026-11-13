@@ -15,12 +15,13 @@ def fit_curves(analysis_path,output):
     require(a['status']=='complete' and not a['observations_added'],'Require measured complete study')
     points=a['points'];ids=[p['configuration_id'] for p in points]
     blocks=np.load(analysis_path.parent/'block-means.npy',allow_pickle=False)
-    require(blocks.shape==(a['blocks'],35,4),'Unexpected controlled grid')
+    require(blocks.shape==(a['blocks'],len(points),4),'Unexpected controlled grid')
     rng=np.random.default_rng(20261113)
     resamples=rng.integers(a['blocks'],size=(1000,a['blocks']))
     draws=np.asarray([blocks[s].mean(0) for s in resamples]);curves={}
     for name in ('Fixed budgets','Token VoC','Joint VoC'):
-        curves[name]=fitted_slice(points,[ids.index(x) for x in a['groups'][name]],draws,'full_generated_tokens')
+        indices=[ids.index(x) for x in a['groups'][name]]
+        curves[name]=fitted_slice(points,indices,draws,'full_generated_tokens') if len(indices)>=5 else None
     output.mkdir(parents=True,exist_ok=False)
     report=dict(status='complete',curves=curves,source_analysis_sha256=digest(analysis_path),source_sha256=digest(__file__),
         backbone='Qwen3-0.6B frozen',questions=a['questions'],samples_added=False,
@@ -33,7 +34,11 @@ def fit_curves(analysis_path,output):
     fig.text(.065,.94,'04 | Fitting the observed token-accuracy relationship',fontsize=21,weight='bold')
     fig.text(.065,.885,f"{a['questions']} fresh questions | Three controlled slices | Bounded fit inside each measured range",color=MUTED,fontsize=10)
     for ax,(name,c) in zip(axes,curves.items()):
-        style(ax);color,marker=STYLES[name];rows=[points[ids.index(x)] for x in c['configuration_ids']]
+        style(ax);color,marker=STYLES[name];rows=[points[ids.index(x)] for x in a['groups'][name]]
+        ax.set_title(name,fontsize=12,weight='bold',pad=12);ax.set_xlabel('Full generated tokens / question');ax.set_ylabel('Answer accuracy (%)')
+        if c is None:
+            ax.scatter([r['full_generated_tokens'] for r in rows],[100*r['accuracy'] for r in rows],color=color,marker=marker,s=65,edgecolors='white',linewidths=.6,zorder=4)
+            ax.text(0,-.22,f'Only{len(rows)} measured configurations; no curve fit.\nAt least five are required by the descriptive-fit protocol.',transform=ax.transAxes,fontsize=8.5,color=MUTED,va='top');continue
         lo=[];hi=[]
         for b in c['uncertainty']:
             band=b['conditional_percentile_band']
@@ -61,4 +66,4 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('analysis','output'):p.add_argument('--'+k,required=True)
     a=p.parse_args();r=fit_curves(a.analysis,a.output)
-    print(json.dumps({k:dict(cv_rmse_pp=100*np.sqrt(v['selected']['leave_configuration_out_mse']),improves_over_constant=v['improves_over_constant_cv']) for k,v in r['curves'].items()}))
+    print(json.dumps({k:dict(cv_rmse_pp=100*np.sqrt(v['selected']['leave_configuration_out_mse']),improves_over_constant=v['improves_over_constant_cv']) if v is not None else dict(fitted=False,reason='fewer than five actual configurations') for k,v in r['curves'].items()}))

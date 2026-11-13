@@ -10,17 +10,18 @@ from scripts.plot_gain_study import minimum_cost_at_quality
 from voc_controller.pipeline import read_jsonl
 
 
-def index_groups(points):
-    cells={c['configuration_id']:c for c in configurations()}
-    out={k:[] for k in ('Fixed budgets','Matched confidence','Mean gain control','Previous Advantage','Accuracy only','Token VoC','Joint VoC')}
+def index_groups(points,definitions=None,previous_label='Previous Advantage'):
+    cells={c['configuration_id']:c for c in (definitions if definitions is not None else configurations())}
+    require(set(cells)=={p['configuration_id'] for p in points},'Retain exactly the complete registered grid')
+    out={k:[] for k in ('Fixed budgets','Matched confidence','Mean gain control',previous_label,'Accuracy only','Token VoC','Joint VoC')}
     for i,p in enumerate(points):
         c=cells[p['configuration_id']];family=c['family']
         key={'fixed':'Fixed budgets','confidence':'Matched confidence','mean_control':'Mean gain control',
-            'previous':'Previous Advantage','accuracy_control':'Accuracy only'}.get(family)
+            'previous':previous_label,'accuracy_control':'Accuracy only'}.get(family)
         if key is None:key='Token VoC' if c['objective']=='tokens' else 'Joint VoC'
         out[key].append(i)
     ours=out['Token VoC']+out['Joint VoC'];bases=[i for i in range(len(points)) if i not in ours]
-    require(len(ours)==20 and len(bases)==15,'Keep every registered candidate and control')
+    require(len(ours)>0 and len(bases)>0 and len(ours)+len(bases)==len(points),'Keep every registered candidate and control')
     return out,ours,bases
 
 
@@ -28,9 +29,10 @@ def analyze(audit_path,root,output,samples=10000):
     audit_path,root,output=Path(audit_path),Path(root),Path(output);output.mkdir(parents=True,exist_ok=False)
     audit=json.loads(audit_path.read_text());require(audit['status']=='passed' and not audit['raw_files_rewritten'],'Require audited real measurements')
     points=audit['summary']['configurations'];ids=[r['configuration_id'] for r in points];n=audit['test']['questions'];blocks=n//8
-    require(len(points)==35 and blocks in (4,8) and samples>=1000,'Changed complete study size')
-    groups,ours,bases=index_groups(points);matrix=np.empty((blocks,len(points),4))
-    for c in configurations():
+    definitions=audit.get('configuration_definitions',configurations())
+    require(len(points)==len(definitions) and blocks in (4,8) and samples>=1000,'Changed complete study size')
+    groups,ours,bases=index_groups(points,definitions,audit.get('previous_controller_label','Previous Advantage'));matrix=np.empty((blocks,len(points),4))
+    for c in definitions:
         i=ids.index(c['configuration_id']);records=read_jsonl(root/'test'/c['name']/'batches.jsonl')
         for b in records:
             qs=b['queries'];require(len(qs)==8,'Incomplete block')
@@ -70,7 +72,7 @@ def analyze(audit_path,root,output,samples=10000):
                 voc_accuracy=float(a) if np.isfinite(a) else None,baseline_accuracy=float(b) if np.isfinite(b) else None,
                 advantage_pp=float(100*(a-b)) if np.isfinite([a,b]).all() else None,advantage_pp_interval=interval(differences)))
             print(json.dumps(dict(joint_bootstrap_complete=ids[endpoint],fields=fields,samples=samples)),flush=True)
-    strict=[];token=groups['Token VoC'];others=[i for i in range(35) if i not in token]
+    strict=[];token=groups['Token VoC'];others=[i for i in range(len(points)) if i not in token]
     for field in (1,2,3):
         cap=observed[baseline,field]
         a,b=[fixed_mixture_envelope(observed[s,field,None],observed[s,0,None],np.array([cap]))[0] for s in (token,others)]
@@ -83,7 +85,7 @@ def analyze(audit_path,root,output,samples=10000):
         strict_token_objective_isolation=strict,questions=n,blocks=blocks,bootstrap_draws=samples,
         raw_means_used_for_gains=True,fitted_values_used_for_advantage_metrics=False,
         infeasible_resamples_dropped=False,observations_added=False,official_test_cohort=True,
-        scope='Registered primary is direct. Complete20-vs15 mixture frontiers are exploratory sample estimates;32/64 questions and one serving repeat do not prove population equality or universal dominance. All timing includes measured controller overhead.')
+        scope=f'Registered primary is direct. Complete{len(ours)}-vs{len(bases)} mixture frontiers are exploratory sample estimates;32/64 questions and one serving repeat do not prove population equality or universal dominance. All timing includes measured controller overhead.')
     (output/'ANALYSIS.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     for name,rows in [('equal-accuracy',equal_accuracy),('equal-budget',equal_budget),('joint-budget',joint)]:
         with (output/(name+'.csv')).open('w',newline='') as f:
