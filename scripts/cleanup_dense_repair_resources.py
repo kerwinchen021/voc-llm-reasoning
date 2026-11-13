@@ -7,6 +7,7 @@ from scripts.global_gpu_search import Cloud,utcnow,write
 FIRST=Path('artifacts/dense-stop-20261113')
 SECOND=Path('artifacts/paired-repair-20261113')
 RECOVERY=Path('artifacts/repair-long-rescue-20261113')
+FROZEN=Path('artifacts/frozen-dense-confirm-20261113')
 VM='voc-dense-stop-61113-000';ZONE='asia-southeast1-c';IMAGE='voc-dense-stop-env-20261113'
 
 
@@ -25,6 +26,10 @@ def cleanup(config,results_commit):
     if (RECOVERY/'RESUME_REQUESTED.json').exists():
         require((RECOVERY/'FINAL_ALLOCATION.json').exists(),'The recovery allocation is still unresolved')
         stages.append(RECOVERY)
+    if (FROZEN/'RESUME_REQUESTED.json').exists():
+        require(RECOVERY in stages and (FROZEN/'FINAL_ALLOCATION.json').exists(),
+            'The frozen confirmation allocation is still unresolved')
+        stages.append(FROZEN)
     for folder in stages:
         imported=json.loads((folder/'IMPORT_FULL.json').read_text())
         for name,sha in imported['imported_raw_sha256'].items():
@@ -44,6 +49,16 @@ def cleanup(config,results_commit):
     require(json.loads((FIRST/'AUDIT.json').read_text())['status']=='passed'
         and json.loads((FIRST/'EXPORT_VALIDATION.json').read_text())['png_visual_qa_confirmed'],'First result validation missing')
     for folder in stages[1:]:
+        if folder==FROZEN:
+            complete=json.loads((folder/'run/completed.json').read_text())
+            require(complete['status']=='complete' and complete['no_new_training'] and complete['no_new_calibration'],
+                'Frozen serving confirmation is incomplete')
+            require(json.loads((folder/'AUDIT.json').read_text())['status']=='passed'
+                and json.loads((folder/'EXPORT_VALIDATION.json').read_text())['png_visual_qa_confirmed'],
+                'Frozen policy replay, grading or figure audit is missing')
+            require(json.loads((folder/'MODEL_BACKUP_VERIFIED.json').read_text())['status']=='passed',
+                'Frozen models and choices are not backed up')
+            continue
         require(json.loads((folder/'TRAINING_AUDIT.json').read_text())['status']=='passed','Training weights not verified')
         labels=json.loads((folder/'LONG_LABEL_AUDIT.json').read_text());require(labels['status']=='passed','Long-action outcomes not re-graded')
         terminal=folder/'run/completed.json'
@@ -59,7 +74,9 @@ def cleanup(config,results_commit):
     if RECOVERY in stages:
         require(json.loads((RECOVERY/'LONG_LABEL_AUDIT.json').read_text())['collection_complete'],'Recovered bank is incomplete')
     original_root=Path('outputs/dense-stop-cloud/run-20261113');private=Path(config['output'])
-    private_roots={FIRST:original_root,SECOND:Path('outputs/paired-repair-cloud/run-20261113'),RECOVERY:Path('outputs/repair-long-rescue-cloud/run-20261113')}
+    private_roots={FIRST:original_root,SECOND:Path('outputs/paired-repair-cloud/run-20261113'),
+        RECOVERY:Path('outputs/repair-long-rescue-cloud/run-20261113'),
+        FROZEN:Path('outputs/frozen-dense-confirm-cloud/run-20261113')}
     require(private.resolve()==private_roots[stages[-1]].resolve(),'Use the final interval configuration for cleanup')
     for folder,allocation in zip(stages,allocations):
         root=private_roots[folder]

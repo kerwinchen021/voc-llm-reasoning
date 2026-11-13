@@ -36,11 +36,13 @@ def render(public,output):
             clock_gap_fraction=gap/wall,mean_full_generated_tokens=tokens,gpu_usd_per_1000=gpu*1000,
             accuracy=p['accuracy']))
     primary=data['primary_direct_contrast']['candidate'];baseline=data['primary_direct_contrast']['baseline']
-    candidate=next(r['configuration_id'] for r in rows if r['configuration_id'].endswith('::DenseStop_joint_price_0.12_batch_8'))
+    joint=next(r['configuration_id'] for r in rows if r['configuration_id'].endswith('::DenseStop_joint_price_0.12_batch_8'))
+    candidate=joint if joint!=primary else next(r['configuration_id'] for r in rows if r['configuration_id'].endswith('::DenseStop_tokens_price_0.04_batch_8'))
     index={r['configuration_id']:r for r in rows};selected=[index[x] for x in (baseline,primary,candidate)]
+    label=lambda cid:('joint' if '_joint_' in cid else 'token')+cid.split('_price_')[-1].split('_batch_')[0]
     result=dict(status='complete',configuration_count=len(rows),rows=rows,raw_sha256=raw,
         source_sha256=digest(__file__),audit_sha256=digest(public/'AUDIT.json'),
-        scope='Clock identities on actual full batches. The batch-minus-mean-response gap is descriptive; it is not a measured causal effect of padding, actions, scheduling or a hypothetical implementation. Every controller/encoder overhead remains charged. The joint0.12 point is post-selection exploratory; accuracy ties do not establish equivalence.')
+        scope='Clock identities on actual full batches. The batch-minus-mean-response gap is descriptive; it is not a measured causal effect of padding, actions, scheduling or a hypothetical implementation. Every controller/encoder overhead remains charged. The registered primary is identified by the source analysis; other inspected settings are secondary. Accuracy ties do not establish equivalence.')
     (output/'BATCH_CLOCKS.json').write_text(json.dumps(result,indent=2)+'\n')
     with (output/'batch-clocks.csv').open('w') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
@@ -49,7 +51,7 @@ def render(public,output):
     fig.text(.07,.94,'BATCH = 8 / MEASURED CLOCKS',fontsize=10,weight='bold',color='#365bff')
     fig.text(.07,.875,'Token savings and batch throughput differ',fontsize=23,weight='bold')
     fig.text(.07,.82,f"{data['questions']} fresh questions | Qwen3-0.6B / L4 | controller work fully charged",fontsize=10,color='#6e8095')
-    labels=['Fixed512','Primary\ntoken0.04','Exploratory\njoint0.12'];colors=['#8193aa','#365bff','#008f91'];x=np.arange(3)
+    labels=['Fixed512','Primary\n'+label(primary),'Secondary\n'+label(candidate)];colors=['#8193aa','#365bff','#008f91'];x=np.arange(3)
     for ax in axes:
         ax.spines[['top','right']].set_visible(False);ax.spines[['bottom','left']].set_color('#d4dfeb')
         ax.set_xticks(x,labels,fontsize=9);ax.tick_params(colors='#6e8095');ax.grid(axis='y',color='#e1e8f0',lw=.7);ax.set_axisbelow(True)
@@ -66,9 +68,11 @@ def render(public,output):
     for i,v in enumerate(bottom):ax.text(i,v+.45,f'{v:.2f}s',ha='center',fontsize=10,weight='bold')
     ax.set_ylim(0,max(bottom)*1.19);ax.set_title('Physical batch elapsed time (seconds)',fontsize=11,pad=14,loc='left')
     fig.legend(*ax.get_legend_handles_labels(),loc='lower center',bbox_to_anchor=(.52,.14),ncol=3,frameon=False,fontsize=9)
-    fig.text(.07,.09,'Joint0.12: 21.1% fewer tokens / 20.2% less mean response time / 4.6% less full-batch GPU time than Fixed512.',fontsize=9,color='#172b43')
-    fig.text(.07,.05,'Bars are clock identities, not a causal padding experiment. Full35-configuration measurements are exported in CSV.',fontsize=8.5,color='#6e8095')
-    fig.text(.07,.015,'Joint0.12 was selected exploratorily; 48/64 sample-correct ties do not establish population equivalence. See paired intervals.',fontsize=8.5,color='#6e8095')
+    ref=index[baseline];j=index[joint]
+    savings=[100*(1-j[k]/ref[k]) for k in ('mean_full_generated_tokens','mean_response_seconds','batch_seconds')]
+    fig.text(.07,.09,f'Joint0.12 savings vs Fixed512: {savings[0]:+.1f}% tokens / {savings[1]:+.1f}% mean response / {savings[2]:+.1f}% batch GPU time.',fontsize=9,color='#172b43')
+    fig.text(.07,.05,f'Bars are clock identities, not a causal padding experiment. All{len(rows)} measured configurations are exported in CSV.',fontsize=8.5,color='#6e8095')
+    fig.text(.07,.015,'The registered primary and secondary roles are preserved. Matched sample accuracy does not establish population equivalence.',fontsize=8.5,color='#6e8095')
     files=[]
     for ext in ('png','svg'):
         p=output/f'05-batch-clock-breakdown.{ext}';fig.savefig(p,dpi=280,bbox_inches='tight',pad_inches=.18);files.append(p)
