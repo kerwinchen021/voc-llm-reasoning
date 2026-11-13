@@ -5,9 +5,11 @@ export PATH="/opt/voc-pilot/.venv-vllm0112/bin:$PATH" PYTHONPATH="$PWD"
 export HF_HOME=/opt/voc-pilot/.cache/huggingface HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export VLLM_NO_USAGE_STATS=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
+runner=scripts.measure_token004
 case "$VOC_PHASE" in
   development) phases=(cal64 dev64) ;;
   confirmation) phases=(test512 repeat128) ;;
+  quality-speed) phases=(eager-first graph-all eager-last); runner=scripts.measure_quality_speed ;;
   *) exit 2 ;;
 esac
 mkdir -p outputs/token004-study
@@ -32,5 +34,5 @@ trap finish EXIT
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader > outputs/token004-study/hardware.csv
 for phase in "${phases[@]}"; do
   # A separate process releases vLLM and the encoder before loading the next bank.
-  python -u -m scripts.measure_token004 "$phase" > "outputs/token004-study/$phase.log" 2>&1
+  python -u -m "$runner" "$phase" > "outputs/token004-study/$phase.log" 2>&1
 done
