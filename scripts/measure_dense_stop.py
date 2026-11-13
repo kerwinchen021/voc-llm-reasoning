@@ -40,21 +40,21 @@ def select(cell,states,features,models,prefix_s,feature_s):
     return aa,budgets,values,resources,meta
 
 
-def evaluate(config,output,model,role):
-    reg=json.loads(REGISTRY.read_text());cfg,spec,problems,backend,dst,m=initialize(config,output,'dense_stop_measurement',None)
+def evaluate(config,output,model,role,*,registry=REGISTRY,definitions=None):
+    registry=Path(registry);reg=json.loads(registry.read_text());cfg,spec,problems,backend,dst,m=initialize(config,output,'dense_stop_measurement',None)
     n=len(problems);bank={'timing':'timing8.jsonl','calibration':'cal32.jsonl'}.get(role,f'test{n}.jsonl')
     require(role in ('timing','calibration','test') and n in ((8,) if role=='timing' else (32,) if role=='calibration' else (32,64))
         and not backend.fixture_only and m['dataset']['sha256']==reg['cohort_sha256'][bank]
         and m['source_sha256']=='6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7','Wrong frozen solver or registered cohort')
     model=Path(model);paths=dict(head=model/'head.json',cost=model/'resource-model.json',means=model/'mean-gains.json',
         previous=OLD/'model/head.json',previous_cost=OLD/'model/resource-model.json')
-    models={k:json.loads(p.read_text()) for k,p in paths.items()};extractor=Features();cells=configurations()
+    models={k:json.loads(p.read_text()) for k,p in paths.items()};extractor=Features();cells=list(definitions if definitions is not None else configurations())
     if role=='calibration':cells=[c for c in cells if c['family']=='dense_stop' and c['objective']=='joint' and c['price'] in (.025,.12,.34)]
     random.Random(42).shuffle(cells);handles={};arrays={};counts=dict(queries=0,batches=0,errors=0)
     for c in cells:
         d=dst/c['name'];d.mkdir();handles[c['name']]={k:(d/(k+'.jsonl')).open('x') for k in ('states','batches')};arrays[c['name']]=[]
     m.update(configurations=sorted(cells,key=lambda c:c['configuration_id']),role=role,service_mode='continuous',
-        source_script_sha256=digest(__file__),source_registry_sha256=digest(REGISTRY),model_sha256={k:digest(p) for k,p in paths.items()},
+        source_script_sha256=digest(__file__),source_registry_sha256=digest(registry),model_sha256={k:digest(p) for k,p in paths.items()},
         upstream_weights_sha256=extractor.metadata['adapter_and_head_sha256'],counts=counts,
         evaluated_question_ids=[p.id for p in problems],started_at_utc=datetime.now(timezone.utc).isoformat())
     write_json(dst/'manifest.json',m);start=time.perf_counter()
@@ -85,4 +85,6 @@ def evaluate(config,output,model,role):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('config','output','model','role'):p.add_argument('--'+k,required=True)
-    a=p.parse_args();evaluate(a.config,a.output,a.model,a.role)
+    p.add_argument('--registry');a=p.parse_args()
+    reg=Path(a.registry) if a.registry else REGISTRY
+    evaluate(a.config,a.output,a.model,a.role,registry=reg,definitions=json.loads(reg.read_text()).get('configurations') if a.registry else None)

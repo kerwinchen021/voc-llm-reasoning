@@ -6,6 +6,7 @@ from scripts.global_gpu_search import Cloud,utcnow,write
 
 FIRST=Path('artifacts/dense-stop-20261113')
 SECOND=Path('artifacts/paired-repair-20261113')
+RECOVERY=Path('artifacts/repair-long-rescue-20261113')
 VM='voc-dense-stop-61113-000';ZONE='asia-southeast1-c';IMAGE='voc-dense-stop-env-20261113'
 
 
@@ -20,22 +21,48 @@ def cleanup(config,results_commit):
     def saved(path):
         data=path.read_bytes();blob=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
         require(tree.get(path.as_posix())==blob,'Exact artifact not backed up on pushed branch: '+str(path))
-    for folder in (FIRST,SECOND):
+    stages=[FIRST,SECOND]
+    if (RECOVERY/'RESUME_REQUESTED.json').exists():
+        require((RECOVERY/'FINAL_ALLOCATION.json').exists(),'The recovery allocation is still unresolved')
+        stages.append(RECOVERY)
+    for folder in stages:
         imported=json.loads((folder/'IMPORT_FULL.json').read_text())
         for name,sha in imported['imported_raw_sha256'].items():
             p=folder/'run'/name;require(digest(p)==sha,'Raw evidence changed');saved(p)
         for p in folder.rglob('*'):
             if p.is_file():saved(p)
+        integrity=json.loads((folder/'SOURCE_INTEGRITY.json').read_text());require(integrity['status']=='passed','Executed source archive not verified')
+        source=(folder/'EXECUTED_SOURCE_COMMIT').read_text().strip()
+        require(subprocess.run(['git','merge-base','--is-ancestor',source,results_commit],capture_output=True).returncode==0,
+            'The pushed branch must preserve every executed source commit')
     saved(Path('README.md'))
-    first=json.loads((FIRST/'FINAL_ALLOCATION.json').read_text());second=json.loads((SECOND/'FINAL_ALLOCATION.json').read_text())
-    require(first['status']==second['status']=='closed_gpu_stopped' and second['closed_cumulative_conservative_planning_usd']<=80.,'Allocation still unresolved')
+    allocations=[json.loads((p/'FINAL_ALLOCATION.json').read_text()) for p in stages];last=allocations[-1]
+    require(all(a['status']=='closed_gpu_stopped' and a['closed_cumulative_conservative_planning_usd']<=80. for a in allocations),'Allocation still unresolved')
+    for previous,current in zip(allocations,allocations[1:]):
+        require(current['prior_closed_conservative_planning_usd']==previous['closed_cumulative_conservative_planning_usd'],
+            'Carried allocation ledger has a gap or reset')
     require(json.loads((FIRST/'AUDIT.json').read_text())['status']=='passed'
         and json.loads((FIRST/'EXPORT_VALIDATION.json').read_text())['png_visual_qa_confirmed'],'First result validation missing')
-    require(json.loads((SECOND/'TRAINING_AUDIT.json').read_text())['status']=='passed','Training weights not verified')
-    completed=json.loads((SECOND/'run/completed.json').read_text())
-    if completed.get('fresh_questions',0):require(json.loads((SECOND/'AUDIT.json').read_text())['status']=='passed','New serving measurements not audited')
+    for folder in stages[1:]:
+        require(json.loads((folder/'TRAINING_AUDIT.json').read_text())['status']=='passed','Training weights not verified')
+        labels=json.loads((folder/'LONG_LABEL_AUDIT.json').read_text());require(labels['status']=='passed','Long-action outcomes not re-graded')
+        terminal=folder/'run/completed.json'
+        if terminal.exists():
+            completed=json.loads(terminal.read_text())
+            if completed.get('fresh_questions',0):
+                require(json.loads((folder/'AUDIT.json').read_text())['status']=='passed'
+                    and json.loads((folder/'EXPORT_VALIDATION.json').read_text())['png_visual_qa_confirmed'],'New serving measurements/figures not audited')
+        else:
+            require(int((folder/'run/exit_code.txt').read_text())!=0 and not (folder/'run/test').exists()
+                and json.loads((folder/'run/augment-long-phase.json').read_text())['exit_code']==124,
+                'Unreconciled failed or partial serving pipeline')
+    if RECOVERY in stages:
+        require(json.loads((RECOVERY/'LONG_LABEL_AUDIT.json').read_text())['collection_complete'],'Recovered bank is incomplete')
     original_root=Path('outputs/dense-stop-cloud/run-20261113');private=Path(config['output'])
-    for root,allocation in ((original_root,first),(private,second)):
+    private_roots={FIRST:original_root,SECOND:Path('outputs/paired-repair-cloud/run-20261113'),RECOVERY:Path('outputs/repair-long-rescue-cloud/run-20261113')}
+    require(private.resolve()==private_roots[stages[-1]].resolve(),'Use the final interval configuration for cleanup')
+    for folder,allocation in zip(stages,allocations):
+        root=private_roots[folder]
         require(digest(root/'results.tar.gz')==allocation['archive_sha256'],'Local full archive missing or changed')
     fleet_before=json.loads((original_root/'fleet_before.json').read_text());source=json.loads((original_root/'source_disk_before.json').read_text())
     expected_image=json.loads((original_root/'source_image.json').read_text())
@@ -47,7 +74,7 @@ def cleanup(config,results_commit):
     disk=cloud.read(['compute','disks','describe',VM,'--zone='+ZONE])
     image=cloud.read(['compute','images','describe',IMAGE])
     record('vm_before',before);record('disk_before',disk);record('image_before',image)
-    require(before['status']=='TERMINATED' and before['lastStopTimestamp']==second['stop_at_utc']
+    require(before['status']=='TERMINATED' and before['lastStopTimestamp']==last['stop_at_utc']
         and before['labels'].get('voc-study')=='dense-stop-20261113'
         and len(before['disks'])==1 and before['disks'][0]['boot'] and before['disks'][0]['autoDelete']
         and before['disks'][0]['source']==disk['selfLink'] and disk['sizeGb']=='100'
@@ -84,9 +111,9 @@ def cleanup(config,results_commit):
         remaining_disks=[dict(name=d['name'],zone=d['zone'].split('/')[-1],size_gb=int(d['sizeGb'])) for d in disks],
         original_instances_restarted=False,original_disks_preserved=True,retained_disks_have_storage_charges=True,
         running_instances=0,pending_operations=0,new_stage_started=False,
-        closed_cumulative_conservative_planning_usd=second['closed_cumulative_conservative_planning_usd'],invoice_claim=False,
-        archives_sha256=[first['archive_sha256'],second['archive_sha256']],private_provider_evidence_sha256=evidence)
-    write(SECOND/'CLEANUP_VERIFIED.json',report);return report
+        closed_cumulative_conservative_planning_usd=last['closed_cumulative_conservative_planning_usd'],invoice_claim=False,
+        allocation_intervals=len(stages),archives_sha256=[a['archive_sha256'] for a in allocations],private_provider_evidence_sha256=evidence)
+    write(stages[-1]/'CLEANUP_VERIFIED.json',report);return report
 
 
 if __name__=='__main__':

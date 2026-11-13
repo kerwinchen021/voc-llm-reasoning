@@ -74,7 +74,11 @@ def register():
     write(ART/'REGISTRATION.json',r);return r
 
 
-def run(config):
+def run(config,*,public=ART,parent=PARENT,budget_fn=guard,paths_fn=source_paths,
+        remote_path='/opt/voc-pilot/repair-long-rescue-61113',unit='voc-repair-rescue',
+        entry='scripts/gcp_repair_long_rescue_vm.sh',archive_stem='voc-repair-rescue-results',
+        output_prefix='outputs/repair-long-rescue',study_label='REPAIR_RESCUE'):
+    ART,PARENT=Path(public),Path(parent);guard,source_paths=budget_fn,paths_fn
     cloud=Cloud(config);root=Path(config['output']);require(not root.exists() and not (ART/'RESUME_REQUESTED.json').exists(),'Reconcile prior recovery; never replay')
     root.mkdir(parents=True);reg=json.loads((ART/'REGISTRATION.json').read_text())
     for p,sha in reg['runtime_input_sha256'].items():require(digest(p)==sha,'Registered recovery source/input changed')
@@ -104,32 +108,33 @@ def run(config):
         execution=dict(**budget,provider_start_epoch=start,provider_deadline_epoch=int(start)+budget['provider_seconds_limit'],guest_deadline_epoch=int(start)+budget['guest_seconds_limit'],
             source_commit=source['source_commit'],source_archive_sha256=source['archive_sha256'],price=price)
         write(root/'execution-plan.json',execution);write(ART/'ALLOCATED_PROFILE.json',dict(vm=VM,zone=ZONE,**execution))
-        remote='/opt/voc-pilot/repair-long-rescue-61113';write(config['control'],dict(vm=VM,zone=ZONE,remote=remote,parent=str(root.absolute()),supervisor_pid=os.getpid(),provider_deadline_epoch=execution['provider_deadline_epoch'],cumulative_ceiling_usd=80.))
+        remote=remote_path;write(config['control'],dict(vm=VM,zone=ZONE,remote=remote,parent=str(root.absolute()),supervisor_pid=os.getpid(),provider_deadline_epoch=execution['provider_deadline_epoch'],cumulative_ceiling_usd=80.))
         for attempt in range(12):
             try:cloud.ssh(VM,ZONE,'true',root/'connect');break
             except RuntimeError:
                 if attempt==11:raise
                 time.sleep(5)
-        cloud.scp(str((root/'source.tar.gz').absolute()),VM+':~/voc-repair-rescue-source.tar.gz',ZONE,root/'source-copy')
-        cloud.scp(str((root/'execution-plan.json').absolute()),VM+':~/voc-repair-rescue-plan.json',ZONE,root/'plan-copy')
-        command=('sudo mkdir '+shlex.quote(remote)+' && sudo tar -xzf ~/voc-repair-rescue-source.tar.gz -C '+shlex.quote(remote)
-            +' && sudo cp ~/voc-repair-rescue-plan.json '+shlex.quote(remote+'/EXECUTION_PLAN.json')
-            +' && sudo systemd-run --unit=voc-repair-rescue-main --collect --setenv=VOC_BATCH_WORKSPACE='+shlex.quote(remote)
-            +' --setenv=VOC_DEADLINE_EPOCH='+str(execution['guest_deadline_epoch'])+' /bin/bash '+shlex.quote(remote+'/scripts/gcp_repair_long_rescue_vm.sh'))
+        source_home=unit+'-source.tar.gz';plan_home=unit+'-plan.json'
+        cloud.scp(str((root/'source.tar.gz').absolute()),VM+':~/'+source_home,ZONE,root/'source-copy')
+        cloud.scp(str((root/'execution-plan.json').absolute()),VM+':~/'+plan_home,ZONE,root/'plan-copy')
+        command=('sudo mkdir '+shlex.quote(remote)+' && sudo tar -xzf ~/'+source_home+' -C '+shlex.quote(remote)
+            +' && sudo cp ~/'+plan_home+' '+shlex.quote(remote+'/EXECUTION_PLAN.json')
+            +' && sudo systemd-run --unit='+unit+'-main --collect --setenv=VOC_BATCH_WORKSPACE='+shlex.quote(remote)
+            +' --setenv=VOC_DEADLINE_EPOCH='+str(execution['guest_deadline_epoch'])+' /bin/bash '+shlex.quote(remote+'/'+entry))
         cloud.ssh(VM,ZONE,command,root/'launch');write(root/'detached_launch.json',dict(utc=utcnow(),completed_context_replay=False))
         failures=0
         while time.time()<execution['provider_deadline_epoch']-120:
             try:
-                state=cloud.ssh(VM,ZONE,'if test -f /var/tmp/voc-repair-rescue-results.sha256; then cat /var/tmp/voc-repair-rescue-results.sha256; '
-                    'else sudo cat '+shlex.quote(remote+'/outputs/repair-long-rescue/current_phase.json')+' 2>/dev/null || true; fi',root/'progress').decode().strip();failures=0
+                state=cloud.ssh(VM,ZONE,'if test -f /var/tmp/'+archive_stem+'.sha256; then cat /var/tmp/'+archive_stem+'.sha256; '
+                    'else sudo cat '+shlex.quote(remote+'/'+output_prefix+'/current_phase.json')+' 2>/dev/null || true; fi',root/'progress').decode().strip();failures=0
             except RuntimeError:
                 failures+=1;print(json.dumps(dict(phase='transport_retry_only',errors=failures,job_relaunched=False)),flush=True)
                 if failures>=3:raise
                 time.sleep(10);continue
-            if '/var/tmp/voc-repair-rescue-results.tar.gz' in state:checksum=state.split()[0];break
+            if '/var/tmp/'+archive_stem+'.tar.gz' in state:checksum=state.split()[0];break
             print(json.dumps(dict(phase='remote_progress',utc=utcnow(),log=state)),flush=True);time.sleep(25)
         else:raise RuntimeError('No recovery archive before protected export window')
-        cloud.scp(VM+':/var/tmp/voc-repair-rescue-results.tar.gz',str((root/'results.tar.gz').absolute()),ZONE,root/'download')
+        cloud.scp(VM+':/var/tmp/'+archive_stem+'.tar.gz',str((root/'results.tar.gz').absolute()),ZONE,root/'download')
         require(digest(root/'results.tar.gz')==checksum,'Downloaded recovery archive differs');archived=True
     except BaseException as exc:
         error=str(exc);write(root/'failure.json',dict(error=error,utc=utcnow()))
@@ -147,10 +152,11 @@ def run(config):
             write(root/'UNRESOLVED_ALLOCATION.json',dict(error=str(exc),vm=VM,zone=ZONE,provider_stop_protection_preserved=True));raise
     if error:raise RuntimeError(error)
     write(root/'completed.json',dict(source_commit=source['source_commit'],archive_sha256=digest(root/'results.tar.gz'),closed_planning_usd=total,provider_gpu_stopped=True,raw_answers_not_inspected=True))
-    print('REPAIR_RESCUE_ARCHIVE_READY_GPU_STOPPED',flush=True)
+    print(study_label+'_ARCHIVE_READY_GPU_STOPPED',flush=True)
 
 
-def close(private):
+def close(private,*,public=ART,parent=PARENT):
+    ART,PARENT=Path(public),Path(parent)
     private=Path(private);a=json.loads((private/'allocation_accounting.json').read_text());after=json.loads((private/'instance_after.json').read_text());previous=json.loads((PARENT/'FINAL_ALLOCATION.json').read_text())
     seconds=resumed_seconds(after,previous['stop_at_utc']);require(seconds==a['allocated_seconds'] and digest(private/'instance_after.json')==a['instance_after_sha256'],'Recovery provider interval changed')
     total=previous['closed_cumulative_conservative_planning_usd']+a['storage_network_shutdown_reserve_usd']+seconds*a['hourly_guard_usd']/3600

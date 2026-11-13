@@ -59,15 +59,15 @@ def training(root,gold):
     return dict(questions=128,paired_repeats=4,graded_requests=count,maximum_trace_delay=delay)
 
 
-def measurement(root,name,models,gold,expected_cost_sha=None):
+def measurement(root,name,models,gold,expected_cost_sha=None,*,registry=REGISTRY,definitions=None):
     folder=root/name;m=json.loads((folder/'manifest.json').read_text());source_check(root,m,'measure_dense_stop.py')
-    reg=json.loads(REGISTRY.read_text());n=len(m['dataset']['ids']);bank={'timing8':'timing8.jsonl','calibration':'cal32.jsonl'}.get(name,f'test{n}.jsonl')
+    registry=Path(registry);reg=json.loads(registry.read_text());n=len(m['dataset']['ids']);bank={'timing8':'timing8.jsonl','calibration':'cal32.jsonl'}.get(name,f'test{n}.jsonl')
     role={'timing8':'timing','calibration':'calibration','test':'test'}[name]
     require(m['status']=='complete' and m['purpose']=='dense_stop_measurement' and m['role']==role
-        and m['dataset']['sha256']==reg['cohort_sha256'][bank] and m['source_registry_sha256']==digest(REGISTRY),'Changed measurement role/bank')
-    ids=[r['id'] for r in read_jsonl(REGISTRY.parent/bank)];random.Random(42).shuffle(ids)
+        and m['dataset']['sha256']==reg['cohort_sha256'][bank] and m['source_registry_sha256']==digest(registry),'Changed measurement role/bank')
+    ids=[r['id'] for r in read_jsonl(registry.parent/bank)];random.Random(42).shuffle(ids)
     require(ids==m['dataset']['ids']==m['evaluated_question_ids'],'Changed common question order')
-    cells=configurations()
+    cells=list(definitions if definitions is not None else configurations())
     if name=='calibration':cells=[c for c in cells if c['family']=='dense_stop' and c['objective']=='joint' and c['price'] in (.025,.12,.34)]
     cells=sorted(cells,key=lambda c:c['configuration_id']);require(m['configurations']==cells,'Changed registered policy grid')
     paths=dict(head=root/'model/head.json',cost=root/'model/resource-model.json',means=root/'model/mean-gains.json',
@@ -111,7 +111,7 @@ def measurement(root,name,models,gold,expected_cost_sha=None):
             require(min(q['latency_seconds'] for q in qs)+1e-6>=b['prefix_stage_wall_seconds']+f['wall_seconds']+b['controller_stage_wall_seconds'],'Shared paid stages omitted')
             delay=max(delay,trace_check(b,expected));batches.append(b)
         require(not mapping and (not uses or sorted(seen)==list(range(n))),'Unmatched choices/features')
-    shuffled=configurations()
+    shuffled=list(definitions if definitions is not None else configurations())
     if name=='calibration':shuffled=[c for c in shuffled if c['family']=='dense_stop' and c['objective']=='joint' and c['price'] in (.025,.12,.34)]
     random.Random(42).shuffle(shuffled)
     expected_order=[]

@@ -13,10 +13,12 @@
 | A64之后的本地开发 | 复用拟合数据 | Mac CPU拟合8个收益权重、5个阶段成本、8个非线性/排序、8个纠错/伤害、1个平均收益及2个可信度收缩设置；全部未通过门槛、未部署 | 本机CPU，无新GPU训练 |
 | STOP收益LoRA | 640旧题＋256新题 | 四折832题拟合/64题留出＋最终896题，五个模型各4epochs；相对STOP损失，训练总17.2分钟；开发门槛未通过 | asia-southeast1-c，L4 / g2-standard-4 |
 | Dense Stop四次配对 | 896旧题＋128新题 | L4生成1792次动作请求；云端CPU拟合2类残差收益头，冻结旧LoRA。32题资源校准、8题计时、独立64题×35配置正式评测完成；本机独立重拟合18份JSON | asia-southeast1-c，L4 / g2-standard-4；本机CPU审计 |
-| 条件纠错/误伤LoRA | 896旧题＋128新题 | 复用384道旧题真实2次配对和128道新题4次配对，另512旧聚合题不捏造联合事件。四折992题拟合/32题留出＋最终1024题，每模型4epochs；正在执行，尚无新独立测试结论 | asia-southeast1-c，L4 / g2-standard-4 |
+| 条件纠错/误伤LoRA | 896旧题＋128新题 | 复用384道旧题真实2次配对和128道新题4次配对，另512旧聚合题不捏造联合事件。四折992题拟合/32题留出＋最终1024题，每模型4epochs；两个版本各五模型均完成，同tokens开发差值约−1.76pp；没有进入新独立测试 | asia-southeast1-c，L4 / g2-standard-4 |
 
 各阶段数据与评测题数不同，不合并成同一条准确率曲线。美国/欧洲等区域的容量查询或早期推理试跑，与正式LoRA训练记录分别核对。原五个正式训练阶段的provider位置/分配证明见[TRAINING_HISTORY.json](../artifacts/advantage-voc-20261112/TRAINING_HISTORY.json)。B64只评测；新STOP收益阶段才是后续实际训练，provider分配/费用见[FINAL_ALLOCATION.json](../artifacts/stop-gain-lora-20261112/FINAL_ALLOCATION.json)，五模型及权重复核见[TRAINING_AUDIT.json](../artifacts/stop-gain-lora-20261112/TRAINING_AUDIT.json)。
 
 Restart-risk的64题与此前32题、128题来自不同的训练划分留出问题。最新Advantage A64/B64改用官方GSM8K test中的两个互不重叠子集；它们仍不是完整GSM8K或MATH-500的论文确认。
 
 Dense Stop又使用独立64道官方test问题，按问题ID与归一化题文排除既有记录。其主设置少答对2题；探索性联合price0.12与Fixed512都为48/64，省21.08% tokens、20.16%响应时间，但准确率差区间很宽。[完整结果](DENSE_STOP_RESULTS.md)、[第一闭账](../artifacts/dense-stop-20261113/FINAL_ALLOCATION.json)与[新LoRA固定协议](PAIRED_REPAIR_PREPARATION.md)分别保留。本轮累计保守上限80美元；各阶段不能拼成同一独立确认样本。
+
+2026-11-13补充：长动作银行768条在两个GPU区间保存（720＋48），原14上下文/128题1792条与其合为2560条。两份完整四折/最终LoRA回合共10模型，均未通过开发门槛；固定STOP锚点和同质量15%token筛选也未通过。[完整长动作结果](PAIRED_REPAIR_LONG_RESULTS.md)。累计保守规划闭账77.425891美元，当前GPU停止。剩余额度正在准备冻结旧joint0.12的独立确认，不把旧策略复测当作新LoRA的效果。
