@@ -47,6 +47,10 @@ def label_points(ax, rows):
             for point in rows:
                 if box.contains(*ax.transData.transform((point['tokens'],point['accuracy']))):
                     collision+=1
+            for line in ax.lines:
+                line_path=line.get_path().transformed(line.get_transform())
+                if line_path.intersects_bbox(box,filled=False):
+                    collision+=1
             inside=bound.contains(*box.min) and bound.contains(*box.max)
             candidates.append((collision+3*(not inside),abs(dx)+abs(dy),dx,dy,box))
             t.remove()

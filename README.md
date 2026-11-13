@@ -17,6 +17,20 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Fixed384 and batch-eight tail study, November 13, 2026.** On 64 fresh GSM8K development questions, the new token 0.04 policy answered **50/64**, the previous 0.04 answered **49/64**, and Fixed384 answered **52/64**. Against the previous controller, the new policy used **6.38% fewer tokens**, lowered mean batch time **5.81%**, and lowered P95 batch time **3.57%**. Against Fixed384 it used **9.43% fewer tokens** and lowered mean response time **8.56%**, while mean batch time increased **9.78%**. The project retained the 512-question official-test bank after the registered development gate failed. [Chinese report and all seven configurations](artifacts/token004-tail-fixed384-20261113/RESULTS.md) · [Audited raw results](artifacts/token004-tail-fixed384-20261113/development/results.tar.gz).
+
+| Controlled comparison | New 64-question development result |
+| --- | --- |
+| Same accuracy | Fixed384 reached **81.25%**. The three new VoC settings peaked at **78.13%**, leaving the equal-accuracy token saving unestimable on this cohort. |
+| Same token ceiling | At **788.91 full tokens per question**, VoC reached **78.13%** and the fixed-budget frontier **81.25%**. The difference was **−3.13 percentage points**, paired block interval **[−7.81, 0.00]**. The primary used 714.55 tokens per question. |
+| Token and batch-time ceilings | At **788.91 tokens and 23.80 seconds per batch**, the fixed-budget frontier reached **81.25%**. The fastest new VoC setting averaged **24.45 seconds**, so the tested VoC mixtures could not meet both ceilings. |
+
+![Seven policies, the measured token–accuracy frontier, and GPU-cost contours inside their support](artifacts/token004-tail-fixed384-20261113/development/dev64/01-tradeoff-and-measured-cost.png)
+
+![Attainable accuracy at joint token and batch-time caps, with the Fixed384 operating point marked](artifacts/token004-tail-fixed384-20261113/development/dev64/03-joint-resource-caps.png)
+
+The same experiment includes all eight matched batches and uncertainty intervals for response time and batch completion. [Batch-tail figure](artifacts/token004-tail-fixed384-20261113/development/dev64/02-batch-tail.png) · [Measurements CSV](artifacts/token004-tail-fixed384-20261113/development/dev64/measurements.csv) · [Paired comparisons](artifacts/token004-tail-fixed384-20261113/development/dev64/RESULTS.json).
+
 **Chinese research history updated November 13, 2026.** Fourteen new pages cover controller training, failed development gates, all three experiments, eight figure sets and the verified resource cleanup. The original 24 pages form a dated appendix. [Full Chinese report (38 pages)](output/pdf/VoC_全阶段方法与结果总结_2026-11-13.pdf) · [Locked sources and hashes](output/pdf/VoC_全阶段方法与结果总结_2026-11-13.sources.json) · [Rendering and visual QA](output/pdf/VoC_全阶段方法与结果总结_2026-11-13.qa.json).
 
 **Latest frozen confirmation, 2026-11-13:64 fresh official-test questions ×19 configurations, all1,216 requests completed and independently audited.** The registered joint0.12 primary answers**51/64 versus52/64** for Fixed512. It uses15.77% fewer full generated tokens and15.70% less mean response time, but**33.35% more GPU dollars**. Its accuracy-difference interval is[-9.38,+6.25]pp. The earlier selected equal-quality saving did not fully replicate.
