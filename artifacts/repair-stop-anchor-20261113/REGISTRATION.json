@@ -1,0 +1,32 @@
+{
+  "status": "training_only_probe_preregistered",
+  "registered_at_utc": "2026-11-13T10:43:18.801731+00:00",
+  "prior_source_commit": "fa17985",
+  "paid_parent_executed_source": "e6e3c9e5b0cf14dbb63c5f8e205defeab6696d08",
+  "probe_source_sha256": "e57aa43499b8c63966adee5d676fc4769d01a343ed4938b8d8d57d9111dccdf1",
+  "stop_oof_sha256": "9a98d2f393df8a9e39698e8d58906974968ce885fc40af279fc0a66c6dfdd4a1",
+  "fixed_rule": "Replace only the repair controller STOP success forecast with the frozen Dense Stop ridge100 STOP forecast, preserving learned conditional repair/harm rates and lengths. Align the same four question folds. No blending coefficient or new optimizer fit.",
+  "eligible_parents": [
+    "round-short",
+    "round-long"
+  ],
+  "prices": [
+    0.015,
+    0.025,
+    0.04,
+    0.06,
+    0.085,
+    0.12,
+    0.17,
+    0.24,
+    0.34,
+    0.48
+  ],
+  "gate": "At Fixed512 training-MC token cap, require>=2pp over the union of all completed parent control points AND all raw parent price points. Choose passing parent with largest gap; tie by parent name. Primary: minimum tokens reaching Fixed512 MC quality, else quality then tokens.",
+  "known_development_evidence": "Three-action parent gate failed by-1.7578125pp. Long-action labels are still being acquired. No complete parent OOF predictions or long-parent outcomes were read for designing this fixed transform.",
+  "new_independent_parent_test_outcomes_opened": false,
+  "new_gpu_training_authorized_by_probe": false,
+  "execution": "After terminal archive/stop and independent parent training audit, before any new parent test unblinding. If gate fails, save negative result and do not deploy. Passing is only an engineering gate; a separately frozen/calibrated fresh paid study would still be required within cumulativeUSD80.",
+  "budget_ceiling_usd": 80.0,
+  "allowance_reset": false
+}
