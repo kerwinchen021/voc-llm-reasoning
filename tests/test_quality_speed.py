@@ -35,6 +35,31 @@ class QualitySpeedTests(unittest.TestCase):
             old=read_jsonl(COHORT/(name+'.jsonl'))
             self.assertFalse({r['question'].strip() for r in bank}&{r['question'].strip() for r in old})
 
+    def test_stable_waves_keep_ids_budgets_and_seeds_when_a_request_ends_early(self):
+        from scripts.stable_quality_speed import waves
+        from voc_baseline.inference import Generation,derived_seed
+        from voc_baseline.data import Problem
+        class Serving:
+            def __init__(self): self.calls=[]
+            def prepare(self,text): return [int(text)]
+            def finalization_suffix(self,state): return [99]
+            def generate_many(self,requests):
+                self.calls.append(requests)
+                if len(self.calls)==1:
+                    return [Generation([5],'partial','length',.01),Generation([7],'done','think_end',.01)]
+                if len(self.calls)==2:
+                    return [Generation([8],'abort','eos',.01)]
+                return [Generation([9],'1','eos',.01)]
+        server=Serving();problems=[Problem(str(i),str(i),'1','numeric_v2') for i in (1,2)]
+        b=waves(server,problems,'Fixed384',None)
+        self.assertEqual([q['status'] for q in b['queries']],['premature_eos','ok'])
+        self.assertEqual([q['full_generated_tokens'] for q in b['queries']],[2,2])
+        self.assertEqual([r[0] for r in server.calls[0]],[[1],[2]])
+        self.assertEqual(server.calls[1][0][0],[1,5])
+        final=server.calls[2][0]
+        self.assertEqual(final[0],[2,7,99]);self.assertEqual(final[1],4096)
+        self.assertEqual(final[2],derived_seed(b['queries'][1]['seed'],b['queries'][1]['state_id'],'answer'))
+
 
 if __name__=='__main__':
     unittest.main()

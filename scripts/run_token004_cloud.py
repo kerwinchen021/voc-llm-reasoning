@@ -51,7 +51,7 @@ def budgets(phase):
 
 def run(config,phase):
     cloud=Cloud(config)
-    if phase=='quality-speed':
+    if phase in ('quality-speed','stable-speed'):
         from scripts.quality_speed_design import BANK, MODEL, PRIVATE as speed_dir, STUDY as speed_study
         reg=data(BANK/'manifest.json');prior=reg['budget_start'];stage_cap=prior+reg['budget_incremental_cap']
         previous=data(STUDY/'CLEANUP.json')
@@ -61,6 +61,12 @@ def run(config,phase):
         vm,image_name,tag='voc-quality-speed-61113','voc-quality-speed-env-20261113','quality-speed-20261113'
         paths=['pyproject.toml','scripts','voc_baseline','voc_controller',str(BANK),str(MODEL),str(study/'PROTOCOL.md'),
                'examples/cohorts/frozen-dense-confirm-20261113/timing8.jsonl']
+        if phase=='stable-speed':
+            parent=data(study/'quality-speed-allocation.json')
+            if not parent['archive_verified'] or parent['status']!='stopped' or parent['prior_planning_usd']!=prior:
+                raise ValueError('First allocation must be reconciled')
+            prior=parent['cumulative_planning_usd'];vm='voc-quality-stable-61113'
+            paths.append(str(study/'STABLE_PROTOCOL.md'))
     else:
         prior,stage_cap=budgets(phase);study,private=STUDY,PRIVATE
         vm,image_name,tag=NAMES[phase],IMAGE,'token004-20261113'
@@ -163,5 +169,5 @@ def run(config,phase):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('phase',choices=(*NAMES,'quality-speed'));parser.add_argument('--config',required=True)
+    parser=argparse.ArgumentParser();parser.add_argument('phase',choices=(*NAMES,'quality-speed','stable-speed'));parser.add_argument('--config',required=True)
     args=parser.parse_args();print(json.dumps(run(data(args.config),args.phase)),flush=True)

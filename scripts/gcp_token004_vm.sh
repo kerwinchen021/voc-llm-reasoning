@@ -10,6 +10,7 @@ case "$VOC_PHASE" in
   development) phases=(cal64 dev64) ;;
   confirmation) phases=(test512 repeat128) ;;
   quality-speed) phases=(eager-first graph-all eager-last); runner=scripts.measure_quality_speed ;;
+  stable-speed) phases=(eager-first graph-all eager-last); runner=scripts.stable_quality_speed ;;
   *) exit 2 ;;
 esac
 mkdir -p outputs/token004-study

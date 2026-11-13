@@ -12,7 +12,6 @@ from scripts.quality_speed_design import BANK, MODES, MODEL, POLICIES, choose
 from scripts.semantic_features import MODEL as SOLVER, REVISION
 from voc_baseline.config import ModelConfig, SamplingConfig
 from voc_baseline.data import Problem
-from voc_baseline.inference import HFBackend
 from voc_controller.pipeline import read_jsonl, write_json
 
 
@@ -34,7 +33,7 @@ def make_backend(profile):
     else:
         from huggingface_hub import snapshot_download
         from transformers import AutoTokenizer, GenerationConfig
-        backend=HFBackend.__new__(HFBackend)
+        backend=VLLMBackend.__new__(VLLMBackend)
         snapshot=snapshot_download(config.id,revision=REVISION,local_files_only=True)
         backend.tokenizer=AutoTokenizer.from_pretrained(snapshot,local_files_only=True,trust_remote_code=False)
         terminal=GenerationConfig.from_pretrained(snapshot,local_files_only=True).eos_token_id or backend.tokenizer.eos_token_id

@@ -31,6 +31,8 @@ def cleanup(config, commit, study_kind='token004'):
         from scripts.quality_speed_design import PRIVATE as private_base, STUDY as study
         stages=['quality-speed'];names={'quality-speed':'voc-quality-speed-61113'}
         first='quality-speed';image_name='voc-quality-speed-env-20261113';tag='quality-speed-20261113'
+        if (private_base/'stable-speed/request.json').exists():
+            stages.append('stable-speed');names['stable-speed']='voc-quality-stable-61113'
     elif study_kind=='token004':
         private_base,study,first,names,image_name,tag=PRIVATE,STUDY,'development',NAMES,IMAGE,'token004-20261113'
         stages=['development']
