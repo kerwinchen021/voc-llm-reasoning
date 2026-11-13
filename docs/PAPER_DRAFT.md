@@ -1,12 +1,12 @@
 # Counterfactual Action-Value Learning for Measured Inference Resource Allocation
 
-Working manuscript, 2026-11-12. Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
+Working manuscript, updated2026-11-13. Wenhe Ma, Panfeng Jiang, Zhuowei Chen.
 
-The current implementation is Advantage VoC. The [earlier manuscript](PAPER_DRAFT_20261110_HISTORY.md) and all historical negative results remain available. Both A64 and the separately registered, unchanged-model B64 replication are complete and audited. Their results are reported separately.
+The Advantage formulation below and its A64/B64 endpoints remain frozen history. A further Dense Stop experiment adds four-repeat training and35 measured configurations; its independent endpoint is reported separately in Section6. A conditional repair/harm representation update is running under a separately frozen recipe; it has no independent test conclusion yet. The [earlier manuscript](PAPER_DRAFT_20261110_HISTORY.md) and all historical negative results remain available.
 
 ## Abstract
 
-We study whether a small controller can allocate computation more effectively for a frozen reasoning model. Controlled continuations from identical intermediate prefixes supervise correctness gains relative to finalization and action token costs. A separate model estimates physical batch occupancy and response time. Deployment selects a joint action plan for eight requests using predicted gains and resource penalties. We evaluate resources required at matched accuracy, accuracy at matched budgets, and the joint attainable resource–accuracy surface. On an initial64-question official GSM8K test cohort, exploratory high-accuracy frontiers improve by approximately17%, while the registered primary costs67% more GPU dollars than Fixed512. A separate fixed64-question replication with identical weights/all22 policies does not reproduce the frontier gains: the primary ties75% accuracy and costs46% more. A lower-cost policy saves25% tokens and24% time while losing7.81pp accuracy. These findings identify conditional action ranking and physical batch tails as unresolved problems; they do not establish a general efficiency advantage.
+We study whether a small controller can allocate computation more effectively for a frozen reasoning model. Controlled continuations from identical intermediate prefixes supervise correctness gains relative to finalization and action token costs. A separate model estimates physical batch occupancy and response time. We evaluate resources required at matched accuracy, accuracy at matched budgets, and the joint attainable resource–accuracy surface. An initial64-question Advantage cohort shows exploratory gains that fail to reproduce in a separate frozen64-question evaluation. A further four-repeat,35-configuration Dense Stop study on64 unused questions yields an exploratory joint-control point with48/64 correct, matching Fixed512's sample count while using21.08% fewer tokens and20.16% less response time. Its registered primary instead answers two fewer correctly; the exploratory accuracy difference interval is[−7.81,+7.81]pp. At the complete baseline's Fixed512 token cap the new family is0.32pp worse. These measurements identify promising conditional resource savings, noisy action ranking and physical batch tails; they do not establish a repeatable equal-quality improvement or a universal scaling law.
 
 ## 1. Research question and related work
 
@@ -128,6 +128,40 @@ The same-token and primary-joint intervals are[−7.88,+0.78]pp and[−6.33,+1.5
 
 The [separate-cohort comparison](../artifacts/advantage-comparison-20261112/three-experiment-comparison.md) preserves all46 target/cap comparisons. Reference caps have each cohort's measured values. No adaptive pooled significance or best-cohort replacement is used. A64's favorable exploratory region is insufficient evidence of a repeatable method advantage.
 
+### Dense Stop: four-repeat labels and35 measured configurations
+
+This separately registered stage reuses896 fitting questions and adds128 official-train questions with four paired repeats per eligible STOP/CONTINUE128/CONTINUE512 action. The answering solver and previous LoRA encoder remain frozen. Two residual heads compete on question-held-out development predictions. Neither passes the engineering gate; the protocol's quality-first fallback locksridge100/token-price0.04 before opening the new64-question official-test answers. Separate32-question resource calibration is rejected because it improves wall-clock prediction but worsens latency. All35 configurations and2,240 test requests complete without runtime errors. [Full audit and tables](DENSE_STOP_RESULTS.md).
+
+The registered primary answers46/64 versus48/64, using14.76% fewer tokens and13.73% less mean response time. It fails the equal-quality objective. Joint-price0.12 is an exploratory grid point with48/64 correct,706.06 tokens and17.91 seconds, versus894.64 tokens and22.43 seconds for Fixed512. It saves21.08% tokens,20.16% mean response time and4.62% GPU dollars. Four corrections and four harms produce the sample tie; the unadjusted paired accuracy interval is[−7.81,+7.81]pp. GPU-dollar savings include zero in their interval. This does not replace the primary or establish population equivalence.
+
+| Complete20-candidate versus15-control frontier | Dense64 exploratory estimate |
+| --- | --- |
+| Equal75% sample accuracy |17.77% fewer tokens;16.62% less time;4.62% fewer GPU dollars |
+| Equal70% sample accuracy |2.11% more tokens;2.71% more time;29.54% more GPU dollars |
+| Primary762.62-token cap |+0.86pp,[−5.05,+4.20] |
+| Fixed512894.64-token cap |−0.32pp,[−6.25,+3.22] |
+| Primary762.62 tokens/19.35-second joint caps |+0.86pp,[−5.05,+4.21] |
+| PrimaryUSD0.640/1,000 and19.35-second joint caps |−0.44pp,[−9.07,+4.18] |
+
+Only64.09% of shared-block resamples make75% accuracy reachable for both families, so no unconditional95% savings interval is reported.80% is not reached on the sample by either family. Bounded controlled-slice logit-quadratic fits improve leave-configuration prediction over a constant on this one backbone, but are descriptive and do not enter the comparison metrics. The cost surface's leave-coordinate-out error inside remaining support isUSD0.045/1,000 on28/35 supported coordinates. Its dense drawing grid adds no observations.
+
+![Dense64 measured costs and token–accuracy frontier](../artifacts/dense-stop-20261113/figures/03-measured-cost-support.png)
+
+![Dense64 same-resource results](../artifacts/dense-stop-20261113/figures/02-equal-resources.png)
+
+The joint point reduces mean response20.16%, but full-batch elapsed time only falls from28.44 to27.13 seconds. The gap between batch elapsed and mean completion rises from6.01 to9.22 seconds. Encoder/decision work averages0.264 seconds per batch and remains charged. This is a descriptive clock identity, not a causal padding/scheduling experiment. No batch-size superiority is inferred from these batch8 observations.
+
+The service-agreement check also retains real generation variability:63/64 joint0.12/Fixed512 prefixes match exactly and26 selected actions match. One of those matched-prefix/action/declared-seed requests has discordant correctness. The four favorable and four unfavorable paired results therefore cannot all be causally attributed to action changes. No requests are dropped, no underlying implementation cause is assumed, and these comparisons do not substitute for an independently repeated-policy experiment. [All34 agreement comparisons](../artifacts/dense-stop-20261113/SERVING_AGREEMENT.json).
+
+![Physical batch-clock decomposition](../artifacts/dense-stop-20261113/batch-clocks/05-batch-clock-breakdown.png)
+
+### Conditional repair/harm representation: training in progress
+
+A new fixed recipe, pushed before the Dense64 test answers were opened, fits
+\(g_a=(1-p_0)r_a-p_0h_a\), where\(p_0\) predicts STOP success and\(r_a,h_a\) predict repair conditional on STOP error and harm conditional on STOP correctness under the registered paired-seed coupling. These are predicted from the prefix; no realized STOP answer is supplied at inference. Marginal likelihood is available on all1,024 fitting questions; conditional likelihood uses384 old questions with actual two-repeat paired records and128 with actual four-repeat records. Aggregate-only old rows contribute zero fabricated joint trials.
+
+The independent controller LoRA and output head are updated; the answering solver stays frozen. Four992-question fitting/32-question held-out models and a final1,024-question model complete4epochs. The first three-action round's same-token development advantage is−1.7578125pp, failing the registered+2pp gate. The permitted branch is now measuringCONTINUE1536 on the same128 saved prefixes (512 uniform long outcomes and256 mixed-context requests), followed by one identical-recipe refit. The branch is a larger action menu, not more independent questions. It does not use Dense64 outcomes for fitting or choosing the new primary. No independent serving improvement is claimed until fresh calibration, compatibility checks, frozen decisions and evaluation pass.
+
 ## 7. What the batch8 diagnosis says
 
 The all-reference fallback problem is absent in A64: neither the primary nor price 0.2 selects CONTINUE512 for all eight requests in any test block. This fixes inactivity, not efficiency. The primary's cost increase comes mostly from action execution and mixed-action tails; feature/controller overhead is small. Saving tokens does not imply proportional dollar savings.
@@ -142,6 +176,6 @@ A [fixed eight-setting nonlinear/ranking development study](NONLINEAR_GAIN_DEVEL
 
 One later [STOP-relative LoRA update](STOP_GAIN_LORA_RESULTS.md) directly retrains the representation on640 old plus256 new fitting questions. Four question-held-out folds and a final896-question model complete4epochs each. It also fails its development gate: ranking falls to57.35%, and accuracy at Fixed512's token cap is3.00pp below the complete312-point development frontier. The final model ranks93.63% on those same256 seen fitting questions; this descriptive gap is not an independent accuracy result or proof of a single failure cause. All five adapters,27,648 independently reproduced prediction scalars and all nine price points remain available. The candidate is not deployed and the answering model remains frozen.
 
-The current deliverable is an audited conditional-allocation experiment with a failed replication and concrete learning/generalization and physical-cost failure modes. A stronger paper needs a repeatable independent frontier improvement, on-policy batch-cost calibration, faithful budget-matched published-method controls, more official-test questions, MATH-500, question-only/multiple-prefix controls and another backbone. These are outstanding requirements. The new training GPU is stopped; closed cumulative conservative planning isUSD69.59186 under theUSD70 cap. The next better-label/calibration/confirmation stage is estimated at one24GB L4 for5–6 hours, approximatelyUSD7–8 additional, and is not started. Temporary cleanup status is recorded with each allocation.
+The current deliverable is an audited conditional-allocation experiment with a failed frozen replication, a further exploratory token/time-saving point, and concrete learning/generalization and physical-cost failure modes. A stronger paper needs a repeatable independent frontier improvement, on-policy batch-cost calibration, faithful budget-matched published-method controls, more official-test questions, MATH-500, question-only/multiple-prefix controls and another backbone. These are outstanding requirements. Dense Stop closes cumulative conservative planning atUSD74.27670. The subsequent repair/harm representation stage is currently running on the same protected24GB L4, under the user's cumulativeUSD80 cap; these planning amounts are not an invoice. Temporary cleanup status is recorded with each allocation.
 
 [Reproduction](ADVANTAGE_VOC_REPRODUCTION.md) · [source-chain progress](ADVANTAGE_VOC_PROGRESS.md) · [training locations](TRAINING_HISTORY.md) · [baseline status](BASELINE_COMPARISON_STATUS.md) · [earlier manuscript](PAPER_DRAFT_20261110_HISTORY.md).
