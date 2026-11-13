@@ -9,7 +9,7 @@ from scripts.frozen_dense_confirmation import PRIMARY,REGISTRY
 STEMS=('figures/01-equal-accuracy','figures/02-equal-resources',
     'figures/03-measured-cost-support','curve-fits/04-descriptive-token-curves',
     'batch-clocks/05-batch-clock-breakdown','joint-surfaces/06-joint-token-time',
-    'joint-surfaces/07-joint-gpu-time')
+    'joint-surfaces/07-joint-gpu-time','tail-trace/08-per-block-tail')
 
 
 def check_rows(path,expected,complex_json=True):
@@ -79,6 +79,12 @@ def validate(public,visual_qa_confirmed=False):
         'Joint-resource surfaces differ from the complete comparison tables')
     joint_proof=read('joint-surfaces/FIGURE_PROVENANCE.json')
     for name,sha in joint_proof['files'].items():require(digest(public/'joint-surfaces'/name)==sha,'Joint surface export changed')
+    tails=read('tail-trace/TAIL_TRACE.json')
+    require(tails['all_requests_retained'] and tails['questions_dropped']==0
+        and len(tails['rows'])==19*a['blocks'],'Tail trace discarded an unfavorable request')
+    check_rows(public/'tail-trace/all-blocks.csv',tails['rows'])
+    tail_proof=read('tail-trace/FIGURE_PROVENANCE.json')
+    for name,sha in tail_proof['files'].items():require(digest(public/'tail-trace'/name)==sha,'Tail trace export changed')
     images={}
     for stem in STEMS:
         png=public/(stem+'.png');svg=public/(stem+'.svg')
@@ -86,9 +92,9 @@ def validate(public,visual_qa_confirmed=False):
             require(im.width>=2000 and im.height>=1000,'Scientific figure resolution too low')
             images[stem]=[im.width,im.height];im.verify()
         require(ET.parse(svg).getroot().tag.endswith('svg'),'Invalid vector figure')
-    require(visual_qa_confirmed,'Inspect all seven PNGs before confirming visual QA')
+    require(visual_qa_confirmed,'Inspect all eight PNGs before confirming visual QA')
     paths=[public/n for n in ('AUDIT.json','IMPORT_FULL.json','FINAL_ALLOCATION.json','SERVING_AGREEMENT.json','FORECAST_CHECK.json')]
-    paths += [p for folder in ('analysis','figures','curve-fits','batch-clocks','joint-surfaces') for p in sorted((public/folder).iterdir()) if p.is_file()]
+    paths += [p for folder in ('analysis','figures','curve-fits','batch-clocks','joint-surfaces','tail-trace') for p in sorted((public/folder).iterdir()) if p.is_file()]
     return dict(status='passed',questions=a['questions'],actual_measured_configurations=19,
         candidate_count=4,baseline_count=15,primary_configuration=PRIMARY,primary_unchanged=True,
         raw_import_files_checked=len(imported['imported_raw_sha256']),png_visual_qa_confirmed=True,

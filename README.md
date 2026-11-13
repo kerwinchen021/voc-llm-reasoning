@@ -17,7 +17,26 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
-**Current work, 2026-11-13:** the cumulative planning cap is **USD80**. The first protected L4 study is complete and audited:128 new fitting questions and **64 fresh test questions ×35 measured configurations**, with zero runtime errors. Its preselected token-price0.04 primary answers46/64 versus Fixed512's48/64:14.76% fewer tokens and13.73% less time, with two fewer correct answers. It does not meet the equal-quality goal.
+**Latest frozen confirmation, 2026-11-13:64 fresh official-test questions ×19 configurations, all1,216 requests completed and independently audited.** The registered joint0.12 primary answers**51/64 versus52/64** for Fixed512. It uses15.77% fewer full generated tokens and15.70% less mean response time, but**33.35% more GPU dollars**. Its accuracy-difference interval is[-9.38,+6.25]pp. The earlier selected equal-quality saving did not fully replicate.
+
+The prespecified token0.04 secondary answers**54/64 (84.38%) versus52/64 (81.25%)**, with**8.49% fewer tokens and7.66% less mean response time**, but6.81% more GPU dollars. Its unadjusted accuracy interval is[-4.69,+9.38]pp. This is a fixed secondary result, not a replacement primary or proof of population superiority.
+
+| Requested experiment: four candidates vs all15 controls | New64-question result |
+| --- | --- |
+| ① Same sample accuracy | At80%, VoC needs**18.43% more tokens,20.75% more response time and9.95% more GPU dollars**. Only85.13% of resamples jointly reach the target; no unconditional95% saving interval. |
+| ② Same resources | At Fixed512's926.45-token cap:**+0.54pp**, interval[-9.38,+3.13]; at its mean-time cap:+0.50pp; at its GPU-dollar cap:**−4.56pp**. |
+| ③ Joint constraints and relationship | At Fixed512's token/time caps:+0.54pp; at its dollar/time caps:−4.56pp. A curve frozen on the earlier cohort predicts7/9 in-support fixed settings with7.60pp RMSE versus9.30pp for a constant. No universal or cross-model law is established. |
+
+![New64: all measured points, primary/reference labels and supported GPU-cost contours](artifacts/frozen-dense-confirm-20261113/figures/03-measured-cost-support.png)
+
+![New64: jointly constrained token/time frontiers and signed baseline difference](artifacts/frozen-dense-confirm-20261113/joint-surfaces/06-joint-token-time.png)
+
+**Batch8 failure is visible in the retained traces:** the primary has two approximately100-second batches with4,480/4,366-token slow requests. Full-batch time averages41.74s versus31.30s for Fixed512, despite faster average response. The clock forecast underestimates batch time41.08%. Every slow/wrong output remains charged; this is a descriptive trace, not a causal scheduler ablation. [Every block](artifacts/frozen-dense-confirm-20261113/tail-trace/08-per-block-tail.png).
+
+Closed cumulative conservative planning is**USD79.53672 / USD80**, not an invoice or credit balance; GPU is confirmed stopped. [Complete three-experiment tables and all eight figure sets](docs/FROZEN_DENSE_CONFIRMATION_RESULTS.md) · [All19 measurements](artifacts/frozen-dense-confirm-20261113/analysis/measurements.csv) · [All four direct contrasts](artifacts/frozen-dense-confirm-20261113/analysis/EXPLORATORY_CONTRASTS.csv) · [Audit](artifacts/frozen-dense-confirm-20261113/AUDIT.json) · [Frozen-curve check](artifacts/dense-curve-transfer-20261113/TRANSFER.json) · [Closed allocation](artifacts/frozen-dense-confirm-20261113/FINAL_ALLOCATION.json) · [Next compute estimate](docs/NEXT_OPTIMIZATION_COMPUTE.md).
+
+
+**Earlier Dense64 study, retained separately:** the cumulative planning cap is **USD80**. The first protected L4 study is complete and audited:128 new fitting questions and **64 fresh test questions ×35 measured configurations**, with zero runtime errors. Its preselected token-price0.04 primary answers46/64 versus Fixed512's48/64:14.76% fewer tokens and13.73% less time, with two fewer correct answers. It does not meet the equal-quality goal.
 
 An **exploratory joint-price0.12** point answers48/64, like Fixed512, while using **21.08% fewer tokens,20.16% less response time and4.62% fewer GPU dollars**. Its accuracy difference interval is[−7.81,+7.81]pp; the cost-saving interval includes zero. This is a post-selection sample tie, not proof of population equivalence. All20 candidate contrasts and all15 controls are retained.
 
@@ -37,7 +56,6 @@ An **exploratory joint-price0.12** point answers48/64, like Fixed512, while usin
 
 Training-only diagnosis finds68/128 prefixes with no STOP-error opportunity among four repeats, and only0.12–0.17 held-out gain correlations for the4-action model. Its long-action mean success forecast is90.65% versus80.47% observed rollout success. All14 fit/held-out forecast rows and the inspected support/calibration plot are retained. This post-hoc diagnosis does not read the new confirmation outputs or change any gate. [Diagnosis and next steps](docs/PAIRED_REPAIR_DIAGNOSIS.md).
 
-A **frozen independent confirmation is running on64 fresh questions ×19 configurations** within the remainingUSD80 allowance: primary joint0.12, fixed joint0.085/0.17 and token0.04 secondaries, plus all15 original controls. It uses the unused prospective official-test bank, preserves every solver/value/cost weight and does no new training or calibration. Training-side timing of497.79 seconds selected64 questions by the registered time-only rule, before opening fresh outcomes. Source4fc6a74 and provider/guest STOP deadlines are recorded; the worst-case cumulative guard stays belowUSD80. [Protocol](docs/FROZEN_DENSE_CONFIRMATION_PROTOCOL.md) · [Locked sample size](artifacts/frozen-dense-confirm-20261113/PRETEST_SIZE_CHECK.json).
 
 The batch8 clock audit explains why mean response and allocated GPU time differ: joint0.12 reduces mean response20.16% but full-batch elapsed time4.62%. All35 clock decompositions are exported. The service-agreement audit observes one discordant result even under the same prefix/action/declared seed; paired question differences are not all action-caused corrections. [Clock figure](artifacts/dense-stop-20261113/batch-clocks/05-batch-clock-breakdown.png) · [All35 clock rows](artifacts/dense-stop-20261113/batch-clocks/batch-clocks.csv) · [All34 service-agreement comparisons](artifacts/dense-stop-20261113/SERVING_AGREEMENT.json) · [Five-figure export validation](artifacts/dense-stop-20261113/EXPORT_VALIDATION.json).
 

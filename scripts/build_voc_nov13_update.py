@@ -83,6 +83,7 @@ def build(commit):
     source_paths.extend(FINAL/nm for nm in ('CLEANUP_VERIFIED.json','MODEL_BACKUP_VERIFIED.json','SERVING_AGREEMENT.json','FORECAST_CHECK.json',
         'batch-clocks/BATCH_CLOCKS.json','curve-fits/CURVE_FITS.json','figures/FIGURE_PROVENANCE.json','run/model/CONFIRMATION_LOCK.json','run/EVALUATION_LOCK.json'))
     source_paths.extend(FINAL/name for name in ('joint-surfaces/SURFACES.json','joint-surfaces/FIGURE_PROVENANCE.json'))
+    source_paths.extend(FINAL/name for name in ('tail-trace/TAIL_TRACE.json','tail-trace/FIGURE_PROVENANCE.json'))
     for p in dict.fromkeys(source_paths):remember(p)
     def image(path,height=None):
         remember(path);im=Image(str(ROOT/path));return Image(str(ROOT/path),width=h.CW,height=height or h.CW*im.imageHeight/im.imageWidth)
@@ -96,7 +97,7 @@ def build(commit):
     labels={'full_generated_tokens':'tokens/题','gpu_usd_per_query':'GPU美元/千题','request_latency_mean_seconds':'响应秒/题'}
     blocks=a['blocks'];total=allocations[-1]['closed_cumulative_conservative_planning_usd']
     page('VoC：全阶段方法与结果总结','2026-11-13更新 · 当前结果置前，随后保留2026-11-12原24页历史档案',
-        h.note(f"本次冻结确认：VoC {round(primary['accuracy']*n)}/{n}，Fixed512 {round(baseline['accuracy']*n)}/{n}；准确率差{direct['accuracy_difference_pp']:+.2f}pp，tokens节省{direct['token_saving_percent']:+.2f}%，平均响应节省{direct['latency_saving_percent']:+.2f}%。"),
+        h.note(f"本次冻结确认：VoC {round(primary['accuracy']*n)}/{n}，Fixed512 {round(baseline['accuracy']*n)}/{n}；准确率差{direct['accuracy_difference_pp']:+.2f}pp，tokens节省{direct['token_saving_percent']:+.2f}%，响应节省{direct['latency_saving_percent']:+.2f}%，GPU美元节省{direct['gpu_dollar_saving_percent']:+.2f}%。"),
         h.section('三个实验：以全部对照前沿为参照'),
         h.table(['实验','本次新题样本结果'],[
             ['① 同为75%样本准确率','；'.join(labels[r['metric']]+'节省'+gap(r['saving_percent'],'%') for r in a['equal_accuracy'] if r['target_accuracy']==.75)],
@@ -206,6 +207,11 @@ def build(commit):
         ],[2.2,.55,.75,.85,.65],tiny=True),
         h.text('* 为提前锁定的确认主设置；其他候选是固定次要设置。对照均留在比较前沿。准确率差区间与全部候选直接对比见链接；样本相同正确数不等于总体等效。','small'),
         refs(FINAL/'analysis/measurements.csv',FINAL/'analysis/EXPLORATORY_CONTRASTS.json'))
+    page('长尾复核：为什么平均更快却更贵','完整保留19配置的152个批次，没有删除慢请求或错误输出',
+        image(FINAL/'tail-trace/08-per-block-tail.png'),
+        h.text('主设置两个批次耗时101.89秒和99.60秒，最慢请求分别生成4480与4366个完整tokens，均答错；Fixed512对应批次为39.46与39.75秒。平均整批预测低估41.08%，而平均响应仅低估12.90%。'),
+        h.text('应学习完整生成量的长尾风险，并在新训练侧上下文校准批次完成时间。仅提高token惩罚可能改变动作分配，不能保证整批费用下降。这些是后验诊断；同前缀/动作/seed也可能出现服务差异，不能据此分离唯一因果原因，更不能把删除慢样本后的均值当成优化。','small'),
+        refs(FINAL/'tail-trace/TAIL_TRACE.json',FINAL/'FORECAST_CHECK.json',FINAL/'SERVING_AGREEMENT.json'))
     page('预算、证据与下一步','全部四个区间闭账；后续24页是原日期历史档案',
         h.table(['区间','计费规划增量USD','闭账累计USD'],[
             [name,val(r['closed_cumulative_conservative_planning_usd']-r['prior_closed_conservative_planning_usd'],5),val(r['closed_cumulative_conservative_planning_usd'],5)]
@@ -218,7 +224,7 @@ def build(commit):
         h.section('可复核范围'),
         h.text(f'证据快照{commit[:12]}，分支panfeng-jiang。{blocks}个共同8题块、10,000次bootstrap；不可达抽样保留。所有源码、模型、正式输出、CSV与图均上传；基础模型为外部固定依赖。未忠实复现proposal两篇论文，不宣称击败它们。','small'),
         refs(FINAL/'AUDIT.json',FINAL/'MODEL_BACKUP_VERIFIED.json',FINAL/'CLEANUP_VERIFIED.json','docs/TRAINING_HISTORY.md'))
-    require(len(pages)==13,'Unexpected update page count')
+    require(len(pages)==14,'Unexpected update page count')
     def header(c,doc):
         c.setFillColor(h.TEAL);c.rect(0,h.H-7,h.W,7,fill=1,stroke=0)
         c.setFont('CN',8);c.setFillColor(h.GREY);c.drawString(h.LEFT,h.H-32,'VoC | 2026-11-13研究更新')
@@ -244,23 +250,23 @@ def build(commit):
         '/Subject':'Audited inference tradeoff experiments and preserved methods history'})
     with (ROOT/PDF).open('wb') as f:writer.write(f)
     result=PdfReader(ROOT/PDF);texts=[p.extract_text() for p in result.pages]
-    require(len(texts)==37 and all(len(t)>100 and '\ufffd' not in t for t in texts),'Invalid merged report text/pages')
+    require(len(texts)==38 and all(len(t)>100 and '\ufffd' not in t for t in texts),'Invalid merged report text/pages')
     for i,p in enumerate(old_reader.pages):
         require(result.pages[len(pages)+i].get_contents().get_data()==p.get_contents().get_data()
             and texts[len(pages)+i]==p.extract_text(),'Historical page content was altered')
     import reportlab,pypdf
     manifest=dict(title='VoC 全阶段方法与结果总结',as_of='2026-11-13',evidence_commit=commit,branch='panfeng-jiang',
-        input_files=sources,pdf_sha256=sha256((ROOT/PDF).read_bytes()).hexdigest(),pages=37,update_pages=13,
+        input_files=sources,pdf_sha256=sha256((ROOT/PDF).read_bytes()).hexdigest(),pages=38,update_pages=14,
         preserved_historical_pages=24,historical_page_streams_and_extracted_text_unchanged=True,
         historical_report_as_of='2026-11-12',cohorts_pooled=False,new_cloud_work=False,new_llm_inference=False,new_training=False,
         closed_cumulative_conservative_planning_usd=total,invoice_claim=False,original_disks_preserved=True,
         page_text_characters=[len(t) for t in texts],source_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),python=sys.version,
         reportlab_version=reportlab.Version,pypdf_version=pypdf.__version__,
         font_sha256={p:sha256(Path(p).read_bytes()).hexdigest() for p in ('/Library/Fonts/Arial Unicode.ttf','/System/Library/Fonts/STHeiti Medium.ttc')},
-        note='Render and visually inspect all13 update pages before delivery; historical24 pages retain their original date and page numbering.')
+        note='Render and visually inspect all14 update pages before delivery; historical24 pages retain their original date and page numbering.')
     (ROOT/MANIFEST).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     (ROOT/TMP/'extracted-text.txt').write_text('\n\n'.join(f'PAGE {i+1}\n{t}' for i,t in enumerate(texts)))
-    print(json.dumps(dict(pdf=str(ROOT/PDF),pages=37,update_pages=13,manifest=str(ROOT/MANIFEST)),ensure_ascii=False))
+    print(json.dumps(dict(pdf=str(ROOT/PDF),pages=38,update_pages=14,manifest=str(ROOT/MANIFEST)),ensure_ascii=False))
 
 
 if __name__=='__main__':

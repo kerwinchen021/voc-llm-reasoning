@@ -67,7 +67,7 @@ def plot(analysis_path,output):
         save(fig,output/stem)
     v=vertices(points);tri,lo,scale=geometry(v);gx=np.linspace(v[:,0].min(),v[:,0].max(),360);gy=np.linspace(v[:,1].min(),v[:,1].max(),260)
     xx,yy=np.meshgrid(gx,gy);zz,_=interpolate(v,np.c_[xx.ravel(),yy.ravel()]);zz=zz.reshape(xx.shape)
-    fig,ax=plt.subplots(figsize=(12.8,8.5));fig.subplots_adjust(top=.77,bottom=.26,left=.085,right=.90)
+    fig,ax=plt.subplots(figsize=(12.8,8.5));fig.subplots_adjust(top=.77,bottom=.31,left=.085,right=.90)
     fig.text(.085,.955,'VALUE OF COMPUTATION / MEASURED RESOURCE FRONTIER',color='#365bff',fontsize=10,weight='bold')
     fig.text(.085,.895,'03 | Measured-cost interpolation',fontsize=26,weight='bold')
     fig.text(.085,.845,'Inside observed support only  |  '+subtitle,fontsize=9.5,color=MUTED)

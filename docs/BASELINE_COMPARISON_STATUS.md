@@ -1,6 +1,6 @@
 # What our baselines mean, and what has actually been compared
 
-2026-11-13. Both A64 and the frozen B64 replication are complete/audited; the favorable A64 frontier region did not repeat. Dense Stop subsequently measures35 settings; its preselected token primary loses two correct answers, while an exploratory joint0.12 point matches48/64 and saves21.08% tokens/20.16% time against Fixed512. That selected point is now undergoing a frozen64-question,19-configuration confirmation with all15 original controls. It is not a prior-paper reproduction. Earlier studies stay separately labeled.
+2026-11-13. Both A64 and the frozen B64 replication are complete/audited; the favorable A64 frontier region did not repeat. Dense Stop subsequently measures35 settings; its preselected token primary loses two correct answers, while an exploratory joint0.12 point matches48/64 and saves21.08% tokens/20.16% time against Fixed512. That selected point completes a frozen64-question,19-configuration confirmation with all15 original controls:51/64 versusFixed51252/64, and33.35% moreGPU dollars. The token0.04 fixed secondary reaches54/64 with8.49% fewer tokens, but6.81% moreGPU dollars; its accuracy interval includes zero. It is not a prior-paper reproduction. Earlier studies stay separately labeled.
 
 ## Fixed512
 
