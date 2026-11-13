@@ -43,9 +43,9 @@ def action_spec(action_id,budget):
     return ('CONTINUE',budget) if action_id.startswith('CONTINUE') else SPECS[action_id]
 
 
-def measured(adapter,problems,cell,models,extractor,batch_id,save_choice,save_features,select_policy=None):
+def measured(adapter,problems,cell,models,extractor,batch_id,save_choice,save_features,select_policy=None,*,seed=42):
     admitted=datetime.now(timezone.utc).isoformat();start=time.perf_counter();event_start=len(adapter.events)
-    states,prefix_s=prefixes(adapter,problems)
+    states,prefix_s=prefixes(adapter,problems,seed)
     uses=cell['family']!='fixed'
     if uses:features,feature_record=extractor.extract(states,cell['family'])
     else:features=np.zeros((len(states),1024),dtype=np.float32);feature_record={'wall_seconds':0.,'gpu_forward_calls':0,'prefix_sha256':[]}
@@ -65,7 +65,7 @@ def measured(adapter,problems,cell,models,extractor,batch_id,save_choice,save_fe
         save_choice({'configuration_id':cell['configuration_id'],'batch_id':batch_id,'state_id':s.id,
             'state':s.to_dict(),'decision':d,'repeat':0,'fixture_only':adapter.fixture_only})
     def one(s,d):
-        row=execute(adapter,s,d['action'],max(1,d['budget']),4096,derived_seed(42,s.id,'rollout:0'),
+        row=execute(adapter,s,d['action'],max(1,d['budget']),4096,derived_seed(seed,s.id,'rollout:0'),
             ['STOP','CONTINUE','VERIFY','RESTART'])
         return row,time.perf_counter()-start
     with ThreadPoolExecutor(len(states)) as pool:

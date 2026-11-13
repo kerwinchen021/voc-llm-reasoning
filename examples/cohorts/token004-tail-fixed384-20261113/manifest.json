@@ -1,0 +1,91 @@
+{
+  "eligible": {
+    "train": 5862,
+    "test": 574
+  },
+  "cohort_sha256": {
+    "cal64.jsonl": "670a604d815cba022a0636f650c535eb1dd65dccd5073d04ede52f645b8215fc",
+    "dev64.jsonl": "9db15a23234313124bb4c88132dccec3aca4fcd4e412df42234d2cc5f437630a",
+    "test512.jsonl": "c22bfb10aebe06912cf58ca57a97ee5f0593740ba595412e4f98bfeefe16fde5",
+    "repeat128.jsonl": "cc3a72ad60555a60bcc595eb7cfaabda143e30d956c5b23f2ec265afac36c65c"
+  },
+  "config_sha256": {
+    "configs/token004_cal64_data.json": "fcdd3d3394e80268ec328c4a601d280bd14797290386618c6cc75b428ff1a289",
+    "configs/token004_cal64.json": "e29282575bd39ff1282e3bde86b8f11b2ef5e0a4d0866111431f4eb527b4d863",
+    "configs/token004_dev64_data.json": "5660577d68b8bc9bff9a42a076f5190d25c6ea1a84d551c67dd792fcfb356c04",
+    "configs/token004_dev64.json": "c860a2e931c3bd85ca1193f6fd835fefa8b564a775248e644fe3a8c0f4ccbf67",
+    "configs/token004_test512_data.json": "31beae80d2f500689224b08e580c2db439f16e72ed131f29e682c5f192ee74ff",
+    "configs/token004_test512.json": "238bdb3867b8334c91642d9ec2a1d66bdaf2595ef3f2effe7ceffc4053b5a7ee",
+    "configs/token004_repeat128_data.json": "f8577ab1ba7d7eea5544e9ec6a9cda94a8cd6268ea8a06850693045724349a96",
+    "configs/token004_repeat128.json": "bf0176f3f33402397f1f6d85e89a45c5dbcd8779ee1b3313af839ec206073f4e"
+  },
+  "configurations": [
+    {
+      "name": "Fixed_384_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_384_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 384
+    },
+    {
+      "name": "Fixed_256_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_256_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 256
+    },
+    {
+      "name": "Fixed_512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512
+    },
+    {
+      "name": "DenseStop_tokens_price_0.04_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::DenseStop_tokens_price_0.04_batch_8",
+      "family": "dense_stop",
+      "batch_size": 8,
+      "price": 0.04,
+      "objective": "tokens"
+    },
+    {
+      "name": "TailVoC_0.03_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_0.03_batch_8",
+      "family": "token004_tail",
+      "price": 0.03,
+      "objective": "tokens_tail",
+      "batch_size": 8
+    },
+    {
+      "name": "TailVoC_0.04_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_0.04_batch_8",
+      "family": "token004_tail",
+      "price": 0.04,
+      "objective": "tokens_tail",
+      "batch_size": 8
+    },
+    {
+      "name": "TailVoC_0.055_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::TailVoC_0.055_batch_8",
+      "family": "token004_tail",
+      "price": 0.055,
+      "objective": "tokens_tail",
+      "batch_size": 8
+    }
+  ],
+  "tail_model_sha256": "704f00b965b102b19f3d3516f67e71b29deb01b801b94323581c80741f9dd151",
+  "primary": "TailVoC_0.04_batch_8",
+  "reference": "Fixed_384_batch_8",
+  "dev_calibration_blocks": 32,
+  "dev_evaluation_blocks": 56,
+  "test_evaluation_blocks": 448,
+  "repeat_evaluation_blocks": 48,
+  "gate": "Fixed before development: one primary. At least two more correct than Fixed384 on dev64, full mean tokens within 2%, and lower mean or p95 physical batch time than original token0.04.",
+  "previous_closed_usd": 79.53672484357186,
+  "new_allowance_usd": 12.0,
+  "new_stage_hard_limit_usd": 91.53672484357186,
+  "allow_new_label_collection": false,
+  "repeat_is_subset": true,
+  "solver_answer_budget": 4096
+}

@@ -56,10 +56,10 @@ def configurations(smoke=False):
     return cells
 
 
-def prefixes(adapter,problems):
+def prefixes(adapter,problems,seed=42):
     start=time.perf_counter()
     with ThreadPoolExecutor(len(problems)) as pool:
-        states=list(pool.map(lambda p:checkpoint(adapter,p,256,5632,42),problems))
+        states=list(pool.map(lambda p:checkpoint(adapter,p,256,5632,seed),problems))
     return states,time.perf_counter()-start
 
 
