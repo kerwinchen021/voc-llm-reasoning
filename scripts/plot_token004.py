@@ -6,11 +6,13 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.colors import Normalize
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 import numpy as np
 
 from scripts.measured_cost_surface import interpolate, vertices
+from scripts.analyze_token004 import joint_envelope
 from scripts.plot_comparison import fixed_mixture_envelope, save_figure
 from scripts.token004_design import NEW_PRIMARY, ORIGINAL, REFERENCE, STUDY
 
@@ -109,6 +111,7 @@ def draw(stage,phase):
         cbar.ax.set_title('$ / 1k',size=8,pad=7)
     except ValueError:
         axes[1].text(.02,.03,'Insufficient two-dimensional support',transform=axes[1].transAxes,size=8)
+    frontier(axes[1],fixed,FIXED);frontier(axes[1],ours,NEW)
     for ax in axes:
         for r in rows:
             _,color,marker=style(r['name'])
@@ -143,6 +146,57 @@ def draw(stage,phase):
     ax.xaxis.set_major_locator(MaxNLocator(5));ax.grid(axis='x',color='#d9e2e6',lw=.7)
     fig.text(.075,.043,f"Every measured batch is retained. Intervals resample the {data['paired_blocks']} common batches together. Positive values indicate savings.",size=8,color='#526775')
     save_figure(fig,directory/'02-batch-tail');plt.close(fig)
+
+    # Here the two coordinates are resource ceilings. Values come from attainable
+    # whole-batch mixtures, independently of the descriptive cost interpolation above.
+    fig,axes=plt.subplots(1,3,figsize=(13.5,5.8))
+    fig.subplots_adjust(left=.072,right=.975,top=.73,bottom=.27,wspace=.3)
+    header(fig,'Accuracy under two resource caps')
+    times=[r['batch_mean_s'] for r in rows]
+    if np.ptp(xs)==0 or np.ptp(times)==0:
+        tx=np.linspace(min(xs)-1,max(xs)+1,140)
+        wy=np.linspace(min(times)-.1,max(times)+.1,125)
+    else:
+        tx=np.linspace(min(xs),max(xs),140);wy=np.linspace(min(times),max(times),125)
+    xg,yg=np.meshgrid(tx,wy)
+    def surface(policies):
+        def matrix(key):
+            return np.broadcast_to(np.asarray([r[key] for r in policies])[:,None],(len(policies),xg.size))
+        ans=joint_envelope(matrix('tokens'),matrix('batch_mean_s'),matrix('accuracy'),xg.ravel(),yg.ravel())
+        return ans.reshape(xg.shape)*100
+    fixed_z,new_z=surface(fixed),surface(ours);effect=new_z-fixed_z
+    observed=np.r_[fixed_z[np.isfinite(fixed_z)],new_z[np.isfinite(new_z)]]
+    lo,hi=observed.min(),observed.max()
+    if hi-lo<.3:lo-=.3;hi+=.3
+    dev=np.max(np.abs(effect[np.isfinite(effect)]),initial=.5)
+    ref=next(r for r in rows if r['name']==REFERENCE)
+    for i,(ax,z,title,policies) in enumerate(zip(axes,(fixed_z,new_z,effect),
+            ('A   Fixed-budget controls','B   Tail-aware VoC','C   VoC minus fixed frontier'),(fixed,ours,[]))):
+        ax.set_facecolor('#edf0f2')
+        scale=Normalize(lo,hi) if i<2 else Normalize(-dev,dev)
+        levels=np.linspace(scale.vmin,scale.vmax,31)
+        colors='Blues' if i<2 else 'RdBu'
+        field=ax.pcolormesh(xg,yg,np.ma.masked_invalid(z),norm=scale,cmap=colors,shading='auto',rasterized=True)
+        finite=z[np.isfinite(z)]
+        if finite.size:
+            interior=[c for c in levels[::5] if finite.min()+1e-4<c<finite.max()-1e-4]
+            if interior:
+                ax.contour(xg,yg,np.ma.masked_invalid(z),levels=interior,linewidths=.55,colors='#465e72',alpha=.55)
+        for r in policies:
+            _,color,shape=style(r['name'])
+            ax.scatter(r['tokens'],r['batch_mean_s'],marker=shape,s=33,c=color,edgecolors='white',lw=.8,zorder=5,clip_on=False)
+        ax.scatter(ref['tokens'],ref['batch_mean_s'],s=65,facecolor='none',edgecolor='#181c1f',marker='o',lw=1.4,zorder=6,clip_on=False)
+        ax.set_title(title,loc='left',fontsize=11,pad=12,weight='semibold')
+        ax.set_xlabel('Mean full tokens per question');ax.xaxis.set_major_locator(MaxNLocator(4))
+        ax.yaxis.set_major_locator(MaxNLocator(5))
+        if i==0:ax.set_ylabel('Mean batch-time cap (seconds)')
+        if i in (1,2):
+            bounds=[.118,.147,.43,.018] if i==1 else [.726,.147,.222,.018]
+            bar=fig.colorbar(field,cax=fig.add_axes(bounds),orientation='horizontal')
+            bar.ax.xaxis.set_major_locator(MaxNLocator(5))
+            bar.set_label('Attainable sample accuracy (%)' if i==1 else 'Accuracy difference (pp)',size=8)
+    fig.text(.073,.055,'Gray denotes infeasible caps. Dots are measured policies. Rings mark the two caps set by Fixed384. Grid values are expected whole-batch mixtures.',size=8,color='#526775')
+    save_figure(fig,directory/'03-joint-resource-caps');plt.close(fig)
 
 
 if __name__=='__main__':

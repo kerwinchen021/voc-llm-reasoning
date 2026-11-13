@@ -17,7 +17,7 @@ from scripts.audit_dense_stop import official
 from scripts.audit_gain_study import check_grades, max_numeric_difference
 from scripts.audit_joint_v2 import ledger
 from scripts.measure_token004 import load_models, resource_scales, select
-from scripts.run_token004_cloud import PRIVATE
+from scripts.run_token004_cloud import PRIVATE, source_paths
 from scripts.semantic_features import MODEL, REVISION, prefix_hash
 from scripts.token004_design import CALIBRATION_NAMES, COHORT, NEW_PRIMARY, ORIGINAL, REFERENCE, STUDY, cells, gate, summarize
 from scripts.verify_study_source import verify
@@ -164,6 +164,15 @@ def import_run(stage, reader_python, reader_path):
     shutil.copyfile(private/'source.json',public/'SOURCE_BUNDLE.json')
     (public/'EXECUTED_SOURCE_COMMIT').write_text(source['source_commit']+'\n')
     provenance = verify(public)
+    inputs = source['file_sha256']
+    for name in source_paths(stage):
+        p = Path(name)
+        if p.is_file():
+            require(inputs.get(name)==digest(p), 'Frozen local input differs from delivered input: '+name)
+    required_banks = ('cal64','dev64') if stage=='development' else ('test512','repeat128')
+    bank_files = {f for f in inputs if f.startswith(COHORT.as_posix()+'/') and f.endswith('.jsonl')}
+    require(bank_files=={str(COHORT/(phase+'.jsonl')) for phase in required_banks}, 'Unexpected or missing delivered question bank')
+    provenance['delivered_question_banks'] = list(required_banks)
     raw = private/'raw'
     unpack(private/'results.tar.gz',raw)
     require((raw/'exit_code.txt').read_text().strip()=='0' and 'NVIDIA L4' in (raw/'hardware.csv').read_text(), 'Incomplete real-L4 run')

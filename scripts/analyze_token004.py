@@ -92,7 +92,10 @@ def comparison(names, values, indices, fixed_rows):
             require(abs(mix[axis]-series[0])<1e-6,'Observed and vectorized mixtures disagree')
         if key=='accuracy':
             effect = 100*(1-series/tok[ref])
-            marginal = None
+            base = minimum_cost_at_quality(tok[fixed_rows],acc[fixed_rows],acc[ref])
+            against_frontier = 100*(1-series/base)
+            marginal = dict(tokens_saved_percent=float(against_frontier[0]) if np.isfinite(against_frontier[0]) else None,
+                            fixed_frontier_tokens=float(base[0]),**interval(against_frontier[1:]))
         else:
             effect = 100*(series-acc[ref])
             if key=='tokens':
