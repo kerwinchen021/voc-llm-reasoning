@@ -1,0 +1,178 @@
+{
+  "schema": "restart_risk_v1",
+  "point": {
+    "schema": "batch_tail_cost_v1",
+    "feature_family": "tail",
+    "feature_fields": [
+      "intercept",
+      "mean_generated_tokens_k",
+      "max_generated_tokens_k",
+      "mean_submitted_tokens_k",
+      "max_submitted_tokens_k",
+      "mean_inference_calls",
+      "verify_fraction",
+      "top_two_generated_tokens_k",
+      "generated_std_k",
+      "generated_tail_gap_k",
+      "max_continuation_proxy_k",
+      "mean_continuation_proxy_k",
+      "max_finalization_proxy_k",
+      "mean_finalization_proxy_k",
+      "restart_fraction",
+      "long_continue_fraction",
+      "stop_fraction",
+      "stop_restart_interaction",
+      "short_long_interaction"
+    ],
+    "paired_training": true,
+    "alpha": 1.0,
+    "heads": {
+      "action_wall_seconds": [
+        7.541385708470826,
+        1.2590309610016617,
+        0.0,
+        0.8924615466216538,
+        0.0,
+        0.0,
+        0.0,
+        2.5495416175836403,
+        1.0172098464925268,
+        0.0,
+        17.749439632526325,
+        2.6904270127384757,
+        0.0,
+        0.0,
+        0.0,
+        4.108479792283564,
+        2.3111226216921836,
+        0.0,
+        1.9060183333737308
+      ],
+      "action_mean_latency_seconds": [
+        0.0,
+        7.946221910015466,
+        0.0,
+        5.316932049979541,
+        0.0,
+        0.0,
+        0.0,
+        0.23833939668105822,
+        0.0,
+        0.0,
+        0.0,
+        10.307793756318326,
+        0.0,
+        0.0,
+        2.864878458909116,
+        0.8392477650638436,
+        1.6938438345755689,
+        0.0,
+        0.0
+      ]
+    },
+    "old_componentwise_pruning_valid": false,
+    "scope": "Predicted remaining batch allocation and mean latency. Prefix, feature, planning, queue and persistence overhead must be charged separately. No accuracy or cost guarantee."
+  },
+  "token_tail": {
+    "STOP": {
+      "ratio": 1.4339691706733622,
+      "additive": 72.35167641327507,
+      "samples": 768
+    },
+    "CONTINUE128": {
+      "ratio": 1.273178150175209,
+      "additive": 86.37866218959925,
+      "samples": 768
+    },
+    "CONTINUE512": {
+      "ratio": 1.3472206369893458,
+      "additive": 195.9383579488366,
+      "samples": 768
+    },
+    "CONTINUE1536": {
+      "ratio": 1.7294192236570514,
+      "additive": 610.3028375161089,
+      "samples": 256
+    },
+    "VERIFY512": {
+      "ratio": 1.3902129175144853,
+      "additive": 239.19427471635038,
+      "samples": 76
+    },
+    "RESTART512": {
+      "ratio": 1.149496693765508,
+      "additive": 97.14253962685689,
+      "samples": 256
+    }
+  },
+  "residual_margin_seconds": [
+    2.0915117439653805,
+    0.2215456287719384
+  ],
+  "tail_quantile": 0.9,
+  "training_diagnostics": {
+    "point_wall_rmse": 7.991421261327552,
+    "inflated_wall_rmse": 8.777073978333995,
+    "upper_wall_coverage_before_margin": 0.8363970588235294,
+    "action_token_tail_coverage": {
+      "STOP": 0.9192708333333334,
+      "CONTINUE128": 0.9088541666666666,
+      "CONTINUE512": 0.91796875,
+      "CONTINUE1536": 0.9140625,
+      "VERIFY512": 0.8947368421052632,
+      "RESTART512": 0.89453125
+    },
+    "resource_folds": [
+      {
+        "held_blocks": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28
+        ]
+      },
+      {
+        "held_blocks": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          21,
+          25,
+          29
+        ]
+      },
+      {
+        "held_blocks": [
+          2,
+          6,
+          10,
+          14,
+          18,
+          22,
+          26,
+          30
+        ]
+      },
+      {
+        "held_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19,
+          23,
+          27,
+          31
+        ]
+      }
+    ],
+    "whole_pipeline_nested": false
+  },
+  "scope": "Empirical grouped training calibration, not a coverage or physical-budget guarantee."
+}

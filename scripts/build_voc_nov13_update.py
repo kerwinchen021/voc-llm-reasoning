@@ -143,6 +143,7 @@ def build(commit):
     page('为什么新控制器仍然没学好','训练数据诊断：不使用本次正在确认的新题结果，不新增选择器',
         image(REPAIR/'generalization/repair-generalization.png',height=420),
         h.text('128道新训练题中，68道四次STOP全部正确，因此没有修复试验；83道最多只有一次修复试验，另25道没有误伤试验。四动作模型留出题对长推理的平均成功率预测90.7%，实际采样80.5%；状态收益的Spearman相关仅0.12-0.17。'),
+        h.text('C512平均预测收益11.17pp，配对观测均值10.55pp，二者接近但逐状态相关仅0.139。平均概率校准与算力分配是不同问题；仅修改STOP概率的固定锚点也已失败。','small'),
         h.text('拟合与留出分数差距、条件事件稀疏和概率偏乐观均为实际诊断。它们支持优先增加多样问题上的真实配对及独立校准，而不是只增加epoch；不能单凭这张图确定唯一失败原因或宣称已修复。OOF仍复用上游数据和选参，不是完整嵌套泛化估计。','small'),
         refs(REPAIR/'GENERALIZATION_DIAGNOSTICS.json',REPAIR/'GENERALIZATION_VALIDATION.json'))
     page('实验①：相同准确率，资源少多少','VoC四个固定候选 vs 全部15个对照；前沿是探索性样本混合',

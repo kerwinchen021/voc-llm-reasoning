@@ -1,0 +1,398 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "dense_stop_measurement",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "frozen-dense-confirm-test64",
+    "backend": "vllm",
+    "purpose": "evaluation",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": true
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "test",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/frozen-dense-confirm-61113/examples/cohorts/frozen-dense-confirm-20261113/test64.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "frozen_dense_confirm_test64_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 4,
+    "actions": [
+      "STOP",
+      "CONTINUE",
+      "VERIFY",
+      "RESTART"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/frozen-dense-confirm-61113/examples/cohorts/frozen-dense-confirm-20261113/test64.jsonl",
+    "sha256": "e20b7b327dc9a2663ed64c85d2aff1076fa8f949d643f8f359760b8870fd0d3a",
+    "split": "test",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:test:565",
+      "gsm8k:test:1011",
+      "gsm8k:test:974",
+      "gsm8k:test:822",
+      "gsm8k:test:785",
+      "gsm8k:test:665",
+      "gsm8k:test:790",
+      "gsm8k:test:650",
+      "gsm8k:test:294",
+      "gsm8k:test:651",
+      "gsm8k:test:747",
+      "gsm8k:test:833",
+      "gsm8k:test:124",
+      "gsm8k:test:412",
+      "gsm8k:test:423",
+      "gsm8k:test:98",
+      "gsm8k:test:851",
+      "gsm8k:test:811",
+      "gsm8k:test:1230",
+      "gsm8k:test:201",
+      "gsm8k:test:10",
+      "gsm8k:test:1093",
+      "gsm8k:test:84",
+      "gsm8k:test:165",
+      "gsm8k:test:1084",
+      "gsm8k:test:164",
+      "gsm8k:test:1072",
+      "gsm8k:test:1036",
+      "gsm8k:test:1058",
+      "gsm8k:test:191",
+      "gsm8k:test:457",
+      "gsm8k:test:1010",
+      "gsm8k:test:80",
+      "gsm8k:test:426",
+      "gsm8k:test:225",
+      "gsm8k:test:13",
+      "gsm8k:test:1189",
+      "gsm8k:test:1312",
+      "gsm8k:test:428",
+      "gsm8k:test:0",
+      "gsm8k:test:981",
+      "gsm8k:test:184",
+      "gsm8k:test:698",
+      "gsm8k:test:328",
+      "gsm8k:test:1",
+      "gsm8k:test:462",
+      "gsm8k:test:437",
+      "gsm8k:test:573",
+      "gsm8k:test:1246",
+      "gsm8k:test:536",
+      "gsm8k:test:557",
+      "gsm8k:test:666",
+      "gsm8k:test:502",
+      "gsm8k:test:1184",
+      "gsm8k:test:139",
+      "gsm8k:test:172",
+      "gsm8k:test:925",
+      "gsm8k:test:682",
+      "gsm8k:test:460",
+      "gsm8k:test:1295",
+      "gsm8k:test:352",
+      "gsm8k:test:399",
+      "gsm8k:test:1033",
+      "gsm8k:test:333"
+    ]
+  },
+  "git_commit": "4fc6a74b4519971124f439f91aaac57ec4c8c2f0",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "configurations": [
+    {
+      "name": "ConfidenceStop70_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::ConfidenceStop70_batch_8",
+      "family": "confidence",
+      "batch_size": 8,
+      "threshold": 0.7
+    },
+    {
+      "name": "ConfidenceStop80_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8",
+      "family": "confidence",
+      "batch_size": 8,
+      "threshold": 0.8
+    },
+    {
+      "name": "ConfidenceStop90_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::ConfidenceStop90_batch_8",
+      "family": "confidence",
+      "batch_size": 8,
+      "threshold": 0.9
+    },
+    {
+      "name": "DenseStop_joint_price_0.085_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::DenseStop_joint_price_0.085_batch_8",
+      "family": "dense_stop",
+      "batch_size": 8,
+      "price": 0.085,
+      "objective": "joint"
+    },
+    {
+      "name": "DenseStop_joint_price_0.12_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::DenseStop_joint_price_0.12_batch_8",
+      "family": "dense_stop",
+      "batch_size": 8,
+      "price": 0.12,
+      "objective": "joint"
+    },
+    {
+      "name": "DenseStop_joint_price_0.17_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::DenseStop_joint_price_0.17_batch_8",
+      "family": "dense_stop",
+      "batch_size": 8,
+      "price": 0.17,
+      "objective": "joint"
+    },
+    {
+      "name": "DenseStop_price_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::DenseStop_price_0_batch_8",
+      "family": "accuracy_control",
+      "batch_size": 8,
+      "price": 0.0,
+      "objective": "tokens"
+    },
+    {
+      "name": "DenseStop_tokens_price_0.04_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::DenseStop_tokens_price_0.04_batch_8",
+      "family": "dense_stop",
+      "batch_size": 8,
+      "price": 0.04,
+      "objective": "tokens"
+    },
+    {
+      "name": "Fixed_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 0
+    },
+    {
+      "name": "Fixed_1024_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1024
+    },
+    {
+      "name": "Fixed_1280_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1280_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1280
+    },
+    {
+      "name": "Fixed_128_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 128
+    },
+    {
+      "name": "Fixed_1536_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1536
+    },
+    {
+      "name": "Fixed_256_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_256_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 256
+    },
+    {
+      "name": "Fixed_384_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_384_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 384
+    },
+    {
+      "name": "Fixed_512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512
+    },
+    {
+      "name": "Fixed_768_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_768_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 768
+    },
+    {
+      "name": "MeanGain_price_0.1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::MeanGain_price_0.1_batch_8",
+      "family": "mean_control",
+      "batch_size": 8,
+      "price": 0.1,
+      "objective": "tokens"
+    },
+    {
+      "name": "PreviousAdvantage_price_0.2_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::PreviousAdvantage_price_0.2_batch_8",
+      "family": "previous",
+      "batch_size": 8,
+      "price": 0.2
+    }
+  ],
+  "role": "test",
+  "service_mode": "continuous",
+  "source_script_sha256": "c7d20341fb1e12eb61eef4a2ff3c171fa2856981aa0255d023bd303a36fb41b3",
+  "source_registry_sha256": "d14fe992226256ea6a910f23222e3e15a4762585c9418ca58b23e8f1ccf285d6",
+  "model_sha256": {
+    "head": "1a9dbb894e9af89a344467d6100d85d34b33438ad6b3d2667e2f817324cc4a71",
+    "cost": "e183e3aec67ea102a9fd8ff40ee1777d1a529db70bcd016120bbef0f6d6648b8",
+    "means": "ea2445a8e81f6da91b559f53c955e36beffa8ee76cfcf5afcf7e2a6465354f41",
+    "previous": "f48cd8a40da5d37d9ec8980827365da327fb71ee05fdecc5b9f6229d2ac585e5",
+    "previous_cost": "d8d02549c5b00a1aa4f088a6ba6efdd1c976b9cfafa46e19ed47148ae07a5226"
+  },
+  "upstream_weights_sha256": "d7d4a6b5f550a228bee7b101850f60fae959b0cffd69bbc4842cb170d52c6e88",
+  "counts": {
+    "queries": 1216,
+    "batches": 152,
+    "errors": 0
+  },
+  "evaluated_question_ids": [
+    "gsm8k:test:565",
+    "gsm8k:test:1011",
+    "gsm8k:test:974",
+    "gsm8k:test:822",
+    "gsm8k:test:785",
+    "gsm8k:test:665",
+    "gsm8k:test:790",
+    "gsm8k:test:650",
+    "gsm8k:test:294",
+    "gsm8k:test:651",
+    "gsm8k:test:747",
+    "gsm8k:test:833",
+    "gsm8k:test:124",
+    "gsm8k:test:412",
+    "gsm8k:test:423",
+    "gsm8k:test:98",
+    "gsm8k:test:851",
+    "gsm8k:test:811",
+    "gsm8k:test:1230",
+    "gsm8k:test:201",
+    "gsm8k:test:10",
+    "gsm8k:test:1093",
+    "gsm8k:test:84",
+    "gsm8k:test:165",
+    "gsm8k:test:1084",
+    "gsm8k:test:164",
+    "gsm8k:test:1072",
+    "gsm8k:test:1036",
+    "gsm8k:test:1058",
+    "gsm8k:test:191",
+    "gsm8k:test:457",
+    "gsm8k:test:1010",
+    "gsm8k:test:80",
+    "gsm8k:test:426",
+    "gsm8k:test:225",
+    "gsm8k:test:13",
+    "gsm8k:test:1189",
+    "gsm8k:test:1312",
+    "gsm8k:test:428",
+    "gsm8k:test:0",
+    "gsm8k:test:981",
+    "gsm8k:test:184",
+    "gsm8k:test:698",
+    "gsm8k:test:328",
+    "gsm8k:test:1",
+    "gsm8k:test:462",
+    "gsm8k:test:437",
+    "gsm8k:test:573",
+    "gsm8k:test:1246",
+    "gsm8k:test:536",
+    "gsm8k:test:557",
+    "gsm8k:test:666",
+    "gsm8k:test:502",
+    "gsm8k:test:1184",
+    "gsm8k:test:139",
+    "gsm8k:test:172",
+    "gsm8k:test:925",
+    "gsm8k:test:682",
+    "gsm8k:test:460",
+    "gsm8k:test:1295",
+    "gsm8k:test:352",
+    "gsm8k:test:399",
+    "gsm8k:test:1033",
+    "gsm8k:test:333"
+  ],
+  "started_at_utc": "2026-11-13T13:00:35.513455+00:00",
+  "wall_s": 5323.031157015,
+  "current_block": 7,
+  "current_configuration": "ConfidenceStop80_batch_8",
+  "finished_at_utc": "2026-11-13T14:29:18.545239+00:00"
+}
