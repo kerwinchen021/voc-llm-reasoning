@@ -172,6 +172,46 @@ def prediction_errors(records, incremental=False):
     return result
 
 
+def explain_primary(rows, head, grades, assignments):
+    """Show the two alternatives the primary rule considered along its deployed path."""
+    cap=384
+    primary=policy_id(("predicted_cost",cap,PRIMARY_PRICE))
+    stops={r["id"]:r["stop_level"] for r in assignments if r["policy"]==primary}
+    records=[]
+    for trace in rows:
+        pid=trace["id"]; nodes=trace["nodes"]
+        for j,node in enumerate(nodes):
+            level=node["level"]
+            if level>stops[pid]:
+                break
+            action="STOP" if level==stops[pid] else "CONTINUE"
+            record=dict(id=pid,checkpoint=level,action=action,reason="estimated_utility",
+                        best_later_cap=None,stop_probability=None,later_probability=None,stop_remaining_tokens=None,
+                        later_remaining_tokens=None,predicted_extra_tokens=None,predicted_gain_pp=None,
+                        net_utility_gain_pp=None,realized_extra_tokens=None,realized_gain_pp=None)
+            if node["reason_finish"]!="length":
+                record["reason"]="natural_boundary" if node["reason_finish"]=="think_end" else "premature_eos"
+            elif level==cap:
+                record["reason"]="hard_cap"
+            else:
+                forecast=forecasts(head,level,causal_features(trace["question"],len(trace["prompt"]),node["reason_text"]))
+                available=[d for d in LEVELS if level<=d<=cap]
+                forecast=forecast[:len(available)]
+                utility=forecast[:,0]-PRIMARY_PRICE*forecast[:,1]/1024
+                index=1+int(np.argmax(utility[1:]))
+                delta=utility[index]-utility[0]
+                require((delta>1e-12)==(action=="CONTINUE"),"Explanation differs from sealed action")
+                now=grades[pid][j]
+                later=grades[pid][min(len(nodes)-1,j+index)]
+                record.update(best_later_cap=available[index],stop_probability=forecast[0,0],
+                    later_probability=forecast[index,0],stop_remaining_tokens=forecast[0,1],
+                    later_remaining_tokens=forecast[index,1],predicted_extra_tokens=forecast[index,1]-forecast[0,1],
+                    predicted_gain_pp=100*(forecast[index,0]-forecast[0,0]),net_utility_gain_pp=100*delta,
+                    realized_extra_tokens=later[1]-now[1],realized_gain_pp=100*(int(later[0])-int(now[0])))
+            records.append(record)
+    return records
+
+
 def uncertainty(observed, draws):
     finite=np.isfinite(draws)
     return dict(value=float(observed) if np.isfinite(observed) else None,
@@ -253,6 +293,7 @@ def analyze(reader_python, reader_path):
     save_csv(STUDY/"measurements.csv",measurements)
     save_csv(STUDY/"decisions.csv",assignments)
     save_csv(STUDY/"token-forecasts.csv",forecasts_rows)
+    save_csv(STUDY/"planner-explain.csv",explain_primary(rows,head,grades,assignments))
     save_csv(STUDY/"matched.csv",matched)
     result=dict(distinct_questions=n,configurations=len(grid),counts=counts,comparisons=contrasts,
                 matched=matched,cost_forecasts=diagnostics,allocation=allocation)
