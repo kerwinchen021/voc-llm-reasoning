@@ -17,6 +17,19 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Sequential stopping on 192 fresh GSM8K questions, November 13, 2026.** Every method used the same Qwen3-0.6B, eager decoding with CUDA Graph disabled, and identical sampled reasoning prefixes. A separate 128-question bank trained the accuracy and remaining-token estimates. Each rule chose STOP or one more 128-token chunk, up to six checkpoints. The experiment scored 1,043 real stopping branches and 150 registered configurations on the 192-question holdout. Here, cap 384 includes the initial chunk.
+
+| Controlled comparison | Observed accuracy–token result |
+| --- | --- |
+| Direct sample accuracy tie at cap 384 | VoC λ=0.04 and confidence threshold 0.75 both scored **135/192**. VoC used **390.12 vs 456.79 full tokens**, saving **14.59%**. Each rule answered nine questions correctly that the other missed. |
+| Same target of 75% accuracy | With individual configurations, VoC used **617.42 vs 625.36** tokens (**1.27% fewer**). Allowing both families input-independent mixtures, the strongest baseline reached 75% in **484.51** tokens and VoC needed **27.43% more**. |
+| Same 600-token average ceiling | VoC's mixture frontier reached **74.78%** vs **76.37%** for the pooled fixed, confidence and gain-only baseline frontier. The gap was **−1.59 pp**, pointwise 95% interval **[−4.60, +0.05]**. |
+| Does forecasting cost help the primary? | Learned and nominal costs selected identical stops on all 192 questions at cap 384, λ=0.04. Incremental-cost forecast MAE was **114.23 tokens** vs **99.32** for training-stage mean costs. |
+
+![Six reasoning budgets, all measured operating points, and expected accuracy at matched token budgets](artifacts/sequential-stopping-20261113/01-token-accuracy.png)
+
+[Chinese report and all three figures](artifacts/sequential-stopping-20261113/RESULTS.md) · [Equal-accuracy and equal-token comparisons](artifacts/sequential-stopping-20261113/02-matched-comparisons.png) · [Forecast validation](artifacts/sequential-stopping-20261113/03-token-cost-forecast.png) · [Decision-by-decision predictions and outcomes](artifacts/sequential-stopping-20261113/planner-explain.csv) · [All 150 configurations](artifacts/sequential-stopping-20261113/measurements.csv).
+
 **CoT stopping under identical inference conditions.** A retrospective comparison uses two real, paired responses for each of 150 earlier GSM8K questions. Every rule receives exactly the same 256-token checkpoint and chooses between answering now and continuing for up to 512 tokens. GPU engine, sampling, final-answer allowance and grading are shared. All runs used eager decoding with CUDA Graph disabled. The training question set and weights are identical for the gain-only and token-priced rules. [Method, raw-source provenance and reproduction](artifacts/quality-speed-20261113/STOPPING_COMPARISON.md).
 
 | Decision rule | Questions stopped early / 150 | Accuracy over two repeats | Full generated tokens per question |
