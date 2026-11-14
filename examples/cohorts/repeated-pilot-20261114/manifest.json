@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "counts": {
+    "train": 96,
+    "validation": 48,
+    "evaluation": 96
+  },
+  "repeats": {
+    "train": 4,
+    "validation": 2,
+    "evaluation": 2
+  },
+  "caps": [
+    128,
+    256,
+    384
+  ],
+  "checkpoint_tokens": 128,
+  "final_answer_cap": 4096,
+  "batch_size": 8,
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "seed": 20261114,
+  "engine": "vllm, eager, FP16, no prefix caching; actual versions recorded",
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "cohort_sha256": {
+    "train": "19ffad72dfcfc01516f702947065eed9e5e7db82cf2ad53520c2620b67f2f39b",
+    "validation": "2dbcb1c2bea122191b95e247d5d929d10ce4c8dadff3fd8eca661771dafd4a7a",
+    "evaluation": "1b25b3a382a8ded3fb07def4ce450cc52ffa984d32eebf022bbf7a33a965c5a9"
+  },
+  "official_train_sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d",
+  "previously_exposed_ids": 4148,
+  "eligible_unused_questions": 4582,
+  "pairing": "one exact prefix per question; independent action/stage/repeat RNG streams",
+  "features": "causal numeric prefix features plus frozen last-token hidden state; training-only PCA",
+  "folds": 6,
+  "ridge_alphas": [
+    1.0,
+    10.0,
+    100.0
+  ],
+  "pca_dimensions": 16,
+  "primary_selection": "training-only grouped CV net-gain MSE; validation min full tokens at Fixed384 accuracy",
+  "token_targets": [
+    300,
+    400,
+    500,
+    600,
+    700,
+    800
+  ],
+  "accuracy_targets": [
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8
+  ],
+  "bootstrap_questions": 2000,
+  "interpretation": "pilot on 96 training questions; not a large-scale confirmation or latency speedup claim",
+  "maximum_branch_requests": 2016
+}
