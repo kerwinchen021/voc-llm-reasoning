@@ -1,6 +1,6 @@
 # Repeated paired-action pilot
 
-Status: protocol and code prepared; no new GPU result is claimed by this document.
+Status: protocol and code prepared; provider scheduling prevented acquisition. The existing instance was returned to Inactive with its disk preserved. No new GPU result is claimed. See the [execution status](../artifacts/repeated-pilot-20261114/STATUS.json).
 
 ## Fixed design
 
