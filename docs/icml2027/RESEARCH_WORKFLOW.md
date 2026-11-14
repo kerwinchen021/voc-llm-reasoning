@@ -39,6 +39,8 @@ Compile the PDF, render all pages and inspect layout. Keep the official style un
 
 No submission, email to professors, or public release is implied by this workflow. The user has requested preparation and maintenance in their private Notion, Overleaf and GitHub branch.
 
-## Pending connection issue
+## Connection status and continuation
 
-On 2026-11-14, browser inventory, explicit Chrome binding and a direct built-in-browser creation request returned `Local browser use is disabled in Work settings`. App settings inspection was also denied by the computer-use tool. The user now prefers the built-in browser and will sign in there. App-panel requests to display Vast.ai and Overleaf returned `queued`; the pages have not yet been observed. This is a connection blocker, not a lack of user permission. Do not bypass it via cookies, CDP, browser profile files or alternate UI automation.
+The original chat remains blocked by `Local browser use is disabled in Work settings`. On 2026-11-14, the continuation chat successfully connected to both existing built-in-browser tabs and read authenticated pages. Vast.ai showed `panfeng` as Inactive; Overleaf showed the project list. No login reset, permission change, instance activation or paper upload was needed for that check. Browser availability is chat-specific in these observations; do not infer that the original chat recovered.
+
+At the user's request, pending work now continues in chat `01a1dbb8-395f-7c81-a4f9-3171dab5d0b6`, using the same repository and branch. The complete transfer record, latest CPU diagnostic and execution boundaries are in [CONTINUATION_20261114.md](CONTINUATION_20261114.md). Do not bypass access restrictions via cookies, CDP, browser profile files or alternate UI automation.

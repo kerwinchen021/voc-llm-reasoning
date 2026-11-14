@@ -21,7 +21,9 @@ stopping, and budget-matched metacognitive control.
 
 [Notion project](https://app.notion.com/p/418dffaee8d881169c97e138ff6f741e) · [Professor-facing Idea](https://app.notion.com/p/418dffaee8d8817ca45efb0cfa7f88d7) · [Full experiment checklist](docs/icml2027/EXPERIMENT_PLAN.md) · [Latest Notion result page](https://app.notion.com/p/418dffaee8d88187b016c93854b4fe94) · [Paper source](paper/icml2027/main.tex) · [Compiled draft](output/pdf/VoC_ICML2027_working_draft.pdf) · [Overleaf upload package](output/paper/VoC_ICML2027_Overleaf.zip).
 
-The official 2027 style is included unchanged. The local draft compiles in anonymous review mode. **Overleaf upload and the next Vast.ai experiment are pending browser reconnection.** The user's existing `panfeng` instance must be inactivated after use and preserved; it has not been activated in this documentation stage. [Maintenance workflow](docs/icml2027/RESEARCH_WORKFLOW.md) · [Vast.ai runbook](docs/icml2027/VAST_RUNBOOK.md).
+The official 2027 style is included unchanged. The local draft compiles in anonymous review mode. **The continuation chat can now read both authenticated browser tabs; Overleaf upload and the next Vast.ai experiment remain pending.** The existing `panfeng` instance was observed Inactive and must be inactivated after use and preserved. It has not been activated during the connection check or task transfer. [Task continuation](docs/icml2027/CONTINUATION_20261114.md) · [Maintenance workflow](docs/icml2027/RESEARCH_WORKFLOW.md) · [Vast.ai runbook](docs/icml2027/VAST_RUNBOOK.md).
+
+The last chat also completed a [CPU prefix-feature diagnosis](artifacts/prefix-signal-cpu-20261114/README.md) on existing training and validation data. Its locked threshold stopped on all 192 validation questions (125 correct versus 138 for always-continue), so this candidate is not promoted. The next scientific step remains repeated paired training outcomes and better recoverability features.
 
 ![Implemented paired stopping architecture](paper/icml2027/figures/architecture.png)
 

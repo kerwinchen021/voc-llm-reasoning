@@ -2,7 +2,7 @@
 
 User instruction, 2026-11-14: use the existing instance labelled `panfeng`, Activate for the experiment, Inactivate when finished, and preserve the instance and disk. Do not Destroy. The user prefers browser management and asked us to retrieve the connection details there. Latest preference: use the built-in browser, where the user will sign in, rather than their personal Chrome session.
 
-Current status: user reports the instance is inactive. Browser tools returned `Local browser use is disabled in Work settings`, after both the @Chrome mention and a direct built-in-browser creation request. App-panel requests to show Vast.ai and Overleaf returned `queued`; page visibility and login have not been verified. No instance has been activated, no credentials retrieved, and no new training launched in this task.
+Latest observed status, 2026-11-14: the continuation chat successfully read the authenticated Instances page. The existing `panfeng` instance is ID `60549247`, 1× RTX 5090, displayed as `Inactive`. The original chat still returns `Local browser use is disabled in Work settings`. No instance has been activated, no credentials retrieved, and no new training launched during the connection check or task transfer. Re-read live state and the active compute price before execution; an inactive storage price is not a running compute quote. See [continuation record](CONTINUATION_20261114.md).
 
 ## On connection
 
