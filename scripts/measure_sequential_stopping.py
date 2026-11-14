@@ -17,12 +17,13 @@ def sample_seed(pid, level, kind):
     return derived_seed(SEED, pid, f"sequential:{level}:{kind}")
 
 
-def collect_batch(backend, questions, head=None, seal=None):
+def collect_batch(backend, questions, head=None, seal=None, *, policy_names=None, decide=None):
     traces = [dict(id=q["id"], question=q["question"], prompt=backend.prepare(q["question"]), nodes=[])
               for q in questions]
     paths = [[] for _ in traces]
     active = list(range(len(traces)))
-    live = [set(policy_grid()) if head else set() for _ in traces]
+    policies = policy_names if decide is not None else (policy_grid() if head else ())
+    live = [set(policies) for _ in traces]
     for level in LEVELS:
         if not active:
             break
@@ -40,7 +41,13 @@ def collect_batch(backend, questions, head=None, seal=None):
                         reason_seed=sample_seed(trace["id"],level,"reason"), final_ids=[], final_text="",
                         final_seed=sample_seed(trace["id"],level,"final"), final_finish=None, suffix=[])
             trace["nodes"].append(node)
-            if head:
+            if decide is not None:
+                stopped, predictions = decide(trace["question"], len(trace["prompt"]), text, level,
+                                               chunk.finish_reason, live[i])
+                seal(dict(id=trace["id"], level=level, live=len(live[i]), stopped=sorted(stopped),
+                          predictions=predictions))
+                live[i].difference_update(stopped)
+            elif head:
                 pred = None
                 if level != LEVELS[-1] and chunk.finish_reason == "length":
                     x = causal_features(trace["question"], len(trace["prompt"]), text)

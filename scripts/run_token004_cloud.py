@@ -51,7 +51,17 @@ def budgets(phase):
 
 def run(config,phase):
     cloud=Cloud(config)
-    if phase=='sequential':
+    if phase=='flip':
+        from scripts.paired_flip_stopping import BANK, PREVIOUS, PRIVATE as private, STUDY as study
+        reg=data(BANK/'manifest.json')
+        previous=data(PREVIOUS/'CLEANUP.json')
+        prior=reg['prior_planning_usd'];stage_cap=prior+reg['incremental_cap_usd']
+        if previous['running_instances'] or prior!=previous['cumulative_planning_usd'] or stage_cap>reg['cumulative_authorized_usd']:
+            raise ValueError('Paired-flip budget does not reconcile')
+        vm,image_name,tag='voc-paired-flip-61113','voc-paired-flip-env-20261113','paired-flip-20261113'
+        paths=['pyproject.toml','scripts','voc_baseline','voc_controller',str(BANK),str(study/'PROTOCOL.md'),
+               str(study/'heads.json'),str(PREVIOUS/'heads.json'),'examples/cohorts/frozen-dense-confirm-20261113/timing8.jsonl']
+    elif phase=='sequential':
         from scripts.sequential_stopping import BANK, STUDY as study, PRIVATE as private
         reg=data(BANK/'manifest.json')
         previous=data(Path('artifacts/quality-speed-20261113/CLEANUP.json'))
@@ -181,5 +191,5 @@ def run(config,phase):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('phase',choices=(*NAMES,'quality-speed','stable-speed','sequential'));parser.add_argument('--config',required=True)
+    parser=argparse.ArgumentParser();parser.add_argument('phase',choices=(*NAMES,'quality-speed','stable-speed','sequential','flip'));parser.add_argument('--config',required=True)
     args=parser.parse_args();print(json.dumps(run(data(args.config),args.phase)),flush=True)
