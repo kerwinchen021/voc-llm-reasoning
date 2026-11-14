@@ -1,0 +1,242 @@
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbb{1}}
+\icmltitlerunning{Value of Computation for Efficient LLM Reasoning}
+
+\begin{document}
+\twocolumn[
+\icmltitle{Value of Computation: Counterfactual Action-Value\\
+Learning for Efficient LLM Reasoning}
+% Proposal ordering retained in private source; anonymous review mode hides it.
+\begin{icmlauthorlist}
+\icmlauthor{Wenhe Ma}{columbia}
+\icmlauthor{Panfeng Jiang}{columbia}
+\icmlauthor{Zhuowei Chen}{columbia}
+\end{icmlauthorlist}
+\icmlaffiliation{columbia}{Columbia University, New York, NY, USA}
+\icmlcorrespondingauthor{Panfeng Jiang}{pj2479@columbia.edu}
+\icmlkeywords{test-time compute, optimal stopping, large language models}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Reasoning models must decide whether additional computation is likely to improve an answer enough to justify its token cost.
+We study a lightweight Value-of-Computation (VoC) controller that learns paired outcomes from identical reasoning prefixes, separating wrong-to-correct recoveries from correct-to-wrong regressions.
+With a frozen Qwen3-0.6B backbone, we train on 320 questions, choose policies on 192 independent validation questions, and evaluate on 512 new GSM8K questions under identical eager inference settings.
+The validation-selected cap-384 controller uses 1.89\% fewer full output tokens than Fixed384 and answers two additional questions correctly; the paired accuracy-difference interval spans zero.
+The controller does not dominate the stronger post-hoc baseline frontier, and its first-checkpoint recovery ranking remains near chance.
+These preliminary results identify recoverability prediction as the central bottleneck and motivate a controlled evaluation of token savings at matched accuracy, accuracy at matched tokens, and the empirical budget--performance relationship.
+\end{abstract}
+
+\section{Introduction}
+Additional reasoning can repair an incorrect solution, repeat an unproductive path, or introduce an error into a correct one. The decision to continue should therefore depend on the incremental value of the computation, rather than only the current answer's apparent confidence. Our goal is to improve the allocation of a fixed inference budget while leaving the underlying reasoning model frozen.
+
+The analogy to a query optimizer is useful: a database optimizer estimates the utility and resource requirements of candidate execution plans. A reasoning controller likewise needs an estimate of what a continuation will achieve and how many tokens it will consume. Here the resource includes the full final answer, whose length can offset an apparent reduction in reasoning length.
+
+We investigate paired action-value learning. At selected checkpoints, the same prefix is finalized immediately or extended toward a later reasoning cap. The resulting paired correctness outcomes distinguish recoveries, regressions, and unchanged outcomes. A lightweight controller combines these estimates with remaining-token costs to choose whether to generate another chunk.
+
+This working manuscript reports a completed, controlled pilot and a clearly separated confirmation plan. Its present contributions are the paired stopping protocol, a reproducible comparison against several learned and heuristic controls, and a diagnosis of a weak recoverability signal. The evidence does not yet establish a broad efficiency advantage or a cross-model scaling law. Those are research questions for the next stage.
+
+\section{Related Work}
+\paragraph{Budget-aware reasoning.}
+\citet{davidov2026quit} study dynamic abstention during generation, while \citet{ma2026cotmeta} propose metacognitive control with explicit accounting for generation, evaluation, repair, and fallback calls. These works already address compute-aware inference. Our proposed distinction is to learn action-specific incremental outcomes from matched prefixes and evaluate a token-aware stopping rule under a shared execution protocol. A faithful reproduction of either published system has not yet been completed; our current heuristic controls must not be interpreted as such reproductions.
+
+\paragraph{Compute allocation and scaling.}
+\citet{snell2024scaling} investigate allocating test-time computation according to problem difficulty. \citet{hoffmann2022training} study training compute through model-size sweeps, iso-compute comparisons, and fitted loss surfaces. We borrow this experimental discipline for inference-time budgets. Their training scaling relationship is not assumed to hold for reasoning tokens or for different tokenizers.
+
+\section{Problem Formulation}
+Let $s$ denote the question, current reasoning prefix, and remaining budget. A stopping policy $\pi$ chooses between finalizing an answer and continuing the reasoning process. Let $Y_\pi\in\{0,1\}$ indicate final-answer correctness and $T_\pi$ count all generated reasoning and final-answer tokens. The constrained objective is
+\begin{equation}
+\max_\pi\E[Y_\pi]\quad\text{s.t.}\quad\E[T_\pi]\le B.
+\label{eq:constraint}
+\end{equation}
+For a nonnegative token price $\lambda$, the associated scalar objective is
+\begin{equation}
+J_\lambda(\pi)=\E[Y_\pi]-\lambda\E[T_\pi]/1024.
+\end{equation}
+The factor 1024 sets the units. It does not determine the shape of an empirical accuracy--token frontier.
+
+\subsection{Paired Action Outcomes}
+For a fixed state and a declared sampling protocol, let $S$ be the correctness of finalizing now and $L_b$ the correctness after a continuation toward cap $b$. Define
+\begin{align}
+r_b(s)&=P(S=0,L_b=1\mid s),\\
+d_b(s)&=P(S=1,L_b=0\mid s).
+\end{align}
+Then
+\begin{equation}
+\E[L_b-S\mid s]=r_b(s)-d_b(s).
+\label{eq:identity}
+\end{equation}
+This identity follows by enumerating the four binary outcomes; it is an interpretation of action value, not a new theoretical guarantee. The joint probabilities depend on how stochastic branches are coupled. Their difference equals the marginal expected correctness difference under the rollout protocol. One sampled pair is not a deterministic causal effect for a problem.
+
+If $\Delta T_b$ is the difference in full generated tokens, the estimated incremental utility is
+\begin{equation}
+\widehat{\Delta Q}_{\lambda,b}(s)=\hat r_b(s)-\hat d_b(s)
+-\lambda\widehat{\Delta T}_b(s)/1024.
+\label{eq:value}
+\end{equation}
+The current controller continues one chunk if the maximum estimated value over eligible future caps exceeds a validation-selected threshold $\tau$.
+
+\subsection{Sequential Interpretation and Limits}
+A finite-horizon dynamic program would compare the expected value of finalizing, including final-answer tokens, with the expected next-state value minus the chunk's token cost. Our implementation approximates that comparison using fixed-cap continuation outcomes and replans after each chunk. It does not solve the Bellman equation exactly. Because a final answer can be longer after an early stop, incremental full-token cost need not equal the nominal additional reasoning allowance.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.png}
+\caption{Implemented paired stopping pipeline. Offline branches provide action outcomes; independent validation fixes the threshold and cap. Online decisions use only information available at the current prefix. The current head is a multinomial logistic model; semantic representations and repeated action samples are proposed extensions.}
+\label{fig:architecture}
+\end{figure*}
+
+\section{Implemented Controller}
+\paragraph{Features and supervision.}
+We extract causal statistics from the question and observed prefix, including numeric coverage, arithmetic consistency, recent completion and uncertainty markers, and checkpoint and future-cap information. A four-class multinomial logistic model predicts unchanged-wrong, rescue, spoil, and unchanged-correct outcomes. Question-normalized weighting prevents questions with more usable branches from receiving disproportionate training weight. The fitted regularization parameter is $C=0.018$.
+
+\paragraph{Token model.}
+The current policy uses training-stage mean incremental full-token costs. An earlier state-dependent cost predictor had worse held-out error than a stage mean, so the more complex predictor is not used here. A richer model must improve cost prediction and downstream decisions before replacing this reference.
+
+\paragraph{Validation.}
+We evaluate 90 paired-controller configurations and 384 baseline configurations on validation data. The locked menu contains eight VoC and eight baseline settings, plus two diagnostic controls. The cap-384 primary uses $\lambda=0.04$ and $\tau=-0.08$, selected for low tokens while meeting the validation accuracy of Fixed384. This search over many configurations on 192 questions is a potential source of selection variance. Subsequent work will use grouped cross-validation and a smaller registered selection space.
+
+\section{Experimental Protocol}
+\paragraph{Data.}
+An existing 320-question archive supplies training data. We collect 192 new validation and 512 independent new evaluation questions from the official GSM8K training split \citep{openai2021gsm8k}, excluding previously used question identifiers, text matches, and warmup examples. This is a project-level held-out evaluation, not the official GSM8K test score. We do not claim absence of backbone pretraining contamination. The evaluated questions are now development-exposed for future iterations.
+
+\paragraph{Shared inference.}
+All methods use Qwen3-0.6B FP16, vLLM 0.11.2, eager decoding with CUDA Graph disabled, batch size eight, common question order, and disabled prefix caching. Temperature is 0.6, top-$p$ is 0.95, top-$k$ is 20, and the recorded seed is 42. Cumulative reasoning checkpoints are 128, 256, 384, 512, 640, and 768 tokens. A cap includes the initial chunk. Finalization allows up to 4096 additional output tokens, and all generated tokens are counted. Natural completion is honored.
+
+\paragraph{Baselines.}
+Controls include fixed reasoning caps, confidence thresholds, gain-only rules, previous nominal- and predicted-cost rules, retrained versions, and an absolute-correctness model with the same feature inputs and training questions. The main policy menu and deployment mixtures are selected on validation. Separately, all 384 baseline configurations are replayed on the measured test branches to construct an optimistic post-hoc stress comparator. This comparator is not a deployable validation-selected result.
+
+\paragraph{Shared branches and uncertainty.}
+Every policy chooses among the same physically generated prefix branches, enabling paired outcome comparisons. We audit all 9,216 policy decisions. We bootstrap questions 2,000 times, preserving the pairing; intervals are pointwise and reflect question variation under one sampled trajectory per question. We report target feasibility and do not extrapolate beyond measured support. Counterfactual collection time includes branches a deployed policy would not execute, so it does not establish policy-specific speedups.
+
+\subsection{Three Controlled Experiments}
+For equal-accuracy comparison, we minimize mean tokens subject to a target accuracy within each available policy menu. For equal-token comparison, we maximize accuracy under a mean-token ceiling. Question-independent randomized mixtures of policies are allowed for both families. A deployment mixture frozen on validation is evaluated unchanged; a mixture optimized after test scoring is explicitly descriptive.
+
+The third experiment examines the measured budget--accuracy relationship and its support. A single model and six caps provide a frontier, but not a cross-model scaling law. Independently measured latency surfaces and broader two-dimensional configuration sweeps remain future work.
+
+\begin{table*}[t]
+\caption{Measured policies on the same 512 evaluation questions. Full tokens include reasoning and final answers. The last row is selected post hoc from the full baseline grid and is a stress reference.}
+\label{tab:policies}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Correct & Accuracy (\%) & Mean tokens & First-checkpoint stops\\
+\midrule
+Paired VoC, cap 384 (primary) & 391 & 76.37 & 558.94 & 27\\
+Fixed384 & 389 & 75.98 & 569.68 & 0\\
+Previous predicted-cost VoC, cap 384 & 367 & 71.68 & 397.90 & 455\\
+Paired VoC, cap 640 & 407 & 79.49 & 804.10 & ---\\
+Confidence, cap 640, threshold .95 (post hoc) & 409 & 79.88 & 751.10 & ---\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Preliminary Results}
+\subsection{Accuracy Recovery and Direct Comparison}
+The paired controller answers 24 more questions correctly than the prior predicted-cost policy, a gain of 4.69 percentage points (pp), with paired 95\% interval $[1.37,8.01]$ pp. This recovery uses 40.47\% more tokens. It primarily addresses excessive early stopping, rather than demonstrating better efficiency at equal compute.
+
+Against Fixed384, the primary answers two additional questions correctly and saves 1.89\% tokens. The accuracy-difference interval is $[-0.20,1.17]$ pp; the token-saving interval is $[1.04,3.02]\%$. These estimates support a small token reduction, with uncertain accuracy superiority.
+
+\subsection{Experiment 1: Matched Accuracy}
+At 75\% accuracy, the descriptive VoC frontier requires 518.00 tokens, compared with 508.95 for the validation-selected baseline menu. Against the full post-hoc baseline grid, the minimum is 503.09 tokens, so VoC uses 2.96\% more. At 77.5\%, VoC requires 647.81 versus 619.43 tokens for the full grid, a 4.58\% excess. A target of 80\% is unsupported by either full-grid frontier. We do not claim large equal-quality savings.
+
+\subsection{Experiment 2: Matched Tokens}
+At a 600-token ceiling, VoC reaches 76.89\% and the validation-selected baseline menu reaches 76.29\%, a 0.60 pp difference with interval $[-0.65,2.00]$ pp. The stronger post-hoc baseline grid reaches 77.15\%, reversing that difference to $-0.26$ pp. At 800 tokens, VoC reaches 79.44\%, compared with 77.34\% for the selected menu and 79.88\% for the full grid. The comparator choice therefore materially changes the apparent gain.
+
+The separate deployment mixtures frozen at a validation target of 600 tokens use 574.69 versus 594.29 tokens on evaluation, with accuracies of 76.48\% and 76.24\%. The token saving is 3.30\%, interval $[1.48,5.04]\%$, and the accuracy difference is 0.24 pp, interval $[-1.19,1.80]$ pp. Test-time budget drift is reported rather than corrected using test labels.
+
+\subsection{Experiment 3: Empirical Relationship}
+Figure~\ref{fig:frontier} displays the measured points and supported mixture frontiers. The highest-accuracy selected VoC point scores 407/512 with 804.10 tokens; a full-grid confidence policy scores 409/512 with 751.10 tokens. Thus increasing the cap exposes useful reasoning capacity, but the present controller does not consistently allocate it better than the strongest reference. Curvature from an arbitrary preference function would not constitute new experimental evidence.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/frontiers.png}
+\caption{Existing measured operating points and token--accuracy frontiers on 512 questions. Mixture frontiers summarize expected performance of question-independent policy randomization. Test-optimized frontiers are descriptive; validation-frozen deployment recipes are evaluated separately.}
+\label{fig:frontier}
+\end{figure*}
+
+\subsection{Mechanistic Diagnosis}
+At the first checkpoint, the old policy stops 455/512 questions and the new policy stops 27/512. Among the 485 questions continued by the new policy, continuation toward cap 384 yields 60 rescues and 28 spoils relative to immediate finalization. Among the 27 stopped questions, continuing would yield one rescue and three spoils.
+
+However, first-checkpoint rescue AUC is only 0.501 and spoil AUC is 0.679. Predicted rescue probability averages 6.50\%, below the observed 11.91\%. The main bottleneck is weak prediction of recoverable errors. Increasing continuation restores accuracy, but does not establish a strong state-dependent allocation advantage.
+
+\section{Next Experiments}
+The next controlled study will collect repeated STOP and CONTINUE outcomes at fixed training prefixes, evaluate frozen semantic state representations, and compare mean and upper-quantile forecasts of full final-answer tokens. All feature improvements must also be supplied to the corresponding gain-only and absolute-correctness controls. Selection uses grouped validation; the final policy and budget recipe are committed before new evaluation labels are inspected.
+
+The planned model matrix includes Qwen3-1.7B, 4B and 8B, with DeepSeek-R1-Distill-Llama-8B as an additional backbone family. GSM8K and MATH-500 provide the primary task families. These experiments have not yet been run. A complete exposure audit is needed before reserving genuinely new confirmation questions.
+
+For response surfaces, we will independently sweep reasoning cap and stopping threshold, plotting measured accuracy and full-token contours in that configuration plane. A resource-constrained optimum can then be traced across the observed grid. We will compare fitted saturating curves and flexible alternatives on held-out budgets; no U shape, universal law, or global dominance is assumed. Independent online timing at batch sizes one and eight will measure whether token savings translate into response and tail-latency savings.
+
+\section{Limitations}
+This pilot uses one small backbone, one dataset family, one stochastic branch bank per question, and a large validation search relative to the validation size. Current intervals do not capture independent resampling of all training and generation randomness. The post-hoc full-grid reference benefits from test selection and is reported only as a stress test. Published dynamic-abstention and metacognitive systems have not yet been faithfully reproduced. The current policy estimates fixed-cap outcomes and may misestimate value after replanning. Lightweight feature heads may be insufficient for semantic recoverability. No policy-specific latency improvement or general scaling law follows from the current collection logs.
+
+\section{Conclusion}
+Same-prefix paired learning makes both the potential benefit and the risk of additional reasoning measurable. The present controller reduces excessive early stopping and achieves a small token reduction against Fixed384, but does not dominate a stronger baseline frontier. Repeated action outcomes, better state representations and independent confirmation are necessary to test whether this framework can deliver substantial efficiency improvements.
+
+\section*{Impact Statement}
+Adaptive inference may reduce resource use, but premature stopping can increase errors and affect problem types unevenly. Reporting complete token usage, coverage, uncertainty and failures is necessary to characterize this trade-off. The present experiments concern mathematical reasoning benchmarks and do not establish reliability for high-stakes deployment.
+
+\section*{AI Disclosure Statement}
+AI assistance was used in developing experiment code, drafting research plans and manuscript text, analyzing recorded outputs, and preparing visualizations. This working draft requires author review of the methodology, citations, data provenance, numerical claims and final wording before submission. Authors remain responsible for the work. The statement will be updated to reflect the actual final workflow and venue requirements.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+\appendix
+\section{Reproducibility Details}
+\label{app:repro}
+The Qwen3-0.6B weights are pinned to revision {\small\texttt{c1899de289a04d12100db370d81485cdf75e47ca}}; the model card is maintained by \citet{qwen2025model}. Data collection used an NVIDIA L4 on Google Cloud in Singapore; the lightweight head and analysis used local CPU execution. The model weights were frozen. A future run is planned on an existing Vast.ai instance and is not part of the reported results.
+
+The primary validation lock preceded evaluation-label inspection. The archived package contains the four-class head, validation lock, per-question decisions, measurement tables, baseline-grid matches, raw branch archive and audit. The 72 resource-matching optimization problems were independently checked with a linear-programming solver. Source-code and artifact hashes are maintained in the private reproducibility ledger; an anonymized release remains to be prepared.
+
+\paragraph{Frozen mixtures.}
+The VoC recipe chooses cap 384, threshold $-0.08$ with probability 0.940786881555001, and cap 768, threshold $-0.025$ otherwise. The baseline recipe chooses absolute-correctness cap 384, threshold $-0.025$ with probability 0.7037357828277073, and cap 640, threshold 0 otherwise. Selection is independent of the incoming question. Reported expectations average over this random policy selection; a deployment executes only one chosen configuration per question.
+
+\paragraph{Accounting.}
+The primary resource is full generated tokens, including reasoning and final answers. The next evaluation will additionally report input/prefill tokens, controller computation, retry and fallback usage, and independently measured latency. Different model tokenizers prevent raw token equality across families from implying equal FLOPs.
+
+\begin{table*}[t]
+\caption{Descriptive resource matching on the evaluated questions. ``Selected'' uses the validation-selected baseline menu; ``full grid'' uses a post-hoc test-selected baseline envelope.}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Target & VoC & Selected baseline & Full-grid baseline\\
+\midrule
+75\% accuracy: minimum mean tokens & 518.00 & 508.95 & 503.09\\
+77.5\% accuracy: minimum mean tokens & 647.81 & Unsupported & 619.43\\
+600 tokens: accuracy (\%) & 76.89 & 76.29 & 77.15\\
+700 tokens: accuracy (\%) & 78.17 & 77.01 & 78.96\\
+800 tokens: accuracy (\%) & 79.44 & 77.34 & 79.88\\
+900 tokens: accuracy (\%) & 79.49 & 77.34 & 79.88\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Confirmation Study Checklist}
+Before running a confirmation stage we will lock the data exposure registry, training and validation partitions, model revisions, primary resource budget, baseline menu, sampling seeds, token accounting and statistical analysis. All checkpoints and repeated rollouts from a question remain in one partition. Reported repeated samples are clustered by question rather than treated as independent observations.
+
+The equal-accuracy study will use a preregistered non-inferiority margin and report uncertainty in both quality and token savings. The equal-token study will report the observed evaluation budget and its drift from validation. Multi-budget plots will distinguish exploratory pointwise intervals from simultaneous or multiplicity-adjusted claims. At least three sampling seeds and two dataset families are planned, subject to available compute and audited independent data.
+
+For the published baselines, reproduction details must document differences in model, prompt, action space, abstention, scorer and accounting. Abstention is counted as unsuccessful in the main full-coverage task accuracy, with selective risk--coverage analysis reported separately. Tool and controller model calls are included in system-level comparisons. STOP/CONTINUE-only comparisons remain a distinct controlled experiment.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/matched.png}
+\caption{Quality-matched comparisons and the validation-frozen deployment recipes. A shared validation token target does not guarantee identical evaluation usage. Unsupported targets are retained as unsupported.}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/first-checkpoint.png}
+\caption{First-checkpoint decisions and paired outcome diagnostics. The reduction in early stopping recovers accuracy, while near-chance rescue ranking shows the need for a better signal.}
+\end{figure*}
+\end{document}
