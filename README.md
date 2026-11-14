@@ -17,6 +17,20 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**CoT stopping under identical inference conditions.** A retrospective comparison uses two real, paired responses for each of 150 earlier GSM8K questions. Every rule receives exactly the same 256-token checkpoint and chooses between answering now and continuing for up to 512 tokens. GPU engine, sampling, final-answer allowance and grading are shared. All runs used eager decoding with CUDA Graph disabled. The training question set and weights are identical for the gain-only and token-priced rules. [Method, raw-source provenance and reproduction](artifacts/quality-speed-20261113/STOPPING_COMPARISON.md).
+
+| Decision rule | Questions stopped early / 150 | Accuracy over two repeats | Full generated tokens per question |
+| --- | ---: | ---: | ---: |
+| Always finalize | 150 | 63.00% | 494.94 |
+| Always continue up to 512 | 0 | 71.00% | 918.48 |
+| Confidence threshold | 44 | 68.67% | 798.39 |
+| Predicted accuracy gain alone | 0 | 71.00% | 918.48 |
+| Predicted accuracy gain with a token price | 11 | 70.33% | 887.30 |
+
+Adding the token price changed 11 decisions, saved **3.40%** of generated tokens and lowered sample accuracy by **0.67 percentage points**. The two repeats on a question share a checkpoint and are resampled together. This is a single-decision replay on previously analyzed data. [Paired intervals and all policy results](artifacts/quality-speed-20261113/binary-stopping-replay.json).
+
+### Serving-engine measurements
+
 **Keeping previously correct answers while speeding up batch 8, November 13, 2026.** On the same 128 fresh GSM8K development questions, enabling CUDA Graph decoding for Fixed384 cut mean response time from **20.78 to 8.20 seconds** and mean batch time from **25.18 to 9.91 seconds**. It answered **96/128** compared with **97/128** under the original execution setup. Two previously correct answers became wrong and one previously wrong answer became correct. The trained QualityVoC risk head chose the full 384-token continuation on every question. With the same fast engine as Fixed384, QualityVoC answered **95/128** and its mean batch-time saving was **1.58%** (paired 95% interval **−0.33% to +4.75%**). [Chinese results](artifacts/quality-speed-20261113/RESULTS.md) · [Four measured settings](artifacts/quality-speed-20261113/measurements.csv) · [Every changed grade](artifacts/quality-speed-20261113/discordant.json).
 
 ![Matched physical batch times, paired speed differences and previously correct answers lost on 128 questions](artifacts/quality-speed-20261113/01-accuracy-and-speed.png)
@@ -24,6 +38,8 @@ stopping, and budget-matched metacognitive control.
 **Fixed-order diagnostic on the first 64 of those questions.** Submitting each generation stage in question order made QualityVoC and Fixed384 on the same CUDA Graph engine produce **identical token sequences on 64/64**. Both scored **47/64** and finished a batch in **10.47 seconds** on average. Against the original asynchronous Fixed384 (**49/64**, **26.18 seconds per batch**), the ordered QualityVoC saved **60.00% batch time**, lost three previously correct answers and gained one. The original-service quality gate remains open. Both GPU runs are stopped, with 704 audited measurements over 128 distinct questions and an incremental planning estimate of **USD 1.65**. [Paired outcomes](artifacts/quality-speed-20261113/stable-speed/RESULTS.json) · [Regraded raw records](artifacts/quality-speed-20261113/stable-speed/AUDIT.json).
 
 ![Fixed-order diagnostic with eight paired batch times and gained and lost questions for every reference](artifacts/quality-speed-20261113/stable-speed/03-ordered-execution.png)
+
+### Earlier controller studies
 
 **Fixed384 and batch-eight tail study, November 13, 2026.** On 64 fresh GSM8K development questions, the new token 0.04 policy answered **50/64**, the previous 0.04 answered **49/64**, and Fixed384 answered **52/64**. Against the previous controller, the new policy used **6.38% fewer tokens**, lowered mean batch time **5.81%**, and lowered P95 batch time **3.57%**. Against Fixed384 it used **9.43% fewer tokens** and lowered mean response time **8.56%**, while mean batch time increased **9.78%**. The project retained the 512-question official-test bank after the registered development gate failed. [Chinese report and all seven configurations](artifacts/token004-tail-fixed384-20261113/RESULTS.md) · [Audited raw results](artifacts/token004-tail-fixed384-20261113/development/results.tar.gz).
 
