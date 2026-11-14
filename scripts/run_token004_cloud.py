@@ -51,7 +51,17 @@ def budgets(phase):
 
 def run(config,phase):
     cloud=Cloud(config)
-    if phase in ('quality-speed','stable-speed'):
+    if phase=='sequential':
+        from scripts.sequential_stopping import BANK, STUDY as study, PRIVATE as private
+        reg=data(BANK/'manifest.json')
+        previous=data(Path('artifacts/quality-speed-20261113/CLEANUP.json'))
+        prior=reg['prior_planning_usd'];stage_cap=prior+reg['incremental_cap_usd']
+        if previous['running_instances'] or prior!=previous['cumulative_planning_usd'] or stage_cap>reg['cumulative_authorized_usd']:
+            raise ValueError('Sequential stopping budget does not reconcile')
+        vm,image_name,tag='voc-seq-stop-61113','voc-seq-stop-env-20261113','seq-stop-20261113'
+        paths=['pyproject.toml','scripts','voc_baseline','voc_controller',str(BANK),str(study/'PROTOCOL.md'),
+               'examples/cohorts/frozen-dense-confirm-20261113/timing8.jsonl']
+    elif phase in ('quality-speed','stable-speed'):
         from scripts.quality_speed_design import BANK, MODEL, PRIVATE as speed_dir, STUDY as speed_study
         reg=data(BANK/'manifest.json');prior=reg['budget_start'];stage_cap=prior+reg['budget_incremental_cap']
         previous=data(STUDY/'CLEANUP.json')
@@ -171,5 +181,5 @@ def run(config,phase):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('phase',choices=(*NAMES,'quality-speed','stable-speed'));parser.add_argument('--config',required=True)
+    parser=argparse.ArgumentParser();parser.add_argument('phase',choices=(*NAMES,'quality-speed','stable-speed','sequential'));parser.add_argument('--config',required=True)
     args=parser.parse_args();print(json.dumps(run(data(args.config),args.phase)),flush=True)

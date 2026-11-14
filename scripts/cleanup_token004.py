@@ -27,7 +27,11 @@ def cleanup(config, commit, study_kind='token004'):
     branch=subprocess.check_output(['git','branch','--show-current'],text=True).strip()
     remote=subprocess.check_output(['git','ls-remote','origin','refs/heads/panfeng-jiang'],text=True).split()[0]
     require(branch=='panfeng-jiang' and remote==commit,'Results must be on the user branch')
-    if study_kind=='quality-speed':
+    if study_kind=='sequential':
+        from scripts.sequential_stopping import PRIVATE as private_base, STUDY as study
+        first='sequential';stages=[first];names={first:'voc-seq-stop-61113'}
+        image_name='voc-seq-stop-env-20261113';tag='seq-stop-20261113'
+    elif study_kind=='quality-speed':
         from scripts.quality_speed_design import PRIVATE as private_base, STUDY as study
         stages=['quality-speed'];names={'quality-speed':'voc-quality-speed-61113'}
         first='quality-speed';image_name='voc-quality-speed-env-20261113';tag='quality-speed-20261113'
@@ -120,6 +124,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--config',required=True)
     parser.add_argument('--results-commit',required=True)
-    parser.add_argument('--study',choices=('token004','quality-speed'),default='token004')
+    parser.add_argument('--study',choices=('token004','quality-speed','sequential'),default='token004')
     a=parser.parse_args()
     print(json.dumps(cleanup(data(a.config),a.results_commit,a.study),indent=2))

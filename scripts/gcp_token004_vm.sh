@@ -11,6 +11,7 @@ case "$VOC_PHASE" in
   confirmation) phases=(test512 repeat128) ;;
   quality-speed) phases=(eager-first graph-all eager-last); runner=scripts.measure_quality_speed ;;
   stable-speed) phases=(eager-first graph-all eager-last); runner=scripts.stable_quality_speed ;;
+  sequential) phases=(sequential); runner=scripts.measure_sequential_stopping ;;
   *) exit 2 ;;
 esac
 mkdir -p outputs/token004-study
