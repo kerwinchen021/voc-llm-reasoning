@@ -19,6 +19,8 @@ stopping, and budget-matched metacognitive control.
 
 The [CPU prefix-feature diagnosis](artifacts/prefix-signal-cpu-20261114/README.md) on existing training and validation data stopped on all 192 validation questions (125 correct versus 138 for always-continue), so this candidate is not promoted. The next step is repeated paired training outcomes and better recoverability features.
 
+The [96-question repeated-action pilot](docs/repeated-pilot-20261114.md) is prepared, with separate 48-question validation and 96-question evaluation banks. Generation, learned heads, validation locking, and the local outcome audit are implemented; the GPU stage remains pending. Thirteen focused checks cover exact-prefix branching, full-output accounting, question-grouped repetitions, deadlines, and rejection of altered or retrospective decision seals.
+
 ## Current Status
 
 **Paired rescue/spoil controller, completed November 14, 2026.** The previous 320-question archive supplied training labels, 192 fresh validation questions selected thresholds, and 512 separate new questions evaluated the locked policies. All methods used the same Qwen3-0.6B and shared reasoning prefixes with CUDA Graph disabled. The controller estimates both wrong-to-correct and correct-to-wrong outcomes from a common prefix, then chooses STOP or one more 128-token chunk.
@@ -35,15 +37,17 @@ The [CPU prefix-feature diagnosis](artifacts/prefix-signal-cpu-20261114/README.m
 
 The first-checkpoint rescue predictor had **AUC 0.501** and the spoil predictor **AUC 0.679**. Continuing more often recovers accuracy. Better prediction of recoverable errors remains necessary for a larger token-efficiency advantage. The next development direction is repeated paired training outcomes and richer prefix representations, followed by separate validation and new evaluation questions.
 
-![Paired stopping on 512 held-out questions](artifacts/paired-flip-stopping-20261113/01-token-frontiers.png)
+![Paired stopping on the completed 512-question evaluation](artifacts/paired-flip-stopping-20261113/figures-refined/frontiers.png)
 
-![First-checkpoint decisions and paired correctness changes](artifacts/paired-flip-stopping-20261113/03-first-checkpoint.png)
+![First-checkpoint decisions and paired correctness changes](artifacts/paired-flip-stopping-20261113/figures-refined/first-checkpoint.png)
+
+The [vector figure set](artifacts/paired-flip-stopping-20261113/figures-refined/) restyles the same audited measurements and includes source hashes. It contains no new generation results.
 
 Main policy menus and deployment mixture weights were locked on validation. The full-grid comparator chooses its best mixture after scoring the test branches. Matched frontiers use question-independent mixtures and remain within measured support. Full output tokens include reasoning plus the complete final answer. The experiment contains one shared stochastic path per question, and its counterfactual collection timings include all forks.
 
 [Complete results](artifacts/paired-flip-stopping-20261113/RESULTS.md) · [Quality-matched figure](artifacts/paired-flip-stopping-20261113/02-matched-quality.png) · [Frozen validation choices](artifacts/paired-flip-stopping-20261113/validation-lock.json) · [Raw measurements](artifacts/paired-flip-stopping-20261113/measurements.csv) · [All baseline matches](artifacts/paired-flip-stopping-20261113/all-baseline-matches.csv) · [Audit](artifacts/paired-flip-stopping-20261113/flip/AUDIT.json)
 
-The stage's conservative planning cost was **$3.17**, bringing the cumulative planning ledger to **$87.22**. The completed archive was recovered after a local connection loss. Temporary compute, disk and image resources were removed, and the verified fleet has **zero running instances**. [Cleanup record](artifacts/paired-flip-stopping-20261113/CLEANUP.json)
+The stage's conservative planning cost was **$3.17**, bringing that study's cumulative planning ledger to **$87.22**. The completed archive was recovered after a local connection loss. Its temporary Google Cloud compute, disk and image resources were removed; the cleanup record verified zero running instances in that study fleet at that time. [Cleanup record](artifacts/paired-flip-stopping-20261113/CLEANUP.json)
 
 ### Previous 192-question stopping study
 

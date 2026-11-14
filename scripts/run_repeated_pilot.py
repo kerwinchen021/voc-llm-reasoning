@@ -24,6 +24,10 @@ def prefix_hash(row):
     return __import__("hashlib").sha256(json.dumps(row["prompt_ids"]+row["prefix_ids"],separators=(",",":")).encode()).hexdigest()
 
 
+def hidden_hash(hidden):
+    return __import__("hashlib").sha256(np.ascontiguousarray(hidden,dtype=np.float32).tobytes()).hexdigest()
+
+
 def check_deadline(deadline):
     require(time.time()<deadline-120, "Study deadline reached; preserve completed records and inactivate instance")
 
@@ -129,13 +133,15 @@ def run(output, deadline):
                     rows=prefixes(backend,bank[offset:offset+8])
                     hidden,feature_timing=features(extractor,rows)
                     seal=dict(role=role,offset=offset,ids=[r["id"] for r in rows],prefix_sha256=[r["prefix_sha256"] for r in rows],
-                              feature_timing=feature_timing,sealed_epoch=time.time())
+                              feature_timing=feature_timing,hidden_sha256=hidden_hash(hidden),sealed_epoch=time.time())
                     if role=="evaluation":
                         require(model is not None and lock is not None and digest(output/"validation-lock.json")==manifest["validation_lock_sha256"],"Evaluation before validation lock")
                         seal.update(decisions=decisions(model,rows,hidden),model_sha256=digest(output/"model.json"),
                                     validation_lock_sha256=manifest["validation_lock_sha256"])
                     seals.write(json.dumps(seal)+"\n");seals.flush();os.fsync(seals.fileno())
                     batch_log=[]
+                    outcomes_started=time.time()
+                    for r in rows:r["outcomes_started_epoch"]=outcomes_started
                     collect_actions(backend,rows,REPEATS[role],deadline,batch_log)
                     for r in rows:
                         stream.write(json.dumps(r)+"\n")
@@ -157,6 +163,8 @@ def run(output, deadline):
                     write_json(output/"validation-lock.json",lock)
                     manifest.update(validation_lock_sha256=digest(output/"validation-lock.json"),validation_lock_epoch=time.time())
                 manifest[role+"_sha256"]=digest(output/(role+".jsonl"))
+                manifest[role+"_hidden_sha256"]=digest(output/(role+"-hidden.npy"))
+                manifest[role+"_seals_sha256"]=digest(output/(role+"-seals.jsonl"))
                 write_json(output/"manifest.json",manifest)
         manifest["status"]="complete"
     except BaseException as exc:

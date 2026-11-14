@@ -22,7 +22,7 @@ All policy grids are descriptive unless identified as validation-frozen choices.
 
 ## Reproduction
 
-Prepare once with `python -m scripts.repeated_pilot_design`. Validate the bank with `validate_bank()` in that module. Run focused checks with `python -m unittest tests.test_repeated_pilot -v`.
+Prepare once with `python -m scripts.repeated_pilot_design`. Validate the bank with `validate_bank()` in that module. Run focused checks with `python -m unittest tests.test_repeated_pilot tests.test_repeated_pilot_audit tests.test_paired_training_noise -v`.
 
 On the existing GPU environment, after checking dependencies and caching the pinned model, write the source commit to `SOURCE_COMMIT` and run:
 
@@ -31,5 +31,13 @@ python -m scripts.run_repeated_pilot --output outputs/repeated-pilot/run --deadl
 ```
 
 The deadline terminates computation; it is not a provider billing stop. The operator must retrieve and verify the output, then inactivate the existing instance and preserve its disk. Do not destroy or replace it.
+
+After retrieving a complete real run, grade locally against the pinned official source:
+
+```bash
+python -m scripts.analyze_repeated_pilot --source outputs/repeated-pilot/run --destination artifacts/repeated-pilot/analysis
+```
+
+The audit rejects fixture and incomplete runs, altered outcome or feature files, missing or duplicated seal batches, changed policy menus, retrospective decisions, and inconsistent token counts. Evaluation feature hashes and every policy choice are sealed before action generation. Confidence intervals resample complete questions, retaining both evaluation repeats. These checks establish reproducible record consistency; the small pilot still requires independent confirmation.
 
 Published external methods will be compared in a separate registered replication stage with their own probe/oracle overhead counted. Internal confidence controls in this pilot are not claimed as replicas of a published method.
