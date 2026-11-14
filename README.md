@@ -39,6 +39,8 @@ Main policy menus and deployment mixture weights were locked on validation. The 
 
 [Complete results](artifacts/paired-flip-stopping-20261113/RESULTS.md) · [Quality-matched figure](artifacts/paired-flip-stopping-20261113/02-matched-quality.png) · [Frozen validation choices](artifacts/paired-flip-stopping-20261113/validation-lock.json) · [Raw measurements](artifacts/paired-flip-stopping-20261113/measurements.csv) · [All baseline matches](artifacts/paired-flip-stopping-20261113/all-baseline-matches.csv) · [Audit](artifacts/paired-flip-stopping-20261113/flip/AUDIT.json)
 
+The stage's conservative planning cost was **$3.17**, bringing the cumulative planning ledger to **$87.22**. The completed archive was recovered after a local connection loss. Temporary compute, disk and image resources were removed, and the verified fleet has **zero running instances**. [Cleanup record](artifacts/paired-flip-stopping-20261113/CLEANUP.json)
+
 ### Previous 192-question stopping study
 
 **Sequential stopping on 192 fresh GSM8K questions, November 13, 2026.** Every method used the same Qwen3-0.6B, eager decoding with CUDA Graph disabled, and identical sampled reasoning prefixes. A separate 128-question bank trained the accuracy and remaining-token estimates. Each rule chose STOP or one more 128-token chunk, up to six checkpoints. The experiment scored 1,043 real stopping branches and 150 registered configurations on the 192-question holdout. Here, cap 384 includes the initial chunk.
