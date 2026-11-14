@@ -67,3 +67,5 @@
 GPU 占用 3,643 秒（约 1.01 L4 小时），本轮新增保守规划估算 **$1.61**，低于 $4.50 上限；累计规划估算 **$84.05**。运行费用依据分配时长和预留计算，实际账单由 Google Cloud 结算。图导出 PNG、SVG、PDF。源代码核验覆盖 371 个文件，重新拟合参数、逐题官方评分和 28,800 个配置–题目决策全部通过。 [云端分配](sequential-allocation.json) · [输出核验](sequential/AUDIT.json)
 
 从受控原始存档复算可运行 `python -m scripts.analyze_sequential_stopping`，随后运行 `python -m scripts.plot_sequential_stopping`；分析程序使用本地已核验的官方 GSM8K parquet 和运行来源记录。 [分析代码](../../scripts/analyze_sequential_stopping.py) · [制图代码](../../scripts/plot_sequential_stopping.py)
+
+11 月 13 日纽约时间 20:54，Google Cloud 已确认本轮临时 GPU 主机、启动盘和环境镜像删除。项目运行实例为 0，两台原有停机主机及磁盘均已核对。 [云端清理记录](CLEANUP.json)
