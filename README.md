@@ -15,17 +15,9 @@ budget of a frozen LLM. Study whether it improves the accuracy-cost tradeoff.
 The proposal includes three baselines: fixed-budget CoT, confidence-based early
 stopping, and budget-matched metacognitive control.
 
-## ICML research workspace
+## Latest diagnostic
 
-**November 14, 2026:** A complete initial ICML 2027 manuscript and a research plan now organize the next stage around matched accuracy, matched tokens, and measured budget--performance surfaces. The draft reports the current positive and negative results, and distinguishes completed experiments from proposed ones.
-
-[Notion project](https://app.notion.com/p/418dffaee8d881169c97e138ff6f741e) · [Professor-facing Idea](https://app.notion.com/p/418dffaee8d8817ca45efb0cfa7f88d7) · [Full experiment checklist](docs/icml2027/EXPERIMENT_PLAN.md) · [Latest Notion result page](https://app.notion.com/p/418dffaee8d88187b016c93854b4fe94) · [Paper source](paper/icml2027/main.tex) · [Compiled draft](output/pdf/VoC_ICML2027_working_draft.pdf) · [Overleaf upload package](output/paper/VoC_ICML2027_Overleaf.zip).
-
-The official 2027 style is included unchanged. The local draft compiles in anonymous review mode. **The continuation chat can now read both authenticated browser tabs; Overleaf upload and the next Vast.ai experiment remain pending.** The existing `panfeng` instance was observed Inactive and must be inactivated after use and preserved. It has not been activated during the connection check or task transfer. [Task continuation](docs/icml2027/CONTINUATION_20261114.md) · [Maintenance workflow](docs/icml2027/RESEARCH_WORKFLOW.md) · [Vast.ai runbook](docs/icml2027/VAST_RUNBOOK.md).
-
-The last chat also completed a [CPU prefix-feature diagnosis](artifacts/prefix-signal-cpu-20261114/README.md) on existing training and validation data. Its locked threshold stopped on all 192 validation questions (125 correct versus 138 for always-continue), so this candidate is not promoted. The next scientific step remains repeated paired training outcomes and better recoverability features.
-
-![Implemented paired stopping architecture](paper/icml2027/figures/architecture.png)
+The [CPU prefix-feature diagnosis](artifacts/prefix-signal-cpu-20261114/README.md) on existing training and validation data stopped on all 192 validation questions (125 correct versus 138 for always-continue), so this candidate is not promoted. The next step is repeated paired training outcomes and better recoverability features.
 
 ## Current Status
 
