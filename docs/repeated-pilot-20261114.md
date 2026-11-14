@@ -1,6 +1,6 @@
 # Repeated paired-action pilot
 
-Status: protocol and code prepared; provider scheduling prevented acquisition. The existing instance was returned to Inactive with its disk preserved. No new GPU result is claimed. See the [execution status](../artifacts/repeated-pilot-20261114/STATUS.json).
+Status: protocol and code prepared; the existing instance is again queued in provider Scheduling. The earlier attempt ended in Inactive with its disk preserved. No new GPU result is claimed. See the [execution status](../artifacts/repeated-pilot-20261114/STATUS.json).
 
 ## Fixed design
 
@@ -30,7 +30,7 @@ On the existing GPU environment, after checking dependencies and caching the pin
 python -m scripts.run_repeated_pilot --output outputs/repeated-pilot/run --deadline-epoch APPROVED_DEADLINE_EPOCH
 ```
 
-The deadline terminates computation; it is not a provider billing stop. The operator must retrieve and verify the output, then inactivate the existing instance and preserve its disk. Do not destroy or replace it.
+The deadline refuses a new generation stage with less than 120 seconds remaining. It does not forcibly terminate an in-flight engine call or stop provider billing. The operator must monitor the run, retrieve and verify the output, then inactivate the existing instance and preserve its disk. Do not destroy or replace it.
 
 After retrieving a complete real run, grade locally against the pinned official source:
 
@@ -40,4 +40,4 @@ python -m scripts.analyze_repeated_pilot --source outputs/repeated-pilot/run --d
 
 The audit rejects fixture and incomplete runs, altered outcome or feature files, missing or duplicated seal batches, changed policy menus, retrospective decisions, and inconsistent token counts. Evaluation feature hashes and every policy choice are sealed before action generation. Confidence intervals resample complete questions, retaining both evaluation repeats. These checks establish reproducible record consistency; the small pilot still requires independent confirmation.
 
-Published external methods will be compared in a separate registered replication stage with their own probe/oracle overhead counted. Internal confidence controls in this pilot are not claimed as replicas of a published method.
+Published external methods are handled in a separate [registered comparison](external-controls-20261114.md), with probe/oracle overhead counted. The first implementation instruments pinned official DEER code and is not yet GPU-validated. Internal confidence controls in this pilot are not claimed as replicas of a published method.

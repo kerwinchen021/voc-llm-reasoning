@@ -1,9 +1,9 @@
 {
-  "status": "execution_blocked",
-  "observed_utc": "2026-11-14T21:42:00Z",
-  "reason": "Existing instance remained in provider Scheduling; SSH proxy refused connections after one clean restart.",
+  "status": "queued_for_execution",
+  "observed_utc": "2026-11-14T22:17:49.353948+00:00",
+  "reason": "Existing instance still shows provider Scheduling after startup was requested again; no acquired GPU or new generation.",
   "source_commit": "7e2825fe38427e4cc7c34739b2c731cf3052ca82",
-  "instance_state_at_close": "Inactive",
+  "instance_state_at_close": null,
   "instance_destroyed": false,
   "disk_preserved": true,
   "gpu_training_started": false,
@@ -14,6 +14,16 @@
     "validation": 48,
     "evaluation": 96
   },
-  "local_checks_passed": 13,
-  "interpretation": "Prepared protocol and passing local checks are not measured GPU performance. Existing refined figures use only the earlier 512-question study."
+  "local_checks_passed": 24,
+  "interpretation": "Prepared protocol and passing local checks are not measured GPU performance. Existing refined figures use only the earlier 512-question study.",
+  "prior_attempts": [
+    {
+      "status": "execution_blocked",
+      "observed_utc": "2026-11-14T21:42:00Z",
+      "reason": "Existing instance remained in provider Scheduling; SSH proxy refused connections after one clean restart.",
+      "instance_state_at_close": "Inactive"
+    }
+  ],
+  "current_instance_state": "Scheduling",
+  "external_method_implementation": "Pinned DEER source, complete-output instrumentation, validation selection and sealed evaluation; no GPU run yet."
 }

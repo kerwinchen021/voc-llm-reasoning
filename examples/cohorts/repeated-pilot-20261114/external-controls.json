@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "method": "DEER-Qwen3 matched adaptation",
+  "upstream_commit": "c9dd19fbffa27f841cfe47502d015b63811b4d1b",
+  "thinking_caps": [256, 384],
+  "thresholds": [0.8, 0.9, 0.95],
+  "repeats": 2,
+  "final_answer_cap": 4096,
+  "grader": "numeric_v2",
+  "token_targets": [300, 400, 500, 600, 700, 800],
+  "selection": "Validation only; minimum full generated tokens at pilot Fixed384 validation accuracy, otherwise maximum accuracy. Freeze primary and budget mixtures before evaluation.",
+  "primary_output_cost": "All generated reasoning, discarded answer probes, and final-answer tokens. Prefill and warmup reported separately.",
+  "comparison_scope": "Same backbone revision, initial prompt, eager engine, main sampling and final-answer allowance. DEER uses its own natural cue schedule and trajectories; these are question-paired method comparisons, not identical-prefix interventions.",
+  "adaptations": "Preserve unchanged official stopping transitions and avg2 function. Independent deterministic request seeds. Main sampling .6/.95/20; official answer-probe defaults retained. Disable answer-forcing and repetition exit as registered.",
+  "latency_scope": "Record physical DEER invocation time; do not compare with pilot counterfactual acquisition wall time as a deployment speedup.",
+  "evaluation_gold": "Absent on GPU; open locally only after the pilot and external traces and locks are checked. No selection on evaluation labels."
+}
