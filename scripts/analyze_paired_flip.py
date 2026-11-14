@@ -176,7 +176,9 @@ def freeze_results(values,names,lock,boot):
             for f,recipe in choices.items():
                 if recipe:
                     x=expected(recipe,values,names)
-                    record.update({f+"_accuracy":float(x[:,0].mean()),f+"_tokens":float(x[:,1].mean())})
+                    stopped=sum(w*np.mean(values[:,names.index(p),2]==128) for p,w in recipe)
+                    record.update({f+"_accuracy":float(x[:,0].mean()),f+"_tokens":float(x[:,1].mean()),
+                                   f+"_first_stop_fraction":float(stopped)})
             if all(choices.values()):
                 a,b=[expected(choices[f],values,names) for f in ("voc","baseline")]
                 record.update(contrast(a,b,boot))
@@ -225,6 +227,15 @@ def first_step(rows,gold,values,names,lock,seals):
         auc=float((rankdata(p)[y].sum()-n1*(n1+1)/2)/(n1*n0)) if n1 and n0 else None
         calibration[outcome]=dict(n=len(y),cases=int(n1),predicted_mean=float(p.mean()),realized_rate=float(y.mean()),
                                   brier=float(np.mean((p-y)**2)),auc=auc)
+    order=sorted(eligible,key=lambda r:(r["predicted_rescue"]-r["predicted_spoil"],r["id"]))
+    quartiles=[]
+    for i,part in enumerate(np.array_split(np.arange(len(order)),4),1):
+        bucket=[order[j] for j in part]
+        actual=np.asarray([r["cap384_correct"]-r["stop_correct"] for r in bucket])
+        quartiles.append(dict(quartile=i,n=len(bucket),
+            predicted_net_pp=float(100*np.mean([r["predicted_rescue"]-r["predicted_spoil"] for r in bucket])),
+            rescue=int((actual==1).sum()),spoil=int((actual==-1).sum()),observed_net_pp=float(100*actual.mean())))
+    calibration["net_gain_quartiles"]=quartiles
     return opening,summary,calibration
 
 
