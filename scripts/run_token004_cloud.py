@@ -162,7 +162,7 @@ def run(config,phase):
             time.sleep(20)
         if not archive_ok:raise RuntimeError('Archive not recovered before provider deadline')
     except BaseException as exc:
-        error=str(exc)
+        error=str(exc) or type(exc).__name__
     finally:
         # A named request may have succeeded even when its transport failed.
         fleet=cloud.read(['compute','instances','list']); matches=[v for v in fleet if v['name']==vm]

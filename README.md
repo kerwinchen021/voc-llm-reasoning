@@ -17,6 +17,30 @@ stopping, and budget-matched metacognitive control.
 
 ## Current Status
 
+**Paired rescue/spoil controller, completed November 14, 2026.** The previous 320-question archive supplied training labels, 192 fresh validation questions selected thresholds, and 512 separate new questions evaluated the locked policies. All methods used the same Qwen3-0.6B and shared reasoning prefixes with CUDA Graph disabled. The controller estimates both wrong-to-correct and correct-to-wrong outcomes from a common prefix, then chooses STOP or one more 128-token chunk.
+
+| Comparison on the new 512 questions | Result |
+| --- | --- |
+| Early stopping at the 128-token checkpoint, cap 384 | Old VoC stopped **455/512**. The validation-selected paired controller stopped **27/512**. |
+| Paired controller vs old VoC | **391 vs 367 correct**, **+4.69 pp**, with **40.47% more tokens**. |
+| Paired controller vs Fixed384 | **391 vs 389 correct**, using **558.94 vs 569.68 tokens**, a **1.89% saving**. Paired accuracy interval **[−0.20, +1.17] pp**. |
+| Frozen recipes targeting 600 tokens on validation | On new questions, VoC used **574.69 vs 594.29 tokens**, saving **3.30%**, at **76.48% vs 76.24%** accuracy. Accuracy interval **[−1.19, +1.80] pp**. |
+| Same 600-token test ceiling, validation-selected menus | VoC **76.89%**, baseline **76.29%**, difference **+0.60 pp**. |
+| Same 600-token ceiling, full baseline grid as a post-hoc comparator | VoC **76.89%**, baseline **77.15%**, difference **−0.26 pp**. |
+| Same 75% accuracy, full baseline grid | VoC **518.00**, baseline **503.09** mean tokens. VoC used **2.96% more**. |
+
+The first-checkpoint rescue predictor had **AUC 0.501** and the spoil predictor **AUC 0.679**. Continuing more often recovers accuracy. Better prediction of recoverable errors remains necessary for a larger token-efficiency advantage. The next development direction is repeated paired training outcomes and richer prefix representations, followed by separate validation and new evaluation questions.
+
+![Paired stopping on 512 held-out questions](artifacts/paired-flip-stopping-20261113/01-token-frontiers.png)
+
+![First-checkpoint decisions and paired correctness changes](artifacts/paired-flip-stopping-20261113/03-first-checkpoint.png)
+
+Main policy menus and deployment mixture weights were locked on validation. The full-grid comparator chooses its best mixture after scoring the test branches. Matched frontiers use question-independent mixtures and remain within measured support. Full output tokens include reasoning plus the complete final answer. The experiment contains one shared stochastic path per question, and its counterfactual collection timings include all forks.
+
+[Complete results](artifacts/paired-flip-stopping-20261113/RESULTS.md) · [Quality-matched figure](artifacts/paired-flip-stopping-20261113/02-matched-quality.png) · [Frozen validation choices](artifacts/paired-flip-stopping-20261113/validation-lock.json) · [Raw measurements](artifacts/paired-flip-stopping-20261113/measurements.csv) · [All baseline matches](artifacts/paired-flip-stopping-20261113/all-baseline-matches.csv) · [Audit](artifacts/paired-flip-stopping-20261113/flip/AUDIT.json)
+
+### Previous 192-question stopping study
+
 **Sequential stopping on 192 fresh GSM8K questions, November 13, 2026.** Every method used the same Qwen3-0.6B, eager decoding with CUDA Graph disabled, and identical sampled reasoning prefixes. A separate 128-question bank trained the accuracy and remaining-token estimates. Each rule chose STOP or one more 128-token chunk, up to six checkpoints. The experiment scored 1,043 real stopping branches and 150 registered configurations on the 192-question holdout. Here, cap 384 includes the initial chunk.
 
 | Controlled comparison | Observed accuracy–token result |

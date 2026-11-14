@@ -13,7 +13,7 @@ from scripts.audit_token004 import unpack
 from scripts.measure_paired_flip import test_names
 from scripts.measure_sequential_stopping import sample_seed
 from scripts.paired_flip_stopping import (BANK, STUDY, PRIVATE, PREVIOUS, VAL_N, TEST_N, ANCHOR, FIX384,
-    EXPOSURES, QUALITY_TARGETS, TOKEN_TARGETS, grid, mixture, observations, read, select, table, upper_hull)
+    EXPOSURES, QUALITY_TARGETS, TOKEN_TARGETS, fit_heads, grid, mixture, observations, read, select, table, upper_hull)
 from scripts.plot_comparison import fixed_mixture_envelope
 from scripts.plot_gain_study import minimum_cost_at_quality
 from scripts.sequential_stopping import LEVELS, MAX_ANSWER, MODEL_ID, REVISION
@@ -91,6 +91,26 @@ def import_run(reader_python,reader_path):
     require(digest(STUDY/"heads.json")==reg["heads_sha256"] and digest(PREVIOUS/"heads.json")==reg["old_heads_sha256"],
             "Different fitted model")
     official_data=official(reader_python,reader_path,splits=("train",))["train"]
+    training_archive=PREVIOUS/"sequential/results.tar.gz"
+    require(digest(training_archive)==reg["prior_archive_sha256"],"Changed paired training archive")
+    unpack(training_archive,PRIVATE/"training-audit")
+    training=[r for role in ("fit","evaluation")
+              for r in read_jsonl(PRIVATE/"training-audit/sequential"/(role+".jsonl"))]
+    train_gold={}
+    for trace in training:
+        official_row=official_data[int(trace["id"].split(":")[-1])]
+        require(trace["question"]==official_row["question"],"Changed model-training question")
+        train_gold[trace["id"]]=official_row["answer"].rsplit("####",1)[1].strip()
+    fitted=fit_heads(training,train_gold)
+    require(fitted["training_ids"]==model["training_ids"] and
+            fitted["training_transitions"]==model["training_transitions"],"Different training interventions")
+    for key in ("paired","absolute"):
+        for name,value in fitted[key].items():
+            np.testing.assert_allclose(value,model[key][name],rtol=1e-8,atol=1e-9)
+    require(fitted["incremental_tokens"]==model["incremental_tokens"],"Changed training cost estimates")
+    for level,head in fitted["refit"]["heads"].items():
+        for field,value in head.items():
+            np.testing.assert_allclose(value,model["refit"]["heads"][level][field],rtol=1e-8,atol=1e-9)
     rows,gold,counts={},{},{}
     for role in ("validation","test"):
         rows[role]=read_jsonl(stage/(role+".jsonl"))
@@ -111,7 +131,7 @@ def import_run(reader_python,reader_path):
     shutil.copyfile(stage/"validation-lock.json",STUDY/"validation-lock.json")
     shutil.copyfile(folder/"results.tar.gz",public/"results.tar.gz")
     write_json(public/"AUDIT.json",dict(status="passed",archive_sha256=alloc["archive_sha256"],source=provenance,
-        validation_lock_sha256=run["validation_lock_sha256"],reproduced_validation_selection=True,
+        validation_lock_sha256=run["validation_lock_sha256"],reproduced_validation_selection=True,reproduced_fitting_weights=True,
         test_questions=TEST_N,validation_questions=VAL_N,physical_branches=counts,online_decisions_reproduced=len(values)*len(all_names),
         settings=setting,shared_prefixes_and_seeds=True,online_test_gold=False))
     return alloc,lock,rows["test"],gold["test"],all_names,values,seals,counts

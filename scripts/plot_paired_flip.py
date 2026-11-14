@@ -47,7 +47,7 @@ def curve(ax,points,color,line,end):
     ax.plot([*x,end],[*y,y[-1]],color=color,ls=line,lw=2.3,zorder=3)
 
 
-def match_panel(ax,records,mode):
+def match_panel(ax,records,mode,stress):
     chosen=[r for r in records if r["match"]==mode]
     finite=[r for r in chosen if r["value"] is not None]
     color=RED
@@ -65,12 +65,17 @@ def match_panel(ax,records,mode):
         if r["value"] is None:
             ax.scatter(r["target"],.02,marker="x",s=25,color=GREY,transform=ax.get_xaxis_transform(),clip_on=False)
     ax.axhline(0,color=INK,ls="--",lw=1)
+    strongest=[r for r in stress if r["match"]==mode and r["value"] is not None]
+    ax.plot([r["target"] for r in strongest],[r["value"] for r in strongest],
+            ls=":",lw=2,color=LIGHT,marker="s",ms=3,label="Full-grid comparator")
     ax.yaxis.set_major_locator(MaxNLocator(6))
     style(ax)
+    span=max(r["target"] for r in chosen)-min(r["target"] for r in chosen)
+    ax.set_xlim(min(r["target"] for r in chosen)-span*.05,max(r["target"] for r in chosen)+span*.05)
     if mode=="accuracy":
         ax.xaxis.set_major_formatter(PercentFormatter(1,decimals=1))
+        ax.set_xticks([.65,.70,.75,.80,.85])
         ax.set(xlabel="Accuracy floor on held-out questions",ylabel="Full tokens saved (%)")
-        ax.tick_params(axis="x",rotation=25)
     else:
         ax.set(xlabel="Mean full token ceiling",ylabel="Accuracy gain (percentage points)")
 
@@ -101,7 +106,10 @@ def draw():
     a.yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
     style(a)
     b.set_title("B   Accuracy gain at the same mean token budget",loc="left",weight="bold",pad=13)
-    match_panel(b,result["matched"],"tokens")
+    match_panel(b,result["matched"],"tokens",result["all_baseline_stress"])
+    b.legend(handles=[Line2D([],[],color=c,ls=l,label=t) for c,l,t in
+             ((RED,"-","Against validation selection"),(LIGHT,":","Against full grid"))],
+             loc="upper left",frameon=False,fontsize=8)
     handles=[Line2D([],[],label=s,color=c,ls=l,marker=m,ms=5) for s,c,l,m in
              (("Paired-flip VoC",RED,"-","o"),("Validation-selected baselines",BLUE,"--","s"),
               ("Full baseline grid, exploratory",LIGHT,":","."))]
@@ -111,11 +119,14 @@ def draw():
     save_figure(fig,STUDY/"01-token-frontiers");plt.close(fig)
 
     fig,(a,b)=plt.subplots(1,2,figsize=(12.5,5.55))
-    fig.subplots_adjust(left=.081,right=.97,top=.755,bottom=.25,wspace=.32)
+    fig.subplots_adjust(left=.081,right=.97,top=.755,bottom=.29,wspace=.32)
     header(fig,"Where do the two policies match?",
            "Thresholds fixed using 192 validation questions   ·   test targets constrain average generated tokens or aggregate accuracy")
     a.set_title("A   Tokens saved at the same accuracy floor",loc="left",pad=13,weight="bold")
-    match_panel(a,result["matched"],"accuracy")
+    match_panel(a,result["matched"],"accuracy",result["all_baseline_stress"])
+    a.legend(handles=[Line2D([],[],color=c,ls=l,label=t) for c,l,t in
+             ((RED,"-","Against validation selection"),(LIGHT,":","Against full grid"))],
+             loc="upper right",frameon=False,fontsize=8)
     b.set_title("B   Did the frozen 600-token recipes transfer?",loc="left",pad=13,weight="bold")
     recipe=next(r for r in result["frozen"] if r["match"]=="tokens" and r["target"]==600)
     old=read(STUDY/"validation-lock.json")["validation_metrics"]
@@ -137,7 +148,7 @@ def draw():
     custom.extend(Line2D([],[],ls="",color=GREY,marker=m,mfc=fc,label=s) for m,fc,s in
                   (("s","white","Validation"),("o",GREY,"New questions")))
     fig.legend(handles=custom,bbox_to_anchor=(.072,.115),loc="lower left",ncol=4,frameon=False)
-    fig.text(.082,.078,"A   Positive savings favor VoC. Open circles indicate incomplete paired bootstrap support. Crosses indicate unattained targets.",size=8.3,color=GREY)
+    fig.text(.082,.078,"A   Open circles have incomplete bootstrap support. Crosses mark infeasible targets for validation-selected menus.",size=8.3,color=GREY)
     fig.text(.082,.043,"B   Both mixture weights are fixed before evaluation. Differences in actual cost and accuracy on new questions remain visible.",size=8.3,color=GREY)
     save_figure(fig,STUDY/"02-matched-quality");plt.close(fig)
 
