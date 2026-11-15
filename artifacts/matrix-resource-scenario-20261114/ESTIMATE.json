@@ -1,0 +1,48 @@
+{
+  "status": "planning_scenario_only",
+  "created_utc": "2026-11-15T01:43:15.526732+00:00",
+  "models": 3,
+  "dataset_families": 2,
+  "seeds": 3,
+  "train_questions": 512,
+  "validation_questions": 128,
+  "evaluation_questions": 1152,
+  "repeats": {
+    "train": 4,
+    "validation": 2,
+    "evaluation": 2
+  },
+  "rate_usd_per_hour": 0.20859259259259258,
+  "rate_basis": "Recorded RTX 3090 instance compute plus storage rate; not a new-market quote or invoice",
+  "timing_assumption": "Every model and dataset costs the same per question as the measured Qwen3-0.6B GSM8K pilot. Optimistic illustrative scenario, not a guaranteed lower bound.",
+  "training_seconds_per_cell": 7346.4447177189095,
+  "validation_seconds_including_deer_per_cell": 4896.224859843652,
+  "evaluation_seconds_including_deer_per_cell": 16594.791439809836,
+  "scenarios": {
+    "shared_training_across_three_evaluation_seeds": {
+      "gpu_hours": 103.37840649498678,
+      "compute_storage_usd": 21.563969828880204
+    },
+    "independent_training_validation_for_each_seed": {
+      "gpu_hours": 144.187305086862,
+      "compute_storage_usd": 30.07640378700766
+    }
+  },
+  "excludes": [
+    "larger-model slowdown",
+    "second-task longer outputs",
+    "LYNX acquisition/training/calibration",
+    "separately trained model comparisons",
+    "deployment-latency repetitions",
+    "cold setup and reloads",
+    "network transfer",
+    "retries",
+    "ongoing inactive storage"
+  ],
+  "sample_size_note": "1152 is a planning round-up of the exploratory 1056-question normal approximation at a 2 pp noninferiority margin, 80% power and assumed true equal accuracy. The margin/design are not registered; three seeds do not triple the number of independent questions. Dataset availability, remaining unexposed questions, variance shifts and multiplicity must be checked before execution.",
+  "phase_gate": "Do not treat the current weak-signal controller as ready for a large confirmatory sweep. Develop against constant gain/cost controls, freeze choices on separate validation, and preserve negative outcomes before broader confirmation.",
+  "new_gpu_runs": 0,
+  "input_sha256": {
+    "artifacts/repeated-pilot-20261114/run-20261114-rtx3090/analysis/FOLLOWUP_DIAGNOSTICS.json": "6ffd4b714c8bf853dc739d89d5e6eb5d34e23a13e7af0a5b0f339cfb44d8843c"
+  }
+}
