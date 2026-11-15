@@ -1,0 +1,38 @@
+{
+  "registered_utc": "2026-11-15T19:40:03.248707+00:00",
+  "model_id": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+  "revision": "6a6f4aa4197940add57724a7707d069478df56b1",
+  "questions": 64,
+  "repeats": 4,
+  "caps": [
+    128,
+    256,
+    384
+  ],
+  "final_cap": 4096,
+  "training_only": true,
+  "validation_used": false,
+  "selection_seed": 20261119,
+  "selection": "First 64 of a fixed RNG permutation of the already registered 512-question training roster; sorted into original roster order. No outcome-based selection.",
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "questions_sha256": "7d718e77f30da4fae3b63e1c47476dc46ec246fc20fdfa6ad0c4ff34670bf6a6",
+  "local_answer_bank_sha256": "7757d8180f9740c5ed17eba1bdeb5b649d2e46fd8c848821b125e585da343198",
+  "profiles_sha256": "a1ad8bda8678718c4aa5e56fa3e9859cb3eb17f55fd499a2d91b3d0881012a4a",
+  "source_sha256": {
+    "scripts/run_backbone_development.py": "fd439c9887ada20a4925300e0ec985093b5c01d7739dc8849db37effcf14600e",
+    "scripts/audit_backbone_development.py": "75d3ad47f4b1be9cae920c039ad34190715c9d3de8c16b20839414c0a5e871f4",
+    "scripts/backbone_runtime.py": "b41ff7403c2b70626dbe2f3e76865b264af5b40e53d1d469a8c3e8f5fc9ac9a4",
+    "scripts/run_repeated_pilot.py": "61cc873b4cfa768ce9d7a5e8d794a2ff05b8738afb8befff5f4dae0afc3db54c",
+    "scripts/repeated_pilot_design.py": "7e56989db174122567ef4558b37a78d3cf84388dc67f9a115cad4e401c05c4e6",
+    "scripts/repeated_pilot_model.py": "475657d8bccf033fb9f735843b8a8fab7650d908262c1bb7af0a2ec927bc3a42",
+    "scripts/semantic_features.py": "04b37ef516e6d7616f7ebbedd025bbbb7901075d3435ac5135a1303572621559",
+    "voc_baseline/vllm_backend.py": "50c528cbeb3a6762dedc26baa4bba08600038685b3f21cb44a16ae75391419e8",
+    "voc_baseline/grading.py": "fd64a6872083dbad7a508df8d998f69c852128597133df4062ce22e2b9b4a6ab"
+  },
+  "purpose": "Same-backbone training-only direct quality/cost development, not cross-model performance confirmation.",
+  "required_next_step": "Audit all records and seals, fit with nested training-only quality-constrained selection, then use fresh validation only if development supports it."
+}
