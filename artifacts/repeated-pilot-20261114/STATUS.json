@@ -1,29 +1,25 @@
 {
-  "status": "queued_for_execution",
-  "observed_utc": "2026-11-14T22:17:49.353948+00:00",
-  "reason": "Existing instance still shows provider Scheduling after startup was requested again; no acquired GPU or new generation.",
-  "source_commit": "7e2825fe38427e4cc7c34739b2c731cf3052ca82",
-  "instance_state_at_close": null,
-  "instance_destroyed": false,
-  "disk_preserved": true,
-  "gpu_training_started": false,
-  "new_action_outcomes": 0,
-  "external_method_runs_completed": 0,
+  "status": "complete_real_audited",
+  "observed_utc": "2026-11-15T01:24:04.745751+00:00",
+  "source_commit": "5cac68d1d8f3a8a6861ec418f369e243dadce026",
+  "analysis_base_commit": "495c42e86abc999b4d4b1b4103ef35999fccaf85",
+  "run_directory": "run-20261114-rtx3090",
   "prepared_questions": {
     "train": 96,
     "validation": 48,
     "evaluation": 96
   },
-  "local_checks_passed": 24,
-  "interpretation": "Prepared protocol and passing local checks are not measured GPU performance. Existing refined figures use only the earlier 512-question study.",
-  "prior_attempts": [
-    {
-      "status": "execution_blocked",
-      "observed_utc": "2026-11-14T21:42:00Z",
-      "reason": "Existing instance remained in provider Scheduling; SSH proxy refused connections after one clean restart.",
-      "instance_state_at_close": "Inactive"
-    }
-  ],
-  "current_instance_state": "Scheduling",
-  "external_method_implementation": "Pinned DEER source, complete-output instrumentation, validation selection and sealed evaluation; no GPU run yet."
+  "repeats": {
+    "train": 4,
+    "validation": 2,
+    "evaluation": 2
+  },
+  "new_nonaliased_action_outcomes": 2016,
+  "external_method_runs_completed": 14,
+  "backup_instance_state": "Inactive",
+  "backup_disk_preserved": true,
+  "source_trace_and_seal_audits": "passed",
+  "prior_status_path": "history/STATUS-20261114T221749Z.json",
+  "interpretation": "Modest token reduction against internal controls; external DEER accuracy and token difference intervals include zero. Repetition and semantic features did not improve gain prediction in this pilot.",
+  "shutdown_warning": "A vLLM worker shutdown warning follows all 14 complete DEER runs; parent exit codes are zero; warning retained in raw logs."
 }

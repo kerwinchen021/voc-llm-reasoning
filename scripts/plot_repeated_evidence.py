@@ -147,8 +147,10 @@ def contrasts(result, audit, out):
     save(fig, out, "02-paired-differences", "Positive values favor the first method. Two repeats remain clustered within each question.\nIntervals crossing zero do not establish an improvement on that endpoint.")
 
 
-def budgets(result, out):
-    rows = result["frozen_budgets"]
+def budgets(result, audit, out):
+    internal = {r["target"]:r["means"] for r in audit["frozen_token_recipes"]}
+    rows = [dict(r, means={**internal[r["validation_token_target"]], **r["means"]})
+            for r in result["frozen_budgets"]]
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.35))
     fig.subplots_adjust(left=.1, right=.97, top=.78, bottom=.27, wspace=.32)
     fig.suptitle("Do validation budgets transfer to new questions?", x=.02, ha="left", fontsize=12, weight="bold")
@@ -168,12 +170,14 @@ def budgets(result, out):
                      color=MUTED, ls=":", lw=.8, label="No budget drift")
     axes[0].set_ylabel("Actual full tokens / question")
     axes[1].set_ylabel("Final-answer accuracy")
-    axes[1].yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    axes[1].yaxis.set_major_formatter(PercentFormatter(1, decimals=1))
+    for ax in axes:
+        ax.set_xticks([r["validation_token_target"] for r in rows])
     axes[0].legend(loc="best", frameon=False, fontsize=7)
     save(fig, out, "03-budget-transfer", "Mixture weights are frozen on validation; missing points were infeasible there.\nThese are transferred recipes, not exactly matched evaluation budgets or test-selected frontiers.")
 
 
-def diagnostics(audit, cv, out):
+def diagnostics(audit, cv, out, training_diagnostic=None):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2))
     fig.subplots_adjust(left=.1, right=.97, top=.77, bottom=.25, wspace=.35)
     fig.suptitle("What did repeated labels and features learn?", x=.02, ha="left", fontsize=12, weight="bold")
@@ -183,6 +187,11 @@ def diagnostics(audit, cv, out):
         axes[0].plot([r["alpha"] for r in points], [r["net_gain_mse"] for r in points],
                      "o-", ms=4, color=color, label=mode.title())
     axes[0].set(xscale="log", xlabel="Ridge regularization", ylabel="Question-level OOF gain MSE")
+    if training_diagnostic is not None:
+        require(training_diagnostic["training_only"] and not training_diagnostic["evaluation_answers_read"],
+                "Require a training-only diagnostic")
+        axes[0].axhline(training_diagnostic["controls"]["fold_mean_gain"]["gain_mse"],
+                        color=MUTED, ls="--", lw=1, label="Fold-mean control")
     axes[0].legend(frameon=False, fontsize=7)
     base(axes[1], "b   Held-out gain prediction", axis="y")
     models = audit["heldout_prediction"]
@@ -195,7 +204,7 @@ def diagnostics(audit, cv, out):
     save(fig, out, "04-controller-diagnostics", "The primary feature family is selected using training folds only. Lower MSE is better.\nSingle-repeat uses the chosen family/regularization; this ablation is descriptive, not retuned on evaluation.")
 
 
-def draw(source, destination):
+def draw(source, destination, training_diagnostic=None):
     source, destination = Path(source), Path(destination)
     result = json.loads((source / "RESULTS.json").read_text())
     audit = json.loads((source / "pilot-audit/AUDIT.json").read_text())
@@ -210,13 +219,16 @@ def draw(source, destination):
     protocol(audit, destination)
     primary(metrics, result, destination)
     contrasts(result, audit, destination)
-    budgets(result, destination)
-    diagnostics(audit, cv, destination)
+    budgets(result, audit, destination)
+    diagnostic = json.loads(Path(training_diagnostic).read_text()) if training_diagnostic else None
+    diagnostics(audit, cv, destination, diagnostic)
     inputs = [source / p for p in ("RESULTS.json", "policy-metrics.csv", "pilot-audit/AUDIT.json", "pilot-audit/training-cv.json")]
     provenance = dict(source_sha256={str(p.relative_to(source)):digest(p) for p in inputs},
                       script_sha256=digest(__file__), fixture_only=False,
                       outputs={p.name:digest(p) for p in sorted(destination.iterdir()) if p.suffix in (".pdf", ".svg", ".png")},
                       scope="Descriptive plots of validation-frozen audited policies; no deployment-speedup inference.")
+    if training_diagnostic:
+        provenance["training_diagnostic_sha256"] = digest(training_diagnostic)
     (destination / "FIGURE_PROVENANCE.json").write_text(json.dumps(provenance, indent=2) + "\n")
     return provenance
 
@@ -225,5 +237,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True)
     parser.add_argument("--destination", required=True)
+    parser.add_argument("--training-diagnostic")
     args = parser.parse_args()
-    print(json.dumps(draw(args.source, args.destination), indent=2))
+    print(json.dumps(draw(args.source, args.destination, args.training_diagnostic), indent=2))

@@ -1,0 +1,276 @@
+{
+  "status": "audited",
+  "questions": {
+    "train": 96,
+    "validation": 48,
+    "evaluation": 96
+  },
+  "repeats": {
+    "train": 4,
+    "validation": 2,
+    "evaluation": 2
+  },
+  "primary_model": "numeric",
+  "validation_selected": {
+    "voc": "voc/numeric/0.15",
+    "baseline": "gain/numeric/-0.04"
+  },
+  "primary_vs_baseline": {
+    "mean": [
+      -0.005208333333333333,
+      -56.416666666666664
+    ],
+    "ci95": [
+      [
+        -0.03125,
+        0.015625
+      ],
+      [
+        -77.062890625,
+        -35.49453125000003
+      ]
+    ]
+  },
+  "primary_vs_fixed384": {
+    "mean": [
+      0.0,
+      -68.69270833333333
+    ],
+    "ci95": [
+      [
+        -0.03125,
+        0.03125
+      ],
+      [
+        -103.009765625,
+        -21.028776041666706
+      ]
+    ]
+  },
+  "frozen_token_recipes": [
+    {
+      "target": 300,
+      "means": {},
+      "paired_difference": null
+    },
+    {
+      "target": 400,
+      "means": {},
+      "paired_difference": null
+    },
+    {
+      "target": 500,
+      "means": {
+        "voc": [
+          0.7600912981594133,
+          502.70430339455623
+        ],
+        "baseline": [
+          0.756975742311771,
+          495.53116162955126
+        ]
+      },
+      "paired_difference": {
+        "mean": [
+          0.0031155558476425407,
+          7.173141765005088
+        ],
+        "ci95": [
+          [
+            -0.01753788152035412,
+            0.02424678771845288
+          ],
+          [
+            -10.570283388176204,
+            29.76356417864284
+          ]
+        ]
+      }
+    },
+    {
+      "target": 600,
+      "means": {
+        "voc": [
+          0.7708333333333334,
+          535.3020833333334
+        ],
+        "baseline": [
+          0.7760416666666666,
+          591.71875
+        ]
+      },
+      "paired_difference": {
+        "mean": [
+          -0.005208333333333333,
+          -56.416666666666664
+        ],
+        "ci95": [
+          [
+            -0.03125,
+            0.015625
+          ],
+          [
+            -77.062890625,
+            -35.49453125000003
+          ]
+        ]
+      }
+    },
+    {
+      "target": 700,
+      "means": {
+        "voc": [
+          0.7708333333333334,
+          535.3020833333334
+        ],
+        "baseline": [
+          0.7760416666666666,
+          591.71875
+        ]
+      },
+      "paired_difference": {
+        "mean": [
+          -0.005208333333333333,
+          -56.416666666666664
+        ],
+        "ci95": [
+          [
+            -0.03125,
+            0.015625
+          ],
+          [
+            -77.062890625,
+            -35.49453125000003
+          ]
+        ]
+      }
+    },
+    {
+      "target": 800,
+      "means": {
+        "voc": [
+          0.7708333333333334,
+          535.3020833333334
+        ],
+        "baseline": [
+          0.7760416666666666,
+          591.71875
+        ]
+      },
+      "paired_difference": {
+        "mean": [
+          -0.005208333333333333,
+          -56.416666666666664
+        ],
+        "ci95": [
+          [
+            -0.03125,
+            0.015625
+          ],
+          [
+            -77.062890625,
+            -35.49453125000003
+          ]
+        ]
+      }
+    }
+  ],
+  "training_noise": [
+    {
+      "cap": 256,
+      "questions": 96,
+      "repeat_counts": [
+        4
+      ],
+      "mean_action_minus_stop": 0.0234375,
+      "within_state_sample_covariance": 0.004340277777777777,
+      "paired_variance_of_mean_contrast": 0.03884548611111111,
+      "hypothetical_independent_variance_of_mean_contrast": 0.041015625,
+      "ratio_of_mean_variances_paired_over_independent": 0.9470899470899471,
+      "questions_with_lower_empirical_paired_variance": 7,
+      "questions_with_higher_empirical_paired_variance": 4
+    },
+    {
+      "cap": 384,
+      "questions": 96,
+      "repeat_counts": [
+        4
+      ],
+      "mean_action_minus_stop": 0.06510416666666667,
+      "within_state_sample_covariance": -0.0078125,
+      "paired_variance_of_mean_contrast": 0.037543402777777776,
+      "hypothetical_independent_variance_of_mean_contrast": 0.033637152777777776,
+      "ratio_of_mean_variances_paired_over_independent": 1.1161290322580646,
+      "questions_with_lower_empirical_paired_variance": 2,
+      "questions_with_higher_empirical_paired_variance": 7
+    }
+  ],
+  "heldout_prediction": {
+    "numeric": {
+      "net_gain_mse": 0.07915293805117053,
+      "full_token_mae": 113.63782533065381,
+      "auc": {
+        "rescue/256": 0.6226744186046511,
+        "spoil/256": 0.7114695340501792,
+        "rescue/384": 0.6459893048128342,
+        "spoil/384": 0.38571428571428573
+      }
+    },
+    "semantic": {
+      "net_gain_mse": 0.08086135505626235,
+      "full_token_mae": 111.67545683079854,
+      "auc": {
+        "rescue/256": 0.5546511627906977,
+        "spoil/256": 0.7580645161290323,
+        "rescue/384": 0.6272727272727273,
+        "spoil/384": 0.39340659340659345
+      }
+    },
+    "single_repeat": {
+      "net_gain_mse": 0.07835976741797301,
+      "full_token_mae": 102.25454466803994,
+      "auc": {
+        "rescue/256": 0.6098837209302326,
+        "spoil/256": 0.7491039426523297,
+        "rescue/384": 0.6008021390374332,
+        "spoil/384": 0.3983516483516484
+      }
+    }
+  },
+  "final_answer_truncations": {
+    "train": 0,
+    "validation": 0,
+    "evaluation": 2
+  },
+  "fixture_only": false,
+  "checks": [
+    "frozen protocol",
+    "rosters disjoint",
+    "official questions match",
+    "model and lock hashes",
+    "exact prefix hashes",
+    "action seed streams",
+    "full token counts",
+    "sealed feature hashes",
+    "complete seal roster",
+    "decision seals precede outcomes and replay"
+  ],
+  "source_sha256": {
+    "batch-timings.jsonl": "9464c26bd94c82fa249aea693e06d8f8afad968a214e00b60226234fd6053dee",
+    "evaluation-hidden.npy": "520f23064cd905b02600f42fb1a575eca6a8372e9e52be8e9afc4877039cf686",
+    "evaluation-seals.jsonl": "d7c52b97a7ab9163f8abd1d36b595cc6b1ff9131bfc86a9c925fd69e85d89ac8",
+    "evaluation.jsonl": "a3fee8338c645043d1e8eee544115d372d86dcf59fc9e0d3db24b2f6a2d327fd",
+    "manifest.json": "f5c2943b0a126cd8515afbc56545e70d506a919759fad0ae5f5379daf12438d1",
+    "model.json": "0e9b7a02bc37148e5778b2cc127c0e7dc252e9eb39d105072b174602d17aa919",
+    "progress.json": "8b780414a12fcb581c89cfb5fa1eca36d1fe886c6f6f17b5360e94883448bd87",
+    "train-hidden.npy": "d761327c67a96b3d5d54400d53bc1f40465cdd205f61858c5a08c6121a7ee2f2",
+    "train-seals.jsonl": "b03f52ecd9ac25712fa2353aa598dc30b33649abeec65cf79652be53582358dc",
+    "train.jsonl": "6c64a261b8e74166d21c75c3c1082fcd31ce65f72ba11fec84bea7141283ae22",
+    "validation-hidden.npy": "aa4ce5ac68197bf1c7f634d0f4b8bf93d8efe6d7ee03cb04f9f5a3a29f15afd8",
+    "validation-lock.json": "c79f525c57a4db4b6cd9c42b9d60408e73a71d69c0d3bf2cfddc35043296cdd2",
+    "validation-seals.jsonl": "289ef5bd6a9f57480c2a641762367f77292a719b5454d5dd34fe3261c0c4bbac",
+    "validation.jsonl": "bba38d50bb904ee2cc40823b00dbc2a1e910830ef296ca8b316d9eb67c708410"
+  },
+  "interpretation": "Question-clustered 95% intervals conditional on observed prefixes and two evaluation repeats; pilot, not independent proof of population improvement",
+  "timing_scope": "counterfactual acquisition batches, including all branches; not deployed-policy latency"
+}
