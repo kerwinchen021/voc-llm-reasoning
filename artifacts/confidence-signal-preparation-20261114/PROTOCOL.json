@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "created_utc": "2026-11-15T03:09:24.211619+00:00",
+  "status": "prepared_training_only",
+  "scope": "Prospective local CPU diagnostic with numeric and frozen next-token statistics; no replacement of the original screen",
+  "training_bank_sha256": "7757d8180f9740c5ed17eba1bdeb5b649d2e46fd8c848821b125e585da343198",
+  "source_sha256": {
+    "scripts/confidence_signal_model.py": "f762caf4992254a95ff9b0c391ebff15786b1c0bb3fb18309d1ddc4998e7e907",
+    "scripts/fit_confidence_signal.py": "a706e3cc7b997c6ed818c56bf2ebacafe716ee3aca0207b3d2e9adf8e487136b",
+    "scripts/frozen_head_confidence.py": "c98f64910cb0c983d83843407e334150d7bf5d3038cb868627a8d95de755ef68",
+    "scripts/nonlinear_signal_model.py": "099b197e2fe2d9a7f28dcbf360a3ea495d0724eb00474fb6d572dbcf285ba3da"
+  },
+  "head_tensor_sha256": "8f29acf519434862d95613b2b4f6b9d14933a5e4d16baebf8ac0b33b410acfb6",
+  "fixed_price": 0.15,
+  "outer_folds": 6,
+  "inner_folds": 4,
+  "cv_seed": 20261115,
+  "candidates": [
+    {
+      "mode": "constant",
+      "alpha": 0.0
+    },
+    {
+      "mode": "numeric",
+      "alpha": 1.0
+    },
+    {
+      "mode": "numeric",
+      "alpha": 10.0
+    },
+    {
+      "mode": "numeric",
+      "alpha": 100.0
+    },
+    {
+      "mode": "numeric",
+      "alpha": 1000.0
+    },
+    {
+      "mode": "numeric_forest",
+      "max_depth": 4,
+      "min_samples_leaf": 32
+    },
+    {
+      "mode": "numeric_forest",
+      "max_depth": 6,
+      "min_samples_leaf": 16
+    }
+  ],
+  "training_gate": {
+    "minimum_relative_gain_mse_improvement": 0.05,
+    "minimum_utility_delta_exclusive": 0
+  },
+  "fresh_validation_required": true,
+  "existing_validation_must_not_be_used_for_selection": true,
+  "original_registration_unchanged": true,
+  "gpu_acquisition_authorized_by_this_file": false
+}
