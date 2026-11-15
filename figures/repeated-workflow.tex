@@ -1,0 +1,62 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+\definecolor{ink}{HTML}{203347}
+\definecolor{muted}{HTML}{647588}
+\definecolor{teal}{HTML}{16857E}
+\definecolor{blue}{HTML}{446C96}
+\definecolor{amber}{HTML}{C48A42}
+\definecolor{line}{HTML}{CBD7E0}
+\tikzset{card/.style={rounded corners=4pt,draw=line,fill=white,line width=.5pt},
+ flow/.style={-{Stealth[length=3pt,width=3pt]},draw=muted,line width=.6pt},
+ label/.style={font=\sffamily\fontsize{7.5}{9}\selectfont,text=ink},
+ small/.style={font=\sffamily\fontsize{7}{8.5}\selectfont,text=muted},
+ title/.style={font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont,text=ink}}
+\begin{document}
+\begin{tikzpicture}[x=1in,y=1in]
+\path[use as bounding box] (0,0) rectangle (6.67,2.78);
+\node[title,anchor=west] at (.04,2.65) {a\quad Learn from the same reasoning state};
+\draw[card,fill=blue!3] (.03,1.54) rectangle (1.20,2.40);
+% Document and token-strip icon.
+\draw[blue,fill=white,line width=.7pt] (.17,1.87)--(.17,2.26)--(.43,2.26)--(.51,2.18)--(.51,1.87)--cycle;
+\draw[blue,line width=.7pt] (.43,2.26)--(.43,2.18)--(.51,2.18);
+\foreach \y in {2.14,2.06,1.98} \draw[blue!65] (.23,\y)--(.43,\y);
+\node[label,align=left,anchor=west] at (.57,2.10) {Question\\+ prefix};
+\foreach \x in {.20,.34,.48,.62,.76,.90} \fill[blue!70,rounded corners=.5pt] (\x,1.66) rectangle +(0.095,.065);
+\draw[flow] (1.23,1.97)--(1.56,1.97);
+\foreach \y/\cap/\col in {2.28/STOP/teal,1.97/256/amber,1.66/384/blue}{
+  \node[card,draw=\col!45,fill=\col!5,label,minimum width=.62in,minimum height=.23in,text=\col] (b\cap) at (1.91,\y) {\cap};
+  \draw[muted,line width=.5pt] (1.44,1.97)--(1.44,\y)--(1.56,\y);
+  \draw[flow] (2.25,\y)--(2.58,\y);
+  \foreach \x in {2.67,2.82,2.97,3.12}{\draw[\col!55,fill=\col!12,rounded corners=1pt] (\x,\y-.065) rectangle +(.10,.13);}
+}
+\node[small] at (2.94,1.43) {Repeated outcomes};
+\draw[flow] (3.30,1.97)--(3.62,1.97);
+\draw[card,fill=teal!4] (3.68,1.54) rectangle (5.02,2.40);
+\node[title] at (4.35,2.22) {Fit two forecasts};
+\node[label] at (4.35,1.97) {$\widehat{\Delta p}_a(s)\qquad\widehat{\Delta T}_a(s)$};
+\node[small] at (4.35,1.72) {Gain\quad\quad Full cost};
+\draw[flow] (5.06,1.97)--(5.38,1.97);
+\draw[card,fill=blue!3] (5.43,1.54) rectangle (6.63,2.40);
+\node[title] at (6.03,2.18) {Freeze policy};
+\draw[blue,line width=.9pt] (5.89,1.95) arc[start angle=180,end angle=0,x radius=.14,y radius=.13];
+\draw[blue,fill=blue!12,rounded corners=1pt] (5.84,1.73) rectangle (6.22,1.95);
+\fill[blue] (6.03,1.84) circle (.018);
+\node[small] at (6.03,1.43) {Validation only};
+\draw[line,line width=.5pt] (.03,1.22)--(6.63,1.22);
+\node[title,anchor=west] at (.04,1.03) {b\quad Commit before seeing the answer};
+\draw[card,fill=blue!3] (.03,.16) rectangle (1.20,.79);
+\node[label,align=center] at (.615,.48) {Observed\\prefix $s$};
+\draw[flow] (1.23,.48)--(1.54,.48);
+\draw[card,draw=teal!55,fill=teal!4] (1.59,.12) rectangle (4.04,.83);
+\node[label] at (2.815,.63) {$a^*=\arg\max\limits_{a\in\{0,256,384\}}\widehat{U}_a(s)$};
+\node[label] at (2.815,.31) {$\widehat{U}_a(s)=\widehat{\Delta p}_a(s)-\lambda\,\widehat{\Delta T}_a(s)/1024$};
+\draw[flow] (4.08,.48)--(4.40,.48);
+\draw[card] (4.45,.16) rectangle (5.38,.79);
+\node[label,align=center] at (4.915,.48) {Seal\\decision};
+\draw[flow] (5.42,.48)--(5.73,.48);
+\draw[card,fill=teal!4] (5.78,.16) rectangle (6.63,.79);
+\node[label,align=center] at (6.205,.48) {Execute\\one plan};
+\end{tikzpicture}
+\end{document}
