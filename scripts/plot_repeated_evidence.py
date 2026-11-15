@@ -13,6 +13,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 from matplotlib.ticker import PercentFormatter
 import numpy as np
 
@@ -49,6 +50,54 @@ def save(fig, destination, name, caption):
         if ext == "svg":
             path.write_text("\n".join(x.rstrip() for x in path.read_text().splitlines()) + "\n")
     plt.close(fig)
+
+
+def protocol(audit, out):
+    fig, ax = plt.subplots(figsize=(7.2, 3.8))
+    fig.subplots_adjust(left=.02, right=.98, top=.95, bottom=.14)
+    ax.set(xlim=(0, 12), ylim=(0, 5.1))
+    ax.axis("off")
+
+    def box(x, y, w, h, title, body, color=BLUE):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=.06,rounding_size=.09",
+                                  lw=.9, ec=color, fc=color + "0C"))
+        ax.text(x+w/2, y+h*.72, title, ha="center", va="center", weight="bold", size=7, color=color)
+        ax.text(x+w/2, y+h*.30, body, ha="center", va="center", size=6.8, linespacing=1.15)
+
+    def arrow(a, b, dashed=False):
+        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=8, lw=.85,
+                                     color=MUTED, linestyle="--" if dashed else "-"))
+
+    ax.text(0, 4.82, "a   LEARN FROM REPEATED ACTIONS", size=9, weight="bold")
+    box(.1, 3.21, 1.67, 1.06, "Identical state", "Question + exact\n128-token prefix")
+    for y, title, body, color in ((4.02, "STOP", "Finalize now", TEAL),
+                                  (3.17, "CONTINUE", "Cap 256", ORANGE),
+                                  (2.32, "CONTINUE", "Cap 384", ORANGE)):
+        box(2.45, y, 1.4, .62, title, body, color)
+        arrow((1.84, 3.72), (2.37, y+.31))
+        arrow((3.92, y+.31), (4.52, 3.72))
+    box(4.6, 3.21, 1.93, 1.06, "Record outcomes", "Correctness + full tokens\nIndependent RNG", TEAL)
+    box(7.19, 3.21, 1.81, 1.06, "Fit heads",
+        f"{audit['questions']['train']} training questions\n{audit['repeats']['train']} repeats / action")
+    box(9.65, 3.21, 2.05, 1.06, "Freeze policy",
+        f"{audit['questions']['validation']} validation questions\nPrimary choice + mixtures")
+    arrow((6.6, 3.74), (7.11, 3.74))
+    arrow((9.07, 3.74), (9.57, 3.74))
+    ax.axhline(2.04, color="#dce4e9", lw=.75)
+    ax.text(0, 1.76, "b   DECIDE ONCE, BEFORE OBSERVING OUTCOMES", size=9, weight="bold")
+    box(.1, .55, 1.67, .91, "Observed prefix", "Numeric or frozen\nstate representation")
+    box(2.45, .55, 2.75, .91, "Predicted incremental utility",
+        r"$\widehat{\Delta p}_a-\lambda\widehat{\Delta T}_a/1024$", TEAL)
+    box(5.88, .55, 1.82, .91, "Choose fixed plan", "STOP / 256 / 384")
+    box(8.37, .55, 1.29, .91, "Seal", "Decision +\nhashes", MUTED)
+    box(10.32, .55, 1.38, .91, "Evaluate",
+        f"{audit['questions']['evaluation']} questions\n{audit['repeats']['evaluation']} repeats")
+    for left, right in ((1.84, 2.37), (5.27, 5.8), (7.77, 8.29), (9.73, 10.24)):
+        arrow((left, 1.0), (right, 1.0))
+    ax.plot([10.67, 10.67, 6.79], [3.14, 2.17, 2.17], ls="--", lw=.85, color=MUTED)
+    arrow((6.79, 2.17), (6.79, 1.54), dashed=True)
+    ax.text(8.6, 2.35, "validation only", size=6.5, color=MUTED, ha="center")
+    save(fig, out, "00-repeated-protocol", "One prefix and one decision per question; final-answer allowance: 4,096 tokens for every action.\nThe diagram describes acquisition and selection. It does not imply a measured speedup.")
 
 
 def primary(metrics, result, out):
@@ -158,6 +207,7 @@ def draw(source, destination):
         metrics = {row["policy"]: row for row in csv.DictReader(stream)}
     destination.mkdir(parents=True, exist_ok=True)
     setup()
+    protocol(audit, destination)
     primary(metrics, result, destination)
     contrasts(result, audit, destination)
     budgets(result, destination)
