@@ -1,0 +1,53 @@
+{
+  "captured_utc": "2026-11-15T02:08:27.233979+00:00",
+  "repository": "https://github.com/sudoparsa/CoDE-Stop",
+  "commit": "d21164a3562c1ccfff58508cb814b9fb7b0f8170",
+  "license": "MIT",
+  "inspected_files": {
+    "method_codestop.py": "d020fde481bf1ad2d4ee53ea43a3ae31560e05be1d6cf6f172489b54179cb1ff",
+    "inference.py": "65b23de0ffab41b1de26d27c2907a8129d30d72aef88faf5a1847a110f372ee1",
+    "cache_utils.py": "e4bcea4a8c9bb5f76a4e2cacf7070c4c302de4272645d974e1de008636f73d04",
+    "LICENSE": "2e244c45435b1f6ab0342e7ce519775afc1b849fc8c1dea4c16de7c231705f9e"
+  },
+  "function_lines": {
+    "calcu_max_probs_w_kv": 15,
+    "compute_ramping_deer_threshold": 96,
+    "compute_degeneration_score": 102,
+    "method_codestop": 113
+  },
+  "execution": "Static source inspection only; no model inference or external accuracy result",
+  "findings": [
+    {
+      "item": "Natural cue matching",
+      "detail": "Tokenizes a cue string into individual IDs; each matching ID is a checkpoint, rather than a general multi-token substring matcher."
+    },
+    {
+      "item": "Trajectory input",
+      "detail": "Receives a cached full response and retokenizes it; prospective online adaptation must preserve original token IDs and log actual sampled-prefix work."
+    },
+    {
+      "item": "Trial answer",
+      "detail": "Greedy forward loop breaks only when total_steps > 20, allowing 21 tokens. Geometric or arithmetic confidence excludes boundary terms and divides by total_steps - 1; single-step exits need explicit handling."
+    },
+    {
+      "item": "Degeneration formula",
+      "detail": "Default use_log=True. It additionally filters adjacent confidence pairs with p_previous > p_current, a condition that must not be silently dropped when translating the high-level formula."
+    },
+    {
+      "item": "Stopping comparisons",
+      "detail": "Both confidence and degeneration comparisons are strict >; default ewt requires a recognized stop token for the confidence branch."
+    },
+    {
+      "item": "Answer allowance",
+      "detail": "Final generation is hardcoded to 30 tokens, unlike this project default 4096. Any matched-cap adaptation must declare this difference."
+    },
+    {
+      "item": "Cost ledger",
+      "detail": "work counts current checkpoint reasoning, forcing suffix IDs, final generated tokens and all trial tokens. Separate generated-token cost from forcing-suffix/prefill inputs; rollback still incurs work through the current checkpoint."
+    },
+    {
+      "item": "Physical timing",
+      "detail": "Replay and CPU/GPU KV-cache movement are not an online deployment latency measurement; collect deployed service timing separately."
+    }
+  ]
+}
