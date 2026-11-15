@@ -49,11 +49,11 @@ def analyze(source,destination):
     require(digest(source/"model.json")==manifest["model_sha256"],"Changed trained model")
     require(digest(source/"validation-lock.json")==manifest["validation_lock_sha256"],"Changed validation choices")
     model=json.loads((source/"model.json").read_text());lock=json.loads((source/"validation-lock.json").read_text())
-    # Open evaluation gold only after all runtime/lock checks succeed.
+    # Read only question text until every trace and decision seal has passed.
     official=Path("outputs/pinned-gsm8k/train.parquet")
     require(digest(official)==cfg["official_train_sha256"],"Changed grading source")
-    data=pq.read_table(official).to_pylist()
-    gold={};roles={};hiddens={};truncated={};seen=set()
+    data=pq.read_table(official,columns=["question"]).to_pylist()
+    roles={};hiddens={};truncated={};seen=set()
     for role,n in COUNTS.items():
         path=source/(role+".jsonl")
         require(digest(path)==manifest[role+"_sha256"],"Changed outcome file")
@@ -68,7 +68,6 @@ def analyze(source,destination):
             seen.add(r["id"])
             d=data[int(r["id"].split(":")[-1])]
             require(d["question"]==r["question"],"Wrong official question")
-            gold[r["id"]]=d["answer"].rsplit("####",1)[1].strip()
             require(prefix_hash(r)==r["prefix_sha256"] and 0<len(r["prefix_ids"])<=128,"Changed prefix")
             require(r["prefix_seed"]==sample_seed(r["id"],-1,128,"prefix"),"Changed prefix RNG")
             require(len(r["rollouts"])==REPEATS[role],"Wrong repeat count")
@@ -89,6 +88,9 @@ def analyze(source,destination):
     decision=decisions(model,test,hidden)
     seals=read_jsonl(source/"evaluation-seals.jsonl")
     audit_seals(test,hidden,seals,manifest,decision["choices"])
+    answers=pq.read_table(official,columns=["answer"]).column("answer").to_pylist()
+    gold={r["id"]:answers[int(r["id"].split(":")[-1])].rsplit("####",1)[1].strip()
+          for rows in roles.values() for r in rows}
     correct,tokens=arrays(test,gold)
     values=policy_values(correct,tokens,decision["choices"])
     boot=np.random.default_rng(20261114).integers(0,len(test),(2000,len(test)))
