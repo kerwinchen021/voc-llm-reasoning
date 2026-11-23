@@ -1,9 +1,9 @@
 #!/bin/zsh
 # VoC v60-signal: upload, smoke test one batch, start the full run in the background.
-# Called by panfeng_scheduler with $SSH (ssh prefix) and CUDA_VISIBLE_DEVICES=1; cwd = this directory.
+# Called by panfeng_scheduler with $SSH (ssh prefix) and CUDA_VISIBLE_DEVICES (0 on 62213873); cwd = this directory.
 set -u
 ZIP=../panfeng-v60-signal.zip
-ZIPSHA=37188d058d7edd8c39e0b1be13e62c00dc5603c862712e25e16c7c6b142d02a7
+ZIPSHA=f3f4a95b4af8bcddfb4b596c5330321ccfdb1526d35486e96c0bed481cf0f551
 RUN=/workspace/voc/v60-signal
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
 # User-approved cleanup (2026-11-23 12:13): VoC's own finished signal-acquisition run (fetched, receipts verified).
@@ -47,6 +47,10 @@ if grep -q "ModuleNotFoundError" import.log; then
   done
 fi
 grep -q "Error" import.log && { cat import.log; echo "import check failed"; exit 7; }
+# 2026-11-23 13:10 dispatcher: new instance 62213873 image lacks transformers (loaded lazily, so the import
+# check above cannot see it). Pin the version used on the old Panfeng image (transformers 5.24.0).
+${=SSH} "/venv/main/bin/python -c 'import transformers, safetensors' 2>/dev/null || /venv/main/bin/python -m pip install -q --no-cache-dir 'transformers==5.24.0' safetensors pyarrow 2>&1 | tail -2"
+${=SSH} "/venv/main/bin/python -c 'import transformers; print(\"transformers\", transformers.__version__)'" || { echo "transformers install failed"; exit 7; }
 echo "smoke"
 ${=SSH} "cd $RUN/pkg && timeout 1500 ./run.sh $MODEL $RUN/smoke --smoke > $RUN/smoke.log 2>&1" || { ${=SSH} "tail -30 $RUN/smoke.log"; echo "smoke failed"; exit 5; }
 ${=SSH} "cd $RUN/pkg && setsid nohup ./run.sh $MODEL $RUN/out < /dev/null > $RUN/full.log 2>&1 & echo \$! > $RUN/pid" < /dev/null

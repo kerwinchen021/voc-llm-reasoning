@@ -18,13 +18,12 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from mathbench_choice_readout import load_score_module
 from mmlupro_blind_option_vectors import atomic
 from mmlupro_fusion_replication_portable import load_package
 from mmlupro_route_confirmation import late_choice
 from mmlupro_v60_submitted_audit import read
 from signal_backend import SignalBackend
-from torch_numeric_readout import token_scores
+from torch_numeric_readout import score_letter_batch, token_scores
 from voc_baseline.config import DataConfig, ModelConfig
 from voc_baseline.data import load_problems
 import portable_voc
@@ -89,10 +88,12 @@ def run(model, output, smoke):
     prepared, _, _, _ = load_package(package / "base", model)
     q, _, sampling, _, binding = prepared
     if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
-        raise RuntimeError("The job must see exactly one leased CUDA card (CUDA_VISIBLE_DEVICES=1).")
+        raise RuntimeError("The job must see exactly one leased CUDA card (CUDA_VISIBLE_DEVICES).")
     backend = SignalBackend(ModelConfig(id=str(model), revision=portable_voc.REVISION, device="cuda",
                                         dtype="float16", local_files_only=True), sampling)
-    scorer = load_score_module(package / "study" / "numeric_checkpoint_development.py")
+    # CUDA twin of study/numeric_checkpoint_development.score_letter_batch (that one needs Apple mlx):
+    # same length-normalized option log-score, top-2 margin and paid+len(best) charge.
+    scorer = score_letter_batch
     run_id = dict(sha256sums=portable_voc.hash_file(package / "SHA256SUMS"), runtime=binding, q=q.sha256,
                   device=torch.cuda.get_device_name(0), smoke=smoke, plan=PLAN, cap=CAP)
     output.mkdir(parents=True, exist_ok=True)

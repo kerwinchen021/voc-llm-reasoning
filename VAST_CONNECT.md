@@ -4,6 +4,8 @@
 
 ## 1. 实例
 
+> **2026-11-23 12:54 起换为新实例 62213873**（1 × RTX 5090，32 GB 显存，磁盘 16 GB，主机 180.189.55.38，直连 SSH 端口 41551，代理 `ssh9.vast.ai:34707`）。**只有 GPU0**，作业一律用 `CUDA_VISIBLE_DEVICES=0` 或调度程序传入的值。旧实例 62009981 已退租，下文涉及它的内容（GPU0 异常、只用 GPU1、shared-models）只作历史记录。Panfeng 公钥已在 13:03 加到新实例。
+
 - 名称 Panfeng，实例 ID `62009981`，2 × RTX 5070 Ti（每卡 16 GB），镜像 `vastai/pytorch_cuda-13.0.3`，主机 `74.82.223.25`。
 - **只用 GPU1**：GPU0 卡级异常（空载显示 SM 100%、无进程）。所有作业固定 `CUDA_VISIBLE_DEVICES=1`，双卡作业暂不可用。
 - 磁盘 16 GB，仅约 2 GB 可用；`/workspace/shared-models` 占 14 GB（开机后先 `du -sh /workspace/shared-models/*` 看有无所需权重）。不要在实例上下载放不下的权重；需要清理缓存、扩容或新租实例时，停下来请用户决定。

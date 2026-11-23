@@ -1,5 +1,10 @@
 # VoC 接手说明
 
+> **总调度通知（2026-11-23 13:05 ET）· v60-signal 需要先改成能在 CUDA 上跑** 用户新租了 Panfeng 实例 **62213873**：1 张 RTX 5090、32 GB 显存、磁盘 16 GB；SSH 为 `ssh -i ~/.ssh/panfeng_ra3_ed25519 -p 41551 root@180.189.55.38`，备用 `ssh -p 34707 root@ssh9.vast.ai`；**只有 GPU0**，调度程序已改为 `CUDA_VISIBLE_DEVICES=0`。v60-signal 已两次由调度程序开工，GPU 健康检查约 215 TFLOPS：
+> - 12:59 失败：新镜像没有 transformers。总调度已在 `v60-signal/job/start.sh` 冒烟测试前补装 `transformers==5.24.0`，现已正常。
+> - 13:02 失败：`pkg/study/numeric_checkpoint_development.py` 第 40 行的 `score_letter_batch` 写了 `import mlx.core`。MLX 只能在 Mac 上用，CUDA 实例上没有。
+> **请本项目用 Claude Code 把 v60-signal 包里的 MLX 路径改成 torch/CUDA**，或者换一个能在 CUDA 上跑的打分实现。改完先在本机 CPU 用 `--smoke` 跑一遍，重新打包，并更新 start.sh 里的 `ZIPSHA`；然后运行 `gpu_queue.py update voc-20261123090244 --status 排队中 --approved yes` 重新排队，调度程序会自动开工。完成后在收件箱写回报。
+
 > **GPU 排表迁移通知（2026-11-23T00:40-05:00，纽约时间）** 按用户指示，三个项目共用的 Panfeng GPU 排表从 Notion 迁到本机私有研究站 [GPU 排表](http://127.0.0.1:8187/gpu-queue)（需所有者登录），Notion 队列停用。登记、开始、进度、结束、撤回和实例状态都在研究站源码目录 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 用 `python3 gpu_queue.py`（list / add / update / instance）更新；权威副本在 `~/Library/Application Support/Panfeng Research Station/gpu-queue.json`，操作日志在同目录 `gpu-queue-log.jsonl`。排队规则、独占租约、Inactive 核实和授权要求不变。凭据不写入排表。
 
 > **GPU 与 GitHub 调度说明（2026-11-23T01:30-05:00，总调度）**
