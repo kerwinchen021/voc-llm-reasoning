@@ -48,3 +48,19 @@
    - 开发数据、题族留出和正式封存数据严格分开；正式外测和封存题仍须用户批准；
    - 组合试得多，就按家族或种子做多重比较校正，或者用独立留出集复核，防止过拟合到开发集。
 6. **回报**：每批作业的登记、开工、完成，以及每个实质优化步骤，都在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station/coordination/inbox/` 写回报，同时更新 HANDOFF 和实验日志。夜间模式与本规则同时生效。
+
+## 状态上报（项目状态页，2026-11-23 16:12 用户指示）
+
+研究站「项目状态」页（http://127.0.0.1:8187/agent-status）显示三个项目的 Claude 会话现在在做什么。本项目会话必须自己上报，命令在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 目录下运行：
+
+```sh
+python3 agent_status.py set --project <lie-detector|voc|llm-steering> --state <状态> [--state <状态> …] \
+  --activity "正在做什么（一句话）" --waiting "在等什么" --next "下一步" --next-check <下次自我检测时间，带时区>
+python3 agent_status.py heartbeat --project <项目>     # 状态没变时，只刷新时间
+python3 agent_status.py stop --project <项目> --reason "原因"
+```
+
+- 状态可以同时有几个：**运行中**（本项目有 GPU 作业或长任务正在跑）、**优化中**（在本机做开发和优化）、**等排队**（有作业在排表里等 GPU）、**等用户**（在等用户决定）、**停止**（用户要求暂停或已经达标）。
+- **何时上报**：开工时、状态变化时、每次自我检测醒来时（至少一次 heartbeat）、停下前。超过 30 分钟没有上报，页面会把本项目标成「可能已停」。
+- 有 `--next-check` 时，填的是用 send_later 设定的下一次提醒时间。
+- 不写凭据或私有映射；GPU 排表的状态由 `gpu_queue.py` 维护，页面会自动对照。
