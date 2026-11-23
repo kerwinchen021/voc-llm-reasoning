@@ -3,7 +3,7 @@
 # Called by panfeng_scheduler with $SSH (ssh prefix) and CUDA_VISIBLE_DEVICES=1; cwd = this directory.
 set -u
 ZIP=../panfeng-v60-signal.zip
-ZIPSHA=286ead428633f7cb2fb69b83a4282b1077e6eabcfd4844e936d0e93474c532b1
+ZIPSHA=37188d058d7edd8c39e0b1be13e62c00dc5603c862712e25e16c7c6b142d02a7
 RUN=/workspace/voc/v60-signal
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
 # User-approved cleanup (2026-11-23 12:13): VoC's own finished signal-acquisition run (fetched, receipts verified).
