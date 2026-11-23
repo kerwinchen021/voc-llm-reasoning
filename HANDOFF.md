@@ -50,6 +50,8 @@
 
 ## 正在做与下一步
 
+**置信信号采集完成 · 2026-11-23T08:20-05:00**　276 批取回，0 处哈希不符，信号覆盖 100%。题集内换题交叉验证：逐 token 置信度让"提前停止"的前沿明显上移（MMLU-Pro 节省 50% 时由 −11.5／−11.1 升到 −4.4／−5.5 个百分点；同成本随机为 −12.3／−14.8），TabMWP 提升 1.4–2.6 个百分点；仍未达到门槛。下一步把信号用于在 v60 截断档、选项读出与 Original70 之间分配预算，并改为在线预算控制。[实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md) · [结果](runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/analysis/FRONTIER_CV.json)
+
 **2026-11-23 凌晨状态（项目 AI 自主工作）**　Panfeng 开机后预检发现 GPU1 也显示 100%/P0/无进程，信号采集未开工，实例仍在运行，等用户决定：停机、用 `GPU1_OVERRIDE` 做计算健康检查后继续，或另租实例。离线新增：477 题上有信息的分配比同成本随机多答对 3–22 题，但仍无法在节省 50% 的同时超过 Original70。分析流程已补上随机对照。[实验日志最新一节](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md)
 
 **置信信号采集 · 2026-11-23T01:55-05:00（待批准）**　为补上价值估计所缺的信号，已打包 GPU 任务：在 MMLU-Pro 477 开发题和 TabMWP 623 作者训练题上，两种子运行 Original70，记录逐 token 置信度，并在终答检查点做选项读出。只用 GPU1。执行顺序：登记 → 批准 → Vast 开机 → `gpu_signal_launch.command` → `gpu_signal_status.command` → `gpu_signal_fetch.command` → 停机。[登记](runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/REGISTRATION.json)
