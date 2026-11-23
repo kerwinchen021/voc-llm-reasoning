@@ -16,6 +16,12 @@
 > - LLM Steering：暂不建 GitHub 仓库，等用户之后安排。
 > - 规则：单文件不超过 50 MB；不推虚拟环境、运行时、模型权重和二进制特征；推送前扫描令牌与私钥；新分支或改动已有分支（含 main）先经用户同意。
 
+> **代码优化一律由项目自己调用 Claude Code（2026-11-23T02:10-05:00，用户指示）**
+> 用户不会手动调用 Claude Code。凡涉及代码编写、重构或优化，本项目 AI 直接在本项目根目录调用 Claude Code（`claude -p "<任务>"`）完成，不需要请用户操作或确认。完成后：
+> 1. 审阅 diff、运行测试或复算命令，通过后采用，记入 HANDOFF 与实验日志（注明由 Claude Code 生成或修改）；
+> 2. **回报总调度**：在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station/coordination/inbox/` 写一份 `<项目>-<YYYYMMDD-HHMM>-<主题>.md`，格式见同级 `../README.md`（做了什么、改动范围、验收结果、是否采用、是否需要用户决定）。总调度（用户的 Claude 协调对话）读取后向用户汇总。
+> 约束：只改本项目文件，保留冻结原字节、封存哈希和既有结果；不把密钥、令牌、私钥、登录信息、盲评映射或未授权私有数据放进提示词；GPU、GitHub 推送、正式外测与网页发布仍需各自授权；本机没有安装或未登录 `claude` 时停下并回报，不自行安装或登录。
+
 请接手 VoC（Compute-Optimal Stochastic Metareasoning）。项目根目录为 `/Users/gavin0576/Documents/ChatGPT/LLM Generative AI`。在另一台机器先定位同一份项目和个人 OneDrive 交接包，按运行说明恢复已固定版本。以下进展核对至 2026-11-23 纽约时间。用户要求本轮结束后暂停研究，等待用户明确恢复再安排新实验。后续进展从固定入口 [HANDOFF.md](HANDOFF.md) 读取。
 
 1. 先读根目录 [HANDOFF.md](HANDOFF.md)、[AGENTS.md](AGENTS.md) 和 [MODEL_UPDATES.md](MODEL_UPDATES.md) 最新版本，再读 [本机实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md) 和所涉批次的登记、冻结文件、原始账单与 SHA-256。论文、图像和历史实验导航在 [本机站交付](research-site-handoff/voc/README.md)。项目计划、当前优先级见 [Notion 研究进度](https://app.notion.com/p/418dffaee8d8811a86efdead78870711)。

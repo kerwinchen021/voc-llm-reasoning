@@ -23,7 +23,7 @@ ${=SSH} 'set -e
 nvidia-smi --query-gpu=index,utilization.gpu,memory.used,pstate --format=csv,noheader
 U=$(nvidia-smi -i 1 --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits | tr -d " ")
 case "$U" in 0,*) ;; *) echo "GPU1 not idle: $U"; exit 3;; esac
-L=$(find /workspace -maxdepth 3 -iname "*lease*" ! -path "/workspace/voc/*" 2>/dev/null); [ -z "$L" ] || { echo "foreign lease: $L"; exit 4; }
+if [ -f /workspace/.panfeng-lease ] && ! grep -q "^voc " /workspace/.panfeng-lease; then echo "foreign lease: $(cat /workspace/.panfeng-lease)"; exit 4; fi
 df -BM --output=avail /workspace | tail -1
 A=$(df -BM --output=avail /workspace | tail -1 | tr -dc 0-9); [ "$A" -gt 900 ] || { echo "disk too small: ${A}M"; exit 5; }
 /venv/main/bin/python -c "import torch,transformers;print(torch.__version__,transformers.__version__)"
@@ -32,7 +32,7 @@ M=$(dirname $(find /workspace/shared-models -name model.safetensors -size +1000M
 echo "MODEL=$M" | tee /tmp/voc_model_path' || { echo "== 预检未通过，未占用 GPU"; read "?回车关闭"; exit 1; }
 MODEL=$(${=SSH} 'cut -d= -f2 /tmp/voc_model_path')
 RUN=/workspace/voc/signal-acquisition; OUT=$RUN/out
-${=SSH} "mkdir -p $RUN && printf '{\"project\":\"voc\",\"row\":\"voc-signal-acquisition\",\"gpu\":1,\"since\":\"%s\"}\n' \"\$(date -Is)\" > /workspace/voc/LEASE-signal-acquisition.json"
+${=SSH} "mkdir -p $RUN && echo \"voc signal-acquisition \$(date -Is) $ROW\" > /workspace/.panfeng-lease && cat /workspace/.panfeng-lease"
 ${=SSH} "cat > $RUN/pkg.zip" < "$ZIP"
 ${=SSH} "cd $RUN && rm -rf pkg && mkdir pkg && cd pkg && python3 -m zipfile -e ../pkg.zip . && chmod +x run.sh && echo unpacked"
 python3 "$QUEUE" update "$ROW" --status 运行中 --instance-id 62009981 --started-at "$(date -Iseconds)" --note "烟测中（GPU1）" 2>/dev/null || true

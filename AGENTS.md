@@ -12,3 +12,5 @@
 共享 GPU 排表自 2026-11-23 起改用本机研究站 http://127.0.0.1:8187/gpu-queue（`research-station/gpu_queue.py` 更新），不再使用 Notion 队列。
 
 使用显卡或上传 GitHub 前，先读 HANDOFF.md 顶部「GPU 与 GitHub 调度说明」：Panfeng 只用 GPU1（CUDA_VISIBLE_DEVICES=1），开机、SSH、运行和停机按根目录 VAST_CONNECT.md 自行完成（只跑用户批准的作业，遵守排表与租约）；GitHub 只用本机已登录的 gh，单文件 ≤50 MB，不推权重与凭据。
+
+涉及代码编写或优化时，直接调用 Claude Code（`claude -p`）完成，无需用户操作；审阅 diff、跑验收、记入 HANDOFF，并在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station/coordination/inbox/` 写回报给总调度（格式见 ../README.md）。不得把凭据或私有映射放进提示词；GPU、GitHub、外测与发布仍需各自授权。
