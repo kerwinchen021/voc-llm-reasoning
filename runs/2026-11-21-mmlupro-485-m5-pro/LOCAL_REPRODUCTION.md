@@ -1389,3 +1389,7 @@ ARC-Challenge 23 题，正确数 18／18 → 17／18，核验后直接作答 0�
 ## 2026-11-23T09:05-05:00 纽约 · 两头价值模型（否定）与下一个作业草案
 
 按 FEATURES 的发现，把价值估计拆成两头：停止头只用读出和位置特征，继续头和剩余 token 头用全部特征。在题集内换题交叉验证中，两头模型没有比单模型更好：MMLU-Pro 节省 50% 时为 −5.66／−6.92 个百分点，单模型为 −4.40／−5.45；TabMWP 互有高低（[FRONTIER_CV_TWOHEAD.json](signal-acquisition/analysis/FRONTIER_CV_TWOHEAD.json)）。保留单模型。下一个 GPU 作业的草案是在 v60 有界截断流上记录同样的信号（[NEXT_JOB_DRAFT.md](signal-acquisition/NEXT_JOB_DRAFT.md)），已登记为待批准。
+
+## 2026-11-23T09:30-05:00 纽约 · 在线预算控制
+
+[signal-acquisition/analysis/online_budget.py](signal-acquisition/analysis/online_budget.py)：每 8 题为一批，按"已花费的生成 token ÷ 预测的 Original70 完整生成量"调整 λ，目标为 50%，只使用运行时能知道的量。跨题集迁移时，固定 λ 的实际节省为 20.0%／20.7%（477→TabMWP）和 65.8%／65.8%（TabMWP→477），离目标差 16–30 个百分点；在线控制为 47.9%／49.0% 和 45.5%／43.1%，只差 1–7 个百分点。准确率与前沿上相同节省处一致（−3.7 至 −9.2 个百分点），所以门槛缺口仍在信号强度。之后的独立验收应采用在线预算控制，不再跨题集照搬阈值。另：Lie Detector 报告实例根分区只剩 13 MB；VoC 已在收件箱同意清理其在实例上的 1.6 GB（结果已取回核对，权重可重新下载），是否执行由用户决定。
