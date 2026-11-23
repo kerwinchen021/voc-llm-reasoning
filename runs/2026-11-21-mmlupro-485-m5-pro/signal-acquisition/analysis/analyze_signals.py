@@ -114,15 +114,26 @@ def design(trajs, kind):
     X, y_stop, y_end, rem, owner = [], [], [], [], []
     for j, tr in enumerate(trajs):
         for p in tr["points"]:
-            feats = p["arch"] + (p["sig"] if kind == "signals" else [])
+            feats = p["arch"] + (p["sig"] if kind in ("signals", "twohead") else [])
             X.append(feats); y_stop.append(p["stop_ok"]); y_end.append(tr["final_ok"])
             rem.append(tr["total"] - p["stop_gen"]); owner.append(j)
     return np.array(X, float), np.array(y_stop), np.array(y_end), np.array(rem, float), np.array(owner)
 
 
-def fit(X, ys, ye, rem):
+N_ARCH = 7  # length of p["arch"]
+
+
+class StopHead:
+    """Stop-correctness head restricted to the read-out / position features (first N_ARCH columns)."""
+    def __init__(self, model): self.model = model
+    def fit(self, X, y): self.model.fit(X[:, :N_ARCH], y); return self
+    def predict_proba(self, X): return self.model.predict_proba(X[:, :N_ARCH])
+
+
+def fit(X, ys, ye, rem, twohead=False):
     clf = lambda: make_pipeline(StandardScaler(), LogisticRegression(C=0.5, max_iter=2000))
-    m_stop, m_end = clf().fit(X, ys), clf().fit(X, ye)
+    m_stop = StopHead(clf()).fit(X, ys) if twohead else clf().fit(X, ys)
+    m_end = clf().fit(X, ye)
     m_rem = make_pipeline(StandardScaler(), Ridge(alpha=1.0)).fit(X, rem)
     return m_stop, m_end, m_rem
 
@@ -195,7 +206,7 @@ def point_index(trajs):
 
 def frontier(train, test, kind, lams):
     Xtr, ys, ye, rem, _ = design(train, kind)
-    models = fit(Xtr, ys, ye, rem)
+    models = fit(Xtr, ys, ye, rem, twohead=(kind == "twohead"))
     Xte, *_ = design(test, kind)
     g, r = gain(models, Xte)
     gtr, rtr = gain(models, Xtr)

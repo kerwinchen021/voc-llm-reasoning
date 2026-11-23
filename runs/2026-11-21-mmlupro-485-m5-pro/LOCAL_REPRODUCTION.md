@@ -1385,3 +1385,7 @@ ARC-Challenge 23 题，正确数 18／18 → 17／18，核验后直接作答 0�
 ## 2026-11-23T08:45-05:00 纽约 · 信号的区分力
 
 [signal-acquisition/analysis/FEATURES.md](signal-acquisition/analysis/FEATURES.md)：选项读出的置信度主要预测"现在停下是否答对"（单特征 AUC 0.59–0.69）；推理过程的逐 token 熵和对数概率主要预测"继续推理能否改对"（MMLU-Pro 上 0.69–0.71，TabMWP 上 0.53–0.62）。建议把价值估计拆成两部分：停止的正确率用读出置信度估计，继续的收益用逐 token 信号估计；分流从 256 token 状态处开始。TabMWP 需要别的动作。
+
+## 2026-11-23T09:05-05:00 纽约 · 两头价值模型（否定）与下一个作业草案
+
+按 FEATURES 的发现，把价值估计拆成两头：停止头只用读出和位置特征，继续头和剩余 token 头用全部特征。在题集内换题交叉验证中，两头模型没有比单模型更好：MMLU-Pro 节省 50% 时为 −5.66／−6.92 个百分点，单模型为 −4.40／−5.45；TabMWP 互有高低（[FRONTIER_CV_TWOHEAD.json](signal-acquisition/analysis/FRONTIER_CV_TWOHEAD.json)）。保留单模型。下一个 GPU 作业的草案是在 v60 有界截断流上记录同样的信号（[NEXT_JOB_DRAFT.md](signal-acquisition/NEXT_JOB_DRAFT.md)），已登记为待批准。
