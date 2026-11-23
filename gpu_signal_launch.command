@@ -68,8 +68,17 @@ G=$(nvidia-smi -i 1 --query-gpu=memory.used --format=csv,noheader,nounits | tr -
 df -BM --output=avail /workspace | tail -1
 A=$(df -BM --output=avail /workspace | tail -1 | tr -dc 0-9); [ "$A" -gt 900 ] || { echo "disk too small: ${A}M"; exit 5; }
 /venv/main/bin/python -c "import torch,transformers;print(torch.__version__,transformers.__version__)"
-M=$(dirname $(find /workspace/shared-models -name model.safetensors -size +1000M -size -1800M 2>/dev/null | while read f; do [ "$(sha256sum "$f"|cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && echo "$f"; done | head -1))
-[ -n "$M" ] && [ "$M" != . ] || { echo "Qwen3-0.6B pinned weights not found"; exit 6; }
+M=""
+for f in $(find -L /workspace/shared-models /workspace -maxdepth 8 -name model.safetensors 2>/dev/null | sort -u); do
+  [ "$(sha256sum "$f" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && { M=$(dirname "$f"); break; }
+done
+if [ -z "$M" ] && [ "$A" -gt 1900 ]; then
+  echo "pinned weights not on disk; downloading Qwen/Qwen3-0.6B@c1899de2 to /workspace/voc/qwen3-0.6b (≈1.5 GB)"
+  /venv/main/bin/python -c "from huggingface_hub import snapshot_download as s; s('Qwen/Qwen3-0.6B', revision='c1899de289a04d12100db370d81485cdf75e47ca', local_dir='/workspace/voc/qwen3-0.6b')" >/dev/null 2>&1 || true
+  f=/workspace/voc/qwen3-0.6b/model.safetensors
+  [ -f "$f" ] && [ "$(sha256sum "$f" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && M=/workspace/voc/qwen3-0.6b
+fi
+if [ -z "$M" ]; then echo "Qwen3-0.6B pinned weights not found; candidates:"; find -L /workspace -maxdepth 8 -name model.safetensors -exec ls -laL {} \; 2>/dev/null | head; ls /workspace/shared-models; exit 6; fi
 echo "MODEL=$M" | tee /tmp/voc_model_path
 PRE
 rc=$?
