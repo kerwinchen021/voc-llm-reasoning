@@ -1,0 +1,30 @@
+#!/bin/zsh
+# VoC signal acquisition: upload, smoke test one batch, start the full run in the background.
+# Called by panfeng_scheduler with $SSH (ssh prefix) and CUDA_VISIBLE_DEVICES=1; cwd = this directory.
+set -u
+ZIP=../panfeng-signal-acquisition.zip
+ZIPSHA=317c3524c162cec16746f767d056f816866ba6b58f553ba9a7807746f964097f
+RUN=/workspace/voc/signal-acquisition
+[ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
+MODEL=$(${=SSH} 'bash -s' <<'FIND'
+M=""
+for f in $(find -L /workspace -maxdepth 8 -name model.safetensors 2>/dev/null | sort -u); do
+  [ "$(sha256sum "$f" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && { M=$(dirname "$f"); break; }
+done
+A=$(df -BM --output=avail /workspace | tail -1 | tr -dc 0-9)
+if [ -z "$M" ] && [ "$A" -gt 1900 ]; then
+  /venv/main/bin/python -c "from huggingface_hub import snapshot_download as s; s('Qwen/Qwen3-0.6B', revision='c1899de289a04d12100db370d81485cdf75e47ca', local_dir='/workspace/voc/qwen3-0.6b')" >/dev/null 2>&1
+  f=/workspace/voc/qwen3-0.6b/model.safetensors
+  [ -f "$f" ] && [ "$(sha256sum "$f" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && M=/workspace/voc/qwen3-0.6b
+fi
+echo "$M"
+FIND
+)
+[ -n "$MODEL" ] || { echo "pinned Qwen3-0.6B weights not found"; ${=SSH} 'find -L /workspace -maxdepth 8 -name model.safetensors -exec ls -laL {} \; 2>/dev/null | head; df -h /workspace | tail -1'; exit 3; }
+echo "model $MODEL"
+${=SSH} "mkdir -p $RUN && cat > $RUN/pkg.zip" < "$ZIP" || exit 4
+${=SSH} "cd $RUN && rm -rf pkg && mkdir pkg && cd pkg && python3 -m zipfile -e ../pkg.zip . && chmod +x run.sh" || exit 4
+echo "smoke"
+${=SSH} "cd $RUN/pkg && timeout 1500 ./run.sh $MODEL $RUN/smoke --smoke > $RUN/smoke.log 2>&1" || { ${=SSH} "tail -30 $RUN/smoke.log"; echo "smoke failed"; exit 5; }
+${=SSH} "cd $RUN/pkg && nohup ./run.sh $MODEL $RUN/out > $RUN/full.log 2>&1 & echo \$! > $RUN/pid"
+echo "started full run"
