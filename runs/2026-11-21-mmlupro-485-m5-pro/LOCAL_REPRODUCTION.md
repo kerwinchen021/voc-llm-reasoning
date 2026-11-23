@@ -1358,3 +1358,9 @@ ARC-Challenge 23 题，正确数 18／18 → 17／18，核验后直接作答 0�
 ## 2026-11-23T02:58-05:00 纽约 · 独立验收题源盘点
 
 [independent-power/POOL_INVENTORY.md](independent-power/POOL_INVENTORY.md)：按 EXPOSURE_AUDIT 统计，各作者测试集中筛除曝光后剩余的数值选择题合计约 110 题（AGIEval SAT-Math 53、ARC-Challenge 36、ARC-Easy 16、其余约 5），而功效要求每个主集约 700–1,600 题。需要扩题源（把自由作答的数值题转成选择题，干扰项规则事先冻结）或调整验收口径，已列为待用户决定事项。另外，02:52 第二次启动时 GPU1 计算健康检查通过（97.4 TFLOPS），100% 的占用读数判为显示异常；启动脚本已改为自动等待排表、租约和显存空闲后再开工。
+
+
+## 2026-11-23T03:15-05:00 纽约 · 共享调度程序与论文方向草稿
+
+- 按用户要求写了三项目共用的 `research-station/panfeng_scheduler.py`：按排表顺序独占运行已批准、设置了 jobDir 的作业；开工前核对租约、GPU1 显存和健康检查；用 start／status／fetch 三个脚本对接各项目；空闲时通过 Vast API 停机；代码更新后自动重新加载。VoC 的作业目录在 `signal-acquisition/job/`。首版有两个缺陷：SSH 登录欢迎语被误读为租约，以及 Vast API 查询返回 404。已修正（只读标记之后的输出；依次尝试多种 API 路径），需用户重启调度程序一次。
+- [output/notes/PAPER_DIRECTION.md](../../output/notes/PAPER_DIRECTION.md)：建议把 "stochastic" 界定为"再买一段随机推理是否值得"，并汇总可以写入正文的开发证据，以及暂时不能写的结论。
