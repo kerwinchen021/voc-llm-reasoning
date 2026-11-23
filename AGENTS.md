@@ -14,3 +14,11 @@
 使用显卡或上传 GitHub 前，先读 HANDOFF.md 顶部「GPU 与 GitHub 调度说明」：Panfeng 只用 GPU1（CUDA_VISIBLE_DEVICES=1），开机、SSH、运行和停机按根目录 VAST_CONNECT.md 自行完成（只跑用户批准的作业，遵守排表与租约）；GitHub 只用本机已登录的 gh，单文件 ≤50 MB，不推权重与凭据。
 
 涉及代码编写或优化时，直接调用 Claude Code（`claude -p`）完成，无需用户操作；审阅 diff、跑验收、记入 HANDOFF，并在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station/coordination/inbox/` 写回报给总调度（格式见 ../README.md）。不得把凭据或私有映射放进提示词；GPU、GitHub、外测与发布仍需各自授权。
+
+## 夜间模式（用户睡觉时不停工）
+
+- **开启**：只有当用户在本项目对话里说出要去睡觉的意思（如「我要去睡觉」「我去睡了」「晚安」）时才开启；平时不自动续跑。
+- **开启后**：立即用 send_later 给本对话设每 10 分钟一次的续跑提醒。每次醒来先看上一步是否仍在运行（进程、日志、输出计数）；在运行就只记录进度，已停下就按 HANDOFF 的下一步继续推进，然后再设下一个 10 分钟提醒。目标是持续优化直到达到 HANDOFF 里的验收目标；达标时停止续跑并写总结。
+- **关闭**：用户说「我起床了」（或同义表达）时，立即停止自动检测：删除本对话所有待触发的续跑提醒（list_triggers 找到后 delete_trigger），不再新设；随后给用户一份夜间总结（做了什么、结果、失败、需要用户决定的事）。
+- **夜间约束**：遵守本文件其他规则；涉及代码直接调用 Claude Code；GPU 只跑用户已批准的作业（未批准的登记到研究站排表并写回报，不自行开机）；Panfeng 只用 GPU1；不动封存题与正式外测；不推新的 GitHub 分支、不发布网页；遇到需要用户决定的事，写回报后转做其他不依赖它的工作。
+- **回报**：每完成一个实质步骤，在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station/coordination/inbox/` 写一份回报（格式见上级 README.md），并更新 HANDOFF 与实验日志。
