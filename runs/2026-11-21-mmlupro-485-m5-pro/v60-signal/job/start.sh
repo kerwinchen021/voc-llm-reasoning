@@ -53,5 +53,12 @@ ${=SSH} "/venv/main/bin/python -c 'import transformers, safetensors' 2>/dev/null
 ${=SSH} "/venv/main/bin/python -c 'import transformers; print(\"transformers\", transformers.__version__)'" || { echo "transformers install failed"; exit 7; }
 echo "smoke"
 ${=SSH} "cd $RUN/pkg && timeout 1500 ./run.sh $MODEL $RUN/smoke --smoke > $RUN/smoke.log 2>&1" || { ${=SSH} "tail -30 $RUN/smoke.log"; echo "smoke failed"; exit 5; }
-${=SSH} "cd $RUN/pkg && setsid nohup ./run.sh $MODEL $RUN/out < /dev/null > $RUN/full.log 2>&1 & echo \$! > $RUN/pid" < /dev/null
+# Launch detached. On 2026-11-23 the foreground ssh did not return until the 41-min run ended (blocking the
+# scheduler), so the launching ssh itself runs in the local background and we confirm the remote pid instead.
+${=SSH} "cd $RUN/pkg && setsid nohup ./run.sh $MODEL $RUN/out < /dev/null > $RUN/full.log 2>&1 & echo \$! > $RUN/pid" < /dev/null > /dev/null 2>&1 &!
+for i in {1..12}; do
+  sleep 5
+  ${=SSH} "[ -f $RUN/pid ] && kill -0 \$(cat $RUN/pid)" < /dev/null && break
+done
+${=SSH} "[ -f $RUN/pid ] && kill -0 \$(cat $RUN/pid)" < /dev/null || { echo "full run did not start"; exit 8; }
 echo "started full run"
