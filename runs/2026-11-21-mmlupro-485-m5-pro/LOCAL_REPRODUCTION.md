@@ -1364,3 +1364,8 @@ ARC-Challenge 23 题，正确数 18／18 → 17／18，核验后直接作答 0�
 
 - 按用户要求写了三项目共用的 `research-station/panfeng_scheduler.py`：按排表顺序独占运行已批准、设置了 jobDir 的作业；开工前核对租约、GPU1 显存和健康检查；用 start／status／fetch 三个脚本对接各项目；空闲时通过 Vast API 停机；代码更新后自动重新加载。VoC 的作业目录在 `signal-acquisition/job/`。首版有两个缺陷：SSH 登录欢迎语被误读为租约，以及 Vast API 查询返回 404。已修正（只读标记之后的输出；依次尝试多种 API 路径），需用户重启调度程序一次。
 - [output/notes/PAPER_DIRECTION.md](../../output/notes/PAPER_DIRECTION.md)：建议把 "stochastic" 界定为"再买一段随机推理是否值得"，并汇总可以写入正文的开发证据，以及暂时不能写的结论。
+
+
+## 2026-11-23T04:25-05:00 纽约 · 信号采集作业运行中
+
+调度程序 03:11 首次为 VoC 开工：下载了固定版本的权重（/workspace/voc/qwen3-0.6b，哈希核对通过），但实例环境缺 scipy，烟测失败；03:14–03:15 Lie Detector 作业插入并完成。03:16:45 再次开工，导入检查和烟测通过，全量在后台运行。start.sh 因后台进程没有断开 stdin 而挂住，04:16:51 超时；调度程序 04:18:02 复核后恢复为运行中并补写租约。已修正 start.sh（setsid、nohup、< /dev/null），并新增 progress.sh，由调度程序每 10 分钟把完成数写入排表。

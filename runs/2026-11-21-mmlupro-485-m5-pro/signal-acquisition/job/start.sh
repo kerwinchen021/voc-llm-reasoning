@@ -8,7 +8,9 @@ RUN=/workspace/voc/signal-acquisition
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
 MODEL=$(${=SSH} 'bash -s' <<'FIND'
 M=""
-for f in $(find -L /workspace -maxdepth 8 -name model.safetensors 2>/dev/null | sort -u); do
+f0=/workspace/voc/qwen3-0.6b/model.safetensors
+[ -f "$f0" ] && [ "$(sha256sum "$f0" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && M=/workspace/voc/qwen3-0.6b
+[ -n "$M" ] || for f in $(find -L /workspace -maxdepth 8 -name model.safetensors 2>/dev/null | sort -u); do
   [ "$(sha256sum "$f" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && { M=$(dirname "$f"); break; }
 done
 A=$(df -BM --output=avail /workspace | tail -1 | tr -dc 0-9)
@@ -42,5 +44,5 @@ fi
 grep -q "Error" import.log && { cat import.log; echo "import check failed"; exit 7; }
 echo "smoke"
 ${=SSH} "cd $RUN/pkg && timeout 1500 ./run.sh $MODEL $RUN/smoke --smoke > $RUN/smoke.log 2>&1" || { ${=SSH} "tail -30 $RUN/smoke.log"; echo "smoke failed"; exit 5; }
-${=SSH} "cd $RUN/pkg && nohup ./run.sh $MODEL $RUN/out > $RUN/full.log 2>&1 & echo \$! > $RUN/pid"
+${=SSH} "cd $RUN/pkg && setsid nohup ./run.sh $MODEL $RUN/out < /dev/null > $RUN/full.log 2>&1 & echo \$! > $RUN/pid" < /dev/null
 echo "started full run"
