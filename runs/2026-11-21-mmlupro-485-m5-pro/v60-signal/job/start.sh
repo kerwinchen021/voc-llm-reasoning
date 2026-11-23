@@ -6,6 +6,11 @@ ZIP=../panfeng-v60-signal.zip
 ZIPSHA=286ead428633f7cb2fb69b83a4282b1077e6eabcfd4844e936d0e93474c532b1
 RUN=/workspace/voc/v60-signal
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
+# User-approved cleanup (2026-11-23 12:13): VoC's own finished signal-acquisition run (fetched, receipts verified).
+# Also clears any previous v60-signal leftovers. Never touches other projects' files or the model weights.
+${=SSH} 'rm -rf /workspace/voc/signal-acquisition /workspace/voc/v60-signal; echo "free MB: $(df -BM --output=avail /workspace | tail -1)"; du -sh /workspace/voc/* 2>/dev/null' < /dev/null
+FREE=$(${=SSH} 'df -BM --output=avail /workspace | tail -1 | tr -dc 0-9' < /dev/null)
+[ "${FREE:-0}" -ge 600 ] || { echo "only ${FREE}MB free on /workspace after VoC cleanup; need 600MB"; exit 6; }
 MODEL=$(${=SSH} 'bash -s' <<'FIND'
 M=""
 f0=/workspace/voc/qwen3-0.6b/model.safetensors
