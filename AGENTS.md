@@ -11,4 +11,4 @@
 
 共享 GPU 排表自 2026-11-23 起改用本机研究站 http://127.0.0.1:8187/gpu-queue（`research-station/gpu_queue.py` 更新），不再使用 Notion 队列。
 
-使用显卡或上传 GitHub 前，先读 HANDOFF.md 顶部「GPU 与 GitHub 调度说明」：Panfeng 只用 GPU1（CUDA_VISIBLE_DEVICES=1），开停机由总调度负责；GitHub 只用本机已登录的 gh，单文件 ≤50 MB，不推权重与凭据。
+使用显卡或上传 GitHub 前，先读 HANDOFF.md 顶部「GPU 与 GitHub 调度说明」：Panfeng 只用 GPU1（CUDA_VISIBLE_DEVICES=1），开机、SSH、运行和停机按根目录 VAST_CONNECT.md 自行完成（只跑用户批准的作业，遵守排表与租约）；GitHub 只用本机已登录的 gh，单文件 ≤50 MB，不推权重与凭据。

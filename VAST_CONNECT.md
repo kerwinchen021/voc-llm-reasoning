@@ -1,0 +1,47 @@
+# Panfeng（Vast.ai）连接与使用说明
+
+更新：2026-11-23 01:55 纽约时间（总调度）。三个项目（Lie Detector、VoC、LLM Steering）共用这份说明，各项目的 AI 按此自行开机、连接、运行和停机，不再需要用户逐步代为操作。凭据（SSH 私钥、GitHub 令牌、Vast 登录）只留在本机安全位置，不写入任何文件、提交、网页或消息。
+
+## 1. 实例
+
+- 名称 Panfeng，实例 ID `62009981`，2 × RTX 5070 Ti（每卡 16 GB），镜像 `vastai/pytorch_cuda-13.0.3`，主机 `74.82.223.25`。
+- **只用 GPU1**：GPU0 卡级异常（空载显示 SM 100%、无进程）。所有作业固定 `CUDA_VISIBLE_DEVICES=1`，双卡作业暂不可用。
+- 磁盘 16 GB，仅约 2 GB 可用；`/workspace/shared-models` 占 14 GB（开机后先 `du -sh /workspace/shared-models/*` 看有无所需权重）。不要在实例上下载放不下的权重；需要清理缓存、扩容或新租实例时，停下来请用户决定。
+- 停机时收存储费，开机按小时计费（约 $0.42/小时）。
+
+## 2. 开机与停机（只用网页控制台）
+
+按用户决定（2026-11-23 01:52），开停机只通过 Vast 网页控制台完成，不配置 API key，不使用 vastai 命令行。用浏览器打开 https://cloud.vast.ai/instances/ （用户已登录），切到「Panfeng」标签，找到实例 62009981：
+
+- **开机**：点 ▶。状态先显示 Starting，等到按钮变成 Open（running）再连接。
+- **停机**：点 ■，弹窗点 Continue（这是停机、保留磁盘，不是销毁）。
+- **核实**：刷新页面，确认按钮显示 Inactive。
+- **禁止**：垃圾桶图标是销毁实例；也不要租用新实例或修改账户，除非用户明确授权。
+- 若浏览器未登录 Vast，或开机失败（例如主机 GPU 被占用），停下并告诉用户，排表写明原因。
+
+## 3. SSH 连接
+
+端口每次开机都可能变化，先从控制台取当次地址：实例行的 `>_` 图标 → Terminal Connections → Direct SSH Connect。2026-11-23 实测：
+
+```sh
+ssh -i ~/.ssh/panfeng_ra3_ed25519 -o IdentitiesOnly=yes -p 42093 root@74.82.223.25   # 直连
+ssh -i ~/.ssh/panfeng_ra3_ed25519 -o IdentitiesOnly=yes -p 31083 root@ssh4.vast.ai   # 代理备用
+```
+
+密钥指纹 `SHA256:tUr6ldxeArR1mXlQD5h4IFcqpYkp99Pe9jqybki7ViE`（与实例登记一致）。传文件用同样参数的 `rsync -e "ssh -i ~/.ssh/panfeng_ra3_ed25519 -o IdentitiesOnly=yes -p <端口>"` 或 `scp -P <端口>`。远端工作目录：`/workspace/<lie-detector|voc|llm-steering>/<run-id>/`。
+
+## 4. 一次作业的完整流程（独占使用）
+
+1. **登记**：在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 运行 `python3 gpu_queue.py list` 看排表（网页 http://127.0.0.1:8187/gpu-queue ）。没有自己的行就 `python3 gpu_queue.py add --project <slug> --task "…" --run-id … --gpus 1 --eta … --inputs … --code-version … --prerequisites … --artifacts …`。只有用户在本项目对话里明确批准的作业才能跑，批准后 `update <行ID> --approved yes --note "用户批准：<时间与原话要点>"`。
+2. **确认空闲**：排表里不能有别的项目「运行中」；同时有其他获准排队项时，按优先级降序、登记时间升序轮到自己才开工。
+3. **开机 → SSH → 预检**：`nvidia-smi`（确认 GPU1 空闲、GPU0 异常与已知一致）、`df -h /`、`cat /workspace/.panfeng-lease`。租约文件存在且不是自己的，立即停手并报告。
+4. **领租约**：`echo "<项目> <run-id> $(date -Is)" > /workspace/.panfeng-lease`，然后 `gpu_queue.py update <行ID> --status 运行中 --instance-id 62009981 --started-at <纽约时间>`。
+5. **上传与校验**：只传本次所需的最小运行包和 SHA-256 清单，远端逐项核验；先小规模预检，再开正式任务，均带 `CUDA_VISIBLE_DEVICES=1`，日志写入运行目录（长任务用 `nohup … &` 或 `tmux`，防止 SSH 断开中断）。
+6. **进度**：按真实完成计数 `gpu_queue.py update <行ID> --done N --total M`。SSH 断开只说明连不上，以控制台或日志为准。
+7. **收尾**：下载结果、日志、参数、token 与耗时账单，本地核验哈希与数量；确认远端计算进程清空，`rm /workspace/.panfeng-lease`；**在控制台停机并核实 Inactive**；`gpu_queue.py update <行ID> --status 已完成 --ended-at … --results "<本地结果路径>"`（失败或中止用「已撤回」并写 `--reason`）。下一个获准项目可以接着开工。
+8. 更新本项目 HANDOFF、实验日志，模型更新同步 MODEL_UPDATES。
+
+## 5. 遇到问题
+
+- 开机失败、GPU1 也出现异常、磁盘不够、租约冲突、费用异常：保持未开工或停机，排表写明原因，告诉用户。
+- 不要绕开以上规则，不要在实例上存放凭据，不要把私有数据传到实例以外的地方。

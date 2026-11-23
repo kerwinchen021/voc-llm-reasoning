@@ -4,11 +4,11 @@
 
 > **GPU 与 GitHub 调度说明（2026-11-23T01:30-05:00，总调度）**
 >
-> **显卡。** 三个项目只用 Vast 实例 Panfeng `62009981`。开机、停机和排队统一由总调度（用户指定的协调对话）负责，项目端不要自行开停机。
+> **显卡。** 三个项目只用 Vast 实例 Panfeng `62009981`。自 2026-11-23 01:55 起，各项目 AI 按根目录 [VAST_CONNECT.md](VAST_CONNECT.md) 自行开机、SSH、运行、停机，无需用户代为操作；只跑用户在本项目对话里批准的作业，并遵守排表顺序与实例租约。
 > 1. 申请：在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 运行 `python3 gpu_queue.py add --project <lie-detector|voc|llm-steering> --task "…" --run-id … --gpus 1 --eta … --inputs … --code-version … --prerequisites … --artifacts …`。默认优先级 1、未获准；用户授权后由总调度标记获准并安排。排表在 http://127.0.0.1:8187/gpu-queue 。
 > 2. 硬件现状（2026-11-23 01:21 实测）：GPU0 卡级异常（空载显示 SM 100%、无进程），**只用 GPU1**，单卡作业固定 `CUDA_VISIBLE_DEVICES=1`；双卡作业暂不可用。磁盘约 2 GB 可用，`/workspace/shared-models` 占 14 GB，运行包保持精简，不要在实例上拉大权重；需要空间时向用户提出（清理或新租实例另行授权）。
 > 3. 连接：开机后在 Vast 控制台复核端口，直连形如 `ssh -p 42093 root@74.82.223.25`，备用代理 `ssh -p 31083 root@ssh4.vast.ai`，密钥 `~/.ssh/panfeng_ra3_ed25519`（只在本机，不复制、不写入文档）。远端工作目录 `/workspace/<项目>/<run-id>`。
-> 4. 运行中用 `python3 gpu_queue.py update <行ID> --status 运行中 --started-at … --done … --total …` 更新；结束回传结果、哈希与日志，填写 `--ended-at`、`--results`，状态改为已完成；由总调度确认进程清空、停机并核实 Inactive。
+> 4. 运行中用 `python3 gpu_queue.py update <行ID> --status 运行中 --started-at … --done … --total …` 更新；结束回传结果、哈希与日志，填写 `--ended-at`、`--results`，状态改为已完成；自己确认进程清空、删除租约、停机并核实 Inactive。
 >
 > **GitHub。** 本机 `gh`（Homebrew，`/opt/homebrew/bin/gh`）已以 jiangpf2022 登录并接管 git 的 https 凭据，令牌只在钥匙串，不写入任何文件。
 > - VoC：`kerwinchen021/voc-llm-reasoning`，分支 `local-handoff-2026-11-23`（项目目录本身是 git 仓库，`git push` 即可）。
