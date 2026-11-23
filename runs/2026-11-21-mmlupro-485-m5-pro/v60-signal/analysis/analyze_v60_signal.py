@@ -221,10 +221,12 @@ def summarise(data, sim):
 
 
 def main():
+    global TARGET
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--v60", required=True); ap.add_argument("--o70", required=True)
-    ap.add_argument("--cohorts", nargs="+", required=True); ap.add_argument("--out", default="V60_SIGNAL_ANALYSIS.json")
+    ap.add_argument("--cohorts", nargs="+", required=True); ap.add_argument("--out", default="V60_SIGNAL_ANALYSIS.json"); ap.add_argument("--target", type=float, default=0.55)
     a = ap.parse_args()
+    TARGET = a.target
     data = build(a.v60, a.o70, a.cohorts)
     fold = lambda d: int(hashlib.sha256(("v60cv/" + d["id"]).encode()).hexdigest(), 16) % 5
     lams = [0.0] + list(np.geomspace(1e-3, 20, 40))
