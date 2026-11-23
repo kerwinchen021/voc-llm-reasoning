@@ -24,6 +24,22 @@ FIND
 echo "model $MODEL"
 ${=SSH} "mkdir -p $RUN && cat > $RUN/pkg.zip" < "$ZIP" || exit 4
 ${=SSH} "cd $RUN && rm -rf pkg && mkdir pkg && cd pkg && python3 -m zipfile -e ../pkg.zip . && chmod +x run.sh" || exit 4
+echo "import check"
+${=SSH} "cd $RUN/pkg && PYTHONPATH=\$PWD:\$PWD/base HF_HUB_OFFLINE=1 /venv/main/bin/python -c 'import run_signal_acquisition' 2>&1 | tail -3" > import.log
+if grep -q "ModuleNotFoundError" import.log; then
+  MISSING=$(grep -o "No module named '[^']*'" import.log | sed "s/No module named '//; s/'//" | cut -d. -f1 | sort -u | tr '\n' ' ')
+  echo "installing missing: $MISSING"
+  A=$(${=SSH} "df -BM --output=avail /workspace | tail -1 | tr -dc 0-9")
+  [ "${A:-0}" -gt 300 ] || { echo "disk too small for pip: ${A}M"; exit 6; }
+  for i in 1 2 3 4 5; do
+    ${=SSH} "/venv/main/bin/python -m pip install -q --no-cache-dir $MISSING scikit-learn 2>&1 | tail -2"
+    ${=SSH} "cd $RUN/pkg && PYTHONPATH=\$PWD:\$PWD/base HF_HUB_OFFLINE=1 /venv/main/bin/python -c 'import run_signal_acquisition' 2>&1 | tail -3" > import.log
+    grep -q "ModuleNotFoundError" import.log || break
+    MISSING=$(grep -o "No module named '[^']*'" import.log | sed "s/No module named '//; s/'//" | cut -d. -f1 | sort -u | tr '\n' ' ')
+    echo "still missing: $MISSING"
+  done
+fi
+grep -q "Error" import.log && { cat import.log; echo "import check failed"; exit 7; }
 echo "smoke"
 ${=SSH} "cd $RUN/pkg && timeout 1500 ./run.sh $MODEL $RUN/smoke --smoke > $RUN/smoke.log 2>&1" || { ${=SSH} "tail -30 $RUN/smoke.log"; echo "smoke failed"; exit 5; }
 ${=SSH} "cd $RUN/pkg && nohup ./run.sh $MODEL $RUN/out > $RUN/full.log 2>&1 & echo \$! > $RUN/pid"
