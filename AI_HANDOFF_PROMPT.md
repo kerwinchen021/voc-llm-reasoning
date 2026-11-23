@@ -22,6 +22,8 @@
 > 2. **回报总调度**：在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station/coordination/inbox/` 写一份 `<项目>-<YYYYMMDD-HHMM>-<主题>.md`，格式见同级 `../README.md`（做了什么、改动范围、验收结果、是否采用、是否需要用户决定）。总调度（用户的 Claude 协调对话）读取后向用户汇总。
 > 约束：只改本项目文件，保留冻结原字节、封存哈希和既有结果；不把密钥、令牌、私钥、登录信息、盲评映射或未授权私有数据放进提示词；GPU、GitHub 推送、正式外测与网页发布仍需各自授权；本机没有安装或未登录 `claude` 时停下并回报，不自行安装或登录。
 
+> **研究站与上传权限（2026-11-23T02:45-05:00，用户授权）** 用户不再亲自上传：本项目 AI 可使用这台 Mac 上用户已有的权限，自行把结果发布到私有研究站（流程见根目录 [RESEARCH_STATION_PUBLISH.md](RESEARCH_STATION_PUBLISH.md)），按已登记的仓库与分支推送 GitHub，并按 [VAST_CONNECT.md](VAST_CONNECT.md) 用网页控制台开停机。仍需用户当场同意的只有：公开部署、删除发布历史或用户文件、销毁或新租实例、改账户与计费、写出凭据。
+
 请接手 VoC（Compute-Optimal Stochastic Metareasoning）。项目根目录为 `/Users/gavin0576/Documents/ChatGPT/LLM Generative AI`。在另一台机器先定位同一份项目和个人 OneDrive 交接包，按运行说明恢复已固定版本。以下进展核对至 2026-11-23 纽约时间。用户要求本轮结束后暂停研究，等待用户明确恢复再安排新实验。后续进展从固定入口 [HANDOFF.md](HANDOFF.md) 读取。
 
 1. 先读根目录 [HANDOFF.md](HANDOFF.md)、[AGENTS.md](AGENTS.md) 和 [MODEL_UPDATES.md](MODEL_UPDATES.md) 最新版本，再读 [本机实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md) 和所涉批次的登记、冻结文件、原始账单与 SHA-256。论文、图像和历史实验导航在 [本机站交付](research-site-handoff/voc/README.md)。项目计划、当前优先级见 [Notion 研究进度](https://app.notion.com/p/418dffaee8d8811a86efdead78870711)。

@@ -11,16 +11,35 @@ QUEUE=~/Documents/ChatGPT/New\ project/research-station/gpu_queue.py
 ROW=$(python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/Documents/ChatGPT/New project/research-station/gpu-queue.json')));print(next((r['id'] for r in d['rows'] if r.get('runId')=='signal-acquisition' and r.get('status') in ('排队中','运行中')),''))")
 [ -n "$ROW" ] || { echo "排表里没有待运行的 signal-acquisition 行，请先双击 gpu_signal_register.command"; read "?回车关闭"; exit 1; }
 python3 -c "import json,os,sys;d=json.load(open(os.path.expanduser('~/Documents/ChatGPT/New project/research-station/gpu-queue.json')));r=[x for x in d['rows'] if x['id']=='$ROW'][0];sys.exit(0 if r.get('approved') else 1)" || { echo "排表行 $ROW 尚未批准（approved=no）"; read "?回车关闭"; exit 1; }
-RUNNING=$(python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/Documents/ChatGPT/New project/research-station/gpu-queue.json')));print(' '.join(r['id'] for r in d['rows'] if r.get('status')=='运行中' and r['id']!='$ROW'))")
-[ -z "$RUNNING" ] || { echo "排表显示其他任务在运行：$RUNNING，未轮到本任务"; read "?回车关闭"; exit 1; }
+busy_queue() { python3 - "$ROW" <<'QQ'
+import json, os, sys
+from datetime import datetime
+paths = [os.path.expanduser("~/Library/Application Support/Panfeng Research Station/gpu-queue.json"),
+         os.path.expanduser("~/Documents/ChatGPT/New project/research-station/gpu-queue.json")]
+best = None
+for p in paths:
+    try:
+        d = json.load(open(p)); t = datetime.fromisoformat(d.get("updatedAt", "1970-01-01T00:00:00+00:00")).timestamp()
+        if best is None or t > best[0]: best = (t, d)
+    except Exception:
+        pass
+rows = best[1]["rows"] if best else []
+print(" ".join(r["id"] for r in rows if r.get("status") == "运行中" and r["id"] != sys.argv[1]))
+QQ
+}
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "运行包哈希不符"; read "?回车关闭"; exit 1; }
 OVERRIDE=$([ -f runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/GPU1_OVERRIDE ] && echo 1 || echo 0)
+DEADLINE=$(( $(date +%s) + 12*3600 ))
+while :; do
+[ $(date +%s) -lt $DEADLINE ] || { echo "== 等待超过 12 小时，放弃"; exit 1; }
+RUNNING=$(busy_queue)
+if [ -n "$RUNNING" ]; then echo "== $(date +%T) 排表显示其他任务运行中：$RUNNING，5 分钟后再看"; sleep 300; continue; fi
 SSH=""; for h in "${HOSTS[@]}"; do
   if ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 ${=h} true 2>/dev/null; then SSH="ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes ${h}"; break; fi; done
-[ -n "$SSH" ] || { echo "连不上实例：请先在 Vast 控制台开机，并核对端口（可设 PANFENG_SSH='-p PORT root@IP'）"; read "?回车关闭"; exit 1; }
+[ -n "$SSH" ] || { echo "== $(date +%T) 连不上实例，5 分钟后重试"; sleep 300; continue; }
 echo "== ssh: $SSH"
 # read-only preflight: GPU1 idle, no foreign lease, disk, python, model
-${=SSH} "OVERRIDE=$OVERRIDE bash -s" <<'PRE' || { echo "== 预检未通过，未占用 GPU"; read "?回车关闭"; exit 1; }
+${=SSH} "OVERRIDE=$OVERRIDE bash -s" <<'PRE'
 set -e
 nvidia-smi --query-gpu=index,utilization.gpu,memory.used,pstate --format=csv,noheader
 U=$(nvidia-smi -i 1 --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits | tr -d " ")
@@ -45,13 +64,19 @@ HC
   else echo "GPU1 not idle: $U"; exit 3; fi;;
 esac
 if [ -f /workspace/.panfeng-lease ] && ! grep -q "^voc " /workspace/.panfeng-lease; then echo "foreign lease: $(cat /workspace/.panfeng-lease)"; exit 4; fi
+G=$(nvidia-smi -i 1 --query-gpu=memory.used --format=csv,noheader,nounits | tr -d " "); [ "$G" -lt 500 ] || { echo "GPU1 memory in use: ${G} MiB"; exit 4; }
 df -BM --output=avail /workspace | tail -1
 A=$(df -BM --output=avail /workspace | tail -1 | tr -dc 0-9); [ "$A" -gt 900 ] || { echo "disk too small: ${A}M"; exit 5; }
 /venv/main/bin/python -c "import torch,transformers;print(torch.__version__,transformers.__version__)"
-M=$(dirname $(find /workspace/shared-models -name model.safetensors -size +1000M -size -1400M 2>/dev/null | while read f; do [ "$(sha256sum "$f"|cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && echo "$f"; done | head -1))
+M=$(dirname $(find /workspace/shared-models -name model.safetensors -size +1000M -size -1800M 2>/dev/null | while read f; do [ "$(sha256sum "$f"|cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && echo "$f"; done | head -1))
 [ -n "$M" ] && [ "$M" != . ] || { echo "Qwen3-0.6B pinned weights not found"; exit 6; }
 echo "MODEL=$M" | tee /tmp/voc_model_path
 PRE
+rc=$?
+if [ $rc -eq 0 ]; then break; fi
+if [ $rc -eq 4 ]; then echo "== $(date +%T) 实例被其他项目占用，5 分钟后再看"; sleep 300; continue; fi
+echo "== 预检未通过（代码 $rc），未占用 GPU"; read "?回车关闭"; exit 1
+done
 MODEL=$(${=SSH} 'cut -d= -f2 /tmp/voc_model_path')
 RUN=/workspace/voc/signal-acquisition; OUT=$RUN/out
 ${=SSH} "mkdir -p $RUN && echo \"voc signal-acquisition \$(date -Is) $ROW\" > /workspace/.panfeng-lease && cat /workspace/.panfeng-lease"
