@@ -1407,3 +1407,6 @@ output/notes/FRONTIER_TABLE.csv（由 make_frontier_table.py 复算）：两个�
 
 ## 2026-11-23T12:15-05:00 纽约 · v60-signal 开机失败：磁盘已满
 用户 11:55 批准后，在控制台手动开机。GPU1 健康检查通过，但冒烟测试写日志时报 No space left on device，无法开始。已手动停机。腾出空间需要用户批准删除实例上 VoC 的旧目录（见收件箱 voc-20261123-1215）。没有产生任何新结果。
+
+## 2026-11-23T12:43-05:00 纽约 · Panfeng 开不了机
+用户 12:13 批准清理 VoC 不再使用的旧文件。start.sh 加了清理步骤（删除 /workspace/voc/signal-acquisition，并检查剩余空间不少于 600MB），但还没机会执行：12:30 和 12:36 两次开机都在宿主机层面报容器创建失败（读不到宿主机 CUDA 版本，宿主机根文件系统只读）。已停机，确认 Inactive。没有产生新结果。
