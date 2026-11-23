@@ -14,22 +14,44 @@ python3 -c "import json,os,sys;d=json.load(open(os.path.expanduser('~/Documents/
 RUNNING=$(python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/Documents/ChatGPT/New project/research-station/gpu-queue.json')));print(' '.join(r['id'] for r in d['rows'] if r.get('status')=='运行中' and r['id']!='$ROW'))")
 [ -z "$RUNNING" ] || { echo "排表显示其他任务在运行：$RUNNING，未轮到本任务"; read "?回车关闭"; exit 1; }
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "运行包哈希不符"; read "?回车关闭"; exit 1; }
+OVERRIDE=$([ -f runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/GPU1_OVERRIDE ] && echo 1 || echo 0)
 SSH=""; for h in "${HOSTS[@]}"; do
   if ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 ${=h} true 2>/dev/null; then SSH="ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes ${h}"; break; fi; done
 [ -n "$SSH" ] || { echo "连不上实例：请先在 Vast 控制台开机，并核对端口（可设 PANFENG_SSH='-p PORT root@IP'）"; read "?回车关闭"; exit 1; }
 echo "== ssh: $SSH"
 # read-only preflight: GPU1 idle, no foreign lease, disk, python, model
-${=SSH} 'set -e
+${=SSH} "OVERRIDE=$OVERRIDE bash -s" <<'PRE' || { echo "== 预检未通过，未占用 GPU"; read "?回车关闭"; exit 1; }
+set -e
 nvidia-smi --query-gpu=index,utilization.gpu,memory.used,pstate --format=csv,noheader
 U=$(nvidia-smi -i 1 --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits | tr -d " ")
-case "$U" in 0,*) ;; *) echo "GPU1 not idle: $U"; exit 3;; esac
+case "$U" in 0,*) ;; *)
+  if [ "$OVERRIDE" = 1 ]; then
+    echo "GPU1 reads $U; GPU1_OVERRIDE present, running compute health check"
+    CUDA_VISIBLE_DEVICES=1 /venv/main/bin/python - <<'HC' || exit 3
+import time, torch
+assert torch.cuda.device_count() == 1, "expected one visible GPU"
+a = torch.randn(4096, 4096, device="cuda", dtype=torch.float16); b = torch.randn_like(a)
+ref = (a[:256].float() @ b.float()[:, :256]).cpu()
+got = (a @ b)[:256, :256].float().cpu()
+err = ((got - ref).abs().max() / ref.abs().max()).item()
+for _ in range(5): a @ b
+torch.cuda.synchronize(); t = time.time(); n = 50
+for _ in range(n): a @ b
+torch.cuda.synchronize(); dt = time.time() - t
+tflops = n * 2 * 4096**3 / dt / 1e12
+print(f"health: {tflops:.1f} TFLOPS fp16, rel_err {err:.2e}")
+raise SystemExit(0 if tflops >= 15 and err < 2e-2 else 1)
+HC
+  else echo "GPU1 not idle: $U"; exit 3; fi;;
+esac
 if [ -f /workspace/.panfeng-lease ] && ! grep -q "^voc " /workspace/.panfeng-lease; then echo "foreign lease: $(cat /workspace/.panfeng-lease)"; exit 4; fi
 df -BM --output=avail /workspace | tail -1
 A=$(df -BM --output=avail /workspace | tail -1 | tr -dc 0-9); [ "$A" -gt 900 ] || { echo "disk too small: ${A}M"; exit 5; }
 /venv/main/bin/python -c "import torch,transformers;print(torch.__version__,transformers.__version__)"
 M=$(dirname $(find /workspace/shared-models -name model.safetensors -size +1000M -size -1400M 2>/dev/null | while read f; do [ "$(sha256sum "$f"|cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && echo "$f"; done | head -1))
 [ -n "$M" ] && [ "$M" != . ] || { echo "Qwen3-0.6B pinned weights not found"; exit 6; }
-echo "MODEL=$M" | tee /tmp/voc_model_path' || { echo "== 预检未通过，未占用 GPU"; read "?回车关闭"; exit 1; }
+echo "MODEL=$M" | tee /tmp/voc_model_path
+PRE
 MODEL=$(${=SSH} 'cut -d= -f2 /tmp/voc_model_path')
 RUN=/workspace/voc/signal-acquisition; OUT=$RUN/out
 ${=SSH} "mkdir -p $RUN && echo \"voc signal-acquisition \$(date -Is) $ROW\" > /workspace/.panfeng-lease && cat /workspace/.panfeng-lease"

@@ -145,6 +145,47 @@ def simulate(trajs, idx_points, g, r, lam):
     return np.array(res, float)
 
 
+def simulate_random(trajs, q, rng):
+    """Stop at each decision point independently with probability q (no information used)."""
+    res = []
+    for tr in trajs:
+        ok, gen = tr["final_ok"], tr["total"]
+        for p in tr["points"]:
+            if rng.random() < q:
+                ok, gen = p["stop_ok"], p["stop_gen"]
+                break
+        res.append((ok, gen))
+    return np.array(res, float)
+
+
+def matched_random(test, target_gen, reps=200, seed=20261123):
+    """Expected accuracy of uninformed random stopping at the same total generation as a policy."""
+    rng = np.random.default_rng(seed)
+    lo, hi = 0.0, 1.0
+    for _ in range(30):
+        q = (lo + hi) / 2
+        g = np.mean([simulate_random(test, q, rng)[:, 1].sum() for _ in range(20)])
+        lo, hi = (q, hi) if g > target_gen else (lo, q)
+    sims = [simulate_random(test, q, rng) for _ in range(reps)]
+    return q, np.mean(sims, axis=0)
+
+
+def simulate_boundary(trajs, idx_points, g, r, lam, width, rng):
+    """Deterministic VoC rule, except within +/-width of the threshold stop with a linear ramp
+    probability (the randomized threshold that meets a budget constraint exactly)."""
+    res = []
+    for j, tr in enumerate(trajs):
+        ok, gen = tr["final_ok"], tr["total"]
+        for p, k in zip(tr["points"], idx_points[j]):
+            margin = g[k] + lam * r[k] / 1024
+            prob = 1.0 if margin >= width else 0.0 if margin <= -width else (margin + width) / (2 * width)
+            if rng.random() < prob:
+                ok, gen = p["stop_ok"], p["stop_gen"]
+                break
+        res.append((ok, gen))
+    return np.array(res, float)
+
+
 def point_index(trajs):
     idx, k = [], 0
     for tr in trajs:
@@ -169,7 +210,8 @@ def frontier(train, test, kind, lams):
     curve = []
     for lam in lams:
         curve.append((lam, simulate(test, ite, g, r, lam)))
-    return curve, (best[0] if best else None)
+    extra = dict(ite=ite, g=g, r=r)
+    return curve, (best[0] if best else None), extra
 
 
 def report(test, sim):
@@ -201,19 +243,32 @@ def main(results, cohorts):
             test = [t for t in trajs if t["panel"] == test_p]
             block = {}
             for kind in ("archived", "signals"):
-                curve, lam = frontier(train, test, kind, lams)
+                curve, lam, extra = frontier(train, test, kind, lams)
                 pts = []
                 for l, sim in curve:
                     rep = report(test, sim)
                     pts.append(dict(lam=float(l), by_seed=rep))
                 chosen = next((p for p in pts if lam is not None and abs(p["lam"] - lam) < 1e-12), None)
-                block[kind] = dict(chosen_lambda=lam, operating_point=chosen, frontier=pts)
+                stochastic = None
+                if lam is not None:
+                    det = dict(curve)[lam]
+                    q, rand = matched_random(test, det[:, 1].sum())
+                    rng = np.random.default_rng(7)
+                    width = float(np.std(extra["g"]) * 0.25)
+                    bnd = np.mean([simulate_boundary(test, extra["ite"], extra["g"], extra["r"], lam, width, rng)
+                                   for _ in range(200)], axis=0)
+                    stochastic = dict(matched_random_q=q, matched_random=report(test, rand),
+                                      boundary_width=width, boundary_randomized=report(test, bnd))
+                block[kind] = dict(chosen_lambda=lam, operating_point=chosen, stochastic=stochastic, frontier=pts)
             out["transfer"][f"{train_p}->{test_p}"] = block
     Path(results, "SIGNAL_ANALYSIS.json").write_text(json.dumps(out, indent=1))
     for k, v in out["transfer"].items():
         for kind in ("archived", "signals"):
             op = v[kind]["operating_point"]
-            print(k, kind, "lam", v[kind]["chosen_lambda"], {s: (r["delta_pp"].__round__(2), r["generated_saving_pct"].__round__(1)) for s, r in (op or {}).get("by_seed", {}).items()})
+            fmt = lambda rep: {s: (round(r["delta_pp"], 2), round(r["generated_saving_pct"], 1)) for s, r in (rep or {}).items()}
+            st = v[kind]["stochastic"] or {}
+            print(k, kind, "VoC", fmt((op or {}).get("by_seed")), "| random@same-cost", fmt(st.get("matched_random")),
+                  "| boundary-randomized", fmt(st.get("boundary_randomized")))
 
 
 if __name__ == "__main__":
