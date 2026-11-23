@@ -55,13 +55,15 @@
 
 ## 正在做与下一步
 
-**2026-11-23 16:05（不停工规则生效，见 AGENTS.md）**
-- 实例：62235627（1×RTX 5090，180.189.55.43，直连 57316 / 代理 ssh2.vast.ai:34295，GPU0）。调度程序已改为该实例，SSH 首次连接自动接受主机密钥。Vast API 一直返回 404，停机只能在控制台手动操作。
-- 运行中：o70-5090（voc-20261123153101，在 5090 上重跑 Original70，同硬件对照）。
-- 已登记待跑：voc-batch-1（voc-20261123160331，5 个 v60 变体：前缀×答案上限，约 3 小时，可断点续跑）。
-- 结果（开发数据）：v60_full 在 4 格（面板×种子）里点估计全部达标；fixed_a448 排行榜第一；逐 token 的 VoC 策略和“把余量花在切换上”都没有超过 v60（负结果）。排行榜：runs/2026-11-21-mmlupro-485-m5-pro/leaderboard/LEADERBOARD.md。
-- CPU 实验矩阵：v60-signal/analysis/matrix/（规则事先写在 MATRIX_PLAN.md，20% 的题作为矩阵留出集）。
-- 待用户：独立验证用哪个候选和哪些题；推送 GitHub。
+**2026-11-23 18:50 状态（不停工规则生效，见 AGENTS.md）**
+- 实例：62235627（1×RTX 5090，180.189.55.43，直连 57316 / 代理 ssh2.vast.ai:34295，GPU0）。调度程序已切到这台实例；SSH 首次连接自动接受主机密钥（accept-new）。Vast API 一直返回 404，停机只能在控制台手动操作。
+- 运行中：voc-batch-1（voc-20261123160331，5 个 v60 变体：前缀×答案上限，共 1380 个文件；18:41 时 306/1380，预计约 20:35 完成）。评分脚本 voc-batch-1/analysis/score_batch1.py 已事先写好。
+- 已完成：o70-5090（在 5090 上重跑 Original70）。同硬件对照下，v60_full 为 +3.35 / +1.89 / +4.49 / +6.10 pp，节省 51.7–56.8%，4 格全过；fixed_a448 最差格 +2.10。同一套 Original70 跨 GPU，准确率最多变化 ±1.9 pp，所以验收时两个分支必须在同一种硬件上跑。
+- 负结果：逐 token 的 VoC 策略、把余量花在切换上、32 个变体的 CPU 实验矩阵（赢家在 20% 留出集上没有复现），都没有稳定地超过 v60_full。所有变体都已记录（v60-signal/analysis/matrix/MATRIX_RESULTS.md）。
+- 排行榜：runs/2026-11-21-mmlupro-485-m5-pro/leaderboard/LEADERBOARD.md（make_leaderboard.py 生成）。
+- 独立验证：方案草案在 independent-power/VALIDATION_PROPOSAL_20261123.md（待用户批准）；转选择题的规则草案在 independent-power/free2mc/（第 3 版通过泄题审计，只用合成样例测过）。
+- 论文方向：output/notes/PAPER_DIRECTION.md 第 8–11 条（有界级联、价值估计是瓶颈、硬件效应、抽样噪声）。
+- 待用户：是否批准独立验证；推送 GitHub（双击 push_to_github.command）；论文如何定位。
 
 **置信信号采集完成 · 2026-11-23T08:20-05:00**　276 批取回，0 处哈希不符，信号覆盖 100%。题集内换题交叉验证：逐 token 置信度让"提前停止"的前沿明显上移（MMLU-Pro 节省 50% 时由 −11.5／−11.1 升到 −4.4／−5.5 个百分点；同成本随机为 −12.3／−14.8），TabMWP 提升 1.4–2.6 个百分点；仍未达到门槛。下一步把信号用于在 v60 截断档、选项读出与 Original70 之间分配预算，并改为在线预算控制。[实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md) · [结果](runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/analysis/FRONTIER_CV.json)
 
