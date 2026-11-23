@@ -18,6 +18,6 @@
 - [实验与决策日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md)
 - [20 页论文阅读稿](output/pdf/compute-optimal-stochastic-metareasoning-20p.pdf) · [对应源码](output/pdf/compute-optimal-stochastic-metareasoning-20p-source.zip)
 - [本人登录的本机研究站](http://127.0.0.1:8187/) · [VoC 内容索引与更新说明](research-site-handoff/voc/README.md)
-- [Notion 研究工作台](https://app.notion.com/p/418dffaee8d881169c97e138ff6f741e) · [三个项目共用的 GPU 排期](https://app.notion.com/p/41fdffaee8d8810283eff4c634da9e06)
+- [Notion 研究工作台](https://app.notion.com/p/418dffaee8d881169c97e138ff6f741e) · [三个项目共用的 GPU 排期](http://127.0.0.1:8187/gpu-queue)
 
 每次模型更新的 Notion、网页、模型和代码记录见 [模型更新记录](MODEL_UPDATES.md)。

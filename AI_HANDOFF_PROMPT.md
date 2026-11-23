@@ -1,5 +1,7 @@
 # 可直接转发给接手 AI 的指令
 
+> **GPU 排表迁移通知（2026-11-23T00:40-05:00，纽约时间）** 按用户指示，三个项目共用的 Panfeng GPU 排表从 Notion 迁到本机私有研究站 [GPU 排表](http://127.0.0.1:8187/gpu-queue)（需所有者登录），Notion 队列停用。登记、开始、进度、结束、撤回和实例状态都在研究站源码目录 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 用 `python3 gpu_queue.py`（list / add / update / instance）更新；权威副本在 `~/Library/Application Support/Panfeng Research Station/gpu-queue.json`，操作日志在同目录 `gpu-queue-log.jsonl`。排队规则、独占租约、Inactive 核实和授权要求不变。凭据不写入排表。
+
 请接手 VoC（Compute-Optimal Stochastic Metareasoning）。项目根目录为 `/Users/gavin0576/Documents/ChatGPT/LLM Generative AI`。在另一台机器先定位同一份项目和个人 OneDrive 交接包，按运行说明恢复已固定版本。以下进展核对至 2026-11-23 纽约时间。用户要求本轮结束后暂停研究，等待用户明确恢复再安排新实验。后续进展从固定入口 [HANDOFF.md](HANDOFF.md) 读取。
 
 1. 先读根目录 [HANDOFF.md](HANDOFF.md)、[AGENTS.md](AGENTS.md) 和 [MODEL_UPDATES.md](MODEL_UPDATES.md) 最新版本，再读 [本机实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md) 和所涉批次的登记、冻结文件、原始账单与 SHA-256。论文、图像和历史实验导航在 [本机站交付](research-site-handoff/voc/README.md)。项目计划、当前优先级见 [Notion 研究进度](https://app.notion.com/p/418dffaee8d8811a86efdead78870711)。
@@ -39,5 +41,5 @@ print(current['version'], a['regraded_outputs'], len(a['batch_sha256']), new['pa
 CHECK
 ```
 
-7. 大批 CUDA 作业须用三个项目共同维护的 [Panfeng 队列](https://app.notion.com/p/41fdffaee8d8810283eff4c634da9e06)。核实名为 Panfeng 的授权实例、实际占用及独占租约，只用一张卡。登记项目、状态、实际开始时间、预计时长、进度和释放回执，结束确认 Inactive 并保留实例和磁盘。此前 62009981 的 GPU 读数异常，上次空闲回执不能代表当前可用。
+7. 大批 CUDA 作业须用三个项目共同维护的 [Panfeng 队列](http://127.0.0.1:8187/gpu-queue)。核实名为 Panfeng 的授权实例、实际占用及独占租约，只用一张卡。登记项目、状态、实际开始时间、预计时长、进度和释放回执，结束确认 Inactive 并保留实例和磁盘。此前 62009981 的 GPU 读数异常，上次空闲回执不能代表当前可用。
 8. 每次实质进展同步更新交接与实验日志。模型、阈值或推理行为更新，在 MODEL_UPDATES 统一记录 Notion、所有者登录的本机研究站、模型和代码的位置、版本、哈希、指标、限制及回退方法。保留历史实验、失败、旧图及审批。研究站只在本机回环提供服务，所有私有页面、接口、静态资产都需要本人登录。

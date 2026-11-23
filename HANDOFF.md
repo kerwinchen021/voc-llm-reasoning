@@ -1,5 +1,7 @@
 # VoC 接手说明
 
+> **GPU 排表迁移通知（2026-11-23T00:40-05:00，纽约时间）** 按用户指示，三个项目共用的 Panfeng GPU 排表从 Notion 迁到本机私有研究站 [GPU 排表](http://127.0.0.1:8187/gpu-queue)（需所有者登录），Notion 队列停用。登记、开始、进度、结束、撤回和实例状态都在研究站源码目录 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 用 `python3 gpu_queue.py`（list / add / update / instance）更新；权威副本在 `~/Library/Application Support/Panfeng Research Station/gpu-queue.json`，操作日志在同目录 `gpu-queue-log.jsonl`。排队规则、独占租约、Inactive 核实和授权要求不变。凭据不写入排表。
+
 最后核对日期为 **2026-11-23，纽约时间**。本轮已收尾，单模型开发按用户要求暂停。485 题复跑与两轮后续独立验收都有原始结果，尚无一份独立验收同时满足双种子准确率与半数生成成本要求。第二模型待单模型稳定过线后启动。
 
 ## 研究问题与验收
@@ -25,6 +27,8 @@
 | 11-22，开发题短复核 | ARC-Challenge 23 题上，使用标签事后挑选三种动作，在两个种子各自的一半生成预算内均可答对 19 题，对照均为 18。只用两组 MMLU 训练的五头规则实际回放为 17／11。 | [动作实测](runs/2026-11-21-mmlupro-485-m5-pro/first-short-repair-development/AUDIT.json) · [事后上限](runs/2026-11-21-mmlupro-485-m5-pro/first-short-repair-development/MENU_CEILING.json) · [留组迁移](runs/2026-11-21-mmlupro-485-m5-pro/first-short-repair-development/PAIRED_VALUE_TRANSFER.json) |
 
 ## 正在做与下一步
+
+**离线信号诊断 · 2026-11-23T00:55-05:00**　不调用模型，用存档轨迹检验可见信号能否预测额外算力的价值。只截断轨迹并用字符串读出，省一半生成时准确率下降 11–20 个百分点。477 题上，两次短样本一致与否、读出置信差和是否自然完成，都不足以选出值得续算的题；分桶价值分配在另一种子上为 −3.35／0.00 个百分点。瓶颈在价值信号。下一步在运行器中记录逐 token 对数概率、熵和检查点选项分布，再学习继续推理的价值。[结果与代码](runs/2026-11-21-mmlupro-485-m5-pro/anytime-stop-offline/RESULT.json)
 
 **numeric-verifier-c7cfdfdd09c5 · 2026-11-23T00:08:04-05:00**　程序和算式检索先行；未解题用一个 LoRA 为每个显示的数值分别打分。最高与次高分相差至少 0.625 时直接作答，其余沿用原 Q 和冻结的终答预算。每个候选都计入完整提交输入和一次判断输出。175 道已曝光 MathQA 题，种子 101971 正确数 106→108，生成 171,190→72,350（−57.74%），含输入总量 288,308→259,663。101977 为 107→116，生成 153,158→73,194（−52.21%），总量 273,971→263,394。两个种子的点估计均达到开发门槛；准确率增益的配对 95% 区间为 −6.29 至 +8.57、−1.71 至 +12.00 个百分点。
 
@@ -124,7 +128,7 @@ ARC-Challenge 另做了完整 64-token 续写，两个种子均为 17／23。用
    续写附加包已在独立目录用 Torch CPU 核验。阶段一完成后先用 `sh capped_action.sh VERIFIED_PHASE1_OUTPUT` 统计达到截断上限的状态，不需要加载模型。按实际数量估时后另排单卡窗口。[附加包哈希、运行方式及旧题回执](runs/2026-11-21-mmlupro-485-m5-pro/mmlu-next-action-training/CAPPED_ACTION_TRANSPORT.json)
    [四动作训练数据读取器](runs/2026-11-21-mmlupro-485-m5-pro/fit_collected_extension_gain.py) 可在真实阶段一和截断续写完成后单独重训续写收益头。传入运行根目录、阶段一目录、截断续写目录及独立报告文件路径。它不依赖短复核阶段的结果；先用[旧题计费回执](runs/2026-11-21-mmlupro-485-m5-pro/mmlu-next-action-training/CAPPED_TRAINING_JOIN_SMOKE.json)核对输入、种子和读出费用。
 3. 正式留出的 105 题由 SAT Math 53、ARC-Challenge 36、ARC-Easy 16 组成。按协议封存。先用开发数据冻结候选和计费规则，再按登记种子 103303／103307 运行；采集完成后按题集重评、配对报告。旧 485 题的种子是 102529／102533。[留出协议](runs/2026-11-21-mmlupro-485-m5-pro/mmlu-blind-fusion-holdout-protocol/PROTOCOL.json)
-4. 最新授权 Panfeng 实例为 `62009981`，配有两张 RTX 5070 Ti，本项目仅使用一张。11-22 13:08:49 ET 总调度核实 Inactive。旧窗口两卡 SM 持续 99–100%，各仅占 1 MiB 且无可见计算进程。VoC 没有提交 CUDA 推理，已释放租约。等待可核实的新空闲证据与共享队列交接，先完成停止及计费预检，再领第一阶段作业。本机只读记录不能证明当前卡空闲。[停机回执](runs/2026-11-21-mmlupro-485-m5-pro/cuda-numeric-readout-preflight/panfeng-62009981/STATUS.json) · [共享队列](https://app.notion.com/p/41fdffaee8d8810283eff4c634da9e06)
+4. 最新授权 Panfeng 实例为 `62009981`，配有两张 RTX 5070 Ti，本项目仅使用一张。11-22 13:08:49 ET 总调度核实 Inactive。旧窗口两卡 SM 持续 99–100%，各仅占 1 MiB 且无可见计算进程。VoC 没有提交 CUDA 推理，已释放租约。等待可核实的新空闲证据与共享队列交接，先完成停止及计费预检，再领第一阶段作业。本机只读记录不能证明当前卡空闲。[停机回执](runs/2026-11-21-mmlupro-485-m5-pro/cuda-numeric-readout-preflight/panfeng-62009981/STATUS.json) · [共享队列](http://127.0.0.1:8187/gpu-queue)
 
 ## 环境、数据与恢复
 
