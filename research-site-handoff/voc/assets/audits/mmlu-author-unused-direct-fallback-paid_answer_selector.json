@@ -1,0 +1,128 @@
+{
+  "independent": false,
+  "cross_source": {
+    "477": {
+      "states": 7,
+      "distinct_questions": 6,
+      "retained": 6,
+      "delta_vs_accepting_all": 3
+    },
+    "485": {
+      "states": 25,
+      "distinct_questions": 16,
+      "retained": 25,
+      "delta_vs_accepting_all": 7
+    }
+  },
+  "training_states": 32,
+  "fitted": {
+    "center": [
+      0.8409090909090909,
+      6.016595666400672,
+      4.764122954312168,
+      0.0,
+      0.06818181818181818,
+      9.454545454545455,
+      2.590909090909091,
+      2.159090909090909,
+      3.374459354502294,
+      3.7426089610605757,
+      0.3383838383838383,
+      0.5934343434343436,
+      0.8636363636363636,
+      0.8636363636363636,
+      0.7045454545454546,
+      0.5681818181818182,
+      0.11363636363636363,
+      0.1590909090909091
+    ],
+    "scale": [
+      0.36576083953252464,
+      0.28971822993561175,
+      0.44994472196258345,
+      0.1,
+      0.25205764787294127,
+      1.7248787237282068,
+      1.8004820291216685,
+      1.8083541213211454,
+      2.9972378944409477,
+      3.133201694042973,
+      0.20233561236373865,
+      0.2772147645989695,
+      0.34317429251230674,
+      0.34317429251230674,
+      0.4562468159064712,
+      0.4953294254023492,
+      0.3173690919038395,
+      0.3657608395325246
+    ],
+    "weight": [
+      0.0022158606221742306,
+      0.00035110575601446186,
+      0.020185225513873032,
+      0.0,
+      -0.050826919655280356,
+      0.05747206378424322,
+      -0.08707909070795235,
+      -0.047923703911596394,
+      -0.030224881696807034,
+      0.009770614405783935,
+      -0.11312052505516486,
+      -0.03312751745705227,
+      0.051537335747993664,
+      0.05606104312329974,
+      0.06426801873121413,
+      -0.010038781209352733,
+      0.03588691256884073,
+      0.11495173608739412
+    ],
+    "intercept": -0.40909090909090906
+  },
+  "by_panel": {
+    "mmlu-author-dev-blind-fusion-replication": {
+      "103303": {
+        "direct": 18,
+        "disagree": 8,
+        "keep": 6,
+        "delta_vs_always_accept": -3,
+        "replayed_correct": 51
+      },
+      "103307": {
+        "direct": 18,
+        "disagree": 6,
+        "keep": 5,
+        "delta_vs_always_accept": -5,
+        "replayed_correct": 54
+      }
+    },
+    "mmlu-author-unused-direct-fallback": {
+      "103303": {
+        "direct": 22,
+        "disagree": 15,
+        "keep": 15,
+        "delta_vs_always_accept": 1,
+        "replayed_correct": 50
+      },
+      "103307": {
+        "direct": 22,
+        "disagree": 13,
+        "keep": 12,
+        "delta_vs_always_accept": 2,
+        "replayed_correct": 51
+      }
+    }
+  },
+  "sources": {
+    "mmlupro-budget-frontier-live/AUDIT.json": "82ba190a92f1d357acb7a8075880788c93dea99c4b54f36d7023165ac75805e9",
+    "mmlupro-477-full-batch-development/AUDIT.json": "456957aabb0563c12b74fa713374549da0ddef0a8c669c7dba570e5afcb478b7",
+    "mmlupro-477-route-confirmation/AUDIT.json": "2a0f169e89032155ffed84b4b01954d56d262ba3e62fa25a5475addcdb986675",
+    "mmlupro-blind-restart-development/ACQUISITION.json": "602b4b686f2d06dfafe87fc8fe2b63c83b2866543f5cb02e4ed9c9f9e29c015d",
+    "mmlupro-cap384-blind-recourse-development/AUDIT.json": "6c7566b1455b3652d390217d72760fc9ec1063b367cd54e50499773b3fe1f6e2",
+    "mmlupro-cap512-transfer-485-development/ACQUISITION.json": "b8e539db45862eb429e000c50a96e2b22855ccb029d353fbc1d62e38323a3831",
+    "mmlupro-cap512-transfer-485-development/manifest.json": "abda07a1dcab41eaf735ec4b6d9f48a8c26282153edbb00fd70637b7c13ab997",
+    "AUDIT_BY_SEED.json": "7da3c9af8779c4a50c818c3bcb1af625c1c4d4fdcba1e3d9a2150b6519e5f961",
+    "mmlupro-first-pass-blind-485-development/AUDIT.json": "2f0878fc19d854d6519701367739fa874d0506e9c95ef1374d52412dc0c88a9a"
+  },
+  "runner_sha256": "20585b6592e0f9601c6492afab433491ea7dd5df320b19fead2363dc6f110a97",
+  "scope": "Fit on disagreements after a directly boxed short answer on all available 477/485 questions regardless of historical entry selection. Same total weight per question, fixed ridge alpha 30. Retain the short answer when predicted incremental correctness is nonpositive. Both branches are fully paid; offline answer replay, no new inference or measured end-to-end speed."
+}

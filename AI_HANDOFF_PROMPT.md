@@ -1,0 +1,43 @@
+# 可直接转发给接手 AI 的指令
+
+请接手 VoC（Compute-Optimal Stochastic Metareasoning）。项目根目录为 `/Users/gavin0576/Documents/ChatGPT/LLM Generative AI`。在另一台机器先定位同一份项目和个人 OneDrive 交接包，按运行说明恢复已固定版本。以下进展核对至 2026-11-23 纽约时间。用户要求本轮结束后暂停研究，等待用户明确恢复再安排新实验。后续进展从固定入口 [HANDOFF.md](HANDOFF.md) 读取。
+
+1. 先读根目录 [HANDOFF.md](HANDOFF.md)、[AGENTS.md](AGENTS.md) 和 [MODEL_UPDATES.md](MODEL_UPDATES.md) 最新版本，再读 [本机实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md) 和所涉批次的登记、冻结文件、原始账单与 SHA-256。论文、图像和历史实验导航在 [本机站交付](research-site-handoff/voc/README.md)。项目计划、当前优先级见 [Notion 研究进度](https://app.notion.com/p/418dffaee8d8811a86efdead78870711)。
+2. 研究目标是在同一底座上按当前推理状态决定停止、继续、验证或重启。与完整 Original70 配对，在没有参与调优的独立题上，每个登记种子准确率至少提高 0.10 个百分点，同时至少节省 50% 生成 token。另核对实际提交输入加生成的完整账单、整策略墙钟、配对区间与成本预测误差。按登记的主题集分别验收。首模型稳定通过再启动第二模型，然后扩至三个；发表目标和长期对照见 HANDOFF。
+3. 原 70 题四次续写按同种子重算配对标准误，重训后 30 道验证题中 0 道改选。485 题双种子三策略在本机重跑并重评了 2,910 份输出。两轮后续独立实跑中，847 题在准确率上通过，生成节省 38.60%／42.54%；406 题主集的生成节省通过，种子 103303 的准确率未通过（MMLU −1.68、TabMWP −3.14 个百分点）。当前仍处于首模型开发。
+4. 当前冻结开发候选为 `numeric-verifier-c7cfdfdd09c5`。程序和算式检索先行；未解题用一个 LoRA 为每个显示的数值分别打分。最高与次高分相差至少 0.625 时直接作答，其余沿用原 Q 和冻结的终答预算。每个候选都计入完整提交输入和一次判断输出。175 道已曝光 MathQA 题，种子 101971 正确数 106→108，生成 171,190→72,350（−57.74%），含输入总量 288,308→259,663。101977 为 107→116，生成 153,158→73,194（−52.21%），总量 273,971→263,394。两个种子的点估计均达到开发门槛；准确率增益的配对 95% 区间为 −6.29 至 +8.57、−1.71 至 +12.00 个百分点。 真实分批的 16 题正确数为 7／10，对照 11／10，两个种子生成节省 41.17%／40.45%。科学题 56 道也已逐种子核验。本轮结束，按用户要求暂停。两项 VoC 共享 GPU 排期均已撤回，进度 0%。105 道正式题保持封存。若由用户恢复，优先在科学作者训练分割检验新的短答动作；目前两个 ARC 组即使事后选题也无法在半数预算内保持原版双种子正确数。 阅读稿 v75 为 20 页，确切图像须有作者批准。
+5. 本目录保存增量程序、结果与稿件。运行目录是 `runs/2026-11-21-mmlupro-485-m5-pro/`，冻结的原版 Q 和完整运行时在 `~/Library/Application Support/VoC Runtime/project`。模型为 Qwen3-0.6B FP16，revision `c1899de289a04d12100db370d81485cdf75e47ca`。OneDrive 所有者授权的 `Compute-Optimal Stochastic Metareasoning - Handoff 2026-11-21` 目录内有 `00-START-HERE.md`、固定哈希清单及可复现基础包。新机器按 `02-Run-on-another-computer.md` 校验基础包、恢复环境和权重，再叠加 MODEL_UPDATES 中列出的版本。
+6. 查源码从基础运行时的 `voc_controller/model.py`（五个头、配对排序损失）、`voc_controller/pipeline.py`（训练数据）和 `stochastic_voc/adapter.py`（上线动作选择）开始。原冻结 Q 在 `research/stochastic_voc/budget-online-v1/checkpoints/original70.json`。运行目录中的 `measure_stop_release.py` 采集三个实测位置，`fit_conservative_stop_budget.py` 拟合冻结的五头规则，`check_conservative_stop_transfer.py` 复审 175 题，`test_calibrated_science_transfer.py` 执行两个完整策略，`reconcile_calibrated_science.py` 重评科学题原始批次。当前模型的训练、实际选项打分、整策略执行和复审入口分别为运行目录中的 `train_numeric_candidate_verifier.py`、`evaluate_numeric_candidate_verifier.py`、`run_candidate_verifier_live.py`、`reconcile_verifier_live.py`。先运行下面的只读检查。它会核对 485 题全部批次、此次版本清单列出的代码与回执，以及原冻结 Q。485 题完整重评分命令见 HANDOFF 的“最短复审”。
+
+```sh
+cd '/Users/gavin0576/Documents/ChatGPT/LLM Generative AI'
+python3 - <<'CHECK'
+from pathlib import Path
+import hashlib, json
+r = Path('runs/2026-11-21-mmlupro-485-m5-pro')
+def load(p): return json.loads(p.read_text())
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+a = load(r/'AUDIT_BY_SEED.json')
+for name, expected in a['batch_sha256'].items():
+    assert sha(r/name) == expected, name
+assert (a['regraded_outputs'], len(a['batch_sha256'])) == (2910, 122)
+manifest, = r.rglob('expression-adapter/stop-release/REVIEW.json')
+v = load(manifest)
+for name, expected in v['hashes'].items():
+    assert sha(Path(name)) == expected, name
+q = Path.home()/'Library/Application Support/VoC Runtime/project/research/stochastic_voc/budget-online-v1/checkpoints/original70.json'
+assert sha(q) == '5497fb1bdf98d9e0ddae4dce72768b56462b6892344aab084ec60e2d6e672baa'
+supplement = load(manifest.parent.parent/'science-prefix/author64/purchase/REVIEW.json')
+for name, expected in supplement['hashes'].items():
+    assert sha(Path(name)) == expected, name
+audit = load(manifest.parent/'value/conservative/transfer175/AUDIT.json')
+current = load(manifest.parent.parent/'native-reserve/REVIEW.json')
+for name, expected in current['hashes'].items():
+    assert sha(Path(name)) == expected, name
+new = load(manifest.parent.parent/'option-adapter/verifier/evaluation/AUDIT.json')
+print(current['version'], a['regraded_outputs'], len(a['batch_sha256']), new['panels']['transfer175']['result']['totals'])
+CHECK
+```
+
+7. 大批 CUDA 作业须用三个项目共同维护的 [Panfeng 队列](https://app.notion.com/p/41fdffaee8d8810283eff4c634da9e06)。核实名为 Panfeng 的授权实例、实际占用及独占租约，只用一张卡。登记项目、状态、实际开始时间、预计时长、进度和释放回执，结束确认 Inactive 并保留实例和磁盘。此前 62009981 的 GPU 读数异常，上次空闲回执不能代表当前可用。
+8. 每次实质进展同步更新交接与实验日志。模型、阈值或推理行为更新，在 MODEL_UPDATES 统一记录 Notion、所有者登录的本机研究站、模型和代码的位置、版本、哈希、指标、限制及回退方法。保留历史实验、失败、旧图及审批。研究站只在本机回环提供服务，所有私有页面、接口、静态资产都需要本人登录。

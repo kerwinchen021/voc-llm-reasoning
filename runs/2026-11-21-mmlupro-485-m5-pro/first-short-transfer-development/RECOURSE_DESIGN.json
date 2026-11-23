@@ -1,0 +1,18 @@
+{
+  "sha": "032992b35accd43b9acd0fbd9e4bc99fd9da47d964f066dfda81f50ccbc81b63",
+  "kinds": [
+    "uplift_per_token",
+    "uplift",
+    "confidence"
+  ],
+  "fractions": [
+    0.0,
+    0.0625,
+    0.125,
+    0.1875,
+    0.25,
+    0.375,
+    0.5
+  ],
+  "design": "Train on old MMLU32 and ARC-train30. Leave each entire source out in turn to select a referral statistic and score threshold quantile. Accuracy ranking first maximizes worst per-source/per-seed proportional gain, then aggregate hits, then minimizes full tokens; prioritize the 50% generation constraint. Refit on both sources. Fresh MMLU32 is development transfer and cannot select the rule. The first short draw plus every Original70 restart is billed. Selection uses neither the test question's labels nor competing action cost."
+}

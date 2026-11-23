@@ -1,0 +1,130 @@
+{
+  "selected_cap": 112,
+  "candidates": {
+    "112": {
+      "view": "paired_drafts",
+      "threshold": 0.1,
+      "penalty": 20.0,
+      "source_min_accuracy_pp": -3.1446540880503147,
+      "source_min_generation_saving_pct": 51.587186897880535,
+      "source_calibration": {
+        "103303": {
+          "correct": 189,
+          "original_correct": 185,
+          "paid": 105,
+          "answers_changed": 14,
+          "corrected": 4,
+          "regressed": 2,
+          "generated": 180909,
+          "submitted": 385233,
+          "delta_pp": 0.8385744234800838,
+          "generated_saving_pct": 51.587186897880535,
+          "total_saving_pct": 30.681186499200464,
+          "passes": true
+        },
+        "103307": {
+          "correct": 173,
+          "original_correct": 188,
+          "paid": 116,
+          "answers_changed": 18,
+          "corrected": 4,
+          "regressed": 2,
+          "generated": 181864,
+          "submitted": 400543,
+          "delta_pp": -3.1446540880503147,
+          "generated_saving_pct": 53.05451297645292,
+          "total_saving_pct": 31.474354373575586,
+          "passes": false
+        }
+      },
+      "transfer": {
+        "103303": {
+          "correct": 45,
+          "original_correct": 50,
+          "paid": 26,
+          "answers_changed": 0,
+          "corrected": 0,
+          "regressed": 0,
+          "generated": 33161,
+          "submitted": 60250,
+          "delta_pp": -5.208333333333333,
+          "generated_saving_pct": 56.29867819348717,
+          "total_saving_pct": 36.432183031977516,
+          "passes": false
+        },
+        "103307": {
+          "correct": 56,
+          "original_correct": 53,
+          "paid": 17,
+          "answers_changed": 0,
+          "corrected": 0,
+          "regressed": 0,
+          "generated": 31497,
+          "submitted": 48347,
+          "delta_pp": 3.125,
+          "generated_saving_pct": 55.59487389152839,
+          "total_saving_pct": 41.71460273892603,
+          "passes": true
+        }
+      },
+      "transfer_if_always_adopt": {
+        "103303": {
+          "correct": 46,
+          "original_correct": 50,
+          "paid": 26,
+          "answers_changed": 11,
+          "corrected": 4,
+          "regressed": 3,
+          "generated": 33161,
+          "submitted": 60250,
+          "delta_pp": -4.166666666666667,
+          "generated_saving_pct": 56.29867819348717,
+          "total_saving_pct": 36.432183031977516,
+          "passes": false
+        },
+        "103307": {
+          "correct": 54,
+          "original_correct": 53,
+          "paid": 17,
+          "answers_changed": 6,
+          "corrected": 1,
+          "regressed": 3,
+          "generated": 31497,
+          "submitted": 48347,
+          "delta_pp": 1.0416666666666667,
+          "generated_saving_pct": 55.59487389152839,
+          "total_saving_pct": 41.71460273892603,
+          "passes": true
+        }
+      },
+      "retrospective_rank": {
+        "103303": {
+          "disagreements": 11,
+          "available_corrections": 4,
+          "pairwise_rank_accuracy": 0.6428571428571429,
+          "max_estimated_gain": 0.009010725334217984
+        },
+        "103307": {
+          "disagreements": 6,
+          "available_corrections": 1,
+          "pairwise_rank_accuracy": 0.4,
+          "max_estimated_gain": 0.06308872196074536
+        }
+      }
+    }
+  },
+  "sources": {
+    "mmlupro-near-cap-readout-development/AUDIT.json": "348c03d3dcdaeb1b0b560836c3b720edbb92fe57c439103bcf105eb94e73fd91",
+    "mmlupro-incremental-readout-development/AUDIT.json": "8294160b5469f2c5edc7370f43b830c6c8cd44d406679b378e5258bf28010300",
+    "mmlu-author-dev-postreadout-capture/AUDIT.json": "968363a7dae9de3643e1404d73ce8e982b830574218cd5ca80add122e648aa57",
+    "mmlu-author-dev-cap432-live/AUDIT.json": "5291205ca30bb73603218711145b723b8d8d10b82192890f0e69b4646d8dc6ed",
+    "mmlupro-cap384-blind-recourse-development/AUDIT.json": "6c7566b1455b3652d390217d72760fc9ec1063b367cd54e50499773b3fe1f6e2",
+    "mmlu-author-dev-blind-fallback/AUDIT.json": "8c896876d4afa55af49b6b2e40c7aec29cb797b135d8cc0d792c6c3c74ec57b5"
+  },
+  "source_cases": 221,
+  "transfer_cases": 43,
+  "runner_sha256": "b233863e67e9d664997fdc7e0570dfd7f51a7c881caac094ab12c3fe53d607a6",
+  "independent": false,
+  "elapsed_inference_measured": false,
+  "scope": "All marked truncations pay for the blind branch and its score readout. The acceptance rule sees only signals available after both answers. The model and acceptance cutoff are calibrated on whole two-seed batches of MMLU-Pro 477, then applied to the distinct MMLU development source. No target measurements are used for training or cutoff choice."
+}

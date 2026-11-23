@@ -1,0 +1,55 @@
+{
+  "code_sha256": "37ffebac1522076444823e939352feb7606636d4823f4c05e3a0cb0abab7de91",
+  "model": "Qwen/Qwen3-0.6B",
+  "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "model_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+  "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "training_sources": {
+    "stochastic-mmlupro-numeric-math-v1-metal": {
+      "registration": "88e79e6ab283fb60b1892dff8367ecc75ff7e1eb824316ca484e80e965a9f5b7",
+      "cohort": "b2872ef1679ed3bf9fc22d969c304e09b1c0e5b56de285fbc0d7f1c7974ea28a",
+      "audit": "e9349d49bc1823ec2ea6e7429d2bb6c0440e4e42e64005d2ce72c986ace7cb10"
+    },
+    "stochastic-mmlupro-numeric-cross-subject-v1-metal": {
+      "registration": "f1c35439d2cd77486db4d8936c5e589834e494444584ce07c4327806f9a1ade7",
+      "cohort": "0887756858a04a727ae9b0fb6bcf17cf76e4b8731cad17587f00508e71c7af25",
+      "audit": "05137c8ebaa4baf7f5e4aa27b278d505e4fcbcdb8e301e02853d233e0391bffe"
+    },
+    "mathbench-v60-confirmation": {
+      "registration": "22aa8b897b7abee2c25e10c80c8041d0a909054760c0a1b9d549bc5d560fa0fb",
+      "cohort": "7fc1971b6c11c8acc812b1ea83e87629286b3af9b11b4b37c6b3686f4e065988",
+      "audit": "3f8e5123929da4643478254029d753e104e2511b7b278a86c06175137a20bc08"
+    }
+  },
+  "distinct": 397,
+  "protected_groups": 1324,
+  "disjoint_from": {
+    "cohort477.jsonl": "3a946001e7c9d22a13a7724462feeecae2a0ce8cc9288bcc219847c86bc3152d",
+    "cohort847.jsonl": "73032d226a86533d852740b1e705d736767c7485a702953fc07ef62b414d029b"
+  },
+  "max_sequence": 1152,
+  "max_teacher_answer_tokens": 288,
+  "protocol": "Train on observed final answers regraded correct from three exposed panels. For each number-masked question group keep the shortest legal trace. Mask the prompt, first 64 archived native reasoning tokens and phase transition. The 600/485/257 source audit hashes determine all material. No 477 or 847 completions enter training.",
+  "splits": {
+    "train": {
+      "count": 343,
+      "sources": {
+        "stochastic-mmlupro-numeric-math-v1-metal": 154,
+        "stochastic-mmlupro-numeric-cross-subject-v1-metal": 107,
+        "mathbench-v60-confirmation": 82
+      },
+      "median_answer_tokens": 153.0,
+      "sha256": "01c9fcedc101620e65d81de4ce8ec7b7bfa56b2d1b163b809de0d6b62b3ef94b"
+    },
+    "valid": {
+      "count": 54,
+      "sources": {
+        "mathbench-v60-confirmation": 18,
+        "stochastic-mmlupro-numeric-cross-subject-v1-metal": 12,
+        "stochastic-mmlupro-numeric-math-v1-metal": 24
+      },
+      "median_answer_tokens": 137.5,
+      "sha256": "6f530ef5772067f596feb595596ee954149615b732d778f1d8e2038b46076bed"
+    }
+  }
+}

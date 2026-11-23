@@ -1,0 +1,62 @@
+{
+  "source": "6a66e59d01f66d58b78fbce9c23624cdf4d5aa4064a51327699d434272e9a939",
+  "seed": 103307,
+  "ids": [
+    "mmlu:validation:257",
+    "mmlu:validation:596",
+    "mmlu:validation:225",
+    "mmlu:validation:288",
+    "mmlu:dev:38",
+    "mmlu:dev:44",
+    "mmlu:validation:136"
+  ],
+  "rows": [
+    {
+      "id": "mmlu:validation:596",
+      "seed": 103307,
+      "options": [
+        "127/10000",
+        "879/10000",
+        "207/2000",
+        "1793/2000"
+      ],
+      "scores": [
+        -0.26343326568603515,
+        -0.1722196578979492,
+        -0.22588984171549478,
+        -0.07935142517089844
+      ],
+      "raw_value": "1793/2000",
+      "margin": 0.09286823272705078,
+      "draft_text": "To solve this problem, we need to find the probability that at least three out of five randomly selected players had more than 143 offensive rebounds. \n\n### Step 1: Understand the Distribution\n\nThe third quartile (Q3) is the value below which 75% of the data falls. Since the third quartile is 143, this means that 75% of the players have fewer than or equal to 143 offensive rebounds. Therefore, the remaining 25% have more than 143 rebounds.\n\nWe are selecting five players at random with replacement. This means that each player's number of offensive rebounds is a random variable, and we are interested in the probability that at least three of them have more than 143 rebounds.\n\n### Step 2: Use the Binomial Distribution\n\nLet $ X $ be the number of players with more than 143 rebounds. Since each player's number of rebounds is independent and identically distributed (i.i.d.), we can model this as a binomial distribution with parameters $ n = 5 $ and $ p = 0.25 $, since 25% of the players have more than 143 rebounds.\n\nThe probability mass function of a binomial distribution is:\n\n$$\nP(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k}\n$$\n\nWe are interested in $ P(X \\geq 3) $, which is:\n\n$$\nP(X \\geq 3) = 1 - P(X = 0) - P(X = 1) - P(X = 2)\n$$\n\n### Step 3: Calculate the Required Probabilities\n\nWe calculate each term:\n\n- $ P(X = 0) = \\binom{5}{0} (0.25)^0 (0.75)^5 = 1 \\cdot 1 \\cdot (0.75)^5 $\n- $ P(X = 1) = \\binom{5}{1} (0.",
+      "draft_generated": 432,
+      "prefix_generated": 64
+    },
+    {
+      "id": "mmlu:dev:44",
+      "seed": 103307,
+      "options": [
+        "-5",
+        "-4",
+        "-3",
+        "-2"
+      ],
+      "scores": [
+        -2.78642209370931,
+        -3.1098384857177734,
+        -3.0576019287109375,
+        -3.2762069702148438
+      ],
+      "raw_value": "-5",
+      "margin": 0.27117983500162746,
+      "draft_text": "To solve the problem, we start by analyzing the Diophantine equation:\n\n$$\n7m + 12n = 22\n$$\n\nWe are given that $ m $ and $ n $ are integers. Our goal is to find all integer solutions $ (m, n) $ to this equation and then determine the greatest negative number in the set $ B = \\{m + n : (m, n) \\in A\\} $.\n\n---\n\n### Step 1: Find All Integer Solutions\n\nWe can solve the equation for one variable in terms of the other. Let's solve for $ m $:\n\n$$\n7m = 22 - 12n \\Rightarrow m = \\frac{22 - 12n}{7}\n$$\n\nFor $ m $ to be an integer, $ 22 - 12n $ must be divisible by 7. Let's find integer values of $ n $ such that this condition holds.\n\nTry small values of $ n $:\n\n- $ n = 1 $: $ 22 - 12(1) = 10 $, not divisible by 7.\n- $ n = 2 $: $ 22 - 24 = -2 $, not divisible by 7.\n- $ n = 3 $: $ 22 - 36 = -14 $, which is divisible by 7. So, $ m = -2 $.\n\nSo one solution is $ (m, n) = (-2, 3) $.\n\nTry $ n = 4 $: $ 22 - 48 = -26 $, not divisible by 7.\n- $ n = 5 $: $ 22 - 60 = -38 $, not divisible by 7.\n- $ n = 6 $: $ 22 - 72 = -50 $, not divisible by 7.\n\nTry $ n = 0 $: $ 22 - 0 = 22 $, not divisible by ",
+      "draft_generated": 432,
+      "prefix_generated": 64
+    }
+  ],
+  "reconstruction_cost": {
+    "generated": 2303,
+    "submitted": 2197,
+    "decode_requests": 14
+  }
+}

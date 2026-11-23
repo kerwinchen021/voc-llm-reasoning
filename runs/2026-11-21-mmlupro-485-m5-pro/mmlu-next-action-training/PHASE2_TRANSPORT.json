@@ -1,0 +1,40 @@
+{
+  "status": "prepared_waiting_for_phase1",
+  "device_tested": "cpu",
+  "additional_gpu_minutes_reserved": 0,
+  "actual_gpu_states": 0,
+  "phase1_queue": "https://app.notion.com/p/420dffaee8d881ea9a98ebbf82f635be",
+  "addon_sha256": "1b19b44721bf28b5b86ebe2b5ef173d0e188b6b7016761219c18e325d1dd7d4d",
+  "unchanged_phase1_zip_sha256": "69d673b28bb455646db2aa025b4d8e8bd49a0a042bb11a5357cb254750657d36",
+  "cpu_audit_sha256": "b94f9af5eae4a1ec404d85246c6def23c1e5498571d2ba66144aa588325e38ea",
+  "registered_repair_sha256": "345e420a68dd91428543770eb6b8ba65cfe72ffd331343078a348e43980666a8",
+  "verifier_sha256": "99848ae46a371c40ca6ebb653d0ed33fe4b3b4b13ac4338377e9c0a24f406a26",
+  "verified": [
+    "resume_without_backend_or_MLX",
+    "changed_receipt_rejected",
+    "incomplete_manifest_rejected",
+    "cpu_smoke_as_training_rejected",
+    "same_source_seed_and_roster",
+    "separate_measured_charges"
+  ],
+  "cpu_smoke": {
+    "n": 1,
+    "eligible": 1,
+    "first_correct": 0,
+    "correct": 0,
+    "fixes": 0,
+    "losses": 0,
+    "first_generated": 87,
+    "first_submitted": 263,
+    "additional_generated": 87,
+    "additional_submitted": 480,
+    "generated": 174,
+    "total": 917,
+    "control_correct": 0,
+    "control_generated": 425,
+    "control_total": 858,
+    "additional_seconds": 6.271189625003899
+  },
+  "run": "After the verified 32-batch CUDA first phase, unpack the add-on alongside the unchanged phase-one package. From that directory set CUDA_VISIBLE_DEVICES to the single leased card and use sh phase2.sh MODEL_DIR COMPLETED_PHASE1_OUTPUT PHASE2_OUTPUT.",
+  "scope": "No remote upload or additional reservation. Estimate after measuring eligibility on actual first-phase results."
+}

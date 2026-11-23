@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "project": "LLM Generative AI / VoC",
+  "projectId": "voc",
+  "localOnly": true,
+  "entrypoints": {
+    "manifest": "manifest.json",
+    "home": "homepage.json",
+    "coverage": "gaps.json",
+    "preview": "index.html"
+  },
+  "integration": {
+    "bindAddresses": ["127.0.0.1", "::1"],
+    "audience": "owner-only",
+    "authentication": "中央站校验本人会话后提供首页、JSON 和全部资产。",
+    "routeAllowlist": ["manifest.json", "homepage.json", "gaps.json", "assets/"],
+    "exclude": ["sources/", "build_inventory.py", "index.template.html"],
+    "assets": "使用清单中登记的路径。检查 realpath 位于 assets 目录内。",
+    "viewer": "报告和 JSON 按纯文本或转义后的内容显示，SVG 按图片渲染，ZIP 作为已认证下载。"
+  },
+  "refresh": {
+    "rebuild": "python3 build_inventory.py",
+    "notion": "核对 VoC 原页面及授权附件，更新 sources 中的证据和校验回执，再重新构建。",
+    "timeZone": "America/New_York"
+  }
+}
