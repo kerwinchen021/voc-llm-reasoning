@@ -2,6 +2,20 @@
 
 > **GPU 排表迁移通知（2026-11-23T00:40-05:00，纽约时间）** 按用户指示，三个项目共用的 Panfeng GPU 排表从 Notion 迁到本机私有研究站 [GPU 排表](http://127.0.0.1:8187/gpu-queue)（需所有者登录），Notion 队列停用。登记、开始、进度、结束、撤回和实例状态都在研究站源码目录 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 用 `python3 gpu_queue.py`（list / add / update / instance）更新；权威副本在 `~/Library/Application Support/Panfeng Research Station/gpu-queue.json`，操作日志在同目录 `gpu-queue-log.jsonl`。排队规则、独占租约、Inactive 核实和授权要求不变。凭据不写入排表。
 
+> **GPU 与 GitHub 调度说明（2026-11-23T01:30-05:00，总调度）**
+>
+> **显卡。** 三个项目只用 Vast 实例 Panfeng `62009981`。开机、停机和排队统一由总调度（用户指定的协调对话）负责，项目端不要自行开停机。
+> 1. 申请：在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 运行 `python3 gpu_queue.py add --project <lie-detector|voc|llm-steering> --task "…" --run-id … --gpus 1 --eta … --inputs … --code-version … --prerequisites … --artifacts …`。默认优先级 1、未获准；用户授权后由总调度标记获准并安排。排表在 http://127.0.0.1:8187/gpu-queue 。
+> 2. 硬件现状（2026-11-23 01:21 实测）：GPU0 卡级异常（空载显示 SM 100%、无进程），**只用 GPU1**，单卡作业固定 `CUDA_VISIBLE_DEVICES=1`；双卡作业暂不可用。磁盘约 2 GB 可用，`/workspace/shared-models` 占 14 GB，运行包保持精简，不要在实例上拉大权重；需要空间时向用户提出（清理或新租实例另行授权）。
+> 3. 连接：开机后在 Vast 控制台复核端口，直连形如 `ssh -p 42093 root@74.82.223.25`，备用代理 `ssh -p 31083 root@ssh4.vast.ai`，密钥 `~/.ssh/panfeng_ra3_ed25519`（只在本机，不复制、不写入文档）。远端工作目录 `/workspace/<项目>/<run-id>`。
+> 4. 运行中用 `python3 gpu_queue.py update <行ID> --status 运行中 --started-at … --done … --total …` 更新；结束回传结果、哈希与日志，填写 `--ended-at`、`--results`，状态改为已完成；由总调度确认进程清空、停机并核实 Inactive。
+>
+> **GitHub。** 本机 `gh`（Homebrew，`/opt/homebrew/bin/gh`）已以 jiangpf2022 登录并接管 git 的 https 凭据，令牌只在钥匙串，不写入任何文件。
+> - VoC：`kerwinchen021/voc-llm-reasoning`，分支 `local-handoff-2026-11-23`（项目目录本身是 git 仓库，`git push` 即可）。
+> - Lie Detector：私有 `jiangpf2022/Lie-Detector`，分支 `panfeng-test`（独立历史）。git 目录在项目外 `~/.cache/lie-detector-panfeng-test.git`，更新时先 `export GIT_DIR=~/.cache/lie-detector-panfeng-test.git GIT_WORK_TREE="<项目根>"`，再 add/commit/push。上传范围见 `handoff/GITHUB_panfeng-test.md`。
+> - LLM Steering：暂不建 GitHub 仓库，等用户之后安排。
+> - 规则：单文件不超过 50 MB；不推虚拟环境、运行时、模型权重和二进制特征；推送前扫描令牌与私钥；新分支或改动已有分支（含 main）先经用户同意。
+
 请接手 VoC（Compute-Optimal Stochastic Metareasoning）。项目根目录为 `/Users/gavin0576/Documents/ChatGPT/LLM Generative AI`。在另一台机器先定位同一份项目和个人 OneDrive 交接包，按运行说明恢复已固定版本。以下进展核对至 2026-11-23 纽约时间。用户要求本轮结束后暂停研究，等待用户明确恢复再安排新实验。后续进展从固定入口 [HANDOFF.md](HANDOFF.md) 读取。
 
 1. 先读根目录 [HANDOFF.md](HANDOFF.md)、[AGENTS.md](AGENTS.md) 和 [MODEL_UPDATES.md](MODEL_UPDATES.md) 最新版本，再读 [本机实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md) 和所涉批次的登记、冻结文件、原始账单与 SHA-256。论文、图像和历史实验导航在 [本机站交付](research-site-handoff/voc/README.md)。项目计划、当前优先级见 [Notion 研究进度](https://app.notion.com/p/418dffaee8d8811a86efdead78870711)。

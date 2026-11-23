@@ -2,6 +2,20 @@
 
 > **GPU 排表迁移通知（2026-11-23T00:40-05:00，纽约时间）** 按用户指示，三个项目共用的 Panfeng GPU 排表从 Notion 迁到本机私有研究站 [GPU 排表](http://127.0.0.1:8187/gpu-queue)（需所有者登录），Notion 队列停用。登记、开始、进度、结束、撤回和实例状态都在研究站源码目录 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 用 `python3 gpu_queue.py`（list / add / update / instance）更新；权威副本在 `~/Library/Application Support/Panfeng Research Station/gpu-queue.json`，操作日志在同目录 `gpu-queue-log.jsonl`。排队规则、独占租约、Inactive 核实和授权要求不变。凭据不写入排表。
 
+> **GPU 与 GitHub 调度说明（2026-11-23T01:30-05:00，总调度）**
+>
+> **显卡。** 三个项目只用 Vast 实例 Panfeng `62009981`。开机、停机和排队统一由总调度（用户指定的协调对话）负责，项目端不要自行开停机。
+> 1. 申请：在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station` 运行 `python3 gpu_queue.py add --project <lie-detector|voc|llm-steering> --task "…" --run-id … --gpus 1 --eta … --inputs … --code-version … --prerequisites … --artifacts …`。默认优先级 1、未获准；用户授权后由总调度标记获准并安排。排表在 http://127.0.0.1:8187/gpu-queue 。
+> 2. 硬件现状（2026-11-23 01:21 实测）：GPU0 卡级异常（空载显示 SM 100%、无进程），**只用 GPU1**，单卡作业固定 `CUDA_VISIBLE_DEVICES=1`；双卡作业暂不可用。磁盘约 2 GB 可用，`/workspace/shared-models` 占 14 GB，运行包保持精简，不要在实例上拉大权重；需要空间时向用户提出（清理或新租实例另行授权）。
+> 3. 连接：开机后在 Vast 控制台复核端口，直连形如 `ssh -p 42093 root@74.82.223.25`，备用代理 `ssh -p 31083 root@ssh4.vast.ai`，密钥 `~/.ssh/panfeng_ra3_ed25519`（只在本机，不复制、不写入文档）。远端工作目录 `/workspace/<项目>/<run-id>`。
+> 4. 运行中用 `python3 gpu_queue.py update <行ID> --status 运行中 --started-at … --done … --total …` 更新；结束回传结果、哈希与日志，填写 `--ended-at`、`--results`，状态改为已完成；由总调度确认进程清空、停机并核实 Inactive。
+>
+> **GitHub。** 本机 `gh`（Homebrew，`/opt/homebrew/bin/gh`）已以 jiangpf2022 登录并接管 git 的 https 凭据，令牌只在钥匙串，不写入任何文件。
+> - VoC：`kerwinchen021/voc-llm-reasoning`，分支 `local-handoff-2026-11-23`（项目目录本身是 git 仓库，`git push` 即可）。
+> - Lie Detector：私有 `jiangpf2022/Lie-Detector`，分支 `panfeng-test`（独立历史）。git 目录在项目外 `~/.cache/lie-detector-panfeng-test.git`，更新时先 `export GIT_DIR=~/.cache/lie-detector-panfeng-test.git GIT_WORK_TREE="<项目根>"`，再 add/commit/push。上传范围见 `handoff/GITHUB_panfeng-test.md`。
+> - LLM Steering：暂不建 GitHub 仓库，等用户之后安排。
+> - 规则：单文件不超过 50 MB；不推虚拟环境、运行时、模型权重和二进制特征；推送前扫描令牌与私钥；新分支或改动已有分支（含 main）先经用户同意。
+
 最后核对日期为 **2026-11-23，纽约时间**。本轮已收尾，单模型开发按用户要求暂停。485 题复跑与两轮后续独立验收都有原始结果，尚无一份独立验收同时满足双种子准确率与半数生成成本要求。第二模型待单模型稳定过线后启动。
 
 ## 研究问题与验收
@@ -27,6 +41,8 @@
 | 11-22，开发题短复核 | ARC-Challenge 23 题上，使用标签事后挑选三种动作，在两个种子各自的一半生成预算内均可答对 19 题，对照均为 18。只用两组 MMLU 训练的五头规则实际回放为 17／11。 | [动作实测](runs/2026-11-21-mmlupro-485-m5-pro/first-short-repair-development/AUDIT.json) · [事后上限](runs/2026-11-21-mmlupro-485-m5-pro/first-short-repair-development/MENU_CEILING.json) · [留组迁移](runs/2026-11-21-mmlupro-485-m5-pro/first-short-repair-development/PAIRED_VALUE_TRANSFER.json) |
 
 ## 正在做与下一步
+
+**置信信号采集 · 2026-11-23T01:55-05:00（待批准）**　为补上价值估计所缺的信号，已打包 GPU 任务：在 MMLU-Pro 477 开发题和 TabMWP 623 作者训练题上，两种子运行 Original70，记录逐 token 置信度，并在终答检查点做选项读出。只用 GPU1。执行顺序：登记 → 批准 → Vast 开机 → `gpu_signal_launch.command` → `gpu_signal_status.command` → `gpu_signal_fetch.command` → 停机。[登记](runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/REGISTRATION.json)
 
 **离线信号诊断 · 2026-11-23T00:55-05:00**　不调用模型，用存档轨迹检验可见信号能否预测额外算力的价值。只截断轨迹并用字符串读出，省一半生成时准确率下降 11–20 个百分点。477 题上，两次短样本一致与否、读出置信差和是否自然完成，都不足以选出值得续算的题；分桶价值分配在另一种子上为 −3.35／0.00 个百分点。瓶颈在价值信号。下一步在运行器中记录逐 token 对数概率、熵和检查点选项分布，再学习继续推理的价值。[结果与代码](runs/2026-11-21-mmlupro-485-m5-pro/anytime-stop-offline/RESULT.json)
 

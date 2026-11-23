@@ -1316,3 +1316,15 @@ ARC-Challenge 23 题，正确数 18／18 → 17／18，核验后直接作答 0�
 - 与此前 HELD_BATCH_CAP_ROUTING 的结论一致：事后挑档上限有 24–27 题的空间，但现有可见信号选不出来。瓶颈是价值估计的信号，而不是预算分配方式。
 
 下一步：在运行器里记录生成过程中逐 token 的对数概率和熵（不增加生成 token），以及在固定检查点通过 KV 缓存追加的选项分布（只增加输入），用于学习继续推理的价值；之后再做按题配对的整策略实跑。需在本机 Metal 运行时执行。
+
+## 2026-11-23T01:55-05:00 纽约 · 置信信号采集任务（已打包，待排表批准）
+
+依据上一节的诊断，存档里的信号预测不了"继续推理的价值"。本节新建 [signal-acquisition](signal-acquisition/REGISTRATION.json) 任务：在 MMLU-Pro 477 道开发题和 TabMWP 623 道作者训练题上，两个种子 103303／103307 运行 Original70，逐 token 记录对数概率、熵和前两名 logit 差；并在 256-token 状态和终答第 0／32／64／128／192／256／384／512／768 个 token 处做选项读出。
+
+- `signal_backend.py` 的生成循环去掉记录代码后，和 `torch_voc_backend.py` 逐行一致（差异 0 行）；记录不消耗随机数，采样结果不变。
+- 运行包复用 `panfeng-action-training-phase1.zip` 的 base/，未作修改。新包 SHA-256 `317c3524…097f`，共 219 个文件，校验通过。
+- 原 phase1 包的 `run.sh` 写死 `CUDA_VISIBLE_DEVICES=0`，而 01:21 的排表诊断已判定 GPU0 卡级异常。新包固定使用 GPU1；若以后重启 phase1，需同样修改。
+- Mac 端脚本：`gpu_signal_register.command` 登记排表行，`gpu_signal_launch.command` 先核对排表批准、是否有其他运行中任务、GPU1 空闲、无外部租约、磁盘余量和模型哈希，再写租约、烟测 1 批、后台跑全量；另有 `gpu_signal_status.command`（看进度）、`gpu_signal_fetch.command`（取回结果并释放租约）。
+- 共享排表 `gpu_queue.py` 中 VoC 项目名的错字已改为"LLM Generative AI（VoC）"。研究站的服务副本需运行 `install_local.py` 才会更新。
+
+限制：本会话没有 torch 和 SSH，代码只做了语法和导入层面的检查，首次正确性以 GPU 上的烟测为准。实例开机会产生费用，须在 Vast 控制台操作。

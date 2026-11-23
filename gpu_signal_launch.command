@@ -1,0 +1,44 @@
+#!/bin/zsh
+# VoC signal acquisition on Panfeng (instance 62009981), GPU1 only. Run only after the instance is started
+# in the Vast console and the queue row voc-signal-acquisition is approved.
+cd "$(dirname "$0")" || exit 1
+LOG="runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/launch.log"; exec > >(tee -a "$LOG") 2>&1
+echo "== $(date '+%F %T %Z') launch"
+KEY=~/.ssh/panfeng_ra3_ed25519; ZIP="runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/panfeng-signal-acquisition.zip"
+ZIPSHA=317c3524c162cec16746f767d056f816866ba6b58f553ba9a7807746f964097f
+HOSTS=("${PANFENG_SSH:--p 42093 root@74.82.223.25}" "-p 31083 root@ssh4.vast.ai")
+QUEUE=~/Documents/ChatGPT/New\ project/research-station/gpu_queue.py
+ROW=$(python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/Documents/ChatGPT/New project/research-station/gpu-queue.json')));print(next((r['id'] for r in d['rows'] if r.get('runId')=='signal-acquisition' and r.get('status') in ('排队中','运行中')),''))")
+[ -n "$ROW" ] || { echo "排表里没有待运行的 signal-acquisition 行，请先双击 gpu_signal_register.command"; read "?回车关闭"; exit 1; }
+python3 -c "import json,os,sys;d=json.load(open(os.path.expanduser('~/Documents/ChatGPT/New project/research-station/gpu-queue.json')));r=[x for x in d['rows'] if x['id']=='$ROW'][0];sys.exit(0 if r.get('approved') else 1)" || { echo "排表行 $ROW 尚未批准（approved=no）"; read "?回车关闭"; exit 1; }
+RUNNING=$(python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/Documents/ChatGPT/New project/research-station/gpu-queue.json')));print(' '.join(r['id'] for r in d['rows'] if r.get('status')=='运行中' and r['id']!='$ROW'))")
+[ -z "$RUNNING" ] || { echo "排表显示其他任务在运行：$RUNNING，未轮到本任务"; read "?回车关闭"; exit 1; }
+[ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "运行包哈希不符"; read "?回车关闭"; exit 1; }
+SSH=""; for h in "${HOSTS[@]}"; do
+  if ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 ${=h} true 2>/dev/null; then SSH="ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes ${h}"; break; fi; done
+[ -n "$SSH" ] || { echo "连不上实例：请先在 Vast 控制台开机，并核对端口（可设 PANFENG_SSH='-p PORT root@IP'）"; read "?回车关闭"; exit 1; }
+echo "== ssh: $SSH"
+# read-only preflight: GPU1 idle, no foreign lease, disk, python, model
+${=SSH} 'set -e
+nvidia-smi --query-gpu=index,utilization.gpu,memory.used,pstate --format=csv,noheader
+U=$(nvidia-smi -i 1 --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits | tr -d " ")
+case "$U" in 0,*) ;; *) echo "GPU1 not idle: $U"; exit 3;; esac
+L=$(find /workspace -maxdepth 3 -iname "*lease*" ! -path "/workspace/voc/*" 2>/dev/null); [ -z "$L" ] || { echo "foreign lease: $L"; exit 4; }
+df -BM --output=avail /workspace | tail -1
+A=$(df -BM --output=avail /workspace | tail -1 | tr -dc 0-9); [ "$A" -gt 900 ] || { echo "disk too small: ${A}M"; exit 5; }
+/venv/main/bin/python -c "import torch,transformers;print(torch.__version__,transformers.__version__)"
+M=$(dirname $(find /workspace/shared-models -name model.safetensors -size +1000M -size -1400M 2>/dev/null | while read f; do [ "$(sha256sum "$f"|cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && echo "$f"; done | head -1))
+[ -n "$M" ] && [ "$M" != . ] || { echo "Qwen3-0.6B pinned weights not found"; exit 6; }
+echo "MODEL=$M" | tee /tmp/voc_model_path' || { echo "== 预检未通过，未占用 GPU"; read "?回车关闭"; exit 1; }
+MODEL=$(${=SSH} 'cut -d= -f2 /tmp/voc_model_path')
+RUN=/workspace/voc/signal-acquisition; OUT=$RUN/out
+${=SSH} "mkdir -p $RUN && printf '{\"project\":\"voc\",\"row\":\"voc-signal-acquisition\",\"gpu\":1,\"since\":\"%s\"}\n' \"\$(date -Is)\" > /workspace/voc/LEASE-signal-acquisition.json"
+${=SSH} "cat > $RUN/pkg.zip" < "$ZIP"
+${=SSH} "cd $RUN && rm -rf pkg && mkdir pkg && cd pkg && python3 -m zipfile -e ../pkg.zip . && chmod +x run.sh && echo unpacked"
+python3 "$QUEUE" update "$ROW" --status 运行中 --instance-id 62009981 --started-at "$(date -Iseconds)" --note "烟测中（GPU1）" 2>/dev/null || true
+echo "== smoke (1 batch, 1 seed)"
+${=SSH} "cd $RUN/pkg && timeout 1200 ./run.sh $MODEL $RUN/smoke --smoke" || { echo "== 烟测失败，已保留租约以便查看；请把以上输出发给 Claude"; read "?回车关闭"; exit 1; }
+${=SSH} "cd $RUN/pkg && nohup ./run.sh $MODEL $OUT > $RUN/full.log 2>&1 & echo started pid \$!"
+python3 "$QUEUE" update "$ROW" --note "烟测通过，全量运行中（GPU1）" 2>/dev/null || true
+echo "== 已在后台启动全量。进度：双击 gpu_signal_status.command"
+read "?回车关闭"

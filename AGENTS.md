@@ -10,3 +10,5 @@
 每次模型更新时按 [模型更新记录](MODEL_UPDATES.md) 补齐 Notion、研究站网页、模型和代码的版本与验证，同时维护当前交接。
 
 共享 GPU 排表自 2026-11-23 起改用本机研究站 http://127.0.0.1:8187/gpu-queue（`research-station/gpu_queue.py` 更新），不再使用 Notion 队列。
+
+使用显卡或上传 GitHub 前，先读 HANDOFF.md 顶部「GPU 与 GitHub 调度说明」：Panfeng 只用 GPU1（CUDA_VISIBLE_DEVICES=1），开停机由总调度负责；GitHub 只用本机已登录的 gh，单文件 ≤50 MB，不推权重与凭据。
