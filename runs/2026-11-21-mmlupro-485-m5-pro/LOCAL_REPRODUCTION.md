@@ -1472,3 +1472,7 @@ independent-power/free2mc/：把自由作答的数值题转成 4 选 1。先用�
 ## 2026-11-24T02:40-05:00 纽约 · 研究站发布成功；GitHub 推送成功
 - GitHub：用户双击 push_to_github.command，47 个提交推到 local-handoff-2026-11-23（b309444..d662b96）。
 - 研究站：第一次发布（02:32）build_inventory 失败，原因是站点指针 voc.json 已由 refresh_catalog 改为指向发布快照，旧的检查要求它指向项目目录；另外 work-status.json 里还残留 researchPause 标记，会覆盖新状态。修复：build_inventory 接受指向 voc 快照的指针，新增 manualStatus 覆盖；关闭暂停标记（保留暂停记录）；voc_publish_refresh.command 加上 pipefail，失败时明确报错。第二次发布（02:36）三步全部通过：build、refresh、smoke。VoC 共 688 条，首页状态卡片显示“有界级联前沿与种子复现”（02:45），报告 P50（下午总结）和 P51（排行榜）都能打开。
+
+## 2026-11-24T03:35-05:00 纽约 · o70-seeds 完成；voc-batch-3 开跑
+- o70-seeds（Original70，新种子 103311/103313，RTX 5090）：276/276 批，回执全部一致，03:20 取回。准确率与每题生成 token：MMLU 37.11% / 37.95%（787 / 756 个 token），TabMWP 42.22% / 38.68%（704 / 661）。旧种子在同硬件上为 MMLU 36.27% / 37.11%，TabMWP 43.34% / 39.33%。新旧种子落在同一范围，种子之间差 1–4 个百分点，基线稳定。
+- voc-batch-3：03:20 预检通过，冒烟测试通过，03:21 正式运行开始（共 828 个文件，约 2 小时）。
