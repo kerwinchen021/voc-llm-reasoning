@@ -90,3 +90,6 @@ Accuracy delta vs Original70 in percentage points and generated-token saving, pe
 
 ## voc-batch-2（2026-11-23 23:45，同硬件，规则事先写定）
 赢家 `p64_c416`；它和预先指定的 `p64_c448` 在留出集上都是 4/4 过门，这是第一次按规则选出的赢家得到复现。全部题目上：p64_c448 最差格 +2.31，最低节省 53.3%；p64_c416 为 +1.89，54.0%；p64_c480 为 +2.10，52.3%。前缀 48 和 80 都更差。详见 ../voc-batch-2/analysis/BATCH2_RESULTS.md。
+
+## 种子复现 voc-batch-3（2026-11-24 05:05，新种子 103311 / 103313，同硬件）
+按事先规则：p64_c448 只过了 3/4 格（MMLU 种子 103313 为 +0.00），**种子复现不成功**；p64_c416 也是 3/4，p64_c512 为 4/4（最低节省 50.5%）。四个种子合并后：MMLU-Pro 三者约 +1.4 到 +2.1 pp，区间刚好碰到 0；TabMWP 约 +5 pp，区间远离 0。batch-2 中 448 优于 512 的结论没有复现。详见 ../voc-batch-3/analysis/BATCH3_RESULTS.md。
