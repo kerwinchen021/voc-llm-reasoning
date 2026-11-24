@@ -1487,3 +1487,12 @@ independent-power/free2mc/：把自由作答的数值题转成 4 选 1。先用�
 ## 2026-11-24 14:00 new instance 62395250 (RTX 4090)
 - User re-rented (old 62235627 stuck Scheduling). Scheduler constants updated; queue: llm-steering running, then voc-20261124115125 (ext-A), voc-20261124135927/135928 (Original70 on 4090, seeds 103303/103307 and 103311/103313; packages identical to o70-5090 / o70-seeds, RUN dirs o70-4090-a/b).
 - ext-A Δ vs Original70 will use the 4090 reference (same-hardware rule).
+
+## 2026-11-24 17:55 Original70 RTX 4090 vs RTX 5090 (same seeds 103303/103307, same package)
+| cohort/seed | 4090 acc | 5090 acc | diff | gen tokens 4090 / 5090 | same correctness |
+|---|---|---|---|---|---|
+| MMLU-Pro 477 / 103303 | 38.57 | 36.27 | +2.31 pp | 786 / 764 | 422/477 |
+| MMLU-Pro 477 / 103307 | 38.57 | 37.11 | +1.47 pp | 766 / 782 | 414/477 |
+| TabMWP 623 / 103303 | 43.98 | 43.34 | +0.64 pp | 671 / 686 | 501/623 |
+| TabMWP 623 / 103307 | 41.09 | 39.33 | +1.77 pp | 708 / 707 | 520/623 |
+Hardware alone moves Original70 by +0.6 to +2.3 pp (fp16 kernels change sampled trajectories), larger than our +0.10 pp gate: every Δ must use the same card. ext-A will be compared with Original70-4090.
