@@ -57,3 +57,15 @@ Accuracy delta vs Original70 in percentage points and generated-token saving, pe
 - `signals_online@50.5`: same, lambda controlled online per batch of 8 (saving target 50.5%). Hardware: v60: RTX 5090; Original70: RTX 5070 Ti. Source: `../v60-signal/analysis/V60_SIGNAL_ANALYSIS_T0.505.json`.
 ## 实验矩阵（2026-11-23 17:05，规则事先写定）
 32 个变体先在 80% 的选择集上用折外结果比较，选出的赢家再在 20% 的留出集上各评一次，见 `../v60-signal/analysis/matrix/MATRIX_RESULTS.md`。赢家 `D.cont+switch.signals.gbm.t53`（不提前停，只决定继续 v60 还是切换到 Original70）在选择集上最差格 +1.59（v60_full 为 +1.32），但在留出集上只过了 2/4 格，最差 −2.90，没有复现；v60_full 在同一留出集上同样是 2/4，最差 −2.02。每格只有约 100–140 题，95% 区间约为 ±10 pp。目前排在前面的方法都只是候选，单面板的过门结论受抽样噪声影响很大。
+
+## voc-batch-1（2026-11-23 21:10，同硬件，全部题目）
+| 变体 | 最差 Δpp | 最低节省 |
+|---|---|---|
+| `p64_c448` | +2.31 | 53.3% |
+| `p64_c512`（v60_full） | +1.89 | 51.7% |
+| `p64_c384` | +1.26 | 55.0% |
+| `p64_c640` | +4.19 | 49.6%（不合格） |
+| `p32_c512` | −0.21 | 54.3% |
+| `p128_c512` | +2.09 | 43.0%（不合格） |
+
+按规则在选择集上选出的赢家是 p64_c640，但它在留出集上节省不足 50%，没有复现。p64_c448 优于现行的 p64_c512，这是事后对比（见 ../voc-batch-1/analysis/BATCH1_RESULTS.md）。

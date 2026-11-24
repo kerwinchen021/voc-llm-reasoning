@@ -1,12 +1,12 @@
 {
-  "stage": "冻结模型动作开发",
-  "currentWork": "477 题已实测 273 次截断后独立求解。两个种子分别新增 9／7 个可纠正状态，加入动作后的联合留折仍未达到准确率门槛。",
-  "updatedAt": "2026-11-22T07:41:39-05:00",
+  "stage": "有界级联前沿与同硬件对照",
+  "currentWork": "同硬件（RTX 5090）下 v60_full 在 4 格全部过门（+1.89 至 +6.10 pp，节省 51.7–56.8%）；上限 448 的变体最差格 +2.31、节省 53.3%。逐题 VoC 价值估计和 32 个变体的实验矩阵都没有可复现的提升。详见报告 P50。",
+  "updatedAt": "2026-11-23T21:25:00-05:00",
   "latestDevelopmentId": "voc-local-run-mmlupro-cap384-blind-recourse-development",
   "blockers": [
-    "首模型未达到两个种子各生成节省至少 50% 的门槛。"
+    "独立验证需要每个面板数百到上千道新题；方案待作者批准（VALIDATION_PROPOSAL_20261123）。"
   ],
-  "next": "利用已测的原读出和独立答案，分开检验是否值得发出求解，以及求解后是否值得改答。达标后再做真实耗时和独立验收。",
+  "next": "voc-batch-2 在上限 448 附近细化前沿（已排队）；独立验证批准后，在同一种硬件上跑转换后的新题。",
   "tasks": [
     {
       "id": "voc-task-figure-review",
@@ -28,10 +28,10 @@
     {
       "id": "voc-task-frozen-controller",
       "projectId": "voc",
-      "title": "缩短首答与续写预算",
+      "title": "有界级联前沿与独立验证准备",
       "status": "running",
-      "updatedAt": "2026-11-22T07:41:39-05:00",
-      "summary": "短独立求解扩大了可纠正范围。当前留折策略的准确率仍不足，下一轮区分求解前触发和求解后采纳。首模型独立确认达标后再扩模型。",
+      "updatedAt": "2026-11-23T21:25:00-05:00",
+      "summary": "batch-1 已测前缀×上限，前沿清晰；batch-2 已排队；VoC 价值估计是瓶颈（负结果已记录）；独立验证方案待批准。",
       "sourceUrl": "https://app.notion.com/p/418dffaee8d8811a86efdead78870711",
       "itemId": "voc-local-run-mmlupro-cap384-blind-recourse-development"
     },
