@@ -55,15 +55,15 @@
 
 ## 正在做与下一步
 
-**2026-11-24 02:45 状态（夜间模式与不停工规则同时生效，见 AGENTS.md）**
+**2026-11-24 05:15 状态（夜间模式与不停工规则同时生效，见 AGENTS.md）**
 - 实例：62235627（1×RTX 5090，180.189.55.43，直连 57316 / 代理 ssh2.vast.ai:34295，GPU0）。Vast API 一直返回 404，开机和停机都只能在控制台操作；宿主机 GPU 被占时会一直显示 Scheduling。
 - 前沿结论（开发数据、同硬件）：batch-1 和 batch-2 共测了 10 个 v60 变体（前缀 × 答案上限）。前缀 64、答案上限 416–448 最好；按事先规则选出的上限 416 和预先指定的 448 在 20% 留出集上都是 4/4 过门。排行榜第一是 p64_c448（最差格 +2.31，最低节省 53.3%）。见 voc-batch-2/analysis/BATCH2_RESULTS.md 和 leaderboard/。
-- 运行中：种子复现，新种子 103311/103313。依次是 o70-seeds（voc-20261124010823）和 voc-batch-3（voc-20261124010824：p64_c448 主对象、p64_c416、p64_c512），规则见 voc-batch-3/BATCH3_PLAN.md。
+- 种子复现已完成（05:03）：按事先规则，p64_c448 在新种子上只过了 3/4（MMLU 103313 为 +0.00），复现不成功；p64_c512 为 4/4（节省 50.5%）。四个种子合并：TabMWP 约 +5 pp，区间远离 0；MMLU-Pro 约 +1.4 到 +2.1 pp，区间碰到 0。见 voc-batch-3/analysis/BATCH3_RESULTS.md。VoC 当前没有 GPU 作业。
 - 负结果：逐 token 的 VoC 策略、把余量花在切换上、32 个变体的实验矩阵，都没有可复现的提升（v60-signal/analysis/matrix/）。
 - 研究站：报告 P50（下午总结）和 P51（排行榜）已发布，首页状态已更新（02:36 发布，smoke 测试通过）。发布方式：双击 research-station/voc_publish_refresh.command。build_inventory 现在接受指向快照的指针，并支持 sources/work-status.json 里的 manualStatus。
 - GitHub：已推送到 d662b96；之后的本地提交待下次推送（双击 push_to_github.command）。
 - 本会话已获得项目文件夹的删除权限，git 可以正常提交。
-- 待用户：是否批准独立验证（主对象建议 p64_c448）；是否做 C 分支（同预算下采样后投票）；论文如何定位。
+- 待用户：发布研究站（双击 voc_publish_refresh.command，会更新 P51 和首页状态）；推送 GitHub；是否批准独立验证（主对象在 p64_c512 和 p64_c448 之间选，判定按每个种子还是合并种子）；是否做 C 分支（同预算下采样后投票）；论文如何定位。
 
 **置信信号采集完成 · 2026-11-23T08:20-05:00**　276 批取回，0 处哈希不符，信号覆盖 100%。题集内换题交叉验证：逐 token 置信度让"提前停止"的前沿明显上移（MMLU-Pro 节省 50% 时由 −11.5／−11.1 升到 −4.4／−5.5 个百分点；同成本随机为 −12.3／−14.8），TabMWP 提升 1.4–2.6 个百分点；仍未达到门槛。下一步把信号用于在 v60 截断档、选项读出与 Original70 之间分配预算，并改为在线预算控制。[实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md) · [结果](runs/2026-11-21-mmlupro-485-m5-pro/signal-acquisition/analysis/FRONTIER_CV.json)
 
