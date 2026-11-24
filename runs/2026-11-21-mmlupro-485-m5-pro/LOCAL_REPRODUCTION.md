@@ -1468,3 +1468,7 @@ independent-power/free2mc/：把自由作答的数值题转成 4 选 1。先用�
 
 ## 2026-11-23T23:50-05:00 纽约 · voc-batch-2 完成：规则选出的赢家第一次在留出集上复现
 1104/1104 个文件，回执全部一致，23:37 取回。按 BATCH2_PLAN 合并 batch-1 和 batch-2 评分（节省门槛 ≥ 52%）：赢家是 p64_c416（与 p64_c448、p64_c480 在最差格上并列 +1.59，平均节省最高）。留出集：p64_c416 和 p64_c448 都是 4/4 过门。全部题目上：p64_c448 最差格 +2.31、最低节省 53.3%；p64_c416 为 +1.89、54.0%。前缀 48 和 80 都更差（MMLU 上出现负值）。详见 voc-batch-2/analysis/BATCH2_RESULTS.md。score_batch1.py 已支持多个 --batch 目录，并新增 --min-save 和 --anchor 参数。尚未提交 git（等待删除权限）。
+
+## 2026-11-24T02:40-05:00 纽约 · 研究站发布成功；GitHub 推送成功
+- GitHub：用户双击 push_to_github.command，47 个提交推到 local-handoff-2026-11-23（b309444..d662b96）。
+- 研究站：第一次发布（02:32）build_inventory 失败，原因是站点指针 voc.json 已由 refresh_catalog 改为指向发布快照，旧的检查要求它指向项目目录；另外 work-status.json 里还残留 researchPause 标记，会覆盖新状态。修复：build_inventory 接受指向 voc 快照的指针，新增 manualStatus 覆盖；关闭暂停标记（保留暂停记录）；voc_publish_refresh.command 加上 pipefail，失败时明确报错。第二次发布（02:36）三步全部通过：build、refresh、smoke。VoC 共 688 条，首页状态卡片显示“有界级联前沿与种子复现”（02:45），报告 P50（下午总结）和 P51（排行榜）都能打开。
