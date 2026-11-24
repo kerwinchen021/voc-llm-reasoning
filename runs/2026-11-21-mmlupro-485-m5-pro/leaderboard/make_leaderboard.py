@@ -56,6 +56,19 @@ def rows():
             name = pol + suffix
             note = desc + (f" ({target})" if pol in TARGETED else "")
             seen[name] = dict(method=name, description=note, hardware=hw, source=rel, cells=cells)
+    # batch packages (same hardware, full development panels): BATCH*_SCORES.json "full" cells
+    for rel in ("../voc-batch-1/analysis/BATCH1_SCORES.json", "../voc-batch-2/analysis/BATCH2_SCORES.json"):
+        path = (HERE / rel).resolve()
+        if not path.exists():
+            continue
+        full = json.loads(path.read_text()).get("full", {})
+        for vid, cells_by in full.items():
+            cells = [cells_by.get(f"{p}/{s}") for p, s in PANELS]
+            if not all(cells) or vid == "p64_c512":
+                continue  # p64_c512 is v60_full·same-hw already
+            name = f"batch.{vid}·same-hw"
+            seen[name] = dict(method=name, description=f"v60 cascade with native prefix {vid.split('_')[0][1:]} and answer cap {vid.split('_c')[1]} (batch package)",
+                              hardware="both RTX 5090", source=rel, cells=cells)
     out = []
     for r in seen.values():
         c = r["cells"]

@@ -52,11 +52,15 @@ def rows_for(variant, O, keys):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--batch", required=True); ap.add_argument("--ref", required=True); ap.add_argument("--o70", required=True)
+    ap.add_argument("--batch", required=True, nargs="+"); ap.add_argument("--ref", required=True); ap.add_argument("--o70", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--min-save", type=float, default=50.0)
+    ap.add_argument("--anchor", default="p64_c512", help="always scored once on hold-out besides the winner")
     a = ap.parse_args()
     O = load(a.o70, "original70")
-    V = load_batch(a.batch)
+    V = {}
+    for b in a.batch:
+        V.update(load_batch(b))
     R = load(a.ref, "v60_512")
     V["p64_c512"] = {k: dict(panel=v["panel"], ok=ok(v["row"]["correct"]), gen=int(v["row"]["output_tokens"])) for k, v in R.items()}
     res = {"selection": {}, "holdout": {}, "missing": {}}
@@ -68,9 +72,9 @@ def main():
         res["selection"][vid] = dict(cells=c, worst_pp=min(x["delta_pp"] for x in c.values()),
                                      min_save=min(x["saving_pct"] for x in c.values()),
                                      mean_save=round(float(np.mean([x["saving_pct"] for x in c.values()])), 2))
-    elig = {n: r for n, r in res["selection"].items() if r["min_save"] >= 50 and res["missing"][n] == 0}
+    elig = {n: r for n, r in res["selection"].items() if r["min_save"] >= a.min_save and res["missing"][n] == 0}
     res["winner"] = max(elig, key=lambda n: (elig[n]["worst_pp"], elig[n]["mean_save"])) if elig else None
-    for vid in dict.fromkeys([res["winner"], "p64_c512"]):
+    for vid in dict.fromkeys([res["winner"], a.anchor]):
         if vid:
             var = V[vid]
             hold = [k for k in O if k in var and holdout(k[0])]

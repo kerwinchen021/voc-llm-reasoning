@@ -1465,3 +1465,6 @@ independent-power/free2mc/：把自由作答的数值题转成 4 选 1。先用�
 - voc-batch-1：1380/1380 个文件，回执全部一致，21:03 取回。按 score_batch1.py 评分（同硬件 o70-5090 对照）。答案上限形成准确率-节省前沿；选择集上的赢家 p64_c640 在留出集上节省不足 50%（没有复现）。事后对比，p64_c448 优于现行的 p64_c512（最差格 +2.31 对 +1.89，最低节省 53.3% 对 51.7%）。前缀 32 在 MMLU 上变差，前缀 128 的节省降到 50% 以下。详见 voc-batch-1/analysis/BATCH1_RESULTS.md。
 - voc-batch-2（voc-20261123210844）：p64_c416、p64_c480、p48_c448、p80_c448。合格门槛收紧为选择集节省 ≥ 52%（BATCH2_PLAN.md）。已排队，排在 Lie Detector 和 LLM Steering 的作业之后。
 - 研究站：新增报告 research-site-handoff/voc/assets/reports/P50_AFTERNOON_20261123.md，更新 sources/work-status.json；本机试跑 build_inventory.py 通过（报告已登记）。正式发布要在 Mac 上双击 research-station/voc_publish_refresh.command（会构建、刷新目录并跑 smoke 测试）。用户 21:06 说稍后再操作。
+
+## 2026-11-23T23:50-05:00 纽约 · voc-batch-2 完成：规则选出的赢家第一次在留出集上复现
+1104/1104 个文件，回执全部一致，23:37 取回。按 BATCH2_PLAN 合并 batch-1 和 batch-2 评分（节省门槛 ≥ 52%）：赢家是 p64_c416（与 p64_c448、p64_c480 在最差格上并列 +1.59，平均节省最高）。留出集：p64_c416 和 p64_c448 都是 4/4 过门。全部题目上：p64_c448 最差格 +2.31、最低节省 53.3%；p64_c416 为 +1.89、54.0%。前缀 48 和 80 都更差（MMLU 上出现负值）。详见 voc-batch-2/analysis/BATCH2_RESULTS.md。score_batch1.py 已支持多个 --batch 目录，并新增 --min-save 和 --anchor 参数。尚未提交 git（等待删除权限）。
