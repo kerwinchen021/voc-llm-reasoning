@@ -126,7 +126,7 @@ def group_methods(rows, ref, keys):
     by_q = defaultdict(list)
     for k in keys:
         by_q[k[0]].append(k)
-    out = {"nothinking_vote4": {}, "original70_sc4": {}}
+    out = {"nothinking_vote4": {}, "original70_sc4": {}, "native_sc4": {}, "esc_w2": {}}
     for q, ks in by_q.items():
         if len(ks) < 4:
             continue
@@ -137,7 +137,24 @@ def group_methods(rows, ref, keys):
         v2 = vote([ref[k]["pred"] for k in ks])
         ok2 = any(ref[k]["pred"] == v2 and ref[k]["correct"] for k in ks) if v2 else False
         c2 = sum(ref[k]["cost"] for k in ks)
+        # self-consistency over the 4 native-full samples (seed order fixed), and ESC (Li+ 2024):
+        # draw samples in seed order in windows of w=2, stop when a window is unanimous.
+        ks_sorted = sorted(ks, key=lambda k: k[1])
+        fs = [rows[k]["full"] for k in ks_sorted]
+        costs = [think_cost(rows[k]) + rows[k]["full"]["n"] for k in ks_sorted]
+        v3 = vote([f["pred"] for f in fs])
+        ok3 = any(f["pred"] == v3 and f["correct"] for f in fs) if v3 else False
+        used = 4
+        for w0 in range(0, 4, 2):
+            win = [f["pred"] for f in fs[w0:w0 + 2]]
+            if win[0] is not None and len(set(win)) == 1:
+                used = w0 + 2
+                break
+        v4 = vote([f["pred"] for f in fs[:used]])
+        ok4 = any(f["pred"] == v4 and f["correct"] for f in fs[:used]) if v4 else False
         for k in ks:
+            out["native_sc4"][k] = (ok3, sum(costs))
+            out["esc_w2"][k] = (ok4, sum(costs[:used]))
             out["nothinking_vote4"][k] = (okv, cv)
             out["original70_sc4"][k] = (ok2, c2)
     return out

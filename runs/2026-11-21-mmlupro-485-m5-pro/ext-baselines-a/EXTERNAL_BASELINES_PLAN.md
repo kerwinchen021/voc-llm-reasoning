@@ -28,7 +28,8 @@ with their probe cost billed.
 | Answer-convergence ES | Liu+ 2025 | probe at paragraph ends; stop after k identical answers | k = 10 | k ∈ {2,3,5,10} |
 | HALT-CoT | 2025 | stop when entropy of the first answer token < θ | — | θ ∈ {.02,.05,.1,.2,.3,.5} |
 | NoThinking | Ma+ 2025 | prefilled "Okay, I think I have finished thinking.</think>" | single sample | + majority vote over the 4 seeds (4× cost) |
-| Self-consistency | Wang+ 2023 | majority vote of Original70 over 4 seeds (4× cost) | — | — |
+| Self-consistency | Wang+ 2023 | majority vote over 4 seeds of Original70 and of native-full (4× cost) | — | — |
+| ESC (early-stopping SC) | Li+ 2024 | native-full samples in seed order, windows of 2, stop at the first unanimous window | w = 2 | — |
 | native-full / native-short | — | native thinking to 1024 then full / short answer (controls) | — | — |
 
 Deviations stated up front: one shared probe format for all methods (papers differ slightly); DEER's
