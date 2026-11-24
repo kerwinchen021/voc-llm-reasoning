@@ -1670,6 +1670,7 @@ def prepare_home(items,recent):
         "schemaVersion":1,"project":PROJECT,"projectId":"voc","timeZone":str(TZ),
         "title":"VoC · 研究工作台","currentNotionHome":nav.get("home",{}).get("sourceUrl"),
         "pinnedIds":[identity for identity in (
+            "voc-report-p51-leaderboard-20261124",
             batch_result["itemId"] if batch_result else (recent["id"] if recent else None),
             "voc-paper-v75","voc-figure-01") if identity in ids],
         "tasks":current.get("tasks",[]),
@@ -1699,7 +1700,7 @@ def prepare_home(items,recent):
             "sourceUrl":PAPER_PAGE,"historyCategory":"paper",
         },
         "publishedHistory":{"manifest":"manifest.json","sectionId":"history","sourceUrl":HISTORY_PAGE},
-        "navigation":[*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
+        "navigation":[*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
                       *([{"title":"175 题冻结迁移 · 数值校正回放","entryId":"voc-replay-calibrated"}] if "voc-replay-calibrated" in ids else []),
                       *([{"title":"短算式、原生终答与配对账单","entryId":"voc-replay-expression"}] if "voc-replay-expression" in ids else []),
                       *([{"title":"逐题播放 351 题续写预算","entryId":"voc-replay-mixed-budget"}] if "voc-replay-mixed-budget" in ids else []),
