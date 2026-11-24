@@ -3,7 +3,7 @@
   "project": "LLM Generative AI / VoC",
   "projectId": "voc",
   "timeZone": "America/New_York",
-  "generatedAt": "2026-11-23T21:09:15-05:00",
+  "generatedAt": "2026-11-24T02:34:40-05:00",
   "homepage": "homepage.json",
   "assetRoot": ".",
   "home": {
@@ -129,8 +129,8 @@
         "projectId": "voc",
         "title": "Panfeng CUDA 预检",
         "status": "waiting",
-        "updatedAt": "2026-11-23T00:08:04-05:00",
-        "summary": "按用户要求撤回本次 GPU 排期。进度 0%，等待恢复。",
+        "updatedAt": "2026-11-22T11:34:55-05:00",
+        "summary": "预检包已通过 CPU 冒烟，已登记共享队列。",
         "itemId": "voc-local-run-cuda-numeric-readout-preflight",
         "sourceUrl": "https://app.notion.com/p/420dffaee8d881e99e2de7d0139a7dbd"
       },
@@ -298,8 +298,8 @@
         "id": "voc-task-mmlu-early-routing",
         "projectId": "voc",
         "title": "MMLU 跨题复查与提前选动作",
-        "status": "waiting",
-        "updatedAt": "2026-11-23T00:08:04-05:00",
+        "status": "in_progress",
+        "updatedAt": "2026-11-22T16:24:26-05:00",
         "summary": "两组各 48 道未进入拟合的 MMLU 开发题上，冻结策略答对 21／26、21／20，对照 23／25、28／29。四组均省逾 70% 生成。新组第二种子在完整检查点再选动作的半预算上限仅 28，目标 30。正在核对提前分流的替代路径。",
         "itemId": "voc-local-run-short-option-rotation-development",
         "sourceUrl": null
@@ -308,8 +308,8 @@
         "id": "voc-task-short-text-transfer",
         "projectId": "voc",
         "title": "短答分流成本与科学推理题迁移",
-        "status": "waiting",
-        "updatedAt": "2026-11-23T00:08:04-05:00",
+        "status": "in_progress",
+        "updatedAt": "2026-11-23T00:05:55-05:00",
         "summary": "逐个数值核验的冻结开发候选在 175 道已曝光 MathQA 上答对 108／116，原版 106／107。生成 72,350／73,194，含输入 259,663／263,394。这组组件回放的两个种子均过线。 MathQA 16 道开发题的整策略实跑为 7／10，原版 11／10。 ARC-Challenge 23 道开发题的整策略实跑为 17／18，原版 18／18。 ARC-Easy 7 道开发题的整策略实跑为 6／7，原版 6／7。 SciQ 26 道开发题的整策略实跑为 11／15，原版 12／15。 105 道独立验收题继续封存。",
         "itemId": "voc-local-run-short-option-rotation-development",
         "sourceUrl": null
@@ -318,22 +318,22 @@
         "id": "voc-task-action-training-phase1",
         "projectId": "voc",
         "title": "Panfeng · 128 题动作训练第一阶段",
-        "status": "waiting",
-        "updatedAt": "2026-11-23T00:08:04-05:00",
-        "summary": "按用户要求撤回本次 GPU 排期。进度 0%，等待恢复。",
+        "status": "queued",
+        "updatedAt": "2026-11-22T14:07:58-05:00",
+        "summary": "128 题双种子，三个动作共 768 份输出；已有旧题 CPU 运行回执。等待停止与计费预检及共享租约。",
         "itemId": "voc-local-run-mmlu-next-action-training",
         "sourceUrl": "https://app.notion.com/p/420dffaee8d881ea9a98ebbf82f635be"
       }
     ],
     "progress": {
-      "lastVerifiedAt": "2026-11-23T18:30:37-05:00",
-      "stage": "研究暂停",
-      "updatedAt": "2026-11-23T00:08:04-05:00",
-      "currentWork": "逐数值核验器的 MathQA 回放、16 题整策略实跑和 56 道科学题配对实跑已结束。按用户要求暂停后续研究。",
+      "lastVerifiedAt": "2026-11-23T23:41:30-05:00",
+      "stage": "有界级联前沿与种子复现",
+      "updatedAt": "2026-11-24T02:45:00-05:00",
+      "currentWork": "同硬件（RTX 5090）下，v60 有界级联前沿已测 10 个变体：前缀 64、答案上限 416–448 最好；按事先规则选出的上限 416 和预先指定的 448 在 20% 留出集上都是 4/4 过门（开发数据）。逐题 VoC 价值估计和 32 变体实验矩阵都没有可复现的提升。详见报告 P50。",
       "blockers": [
-        "至少一个主验证种子未达到联合门槛。"
+        "独立验证需要每个面板数百到上千道新题；方案待作者批准。"
       ],
-      "next": "等待用户恢复。已撤回两项共享 GPU 排期，进度均为 0%。",
+      "next": "夜间跑种子复现：Original70 与上限 416/448/512，新种子 103311/103313（规则见 BATCH3_PLAN）。独立验证方案待作者批准。",
       "sourceUrl": "https://app.notion.com/p/418dffaee8d8811a86efdead78870711",
       "localSummaryId": "voc-local-reproduction-notes",
       "latestDevelopmentId": "voc-local-run-short-option-rotation-development"
@@ -1173,7 +1173,7 @@
     },
     "offlineCurrentReviewFigures": 69,
     "websiteVersions": 71,
-    "distinctOfflineFiles": 1020
+    "distinctOfflineFiles": 1021
   },
   "gaps": {
     "paperNumbersWithoutNotionRecord": [],
@@ -13909,7 +13909,7 @@
       "kind": "report",
       "summary": "所有结果都来自已曝光的开发队列：MMLU-Pro 477 开发集和 TabMWP 623 作者训练集，种子 103303 与 103307。它们只能说明方向，不是独立验收；正式封存题和外测都没有动。比较基线一律是 Original70。准确率差的单位是百分点，95% 区间用配对自助法计算；节省指生成 token 的节省，所有额外调用都计入成本。",
       "publishedAt": null,
-      "updatedAt": "2026-11-23T21:09:03-05:00",
+      "updatedAt": "2026-11-23T23:41:55-05:00",
       "firstSeenAt": null,
       "publishedDate": null,
       "firstSeenDate": null,
@@ -13922,7 +13922,7 @@
         {
           "version": "归档副本",
           "localPath": "assets/reports/P50_AFTERNOON_20261123.md",
-          "sha256": "91d06e0bee7aee42dd7bafa60913c54e9cc5aa9ba87ac3b2b02dfba1ede95c35"
+          "sha256": "ded3dddc22fadd3401c8a47826948f6420be71992a19e0d9f24498866890b9fb"
         }
       ],
       "availability": "offline"
@@ -25542,21 +25542,21 @@
       "kind": "experiment",
       "summary": "汇总 Original70、485 题复跑、257 题 MathBench 和 477 题 MMLU-Pro 核验。",
       "publishedAt": null,
-      "updatedAt": "2026-11-23T18:30:37-05:00",
+      "updatedAt": "2026-11-23T23:41:30-05:00",
       "firstSeenAt": null,
       "publishedDate": null,
       "firstSeenDate": null,
       "dateBasis": "本机审计文件修改时间",
       "status": "verified_local",
       "resultSummary": null,
-      "localPath": "assets/audits/LOCAL_REPRODUCTION-259ebe0f4e57.md",
+      "localPath": "assets/audits/LOCAL_REPRODUCTION-34fd44ff0c4d.md",
       "sourceUrl": null,
       "versions": [
         {
           "version": "本机审计",
-          "localPath": "assets/audits/LOCAL_REPRODUCTION-259ebe0f4e57.md",
-          "sha256": "259ebe0f4e5722c68d05dcca54be40626f97b42e2930c57c77c680377ceef5ab",
-          "updatedAt": "2026-11-23T18:30:37-05:00"
+          "localPath": "assets/audits/LOCAL_REPRODUCTION-34fd44ff0c4d.md",
+          "sha256": "34fd44ff0c4d73f67c1fc87ba65785b7a8ddcc932cb6ea4d3318454a265b2ef4",
+          "updatedAt": "2026-11-23T23:41:30-05:00"
         },
         {
           "version": "历史日志",
@@ -25695,6 +25695,12 @@
           "localPath": "assets/audits/LOCAL_REPRODUCTION-1f8de6bbbadc.md",
           "sha256": "1f8de6bbbadc3dbef99a33ae4d02e4fb703e2295c5effaca846d7d0d86e2cdb9",
           "updatedAt": "2026-11-22T10:30:03-05:00"
+        },
+        {
+          "version": "历史日志",
+          "localPath": "assets/audits/LOCAL_REPRODUCTION-259ebe0f4e57.md",
+          "sha256": "259ebe0f4e5722c68d05dcca54be40626f97b42e2930c57c77c680377ceef5ab",
+          "updatedAt": "2026-11-23T18:30:37-05:00"
         },
         {
           "version": "历史日志",

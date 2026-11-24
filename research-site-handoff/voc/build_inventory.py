@@ -1647,6 +1647,10 @@ def prepare_home(items,recent):
     nav=source("notion-navigation.json",{})
     current=source("work-status.json",{})
     current,batch_result=current_independent_run(items,current)
+    manual = current.get("manualStatus",{})
+    if manual.get("active"):  # explicit current status written by the project AI (overrides run-derived narrative)
+        current.update(stage=manual["stage"],currentWork=manual["work"],next=manual["next"],
+                       blockers=manual.get("blockers",[]),updatedAt=manual["at"])
     pause = current.get("researchPause",{})
     if pause.get("active"):
         current.update(stage="研究暂停",currentWork=pause["work"],next=pause["next"],updatedAt=pause["at"])
@@ -1719,11 +1723,16 @@ def prepare_home(items,recent):
 def refresh_station(directory, data):
     pointer_path=directory/"voc.json"
     pointer=load(pointer_path,{})
-    if pointer.get("projectId")!="voc" or Path(pointer.get("contentRoot","")).resolve()!=ROOT:
+    root=Path(pointer.get("contentRoot",""))
+    # Since 2026-11-23 refresh_catalog.py points voc.json at a published snapshot
+    # (<station>/research-site-handoff/snapshots/voc-*) and owns that pointer; accept it and leave it alone.
+    snapshot=root.parent.name=="snapshots" and root.name.startswith("voc-") and root.parent.parent.resolve()==directory.resolve()
+    if pointer.get("projectId")!="voc" or not (root.resolve()==ROOT or snapshot):
         raise ValueError("The station handoff directory lacks the existing VoC pointer.")
-    pointer.update(offlineEntries=data["totals"]["offlineItems"],
-                   referencedAssetCount=data["totals"]["distinctOfflineFiles"])
-    save(pointer_path,pointer)
+    if not snapshot:
+        pointer.update(offlineEntries=data["totals"]["offlineItems"],
+                       referencedAssetCount=data["totals"]["distinctOfflineFiles"])
+        save(pointer_path,pointer)
     home=data["home"]
     progress=home["progress"]
     status=directory/"project-status"/"voc.json"
