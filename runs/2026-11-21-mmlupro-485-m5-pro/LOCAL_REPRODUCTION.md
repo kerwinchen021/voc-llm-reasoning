@@ -1483,3 +1483,7 @@ independent-power/free2mc/：把自由作答的数值题转成 4 选 1。先用�
 ## 2026-11-24 12:00 ext-baselines-A (external training-free baselines)
 - Package `ext-baselines-a/panfeng-ext-baselines-a.zip` sha256 e63746feb47722813e1aac429d391f321b89007664d387da54cfda8ce5a778a1; plan EXTERNAL_BASELINES_PLAN.md (pre-registered); structural test OK.
 - Queue row voc-20261124115125 (approved, after llm-steering-20261124114225). Instance 62235627 started in console 12:00.
+
+## 2026-11-24 14:00 new instance 62395250 (RTX 4090)
+- User re-rented (old 62235627 stuck Scheduling). Scheduler constants updated; queue: llm-steering running, then voc-20261124115125 (ext-A), voc-20261124135927/135928 (Original70 on 4090, seeds 103303/103307 and 103311/103313; packages identical to o70-5090 / o70-seeds, RUN dirs o70-4090-a/b).
+- ext-A Δ vs Original70 will use the 4090 reference (same-hardware rule).
