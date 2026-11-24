@@ -1479,3 +1479,7 @@ independent-power/free2mc/：把自由作答的数值题转成 4 选 1。先用�
 
 ## 2026-11-24T05:10-05:00 纽约 · voc-batch-3 完成：p64_c448 的种子复现不成功（3/4）
 828/828 个文件，回执全部一致，05:03 取回。按 BATCH3_PLAN：p64_c448 在新种子上为 MMLU +2.10 / +0.00、TabMWP +4.01 / +6.90，节省 51.5–58.1%，过门 3/4，复现不成功。p64_c416 也是 3/4；p64_c512 为 4/4（最低节省 50.5%）。四个种子合并：MMLU-Pro 上 c448 +1.78 [−0.31, +3.93]、c416 +1.36、c512 +2.10 [−0.05, +4.30]；TabMWP 上 c448 +5.02 [+2.65, +7.38]、c512 +5.58。结论：TabMWP 上的提升稳；MMLU-Pro 上的提升受种子噪声影响很大，batch-2 中 448 优于 512 的结论没有复现。见 voc-batch-3/analysis/BATCH3_RESULTS.md。排行榜、研究站 P51 和 manualStatus 已更新（发布要等用户双击）。
+
+## 2026-11-24 12:00 ext-baselines-A (external training-free baselines)
+- Package `ext-baselines-a/panfeng-ext-baselines-a.zip` sha256 e63746feb47722813e1aac429d391f321b89007664d387da54cfda8ce5a778a1; plan EXTERNAL_BASELINES_PLAN.md (pre-registered); structural test OK.
+- Queue row voc-20261124115125 (approved, after llm-steering-20261124114225). Instance 62235627 started in console 12:00.
