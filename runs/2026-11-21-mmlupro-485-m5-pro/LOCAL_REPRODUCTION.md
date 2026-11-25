@@ -1508,3 +1508,8 @@ Hardware alone moves Original70 by +0.6 to +2.3 pp (fp16 kernels change sampled 
 ## 2026-11-25 06:20 ext-A final (4 seeds, 4,400 pairs vs Original70-4090 a+b, receipts OK 552 + 276 + 276)
 - 0/8 gate cells for every method. Summary table in leaderboard/LEADERBOARD.md section "外部无训练基线" and P51.
 - Fix: Original70 predictions live in rows[*].raw.prediction (SC@4 of Original70 was scored 0 before the fix).
+
+## 2026-11-25 15:40 voc-batch-4 registered (voc-20261125153828)
+- Offline on 5090 data (4 seeds): low-confidence resample ("swap2") picked by pre-registered rule = p64_c416 + resample the lowest 2 % mean-answer-log-prob (T = -0.29605): 8/8 cells (worst +0.21 pp, min saving 51.4 %) vs plain c416 7/8; hold-out worst +0.00. Plain voting (agree-2-else-3, vote-3) gains +1.8 pp but costs more than Original70.
+- GPU: p64 caps 416/448/512 × 4 seeds on RTX 4090 (1,656 files) — hardware replication + independent test of the frozen rule. Plan: voc-batch-4/SWAP_PLAN.md. Package sha256 dc640f35….
+- Instance 62395250 started in console 15:38; "Scheduling…" at 15:41.
