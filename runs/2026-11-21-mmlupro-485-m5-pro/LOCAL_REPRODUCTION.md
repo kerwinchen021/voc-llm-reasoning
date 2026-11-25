@@ -1504,3 +1504,7 @@ Hardware alone moves Original70 by +0.6 to +2.3 pp (fp16 kernels change sampled 
 - Paper defaults: DEER λ=.95 +4.1 pp at −10 % saving (costs more than O70), CoDE-Stop +3.8 pp at −1 %, ES k=10 +3.7 pp at −19 %, Dynasor I=64,k=3 −15.2 pp at 63 %.
 - Native thinking to 1024 + short answer: +7.3 pp at −30 % saving (i.e. 30 % more tokens than O70).
 - Final 4-seed scores after O70-4090-b (voc-20261124135928, running since 02:40).
+
+## 2026-11-25 06:20 ext-A final (4 seeds, 4,400 pairs vs Original70-4090 a+b, receipts OK 552 + 276 + 276)
+- 0/8 gate cells for every method. Summary table in leaderboard/LEADERBOARD.md section "外部无训练基线" and P51.
+- Fix: Original70 predictions live in rows[*].raw.prediction (SC@4 of Original70 was scored 0 before the fix).

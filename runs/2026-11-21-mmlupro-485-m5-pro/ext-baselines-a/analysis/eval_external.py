@@ -34,7 +34,7 @@ def load(ext_dir, o70_dirs):
             b = json.load(open(f))
             for r in b["arms"]["original70"]["rows"]:
                 ref[(r["problem_id"], r["seed"])] = dict(correct=bool(r["correct"]), cost=r["full_generated_tokens"],
-                                                         pred=r.get("prediction"), panel=b["panel"])
+                                                         pred=r.get("prediction", (r.get("raw") or {}).get("prediction")), panel=b["panel"])
     keys = sorted(set(rows) & set(ref))
     return rows, ref, keys
 
