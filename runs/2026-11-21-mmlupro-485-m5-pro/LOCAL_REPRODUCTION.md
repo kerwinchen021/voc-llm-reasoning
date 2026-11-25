@@ -1496,3 +1496,11 @@ independent-power/free2mc/：把自由作答的数值题转成 4 选 1。先用�
 | TabMWP 623 / 103303 | 43.98 | 43.34 | +0.64 pp | 671 / 686 | 501/623 |
 | TabMWP 623 / 103307 | 41.09 | 39.33 | +1.77 pp | 708 / 707 | 520/623 |
 Hardware alone moves Original70 by +0.6 to +2.3 pp (fp16 kernels change sampled trajectories), larger than our +0.10 pp gate: every Δ must use the same card. ext-A will be compared with Original70-4090.
+
+## 2026-11-25 03:00 ext-A complete (552/552, receipts OK) — preliminary score vs Original70-4090 seeds 103303/103307
+- No external training-free method passes the gate (0/4 cells each). Best accuracy at ≥50 % saving (selection split):
+  ES-convergence k=3 −11.7 pp @57 %, s1 B=320 −12.6 pp @56 %, Dynasor I=128,k=2 −13.2 pp @58 %, NoThinking −9.4 pp @74 %.
+  DEER / CoDE-Stop / HALT never reach 30–50 % saving at any grid point (they stop late on this 0.6B model).
+- Paper defaults: DEER λ=.95 +4.1 pp at −10 % saving (costs more than O70), CoDE-Stop +3.8 pp at −1 %, ES k=10 +3.7 pp at −19 %, Dynasor I=64,k=3 −15.2 pp at 63 %.
+- Native thinking to 1024 + short answer: +7.3 pp at −30 % saving (i.e. 30 % more tokens than O70).
+- Final 4-seed scores after O70-4090-b (voc-20261124135928, running since 02:40).
