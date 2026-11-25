@@ -192,7 +192,7 @@ def gate(res, ref, keys):
             ks = [k for k in keys if ref[k]["panel"] == panel and k[1] == seed]
             s = summarize(res, ref, ks, B=200)
             if s:
-                cells[f"{panel}/{seed}"] = dict(delta=s["delta"], save=s["save"],
+                cells[f"{panel}/{seed}"] = dict(delta=s["delta"], save=s["save"], ci=s["ci"],
                                                 ok=s["delta"] >= MIN_GAIN and s["save"] >= MIN_SAVE)
     return dict(cells=cells, passed=sum(c["ok"] for c in cells.values()), total=len(cells))
 

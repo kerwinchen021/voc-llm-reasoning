@@ -69,6 +69,24 @@ def rows():
             name = f"batch.{vid}·same-hw"
             seen[name] = dict(method=name, description=f"v60 cascade with native prefix {vid.split('_')[0][1:]} and answer cap {vid.split('_c')[1]} (batch package)",
                               hardware="both RTX 5090", source=rel, cells=cells)
+    # external training-free baselines (ext-baselines-A): RTX 4090, each vs Original70 on the same RTX 4090
+    for rel in ("../ext-baselines-a/analysis/EXT_A_SCORES.json", "../ext-baselines-a/analysis/EXT_A_SCORES_prelim2seeds.json"):
+        path = (HERE / rel).resolve()
+        if not path.exists():
+            continue
+        final = json.loads(path.read_text()).get("final", {})
+        for key, f in final.items():
+            gc = f.get("gate", {}).get("cells", {})
+            cells = [gc.get(f"{p}/{s}") for p, s in PANELS]
+            if not all(cells):
+                continue
+            cells = [dict(delta_pp=c["delta"], saving_pct=100 * c["save"], ci95=c.get("ci", [float("nan")] * 2)) for c in cells]
+            name = f"ext.{f['family']}[{f['role']}]·4090"
+            if name in seen:
+                continue
+            seen[name] = dict(method=name, description=f"external baseline {f['family']} ({f['config']}; {f['role'].replace('_', ' ')}), "
+                              "replayed on native Qwen3 thinking (ext-baselines-A)", hardware="both RTX 4090", source=rel, cells=cells)
+        break
     out = []
     for r in seen.values():
         c = r["cells"]
@@ -108,7 +126,9 @@ def main():
     md += ["", "## Methods", ""]
     for r in rs:
         md.append(f"- `{r['method']}`: {r['description']}. Hardware: {r['hardware']}. Source: `{r['source']}`.")
-    (HERE / "LEADERBOARD.md").write_text("\n".join(md) + "\n")
+    prev = (HERE / "LEADERBOARD.md").read_text() if (HERE / "LEADERBOARD.md").exists() else ""
+    keep = prev[prev.index("\n## 实验矩阵"):] if "\n## 实验矩阵" in prev else ""  # hand-written sections survive
+    (HERE / "LEADERBOARD.md").write_text("\n".join(md) + "\n" + keep)
     print("\n".join(md[:len(rs) + 6]))
 
 
