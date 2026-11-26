@@ -1670,6 +1670,7 @@ def prepare_home(items,recent):
         "schemaVersion":1,"project":PROJECT,"projectId":"voc","timeZone":str(TZ),
         "title":"VoC · 研究工作台","currentNotionHome":nav.get("home",{}).get("sourceUrl"),
         "pinnedIds":[identity for identity in (
+            "voc-replay-leaderboard",
             "voc-report-p51-leaderboard-20261124",
             batch_result["itemId"] if batch_result else (recent["id"] if recent else None),
             "voc-paper-v75","voc-figure-01") if identity in ids],
@@ -1700,7 +1701,7 @@ def prepare_home(items,recent):
             "sourceUrl":PAPER_PAGE,"historyCategory":"paper",
         },
         "publishedHistory":{"manifest":"manifest.json","sectionId":"history","sourceUrl":HISTORY_PAGE},
-        "navigation":[*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
+        "navigation":[*([{"title":"VoC 排行榜（交互：我们 vs 外部方法）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
                       *([{"title":"175 题冻结迁移 · 数值校正回放","entryId":"voc-replay-calibrated"}] if "voc-replay-calibrated" in ids else []),
                       *([{"title":"短算式、原生终答与配对账单","entryId":"voc-replay-expression"}] if "voc-replay-expression" in ids else []),
                       *([{"title":"逐题播放 351 题续写预算","entryId":"voc-replay-mixed-budget"}] if "voc-replay-mixed-budget" in ids else []),
@@ -1797,6 +1798,12 @@ def main():
             resultSummary="正确数 113／117，对照 106／107。完整生成节省 54.58%／48.46%。历史题的新读出，未达双种子门槛。",
             localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本地回放生成时间",
             versions=[{"version":"calibrated-action-83f79d230a77","localPath":replay,"sha256":digest(ROOT/replay)}]))
+    if replay := local_file("assets/replays/leaderboard/index.html"):
+        items.append(entry("voc-replay-leaderboard","VoC 排行榜 · 我们 vs 外部方法（交互）","figure",
+            summary="同一模型、同一批开发题、4 个种子：散点图（准确率差 vs 省 token）、综合排行、每个方法 8 个格子的分布和每题 token 分布。外部方法标红。",
+            resultSummary="外部无训练方法 0/8 格过门槛；我们的 v60（5090）最好 8/8。各方法只和同一张显卡上的 Original70 比较。开发数据。",
+            localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
+            versions=[{"version":"排行榜数据","localPath":replay,"sha256":digest(ROOT/replay)}]))
     if replay := local_file("assets/replays/expression/index.html"):
         items.append(entry("voc-replay-expression", "351 道开发题 · 短算式与真实终答", "figure",
             summary="选择种子和分支，播放被冻结策略纠正或改错的题，与原版和三次短算式对照。",
