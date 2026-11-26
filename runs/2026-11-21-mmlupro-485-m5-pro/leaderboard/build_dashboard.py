@@ -43,7 +43,7 @@ def swap2(V, T):
         r1 = V[nxt]; best = max((r0, r1), key=lambda x: x['mlp'])
         out[k] = (any(x['pred'] == best['pred'] and x['correct'] for x in allp[(k[0], k[1])]), r0['cost'] + r1['cost'])
     return out
-O5090 = load_o70(['o70-5090', 'o70-seeds']); O4090 = load_o70(['o70-4090-a', 'o70-4090-b'])
+O5090 = load_o70(['o70-5090', 'o70-seeds']); O4090 = load_o70(['o70-4090-a', 'o70-4090-b', 'o70-4090-c'])
 methods = []  # (id, name, family, origin, hw, config, {key:(ok,cost)}, O)
 def plain(V): return {k: (v['correct'], v['cost']) for k, v in V.items()}
 c416 = load_v60(['voc-batch-2/results/out/batches/p64_c416/*/*.json', 'voc-batch-3/results/out/batches/p64_c416/*/*.json'])
@@ -57,10 +57,10 @@ methods += [('ours_c416_swap2_5090', 'v60 + 低置信度补跑（上限 416）',
 for cap in ('416', '448', '512'):  # voc-batch-4 (RTX 4090), appears once its results are fetched
     man = RUN / 'voc-batch-4/results/out/manifest.json'
     done = man.exists() and json.load(open(man)).get('status') == 'complete'
-    V = load_v60([f'voc-batch-4/results/out/batches/p64_c{cap}/*/*.json']) if done else {}
+    V = load_v60([f'voc-batch-4/results/out/batches/p64_c{cap}/*/*.json', f'voc-batch-5/results/out/batches/p64_c{cap}/*/*.json']) if done else {}
     if V:
         methods.append((f'ours_c{cap}_4090', f'v60（上限 {cap}）', 'VoC（我们）', 'ours', 'RTX 4090', f'前缀 64，答案上限 {cap}', plain(V), O4090))
-        if cap == '416': methods.append(('ours_c416_swap2_4090', 'v60 + 低置信度补跑（上限 416）', 'VoC（我们）', 'ours', 'RTX 4090', '补跑最没把握的 2%（5090 上冻结的阈值）', swap2(V, T), O4090))
+        if cap == '416' and False: methods.append(('ours_c416_swap2_4090', 'v60 + 低置信度补跑（上限 416）', 'VoC（我们）', 'ours', 'RTX 4090', '补跑最没把握的 2%（5090 上冻结的阈值）', swap2(V, T), O4090))
 rows, ref, keys = ee.load(str(RUN / 'ext-baselines-a/results/out'), [str(RUN / 'o70-4090-a/results/out'), str(RUN / 'o70-4090-b/results/out')])
 final = json.load(open(RUN / 'ext-baselines-a/analysis/EXT_A_SCORES.json'))['final']
 M = ee.methods(); G = ee.group_methods(rows, ref, keys)

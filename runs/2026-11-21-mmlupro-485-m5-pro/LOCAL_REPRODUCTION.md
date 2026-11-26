@@ -1517,3 +1517,6 @@ Hardware alone moves Original70 by +0.6 to +2.3 pp (fp16 kernels change sampled 
 ## 2026-11-25 23:55 voc-batch-4 complete (RTX 4090, 1,656 files, receipts OK)
 - A: p64_c512 8/8 vs Original70-4090 (Δ +2.93 [+1.02, +4.75] pp, saving 54.7 %, worst cell +0.21, min saving 52.0 %); c448 6/8; c416 7/8. Cap 512 is 8/8 on both GPU types.
 - B: frozen swap2 on c416 7/8 (pre-registered success 8/8) → not replicated; dropped. Details: voc-batch-4/analysis/BATCH4_RESULTS.md.
+
+## 2026-11-26 09:50 voc-batch-5 + o70-4090-c (new seeds 103317/103319, RTX 4090)
+- New seeds: c512 3/4 (MMLU-Pro 103317 −0.21 pp), c448 4/4. Six seeds on 4090: c512 11/12 (+2.73 [+1.09, +4.17] pp, 54.6 %), c448 10/12. See voc-batch-5/BATCH5_RESULTS.md.

@@ -44,12 +44,13 @@ def cells_of(choice, O, keys):
                 passed=sum(c['pass'] for c in cells.values()), total=len(cells), worst=min(c['delta'] for c in cells.values()),
                 minsave=min(c['save'] for c in cells.values()), cells=cells)
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', default='../results/out')
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', nargs='+', default=['../results/out'])
     ap.add_argument('--o70', nargs='+', default=['../../o70-4090-a/results/out', '../../o70-4090-b/results/out'])
     ap.add_argument('--json', default='BATCH4_SCORES.json'); a = ap.parse_args()
     O = load_o70(a.o70); report = {}
     for variant in ('p64_c416', 'p64_c448', 'p64_c512'):
-        V = load_v(a.out, variant)
+        V = {}
+        for o in a.out: V.update(load_v(o, variant))
         keys = sorted(k for k in V if k in O)
         if not keys: continue
         seeds = sorted({k[2] for k in keys})
