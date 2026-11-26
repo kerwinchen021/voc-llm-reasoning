@@ -3,7 +3,7 @@
   "project": "LLM Generative AI / VoC",
   "projectId": "voc",
   "timeZone": "America/New_York",
-  "generatedAt": "2026-11-24T11:34:36-05:00",
+  "generatedAt": "2026-11-26T01:47:45-05:00",
   "homepage": "homepage.json",
   "assetRoot": ".",
   "home": {
@@ -14,6 +14,7 @@
     "title": "VoC · 研究工作台",
     "currentNotionHome": "https://app.notion.com/p/418dffaee8d881169c97e138ff6f741e",
     "pinnedIds": [
+      "voc-replay-leaderboard",
       "voc-report-p51-leaderboard-20261124",
       "voc-local-prompt-batch-independent-fresh",
       "voc-paper-v75",
@@ -327,14 +328,14 @@
       }
     ],
     "progress": {
-      "lastVerifiedAt": "2026-11-24T05:08:49-05:00",
-      "stage": "有界级联：种子复现完成",
-      "updatedAt": "2026-11-24T05:10:00-05:00",
-      "currentWork": "同硬件 RTX 5090、开发数据：v60 有界级联前沿（前缀 64，答案上限 416–512）在 TabMWP 上很稳（四个种子合并约 +5 pp，区间远离 0）；在 MMLU-Pro 上平均约 +1.4 到 +2.1 pp，但种子之间波动大。按事先规则，上限 448 在新种子上只过了 3/4（MMLU 103313 为 +0.00），种子复现不成功；现行的上限 512 为 4/4。逐题 VoC 价值估计没有可复现的提升。见报告 P50、P51。",
+      "lastVerifiedAt": "2026-11-25T23:59:35-05:00",
+      "stage": "外部无训练基线复现完成",
+      "updatedAt": "2026-11-25T06:20:00-05:00",
+      "currentWork": "按作者要求，把 DEER、CoDE-Stop、Dynasor-CoT、答案收敛早停、HALT、s1 预算强制、NoThinking、自洽投票/ESC 在同一设置（Qwen3-0.6B，开发集 4 种子，同一张 RTX 4090 上的 Original70 对照）下复现：没有一个通过门槛；能省一半 token 的方法准确率掉 9–15 pp，DEER/CoDE-Stop/HALT 在 0.6B 上省不到 30–50%，投票类准确率最高但成本 4–6.6 倍。v60 有界级联仍是唯一在省一半档不掉准确率的方法。见报告 P51。",
       "blockers": [
         "MMLU-Pro 上每个种子都 ≥ +0.10 pp 并不稳；独立验证的判定口径和题量需要作者决定。"
       ],
-      "next": "等作者决定独立验证方案：主对象（512 或 448）、合并主集的题量，以及按种子还是合并种子判定。",
+      "next": "第二阶段外部基线（BOSS、CoT2-Meta）待批准 GPU 时间；独立验证方案仍待作者决定。",
       "sourceUrl": "https://app.notion.com/p/418dffaee8d8811a86efdead78870711",
       "localSummaryId": "voc-local-reproduction-notes",
       "latestDevelopmentId": "voc-local-run-short-option-rotation-development"
@@ -1050,6 +1051,10 @@
     },
     "navigation": [
       {
+        "title": "VoC 排行榜（交互：我们 vs 外部方法）",
+        "entryId": "voc-replay-leaderboard"
+      },
+      {
         "title": "VoC 排行榜（同硬件、开发面板，含种子复现）",
         "entryId": "voc-report-p51-leaderboard-20261124"
       },
@@ -1171,18 +1176,18 @@
     }
   },
   "totals": {
-    "records": 688,
-    "offlineItems": 446,
+    "records": 689,
+    "offlineItems": 447,
     "byKind": {
       "paper": 75,
       "experiment": 447,
       "report": 62,
-      "figure": 103,
+      "figure": 104,
       "website": 1
     },
     "offlineCurrentReviewFigures": 69,
     "websiteVersions": 71,
-    "distinctOfflineFiles": 1023
+    "distinctOfflineFiles": 1027
   },
   "gaps": {
     "paperNumbersWithoutNotionRecord": [],
@@ -13939,11 +13944,11 @@
     {
       "project": "LLM Generative AI / VoC",
       "id": "voc-report-p51-leaderboard-20261124",
-      "title": "VoC 排行榜：同硬件、开发面板（2026-11-24，05:05 补充种子复现）",
+      "title": "VoC 排行榜：同硬件、开发面板（2026-11-24；11-25 06:15 加入外部无训练基线）",
       "kind": "report",
       "summary": "每种方法在 4 格（MMLU-Pro 477 开发集、TabMWP 623 作者训练集 × 种子 103303、103307）上相对 Original70 的准确率差（百分点）和生成 token 节省；v60 和 Original70 都跑在同一种 RTX 5090 上。门槛：每格准确率差 ≥ +0.10 pp 且节省 ≥ 50%。这些都是已曝光的开发数据，排名靠前只说明是独立验证的候选，不等于正式过门。",
       "publishedAt": null,
-      "updatedAt": "2026-11-24T05:08:49-05:00",
+      "updatedAt": "2026-11-25T06:12:18-05:00",
       "firstSeenAt": null,
       "publishedDate": null,
       "firstSeenDate": null,
@@ -13956,7 +13961,7 @@
         {
           "version": "归档副本",
           "localPath": "assets/reports/P51_LEADERBOARD_20261124.md",
-          "sha256": "001365ae1a1aa794d55b433f7170bf17380aa7af000de0fc85d2481e34b52b19"
+          "sha256": "54b5e234c0ea61601696e455fd43fb29f66d3f269ebb5415b1c3c2fee02481e7"
         }
       ],
       "availability": "offline"
@@ -25576,21 +25581,21 @@
       "kind": "experiment",
       "summary": "汇总 Original70、485 题复跑、257 题 MathBench 和 477 题 MMLU-Pro 核验。",
       "publishedAt": null,
-      "updatedAt": "2026-11-24T05:08:49-05:00",
+      "updatedAt": "2026-11-25T23:58:44-05:00",
       "firstSeenAt": null,
       "publishedDate": null,
       "firstSeenDate": null,
       "dateBasis": "本机审计文件修改时间",
       "status": "verified_local",
       "resultSummary": null,
-      "localPath": "assets/audits/LOCAL_REPRODUCTION-ad87a9ca1290.md",
+      "localPath": "assets/audits/LOCAL_REPRODUCTION-49cca1997240.md",
       "sourceUrl": null,
       "versions": [
         {
           "version": "本机审计",
-          "localPath": "assets/audits/LOCAL_REPRODUCTION-ad87a9ca1290.md",
-          "sha256": "ad87a9ca1290a32d349086e5da4377a5ffb20a271b93c8e4288a3f0f0eb8ac91",
-          "updatedAt": "2026-11-24T05:08:49-05:00"
+          "localPath": "assets/audits/LOCAL_REPRODUCTION-49cca1997240.md",
+          "sha256": "49cca199724061bcfbbfe610f5069049e0eee90f9e4cff1088d9d8131e801aa6",
+          "updatedAt": "2026-11-25T23:58:44-05:00"
         },
         {
           "version": "历史日志",
@@ -25675,6 +25680,12 @@
           "localPath": "assets/audits/LOCAL_REPRODUCTION-0fd137be8267.md",
           "sha256": "0fd137be8267bf8ba7e9c1b811376c22a39bc05888a90f87ab74c83ee1c899f6",
           "updatedAt": "2026-11-22T00:13:35-05:00"
+        },
+        {
+          "version": "历史日志",
+          "localPath": "assets/audits/LOCAL_REPRODUCTION-110d9a3d9909.md",
+          "sha256": "110d9a3d9909af4d1f72332271e3a38244508a48713daeaf262f5b9ca7275535",
+          "updatedAt": "2026-11-25T06:12:38-05:00"
         },
         {
           "version": "历史日志",
@@ -26188,9 +26199,21 @@
         },
         {
           "version": "历史日志",
+          "localPath": "assets/audits/LOCAL_REPRODUCTION-ad87a9ca1290.md",
+          "sha256": "ad87a9ca1290a32d349086e5da4377a5ffb20a271b93c8e4288a3f0f0eb8ac91",
+          "updatedAt": "2026-11-24T05:08:49-05:00"
+        },
+        {
+          "version": "历史日志",
           "localPath": "assets/audits/LOCAL_REPRODUCTION-b27de34cb04a.md",
           "sha256": "b27de34cb04a410ac9a39634cd4a27888e6e2335b94e29b6c22aa7fdbb83dcf6",
           "updatedAt": "2026-11-22T22:59:27-05:00"
+        },
+        {
+          "version": "历史日志",
+          "localPath": "assets/audits/LOCAL_REPRODUCTION-bacc536505a9.md",
+          "sha256": "bacc536505a921c84d3539f3e2b07db67f17b6ef6ab76a4022b1c4214faa1c87",
+          "updatedAt": "2026-11-25T15:41:10-05:00"
         },
         {
           "version": "历史日志",
@@ -26502,6 +26525,31 @@
           "version": "calibrated-action-83f79d230a77",
           "localPath": "assets/replays/reserved-numeric/index.html",
           "sha256": "25fa70c2460be1cfa213a567ac82155f76a632a1d8874c0f052fda8d46d562e4"
+        }
+      ],
+      "availability": "offline"
+    },
+    {
+      "project": "LLM Generative AI / VoC",
+      "id": "voc-replay-leaderboard",
+      "title": "VoC 排行榜 · 我们 vs 外部方法（交互）",
+      "kind": "figure",
+      "summary": "同一模型、同一批开发题、4 个种子：散点图（准确率差 vs 省 token）、综合排行、每个方法 8 个格子的分布和每题 token 分布。外部方法标红。",
+      "publishedAt": null,
+      "updatedAt": "2026-11-25T23:59:35-05:00",
+      "firstSeenAt": null,
+      "publishedDate": null,
+      "firstSeenDate": null,
+      "dateBasis": "本机生成时间",
+      "status": "development",
+      "resultSummary": "外部无训练方法 0/8 格过门槛；我们的 v60（5090）最好 8/8。各方法只和同一张显卡上的 Original70 比较。开发数据。",
+      "localPath": "assets/replays/leaderboard/index.html",
+      "sourceUrl": null,
+      "versions": [
+        {
+          "version": "排行榜数据",
+          "localPath": "assets/replays/leaderboard/index.html",
+          "sha256": "9bbe1215b31ebf3b61fd9ae434d5cffb94966b3c5d9077022fd6c253cb1d3c20"
         }
       ],
       "availability": "offline"

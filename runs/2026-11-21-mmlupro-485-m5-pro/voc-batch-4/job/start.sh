@@ -6,6 +6,8 @@ ZIP=../panfeng-voc-batch-4.zip
 ZIPSHA=dc640f354e249f6436cb4fe077e9f22df0443bcb314c324e96c61d8fa682c761
 RUN=/workspace/voc/voc-batch-4
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
+# 2026-11-25: if the previous full run of this package is still alive (scheduler lost track after an ssh hiccup), adopt it.
+if ${=SSH} "[ -f $RUN/pid ] && kill -0 \$(cat $RUN/pid)" < /dev/null; then echo "adopting running full run (pid alive)"; exit 0; fi
 # Clean previous voc-batch-4 leftovers only if they are not a resumable run of this same package (VoC's own files).
 ${=SSH} 'rm -rf /workspace/voc/voc-batch-4/pkg /workspace/voc/voc-batch-4/smoke;  # keep out/ so a restarted job resumes
  echo "free MB: $(df -BM --output=avail /workspace | tail -1)"; du -sh /workspace/voc/* 2>/dev/null' < /dev/null

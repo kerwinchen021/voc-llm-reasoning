@@ -18,7 +18,7 @@ select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{f
  <div class="card"><div class="lbl">我们最好的方法：过门槛的格子</div><div class="big" id="t-ours">—</div><div class="lbl" id="t-ours-name"></div></div>
  <div class="card"><div class="lbl">外部方法：过门槛格子最多的</div><div class="big" id="t-ext">—</div><div class="lbl" id="t-ext-n"></div></div>
  <div class="card"><div class="lbl">"省一半 token"档：我们最好 vs 外部最好</div><div class="big" id="t-half">—</div><div class="lbl">准确率比 Original70（百分点）</div></div>
- <div class="card"><div class="lbl">门槛（每格都要满足）</div><div class="big">+0.10 pp · 省 50%</div><div class="lbl">2 个题库 × 4 个种子 = 8 格</div></div>
+ <div class="card"><div class="lbl">门槛（每格都要满足）</div><div class="big">+0.10 pp · 省 50%</div><div class="lbl">格数 = 题库数 × 种子数（4 种子 = 8 格，6 种子 = 12 格）</div></div>
 </div>
 <div class="card"><h2>准确率提升 vs 省下的 token</h2>
 <p class="muted">每个点是一个方法。横轴：相对 Original70 省下的生成 token（负数＝花得更多）；纵轴：准确率相对 Original70 的差。绿色区域是门槛区；带黑边的点测自 RTX 4090。鼠标放在点上看详情。</p>
@@ -34,10 +34,10 @@ select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{f
 <div class="card"><h2>每道题用了多少 token：分布</h2><p class="muted">线：10%–90% 的题；框：25%–75%；竖线：中位数（每道题、每个种子各算一次）。下方可选一个方法，和同卡 Original70 比完整直方图。</p>
 <div class="chart" id="box"></div><div class="controls"><label>直方图方法 <select id="pick"></select></label></div><div class="chart" id="hist"></div></div>
 <details class="card"><summary>"过门槛的格子"是什么意思，以及其他说明</summary><ul>
-<li>最终目标：在新题上，每个题库、每个种子都要比 Original70 准确率高至少 0.10 个百分点，同时至少省 50% 的生成 token。开发集有 2 个题库 × 4 个种子 = 8 个格子；两条都满足才算这一格过。8/8 表示每一格都过。</li>
+<li>最终目标：在新题上，每个题库、每个种子都要比 Original70 准确率高至少 0.10 个百分点，同时至少省 50% 的生成 token。开发集每个“题库 × 种子”是一格：4 个种子是 8 格，我们在 4090 上补到 6 个种子，就是 12 格。两条都满足才算这一格过，例如 8/8 表示每一格都过。</li>
 <li>每个方法只和同一张显卡上的 Original70 比：只换显卡，Original70 本身就会变 0.6–2.3 个百分点，所以 5090 的行和 4090 的行不能直接相减。</li>
 <li>外部方法按论文在我们的设置下重新实现：早停类方法共用一种中途试答探针，试答 token 计入成本；CoDE-Stop 的代码读不到，按论文描述重写；参数只在开发集的选择部分上调。</li>
-<li>"低置信度补跑"规则只在 5090 开发数据上选过；在 4090 上用冻结规则检验（voc-batch-4）只过了 7/8，没有复现，已放弃。v60 上限 512 在 5090 和 4090 上都是 8/8。</li>
+<li>"低置信度补跑"规则只在 5090 开发数据上选过；在 4090 上用冻结规则检验（voc-batch-4）只过了 7/8，没有复现，已放弃。v60 上限 512 在 5090 上 8/8；在 4090 上补到 6 个种子后是 11/12（唯一未过的是 MMLU-Pro 种子 103317，−0.21 个百分点）。</li>
 <li>投票类（4 次采样）成本是 Original70 的 4–6.6 倍，散点图默认截在左边界。以上都是开发数据，正式结论要在独立新题上验证。</li></ul></details>
 <script>
 const M=__METHODS__,C=__CELLS__,T=__TOKENS__;

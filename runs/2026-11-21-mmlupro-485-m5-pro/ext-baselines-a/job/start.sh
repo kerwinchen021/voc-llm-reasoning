@@ -49,7 +49,7 @@ fi
 grep -q "Error" import.log && { cat import.log; echo "import check failed"; exit 7; }
 # 2026-11-23 13:10 dispatcher: new instance 62213873 image lacks transformers (loaded lazily, so the import
 # check above cannot see it). Pin the version used on the old Panfeng image (transformers 5.24.0).
-${=SSH} "/venv/main/bin/python -c 'import transformers, safetensors' 2>/dev/null || /venv/main/bin/python -m pip install -q --no-cache-dir 'transformers==5.24.0' safetensors pyarrow 2>&1 | tail -2"
+${=SSH} "/venv/main/bin/python -c 'import transformers, safetensors, scipy, sklearn' 2>/dev/null || /venv/main/bin/python -m pip install -q --no-cache-dir 'transformers==5.24.0' safetensors pyarrow scipy scikit-learn 2>&1 | tail -2"
 ${=SSH} "/venv/main/bin/python -c 'import transformers; print(\"transformers\", transformers.__version__)'" || { echo "transformers install failed"; exit 7; }
 echo "smoke"
 ${=SSH} "cd $RUN/pkg && timeout 2400 ./run.sh $MODEL $RUN/smoke --smoke > $RUN/smoke.log 2>&1" || { ${=SSH} "tail -30 $RUN/smoke.log"; echo "smoke failed"; exit 5; }

@@ -23,7 +23,7 @@
 - **夜间约束**：遵守本文件其他规则；涉及代码直接调用 Claude Code；GPU 只跑用户已批准的作业（未批准的登记到研究站排表并写回报，不自行开机）；Panfeng 只用 GPU1；不动封存题与正式外测；不推新的 GitHub 分支、不发布网页；遇到需要用户决定的事，写回报后转做其他不依赖它的工作。
 - **回报**：每完成一个实质步骤，在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station/coordination/inbox/` 写一份回报（格式见上级 README.md），并更新 HANDOFF 与实验日志。
 
-研究站发布、GitHub 推送（已登记仓库与分支）和 Vast 网页控制台开停机，均由本项目 AI 用本机已有权限自行完成，无需用户亲自上传；流程见 RESEARCH_STATION_PUBLISH.md 与 VAST_CONNECT.md。公开部署、删除历史或用户文件、销毁或新租实例、改账户计费、写出凭据仍须用户当场同意。
+研究站发布、GitHub 推送（已登记仓库与分支）和 Vast 网页控制台开停机，均由本项目 AI 用本机已有权限自行完成，无需用户亲自上传；流程见 RESEARCH_STATION_PUBLISH.md 与 VAST_CONNECT.md。明文公开部署（按项目加密的网上副本见 RESEARCH_STATION_PUBLISH.md「公开网址」）、删除历史或用户文件、销毁或新租实例、改账户计费、写出凭据仍须用户当场同意。
 
 ## 不停工规则（等待时也要持续优化，2026-11-23 15:50 用户指示）
 
