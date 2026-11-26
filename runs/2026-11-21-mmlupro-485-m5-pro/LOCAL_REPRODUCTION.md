@@ -1513,3 +1513,7 @@ Hardware alone moves Original70 by +0.6 to +2.3 pp (fp16 kernels change sampled 
 - Offline on 5090 data (4 seeds): low-confidence resample ("swap2") picked by pre-registered rule = p64_c416 + resample the lowest 2 % mean-answer-log-prob (T = -0.29605): 8/8 cells (worst +0.21 pp, min saving 51.4 %) vs plain c416 7/8; hold-out worst +0.00. Plain voting (agree-2-else-3, vote-3) gains +1.8 pp but costs more than Original70.
 - GPU: p64 caps 416/448/512 × 4 seeds on RTX 4090 (1,656 files) — hardware replication + independent test of the frozen rule. Plan: voc-batch-4/SWAP_PLAN.md. Package sha256 dc640f35….
 - Instance 62395250 started in console 15:38; "Scheduling…" at 15:41.
+
+## 2026-11-25 23:55 voc-batch-4 complete (RTX 4090, 1,656 files, receipts OK)
+- A: p64_c512 8/8 vs Original70-4090 (Δ +2.93 [+1.02, +4.75] pp, saving 54.7 %, worst cell +0.21, min saving 52.0 %); c448 6/8; c416 7/8. Cap 512 is 8/8 on both GPU types.
+- B: frozen swap2 on c416 7/8 (pre-registered success 8/8) → not replicated; dropped. Details: voc-batch-4/analysis/BATCH4_RESULTS.md.
