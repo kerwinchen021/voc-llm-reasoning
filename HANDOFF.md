@@ -55,6 +55,11 @@
 
 ## 正在做与下一步
 
+**2026-11-26 18:25 状态**
+- 独立验收 fresh-validation-v1 已预登记（PREREGISTRATION.md，commit bc39fac）：TabMWP 自由作答题转选择题（free2mc v3），test/dev 各 1,600 题，主对象 p64_c512 对 Original70，种子 103303/103307，同一张 RTX 4090（实例 62751599）。ASDiv/SVAMP 因早期轮次用过、题目清单不在本机而弃用（用户决定）。
+- GPU 排表：voc-fv1-o70-20261126（约 12 h）→ voc-fv1-v60-20261126（约 4 h），已获准，排在 llm-steering 作业之后。
+- 论文 v78-draft：首页单栏 Figure 1（一次 VoC 决策示意）。研究站已于 16:05 同步到 GitHub 加密副本；VoC 代码已推到 local-handoff-2026-11-23（c9ad7ce）。
+
 **2026-11-24 05:15 状态（夜间模式与不停工规则同时生效，见 AGENTS.md）**
 - 实例：62235627（1×RTX 5090，180.189.55.43，直连 57316 / 代理 ssh2.vast.ai:34295，GPU0）。Vast API 一直返回 404，开机和停机都只能在控制台操作；宿主机 GPU 被占时会一直显示 Scheduling。
 - 前沿结论（开发数据、同硬件）：batch-1 和 batch-2 共测了 10 个 v60 变体（前缀 × 答案上限）。前缀 64、答案上限 416–448 最好；按事先规则选出的上限 416 和预先指定的 448 在 20% 留出集上都是 4/4 过门。排行榜第一是 p64_c448（最差格 +2.31，最低节省 53.3%）。见 voc-batch-2/analysis/BATCH2_RESULTS.md 和 leaderboard/。
