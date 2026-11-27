@@ -35,8 +35,16 @@ class State:
 class Tok:
     def decode(self, ids, skip_special_tokens=True): return " ".join(map(str, ids))
 
+class Gen:
+    def __init__(self, ids, text): self.token_ids = ids; self.text = text; self.finish_reason = "box"
 class Backend:
-    def __init__(self): self.signals = {}; self.tokenizer = Tok(); self.calls = 0
+    def __init__(self): self.signals = R.Recorder(); self.tokenizer = Tok(); self.calls = 0
+    def generate_to_box(self, reqs, leading=""):
+        assert len(reqs) <= 16 and all(len(r) == 4 and r[1] == R.PROBE and r[3] == "GREEDY" for r in reqs)
+        outs = []
+        for r in reqs:
+            g = Gen([7, 8, 9], "2}"); self.signals.last = g; self.signals[tuple(g.token_ids)] = {"lp": [-0.1, -0.2, -0.05], "ent": [0.4] * 3}; outs.append(g)
+        return outs
     def encode(self, text): return [len(text) % 97, 5, 6]
     def take(self, ids): return {"lp": [-0.1] * len(ids), "ent": [0.5] * len(ids), "gap": [1.0] * len(ids)}
 
@@ -90,7 +98,7 @@ def loader(path):
     return [P(f"q{i}", f"Q{i}? Answer choices are 1, 2, 3, 4. Give the numerical value.", str(1 + i % 4)) for i in range(40)]
 
 def factory():
-    return Backend(), types.SimpleNamespace(sha256="fake"), V60, Gate, fake_extend, Meter, {"fake": True}, "cpu"
+    return Backend(), types.SimpleNamespace(sha256="fake"), V60, Gate, fake_extend, Meter, {"fake": True}, "cpu", "GREEDY"
 
 with tempfile.TemporaryDirectory() as d:
     out = Path(d) / "out"
@@ -105,6 +113,7 @@ with tempfile.TemporaryDirectory() as d:
     for t, c in row["checkpoints"].items():
         assert c["stop"]["prefix"] == c["reasoning"] and (c["verify"] is None) == (c["finish"] != "length")
         if c["verify"]: assert c["verify"]["prefix"] == c["reasoning"] + 3 + R.VERIFY_EXTRA, c
+        assert c["probe"]["n"] == 3 and abs(c["probe"]["conf"] - (-0.35 / 3)) < 1e-6 and c["probe"]["lp"] == [-0.1, -0.2, -0.05], c["probe"]
     closed = [r for f in files for r in json.loads(f.read_text())["rows"] if r["checkpoints"]["64"]["finish"] != "length"]
     assert closed and all(r["checkpoints"]["256"]["reasoning"] == r["checkpoints"]["64"]["reasoning"] for r in closed)
     mt = files[0].stat().st_mtime

@@ -34,9 +34,51 @@ CAP = 512
 VERIFY_EXTRA = 64
 VERIFY_CUE = "\n\nWait, let me double-check the calculation so far.\n"
 RESTART_SALT = 7919
+PROBE = 24
+INDUCE = "The final answer is $\\boxed{"
 BATCH = 16
 PLAN = dict(phase="v61-collect", arm="greedy", checkpoints=CHECKPOINTS, cap=CAP, verify_extra=VERIFY_EXTRA,
-            verify_cue=VERIFY_CUE, restart_salt=RESTART_SALT, batch=BATCH)
+            verify_cue=VERIFY_CUE, restart_salt=RESTART_SALT, batch=BATCH, probe=PROBE, induce=INDUCE)
+
+
+class Recorder(dict):
+    """Signals keyed per Generation object (identical short outputs would collide when keyed by tokens)."""
+    def __init__(self):
+        super().__init__()
+        self.by_obj, self.last = {}, None
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+        self.by_obj[id(self.last)] = value
+
+    def clear(self):
+        super().clear()
+        self.by_obj.clear()
+
+
+def install_recorder(backend, module):
+    backend.signals = Recorder()
+    original = module.Generation
+
+    def make(*args, **kwargs):
+        obj = original(*args, **kwargs)
+        backend.signals.last = obj
+        return obj
+    module.Generation = make
+
+
+def probe(backend, v60, pairs, states, greedy):
+    """Cheap state observation: greedy trial answer (<= PROBE tokens) after closing the thinking, with log-probs."""
+    induce = backend.encode(INDUCE)
+    reqs = [(v60.short.complete_state_input(backend, s) + induce, PROBE, 0, greedy) for s in states]
+    outs = backend.generate_to_box(reqs, leading=INDUCE)
+    res = []
+    for (p, _), o in zip(pairs, outs, strict=True):
+        sig = backend.signals.by_obj.get(id(o)) or {}
+        lp = [round(x, 4) for x in (sig.get("lp") or [])[:len(o.token_ids)]]
+        res.append(dict(n=len(o.token_ids), text=o.text[:40], lp=lp, ent0=(sig.get("ent") or [None])[0],
+                        conf=(sum(lp) / len(lp)) if lp else None, correct=bool(v60.short.score(p, INDUCE + o.text))))
+    return res
 
 
 def spec(package):
@@ -68,7 +110,7 @@ def finalize(backend, meter, v60, q, pairs, states, tag):
     return out
 
 
-def measure(backend, meter, q, v60, gate, extend, pairs):
+def measure(backend, meter, q, v60, gate, extend, pairs, greedy):
     t0 = perf_counter()
     states = v60.checkpoint(meter, pairs, CHECKPOINTS[0])
     segs = [[backend.take(list(s.reasoning))] for s in states]
@@ -81,6 +123,7 @@ def measure(backend, meter, q, v60, gate, extend, pairs):
             for i, (o, s) in enumerate(zip(old, states, strict=True)):
                 if len(s.reasoning) > len(o.reasoning):
                     segs[i].append(backend.take(list(s.reasoning[len(o.reasoning):])))
+        probes = probe(backend, v60, pairs, states, greedy)
         stop = finalize(backend, meter, v60, q, pairs, states, f"stop{t}")
         cue = backend.encode(VERIFY_CUE)
         live = [i for i, s in enumerate(states) if s.finish_reason == "length"]  # thinking still open
@@ -97,7 +140,7 @@ def measure(backend, meter, q, v60, gate, extend, pairs):
             table[i]["checkpoints"][str(t)] = dict(
                 reasoning=len(s.reasoning), finish=s.finish_reason,
                 features=[round(float(x), 5) for x in gate.vector(s)],
-                signals=sig_summary(segs[i]), stop=stop[i], verify=verify[i])
+                signals=sig_summary(segs[i]), probe=probes[i], stop=stop[i], verify=verify[i])
         prev = t
     rpairs = [(p, seed + RESTART_SALT) for p, seed in pairs]
     rstates = v60.checkpoint(meter, rpairs, CHECKPOINTS[0])
@@ -154,10 +197,14 @@ def run(model, output, smoke, backend_factory=None, loader=problems):
             raise RuntimeError("The job must see exactly one leased CUDA card (CUDA_VISIBLE_DEVICES).")
         backend = SignalBackend(ModelConfig(id=str(model), revision=portable_voc.REVISION, device="cuda",
                                             dtype="float16", local_files_only=True), sampling)
+        import signal_backend
+        install_recorder(backend, signal_backend)
+        from voc_baseline.config import SamplingConfig
+        greedy = SamplingConfig(temperature=0.0, top_p=1.0, top_k=0)
         device = torch.cuda.get_device_name(0)
         make_meter = lambda: RequestLedger(backend)
     else:  # structural test without a model
-        backend, q, v60, gate, extend, make_meter, binding, device = backend_factory()
+        backend, q, v60, gate, extend, make_meter, binding, device, greedy = backend_factory()
     run_id = dict(sha256sums=portable_voc.hash_file(package / "SHA256SUMS"), runtime=binding,
                   q=getattr(q, "sha256", None), device=device, smoke=smoke, plan=PLAN,
                   collect=portable_voc.hash_file(package / "COLLECT.json"))
@@ -184,7 +231,7 @@ def run(model, output, smoke, backend_factory=None, loader=problems):
             if not file.exists():
                 backend.signals.clear()
                 meter = make_meter()
-                table, seconds = measure(backend, meter, q, v60, gate, extend, [(p, seed) for p in batch])
+                table, seconds = measure(backend, meter, q, v60, gate, extend, [(p, seed) for p in batch], greedy)
                 atomic(file, dict(binding=run_id, panel=name, ids=ids, seed=seed, rows=table, seconds=seconds,
                                   generated=getattr(meter, "generated", None), submitted=getattr(meter, "submitted", None)))
             receipts[rel] = portable_voc.hash_file(file)

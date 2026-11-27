@@ -21,6 +21,7 @@ import numpy as np
 ACTIONS = ("STOP", "VERIFY", "RESTART", "CONTINUE")
 CKPT = (64, 128, 256)
 TEMPS = (0.02, 0.05, 0.1, 0.2, 0.5)
+USE_PROBE = False   # set by --probe: observe each visited checkpoint with a <=24-token trial answer (billed)
 
 
 def load(out_dirs):
@@ -36,7 +37,20 @@ def load(out_dirs):
 def state_x(c, t):
     s = c["signals"]
     sig = [s.get(k, 0.0) for k in ("lp_mean", "lp_min", "ent_mean", "lp_tail", "ent_tail")] if s.get("n") else [0.0] * 5
-    return np.array(list(c["features"]) + [math.log(t)] + sig + [float(c["finish"] != "length")], dtype=float)
+    x = list(c["features"]) + [math.log(t)] + sig + [float(c["finish"] != "length")]
+    if USE_PROBE:
+        p = c.get("probe") or {}
+        lp = p.get("lp") or []
+        x += [math.exp(p["conf"]) if p.get("conf") is not None else 0.0, math.exp(lp[0]) if lp else 0.0,
+              p.get("ent0") or 0.0, float(p.get("n", 0)), float(not lp)]
+    return np.array(x, dtype=float)
+
+
+def probe_paid(r, t):
+    """Probe tokens spent to observe every visited checkpoint up to and including t."""
+    if not USE_PROBE:
+        return 0.0
+    return float(sum((r["checkpoints"][str(u)].get("probe") or {}).get("n", 0) for u in CKPT if u <= t))
 
 
 def terminal(r, t, a, lam):
@@ -49,6 +63,7 @@ def terminal(r, t, a, lam):
         cost = o["cost"]
     elif a == "RESTART":
         o = r["restart"]; cost = c["reasoning"] + o["cost"]
+    cost += probe_paid(r, t)
     return (float(o["correct"]), float(cost), float(o["correct"]) - lam * cost / 1024)
 
 
@@ -181,7 +196,8 @@ def evaluate(rows, train_pool, D, B, lam, seed=0):
         model = fit_controller(tr, B, lam); rhos.append(oof_rmse(tr, B, lam))
         for r in te:
             cell = (r["panel"], r["seed"])
-            pols = {"v60 (STOP@64)": terminal(r, 64, "STOP", lam)[:2], "greedy": policy_value(r, model, B, lam, None),
+            o = r["checkpoints"]["64"]["stop"]
+            pols = {"v60 (STOP@64)": (float(o["correct"]), float(o["cost"])), "greedy": policy_value(r, model, B, lam, None),
                     "oracle": policy_value(r, model, B, lam, None, oracle=True)}
             for T in TEMPS:
                 pols[f"softmax T={T}"] = policy_value(r, model, B, lam, T)
@@ -216,14 +232,17 @@ def load_o70(dirs):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--data", nargs="+", required=True); ap.add_argument("--o70", nargs="*", default=[])
     ap.add_argument("--out", required=True); ap.add_argument("--lam", type=float, default=0.1); ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--probe", action="store_true", help="probe-informed controller (pays the trial-answer tokens)")
     a = ap.parse_args()
+    global USE_PROBE
+    USE_PROBE = a.probe
     rows = load(a.data); o70 = load_o70(a.o70)
     pool = [r for r in rows if r["panel"] not in ("mmlupro477", "tabmwp623")]
     dev_q = len({r["id"] for r in rows if r["panel"] in ("mmlupro477", "tabmwp623")})
     Ds = [32, 64] if a.quick else [32, 64, 128, 256, 512, 1024]
     Ds = [d for d in Ds if d <= dev_q // 2 + len({r["id"] for r in pool})] or [dev_q // 2]
     Bs = [1, 2, 3]
-    report = dict(lam=a.lam, rows=len(rows), configs=[])
+    report = dict(lam=a.lam, probe=USE_PROBE, rows=len(rows), configs=[])
     for B in Bs:
         for D in Ds:
             res, rho = evaluate(rows, pool, D, B, a.lam)

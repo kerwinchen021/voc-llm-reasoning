@@ -9,6 +9,7 @@ def row(qid, seed, rng):
         lp = -0.2 - 1.5 * hard + rng.gauss(0, .2)
         cps[str(t)] = dict(reasoning=t, finish="length", features=[math.log1p(t)] + [rng.random() for _ in range(8)],
                            signals=dict(n=t, lp_mean=lp, lp_min=lp - 1, ent_mean=-lp, lp_tail=lp, ent_tail=-lp),
+                           probe=dict(n=4, lp=[lp/3]*4, ent0=-lp, conf=lp/3, correct=rng.random() < p_stop - .1, text=""),
                            stop=dict(correct=rng.random() < p_stop, cost=t + 260, route="stop", accepted="", prefix=t, late=False),
                            verify=dict(correct=rng.random() < p_stop + .05, cost=t + 330, route="stop", accepted="", prefix=t + 67, late=False))
     return dict(checkpoints=cps, restart=dict(correct=rng.random() < 0.85 - 0.9 * hard, cost=320, route="stop", accepted="", prefix=64, late=False))

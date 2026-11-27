@@ -9,7 +9,7 @@ a learned controller chooses among **STOP** (answer now, v60's answer path), **V
 then answer; only while thinking is open), **RESTART** (fresh seed, 64-token prefix, answer; abandoned prefix charged) and
 **CONTINUE** (think to the next checkpoint). STOP at 64 is exactly v60, so v60 is a column of the same run.
 
-## Data (counterfactual tables; collector run_v61_collect.py, package panfeng-voc-v61-collect.zip sha256 19bdfdaf…)
+## Data (counterfactual tables; collector run_v61_collect.py, package panfeng-voc-v61-collect.zip sha256 862b1c27…)
 Every action is executed at every checkpoint for every (question, seed):
 - dev cohorts MMLU-Pro 477 + TabMWP 623, seeds 103303 and 103307 (same as Original70 runs o70-4090-a on RTX 4090);
 - training pool: 512 TabMWP **train** free-response items → numeric MC (free2mc v3), none in dev or validation sets
@@ -34,3 +34,11 @@ reliability ρ = training-side out-of-fold advantage RMSE. Reported:
 2. randomness: net utility of the best Softmax over greedy at each (D, B), and the decomposition (correction − sacrifice);
 3. T* = f(log D, B, ρ): fitted on two budgets, predicting the third (leave-one-budget-out), regret vs greedy.
 A scaling law is claimed only if (1) shows a stable monotone fit across B and (3) beats greedy on held-out budgets.
+
+## Amendment (2026-11-27 ~03:00 ET, still before any model run)
+A no-GPU preview on the ext-A probe data (analysis/preview_perstep_probes.py, PREVIEW_PERSTEP_PROBES.json) showed that a
+trial answer's confidence is the most informative cheap state signal, while a short answer is a poor STOP action
+(probe-only frontier: 38.0 % at 547 tokens vs v60 43.2 % at 334). The collector therefore also records, at every checkpoint,
+a greedy <=24-token trial answer with log-probs (feature only; v61's STOP stays v60's answer path). Two controllers are
+reported: prefix-only (no extra cost) and probe-informed (probe tokens at every visited checkpoint are charged).
+Primary remains the prefix-only greedy controller; the probe-informed one is the pre-specified secondary.

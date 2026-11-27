@@ -3,7 +3,7 @@
 # Called by panfeng_scheduler with $SSH (ssh prefix) and CUDA_VISIBLE_DEVICES (0 on 62213873); cwd = this directory.
 set -u
 ZIP=../panfeng-voc-v61-collect.zip
-ZIPSHA=19bdfdaf41ecca65255a91712318bf7614ceeb9e98257793499485e9839ac51e
+ZIPSHA=862b1c2753f87adf4ad789bf3c6a5173405ff513d33e0ff504dad468e912ec52
 RUN=/workspace/voc/v61-collect
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
 # 2026-11-25: if the previous full run of this package is still alive (scheduler lost track after an ssh hiccup), adopt it.
