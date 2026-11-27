@@ -55,6 +55,8 @@
 
 ## 正在做与下一步
 
+**2026-11-27 09:50 独立验收结果（fresh-validation-v1，预登记）**：TabMWP 自由作答转选择题 test/dev 各 1,600 × 种子 103303/103307，v60 p64_c512 对同卡 Original70：**1/4 格过线**。四格都省 54.8–57.3% 生成 token（区间都在 50% 以上），准确率持平（合计 −0.19 pp：84.36% 对 84.55%；单格 −1.38 到 +0.94）。题目偏容易（约 85%）。详见 fresh-validation-v1/FV1_SCORES.json。v61 采集 09:22 开始（约 11 h）。
+
 **2026-11-27 02:15 状态**
 - 用户指出 v60 是固定步骤强制作答，不符合“每一步由策略决策”的原设计；要求按原设计重做并在其上做 scaling law。已预登记 v61 逐步元推理（v61-perstep/PREREGISTRATION.md，commit 66ee78e）：检查点 64/128/256，动作 STOP / VERIFY / RESTART / CONTINUE，反事实全表采集 + 离线拟合与策略回放 + scaling law（D × B × ρ）。
 - 排表：voc-fv1-o70（约 90%）→ llm-steering P3/P2 两个作业 → voc-fv1-v60 → voc-v61-collect。优先级问题已写回报。

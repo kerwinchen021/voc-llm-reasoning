@@ -19,7 +19,7 @@ ol li,ul li{margin:.25rem 0}
 <h2 id="s0">一页结论</h2>
 <div class="tiles">
  <div class="tile"><div class="k">目标一：又准又省（每格 +0.10 pp 且省 50% token）</div><div class="v ok">开发集达到</div><div class="muted">4090 上 6 个种子 11/12 格过线：准确率 +2.73 pp [+1.09, +4.17]，省 54.6% 生成 token，每题 2.16 秒（Original70 5.57 秒）。</div></div>
- <div class="tile"><div class="k">独立验收（新题）</div><div class="v wait">正在 GPU 上跑</div><div class="muted">TabMWP 自由作答转选择题 2 × 1,600 题，已预登记（commit bc39fac），预计今天上午出结果。</div></div>
+ <div class="tile"><div class="k">独立验收（新题，预登记）</div><div class="v no">1/4 格过线</div><div class="muted">TabMWP 新题 2 × 1,600：四格都省 54.8–57.3% token，但准确率和 Original70 持平（合计 −0.19 pp；84.4% 对 84.6%）。这些题对模型偏容易，准确率提升空间小。</div></div>
  <div class="tile"><div class="k">和外部方法比</div><div class="v ok">唯一同时做到两条</div><div class="muted">外部 13 种无训练方法 0 格过线。省一半 token 的外部方法准确率都掉 9–15 pp；准确率比我们高的（自洽投票、调参 DEER）token 都比 Original70 还多。</div></div>
  <div class="tile"><div class="k">目标二：随机元推理的 scaling law</div><div class="v no">还没有达到</div><div class="muted">只有一个“在排除的预算上能预测好温度”的有利信号（32 道复用题），补充实验没复现；随机选择相对贪心的净收益在所有正式检验里都不显著。详见第 9 节。</div></div>
 </div>
@@ -155,7 +155,7 @@ ol li,ul li{margin:.25rem 0}
 <tr><td>论文：ASDiv + AllArith 224 题（独立）</td><td class="n">+2.01 pp</td><td class="n">52.2%</td><td><span class="pill p-ok">达到</span></td></tr>
 <tr><td>论文：MMLU-Pro 数值 600 题（独立，旧版级联）</td><td class="n">−1.17 pp</td><td class="n">26.2%</td><td><span class="pill p-no">未达到</span></td></tr>
 <tr><td>早先独立验收 847 题</td><td class="n">+4.60 / +6.14 pp</td><td class="n">38.6% / 42.5%</td><td><span class="pill p-no">省不到一半</span></td></tr>
-<tr><td>正在跑：TabMWP 新题 2 × 1,600</td><td class="n">—</td><td class="n">—</td><td><span class="pill p-wait">今天上午</span></td></tr></table>
+<tr><td>独立验收：TabMWP 新题 test / dev 各 1,600（预登记）</td><td class="n">−1.38 到 +0.94 pp（合计 −0.19）</td><td class="n">54.8–57.3%</td><td><span class="pill p-no">1/4 格</span></td></tr></table>
 <p class="muted">每题耗时（4090 实测，8 题一批折算）：v60 2.16 秒，Original70 5.57 秒。开发集上 4090 的单种子 MMLU-Pro 噪声约 ±2.2 pp，所以 12 格里有 1 格没过属于正常波动；独立验收用更大的题集正是为此。</p>
 
 <h2 id="s9">9. Scaling law：目标是什么，做到了没有</h2>
