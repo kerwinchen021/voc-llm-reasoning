@@ -8,12 +8,12 @@ h1{font-size:1.6rem;line-height:1.25;margin:.2rem 0}h2{font-size:1.1rem;margin:0
 .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #cad2ce;box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:6px;padding:.45rem .6rem;font-size:.8rem;max-width:270px;z-index:2}
 .tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
 th,td{padding:5px 7px;border-bottom:1px solid #e4e8e6;text-align:right;white-space:nowrap}th:nth-child(-n+5),td:nth-child(-n+5){text-align:left}td.rk{text-align:right!important}
-th{color:#5b6b72;cursor:pointer}tr.ext td{color:#c0392b}tr.ours td:first-child{font-weight:600}tr.ctl td{color:#8a979c}tr.det td{background:#fbfcfd;white-space:normal;text-align:left;color:#203341!important;font-weight:400!important;padding:10px 14px}tr.det .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.82rem;margin-bottom:6px}tr.det .kv b{color:#5b6b72;font-weight:500}tr.det p{margin:.4rem 0;font-size:.84rem;max-width:60rem}tbody tr:not(.band):not(.det){cursor:pointer}tbody tr.open td{background:#f1f5fa}tr.band td{background:#eef2f6;color:#203341;font-weight:600;text-align:left}td.rk{color:#8a979c}.pass{color:#1a7f4b;font-weight:600}
+th{color:#5b6b72;cursor:pointer}tr.ext td{color:#c0392b}tr.ours td:first-child{font-weight:600}tr.ctl td{color:#8a979c}tr.det td{background:#fbfcfd;white-space:normal;text-align:left;color:#203341!important;font-weight:400!important;padding:10px 14px}tr.det .kv{display:grid;grid-template-columns:8.5em 1fr;gap:4px 12px;line-height:1.55;font-size:.82rem;margin-bottom:6px}tr.det .kv b{color:#5b6b72;font-weight:500}tr.det p{margin:.4rem 0;font-size:.84rem;max-width:60rem}tbody tr:not(.band):not(.det){cursor:pointer}tbody tr.open td{background:#f1f5fa}tr.band td{background:#eef2f6;color:#203341;font-weight:600;text-align:left}td.rk{color:#8a979c}.pass{color:#1a7f4b;font-weight:600}
 select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{font-size:.85rem;color:#5b6b72;max-width:62rem}
 </style>
 <h1>VoC 排行榜：我们的方法 vs 外部已有方法</h1>
 <p>同一模型（Qwen3-0.6B）、同一批开发题（MMLU-Pro 477 + TabMWP 623）、同样 4 个种子，每个方法都只和<b>同一张显卡上的 Original70</b> 比较。<span style="color:#c0392b">红色是别人的方法</span>，<span style="color:#2f6fb3">蓝色是我们的</span>，灰色是基准和对照。</p>
-<p class="muted">数据更新：2026-11-27 04:39 UTC · 由 runs/2026-11-21-mmlupro-485-m5-pro/leaderboard/build_dashboard.py 与 build_station_page.py 生成，开发数据。</p>
+<p class="muted">数据更新：2026-11-27 04:45 UTC · 由 runs/2026-11-21-mmlupro-485-m5-pro/leaderboard/build_dashboard.py 与 build_station_page.py 生成，开发数据。</p>
 <div class="tiles">
  <div class="card"><div class="lbl">我们最好的方法：过门槛的格子</div><div class="big" id="t-ours">—</div><div class="lbl" id="t-ours-name"></div></div>
  <div class="card"><div class="lbl">外部方法：过门槛格子最多的</div><div class="big" id="t-ext">—</div><div class="lbl" id="t-ext-n"></div></div>
@@ -79,57 +79,77 @@ function scatter(){const box=document.getElementById('scatter');box.querySelecto
   c.addEventListener('pointermove',ev=>tt.show(ev,tl(r)));c.addEventListener('pointerleave',()=>tt.hide());
   if(W>560&&(r.origin==='ours'||num(r.saving_pct)>=50||Math.abs(num(r.delta_pp))>7))txt(svg,cx+8,cy+4,r.name.replace(/（.*）/,''),{fill:col(r)})})}
 
+const PROBE='外部方法统一设置：原生思考最多 1,024 token；“试答”是在思考中途插入 “The final answer is \\boxed{” 让模型贪心写出不超过 24 个 token 的答案，试答花的 token 全部计入成本。不训练任何参数。';
 const INFO={
- v60:{src:'我们（VoC v60 有界级联）',steps:['原生思考\n前 64 token','有界作答\n上限 N token','候选答案\n不合法就短修复','在选项里\n晚选择','输出'],
-  how:'先让模型照常思考 64 个 token，然后不再让它长篇推理，直接在有限的 token 预算（416/448/512）内写出答案；如果写出的答案格式不对或和候选不一致，补一次很短的修复；最后在题目给的选项里选出与答案最接近的那个。整个流程不需要训练，只有“前缀长度”和“答案上限”两个参数。'},
- swap2:{src:'我们（v60 + 低置信度补跑）',steps:['v60 作答','读答案的\n平均对数概率','低于阈值？','换种子\n再跑一次','取更有把握\n的答案'],loop:null,
-  how:'先按 v60 作答，再看模型对自己答案的平均对数概率。只有最没把握的约 2% 题目（低于在 5090 上定下的阈值）才换一个随机种子重跑一次，两次里取更有把握的那个。这个规则在 4090 上没有复现，已经放弃，仅作记录。'},
- o70:{src:'原论文的 VoC 控制器（Original70，基准）',steps:['读取当前\n推理状态','五头 Q 估计\n各动作价值','选价值最大\n的动作','执行 STOP / CONTINUE\n/ VERIFY / RESTART'],loop:[3,0,'没 STOP 就继续'],
-  how:'论文里原来的控制器：在推理过程中的检查点读出状态特征，用在 70 道题上训练的五头价值网络估计“停下作答、继续思考、复核、重来”四个动作各自值多少（正确率减 token 成本），选最大的那个执行，直到选 STOP 为止。所有方法都和同一张卡上的它比较。'},
- deer:{src:'DEER（Yang et al., 2025），按论文重跑',steps:['原生思考','段落结束时\n插入试答','试答置信度\n≥ λ？','停止思考\n正式作答'],loop:[2,0,'否 → 继续思考'],
-  how:'边思考边“试答”：每到一个段落结束，就插入“最终答案是”让模型先给一个答案，看它对这个试答有多自信；置信度超过阈值 λ（论文默认 0.95）就停止思考、正式作答，否则接着想。试答花的 token 也计入成本。'},
- codestop:{src:'CoDE-Stop（按论文重写）',steps:['原生思考','定期试答','置信度上升且\n超过阈值？','停止并作答'],loop:[2,0,'否 → 继续'],
-  how:'和 DEER 类似，也是定期试答，但看的是置信度的变化趋势：置信度持续上升并越过阈值才停，避免偶然的高置信度造成过早停止。'},
- dynasor:{src:'Dynasor-CoT（确定性探测）',steps:['原生思考','每 I 个 token\n探测一次答案','连续 k 次\n答案一致？','停止并作答'],loop:[2,0,'否 → 继续'],
-  how:'每隔固定 I 个 token 打断一次，让模型报出当前答案；如果连续 k 次报出的答案一样，就认为已经确定，停止思考。省 token 很多，但在小模型上经常停得太早，准确率掉得厉害。'},
- es_conv:{src:'答案收敛早停',steps:['原生思考','段落处\n探测答案','连续 k 次\n相同？','停止并作答'],loop:[2,0,'否 → 继续'],
-  how:'在段落边界探测答案，答案连续 k 次不变就停。k 越小越省，但越容易过早停止。'},
- halt_entropy:{src:'HALT（熵停止）',steps:['原生思考','试答','答案分布的\n熵 < θ？','停止并作答'],loop:[2,0,'否 → 继续'],
-  how:'看试答时答案分布的熵（不确定程度），熵低于阈值 θ 就停。'},
- s1_budget:{src:'s1 预算强制（Muennighoff et al., 2025）',steps:['原生思考','到 B 个 token\n强制结束思考','直接作答'],
-  how:'给思考设一个硬上限 B：一到 B 个 token 就插入结束标记，逼模型马上作答。'},
- nothinking:{src:'NoThinking（Ma et al., 2025）',steps:['跳过思考\n（空思考块）','直接作答'],
-  how:'不让模型思考，直接给一个空的思考块然后作答。最省，但准确率掉得最多。'},
- nothinking_vote4:{src:'NoThinking ×4 投票',steps:['不思考作答\n× 4 个样本','多数投票'],
-  how:'不思考地采样 4 次，取出现最多的答案。'},
- native_sc4:{src:'自洽投票（Self-Consistency）',steps:['完整思考并作答\n× 4 个样本','多数投票'],
-  how:'完整思考并作答 4 次，多数投票。准确率最高，但 token 是原来的 6 倍多。'},
- esc_w2:{src:'ESC 早停自洽',steps:['依次采样','窗口内 2 个\n答案一致？','停止，取该答案'],loop:[1,0,'否 → 再采一个'],
-  how:'自洽投票的省钱版：一个一个采样，只要最近 2 个答案一致就停下。'},
- original70_sc4:{src:'Original70 × 4 投票',steps:['Original70\n× 4 个样本','多数投票'],
-  how:'把原控制器跑 4 次再投票，作为“多花算力换准确率”的对照。'},
- native_full:{src:'对照：原生思考 1024',steps:['原生思考\n最多 1024 token','完整作答'],
-  how:'不做任何早停，让模型最多思考 1024 个 token，再完整写出解答。'},
- native_short:{src:'对照：原生思考 1024 + 短答',steps:['原生思考\n最多 1024 token','只写短答案'],
-  how:'思考同上，但作答只要一个简短的最终答案。'}};
+ v60:{src:'我们：VoC v60 有界级联',
+  one:'只让模型想 64 个 token 就要求它作答；答得不合格，再按“短修复 → 重来 → 回退”逐级补救。',
+  train:'v60 本身没有需要训练的参数。前缀长度（64）和答案上限（416/448/512）是在开发集网格（voc-batch-1/2）上按事先登记的规则选出的。补救的第 5、6 步借用 Original70 已经训练好的五头价值网络（训练方法见 Original70 那一行），没有重新训练。',
+  acts:'主路径是 STOP（直接作答）。答案不合格时依次触发：REPAIR 短修复（≤64 token）→ RESTART（换新种子重新思考 256 token，再由 Original70 价值网络在 STOP / CONTINUE / VERIFY / RESTART 里选一个执行）→ FALLBACK（用原种子把 Original70 完整跑一遍）。另外，如果答案能被有理数算术核验支持，直接走“已核验”路径接受。',
+  sel:'全程贪心：生成用温度 0；Original70 那一级也选价值最大的动作，不随机。',
+  steps:[['原生思考：模型照常思考，只到第 64 个 token 就截断','a'],['插入 </think>，强制作答：最多 N 个 token（N = 416 / 448 / 512），写到 \\boxed{…} 结束','a'],['答案是合法的 \\boxed{数字}，或通过算术核验？','d','是 → 跳到第 7 步'],['REPAIR 短修复：在后面追加 “Final numerical answer: \\boxed{”，再写最多 64 个 token','a'],['还不合格 → RESTART：换新种子，重新思考 256 token，Original70 价值网络贪心选动作并执行','a'],['仍不合格 → FALLBACK：用原种子完整跑一遍 Original70','a'],['选项晚选择：答案不在选项里或来自修复时，对每个选项算一次概率（不生成），取最高的','a'],['输出答案','o']]},
+ swap2:{src:'我们：v60 + 低置信度补跑（已放弃）',
+  one:'先跑 v60；只对最没把握的约 2% 题目换种子重跑一次，两次里取更有把握的。',
+  train:'不训练模型。只拟合了一个阈值 T = −0.296（答案 token 的平均对数概率），在 5090 开发数据上选出；在 4090 上用冻结的阈值检验只过 7/8，没有复现，已放弃。',
+  acts:'同 v60，外加“换种子重跑”。',sel:'贪心（温度 0）；是否重跑由阈值决定，不随机。',
+  steps:[['按 v60 全流程作答（见 v60 那一行）','a'],['计算答案 token 的平均对数概率','a'],['低于阈值 T？','d','否 → 直接输出'],['换下一个种子，再跑一次 v60','a'],['两次答案里取平均对数概率更高的','a'],['输出答案','o']]},
+ o70:{src:'原论文的 VoC 控制器 Original70（所有方法的对照基准）',
+  one:'模型先想 256 个 token，然后由训练好的价值网络在四个动作里选一个最划算的，执行完强制作答。',
+  train:'在 70 道 GSM8K 题上收集训练数据：每题保存一个 256 token 的推理前缀，对每个可行动作各跑 4 次续写，记录“是否答对 − 0.1 ×（新增 token / 1024）”作为这个动作的价值；另用 30 道题校准。输入是 10 个前缀特征（推理长度、剩余预算、题目和前缀字数、数字 / 等号 / 换行个数、不确定用词、是否已结束、能否核验）。训练 5 个自助采样的线性“头”（平方误差 + 成对排序损失，300 轮），预测时取 5 个头的平均。',
+  acts:'STOP：立刻作答。CONTINUE：接着思考最多 512 token。VERIFY：前缀里有可核验的算术式时，给出有理数算术核验结果再继续（100 个训练状态里只有 23 个可用）。RESTART：换一个新的策略提示从头想，旧前缀的 token 照样计费。选完后都强制作答，最多 4,096 token。',
+  sel:'贪心：选预测价值最大的动作，只做一次决策。论文里还比较了随机选择（Softmax、Top-K、ε-greedy、Thompson 采样等）；排行榜里的 Original70 是贪心版本。',
+  steps:[['原生思考：模型思考到第 256 个 token','a'],['从推理前缀提取 10 个特征','a'],['五头价值网络估计每个可行动作的价值（正确率 − token 成本）','a'],['贪心：选价值最大的动作 STOP / CONTINUE / VERIFY / RESTART','a'],['执行该动作（CONTINUE ≤512 token；VERIFY 给核验反馈；RESTART 换提示重想）','a'],['强制作答，最多 4,096 token','a'],['输出答案','o']]},
+ deer:{src:'DEER（Yang et al., 2025），按论文重跑',one:'在模型想“换个思路”的地方先试答一次，如果对试答很有把握就提前停止思考。',train:'不训练。'+PROBE,
+  acts:'只有两种：继续思考 / 停止并作答。',sel:'确定性规则：置信度 ≥ λ 就停（论文默认 λ = 0.95，另试了 0.80–0.99）。',
+  steps:[['原生思考','a'],['模型写出 “Wait / Hmm / Alternatively / Let me check …” 等转折词时，插入试答','a'],['试答答案 token 概率的几何平均 ≥ λ？','d','否 → 回到第 1 步继续思考'],['停止思考，用这次试答作为答案','o']]},
+ codestop:{src:'CoDE-Stop（按论文重写）',one:'和 DEER 一样在转折处试答，但除了“很有把握就停”，还会在“一直想不明白”时也停。',train:'不训练。'+PROBE,
+  acts:'继续思考 / 停止并作答。',sel:'确定性规则：置信度 ≥ 阈值就停；或者低置信度试答累计的“证据” D ≥ τ 也停。',
+  steps:[['原生思考','a'],['在转折词处插入试答','a'],['试答平均概率 ≥ 阈值，或低置信度证据 D ≥ τ？','d','否 → 继续思考'],['停止，用当前试答作为答案','o']]},
+ dynasor:{src:'Dynasor-CoT（确定性探测）',one:'每隔固定 token 打断一次问答案，连续几次答案一样就认为想好了。',train:'不训练。'+PROBE,
+  acts:'继续思考 / 停止并作答。',sel:'确定性规则：最近 k 次试答完全相同就停（论文默认 I = 64、k = 3）。',
+  steps:[['原生思考','a'],['每 I 个 token 插入一次试答','a'],['最近 k 次试答答案相同？','d','否 → 继续思考'],['停止，用该答案','o']]},
+ es_conv:{src:'答案收敛早停',one:'在每个段落结束时试答，答案连续 k 次不变就停。',train:'不训练。'+PROBE,acts:'继续思考 / 停止并作答。',sel:'确定性规则（论文默认 k = 10）。',
+  steps:[['原生思考','a'],['每个段落结束时插入试答','a'],['最近 k 次试答相同？','d','否 → 继续思考'],['停止，用该答案','o']]},
+ halt_entropy:{src:'HALT（熵停止）',one:'看试答第一个 token 的不确定程度（熵），够确定就停。',train:'不训练。'+PROBE,acts:'继续思考 / 停止并作答。',sel:'确定性规则：熵 < θ 就停。',
+  steps:[['原生思考','a'],['每个段落结束时插入试答','a'],['试答首个 token 的熵 < θ？','d','否 → 继续思考'],['停止，用该答案','o']]},
+ s1_budget:{src:'s1 预算强制（Muennighoff et al., 2025）',one:'给思考设硬上限 B，到点就逼它作答。',train:'不训练。'+PROBE,acts:'无决策，只有固定截断点。',sel:'无（固定规则）。',
+  steps:[['原生思考','a'],['到第 B 个 token 强制结束思考','a'],['写出短答案','o']]},
+ nothinking:{src:'NoThinking（Ma et al., 2025）',one:'不让模型思考，直接作答。',train:'不训练。',acts:'无。',sel:'单次生成。',
+  steps:[['关闭思考（空思考块）','a'],['直接写出答案','o']]},
+ nothinking_vote4:{src:'NoThinking × 4 投票',one:'不思考地作答 4 次，取出现最多的答案。',train:'不训练。',acts:'无。',sel:'4 个独立样本（4 个种子），多数投票。',
+  steps:[['不思考作答 × 4 个种子','a'],['多数投票','o']]},
+ native_sc4:{src:'自洽投票 Self-Consistency',one:'完整思考并作答 4 次，多数投票。',train:'不训练。',acts:'无。',sel:'4 个随机样本，多数投票。',
+  steps:[['原生思考 ≤1,024 token 并完整作答 × 4 个种子','a'],['多数投票','o']]},
+ esc_w2:{src:'ESC 早停自洽',one:'自洽投票的省钱版：一个个采样，最近 2 个答案一致就停。',train:'不训练。',acts:'再采一个 / 停止。',sel:'随机采样 + 确定性停止规则（窗口 2）。',
+  steps:[['采一个样本（完整思考并作答）','a'],['最近 2 个样本答案一致？','d','否 → 再采一个（最多 4 个）'],['停止，用该答案','o']]},
+ original70_sc4:{src:'Original70 × 4 投票',one:'把原控制器跑 4 次再投票，代表“多花算力换准确率”。',train:'同 Original70。',acts:'同 Original70。',sel:'4 个种子，多数投票。',
+  steps:[['Original70 × 4 个种子','a'],['多数投票','o']]},
+ native_full:{src:'对照：原生思考 1,024 + 完整作答',one:'不做任何早停，想满（最多 1,024 token）再完整写出解答。',train:'不训练。',acts:'无。',sel:'单次生成。',
+  steps:[['原生思考 ≤1,024 token','a'],['完整写出解答','o']]},
+ native_short:{src:'对照：原生思考 1,024 + 短答',one:'想满后只写一个简短的最终答案。',train:'不训练。',acts:'无。',sel:'单次生成。',
+  steps:[['原生思考 ≤1,024 token','a'],['只写短答案（≤24 token）','o']]}};
 function infoKey(r){const m=r.method;if(m.includes('swap2'))return'swap2';if(m.startsWith('ours_'))return'v60';if(m.startsWith('base_o70'))return'o70';
  const f=m.replace(/^ext_/,'');return Object.keys(INFO).sort((a,b)=>b.length-a.length).find(k=>f.startsWith(k))}
-function flow(steps,loop,color){const bw=118,bh=46,gap=26,W=steps.length*(bw+gap)-gap+8,H=loop?104:60;const svg=document.createElementNS(NS,'svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('role','img');
- const d=el('defs',{},svg),mk=el('marker',{id:'ah'+color.slice(1),viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);el('path',{d:'M0,0L10,5L0,10z',fill:'#7a8790'},mk);
- steps.forEach((t,i)=>{const x=4+i*(bw+gap),y=6;el('rect',{x,y,width:bw,height:bh,rx:8,fill:i===steps.length-1?color:'#fff',stroke:color,'stroke-width':1.4,'fill-opacity':i===steps.length-1?.15:1},svg);
-  const ls=t.split('\n');ls.forEach((l,j)=>txt(svg,x+bw/2,y+bh/2+4+(j-(ls.length-1)/2)*14,l,{'text-anchor':'middle',style:'font-size:11.5px;fill:#203341'}));
-  if(i<steps.length-1)el('line',{x1:x+bw+2,y1:y+bh/2,x2:x+bw+gap-3,y2:y+bh/2,stroke:'#7a8790','stroke-width':1.4,'marker-end':'url(#ah'+color.slice(1)+')'},svg)});
- if(loop){const [a,b,lab]=loop,xa=4+a*(bw+gap)+bw/2,xb=4+b*(bw+gap)+bw/2,y0=6+bh;el('path',{d:`M${xa},${y0} L${xa},${y0+26} L${xb},${y0+26} L${xb},${y0+3}`,fill:'none',stroke:'#7a8790','stroke-width':1.3,'stroke-dasharray':'4 3','marker-end':'url(#ah'+color.slice(1)+')'},svg);
-  txt(svg,(xa+xb)/2,y0+42,lab,{'text-anchor':'middle',style:'font-size:11px;fill:#5b6b72'})}
+function flow(steps,color){const W=580,bw=430,x0=8,gap=20;
+ const wrap=t=>{const o=[];let s='';for(const ch of t){s+=ch;if(s.length>=30&&/[，、：；）\s]/.test(ch)){o.push(s);s=''}}if(s)o.push(s);return o};
+ const L=steps.map(([t])=>wrap(t)),HS=L.map(ls=>Math.max(38,14+ls.length*15)),H=HS.reduce((a,b)=>a+b+gap,0);
+ const svg=document.createElementNS(NS,'svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('role','img');
+ const d=el('defs',{},svg),mk=el('marker',{id:'fa'+color.slice(1),viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);el('path',{d:'M0,0L10,5L0,10z',fill:'#7a8790'},mk);
+ let y=4;steps.forEach(([t,k,yes],i)=>{const h=HS[i],isD=k==='d',isO=k==='o';
+  el('rect',{x:x0,y,width:bw,height:h,rx:isD?18:7,fill:isO?color:isD?'#fff8e6':'#fff',stroke:isD?'#d49a1e':color,'stroke-width':1.3,'fill-opacity':isO?.15:1,'stroke-dasharray':isD?'5 3':'none'},svg);
+  txt(svg,x0+12,y+h/2+4,(i+1)+'',{style:'font-size:11px;font-weight:700;fill:'+(isD?'#b07b0e':color)});
+  const ls=L[i];ls.forEach((l,j)=>txt(svg,x0+30,y+h/2+4+(j-(ls.length-1)/2)*15,l,{style:'font-size:11.5px;fill:#203341'}));
+  if(isD&&yes)txt(svg,x0+bw+8,y+h/2+4,yes,{style:'font-size:11px;fill:#b07b0e'});
+  if(i<steps.length-1)el('line',{x1:x0+bw/2,y1:y+h,x2:x0+bw/2,y2:y+h+gap-2,stroke:'#7a8790','stroke-width':1.3,'marker-end':'url(#fa'+color.slice(1)+')'},svg);
+  y+=h+gap});
  return svg}
-function detail(r){const tr=document.createElement('tr');tr.className='det';const td=document.createElement('td');td.colSpan=14;const I=INFO[infoKey(r)]||{src:r.family,steps:[r.name],how:''};
+function detail(r){const tr=document.createElement('tr');tr.className='det';const td=document.createElement('td');td.colSpan=14;const I=INFO[infoKey(r)]||{src:r.family,one:'',train:'',acts:'',sel:'',steps:[[r.name,'o']]};
  const kv=document.createElement('div');kv.className='kv';
- [['方法',r.name+'（'+I.src+'）'],['配置',r.config],['显卡',r.gpu+'，与同卡 Original70 配对比较，'+r.pairs+' 个题目×种子'],['每题运行时间',isNaN(num(r.seconds_per_q))?'—':(num(r.seconds_per_q).toFixed(2)+' 秒（'+r.seconds_source+'；8 题一批并行时折算到每题）')],
+ [['方法',r.name+'（'+I.src+'）'],['一句话',I.one],['怎么训练',I.train],['有哪些动作 / 策略',I.acts],['随机还是贪心',I.sel],['本行配置',r.config+'；'+r.gpu+'，与同卡 Original70 配对比较，'+r.pairs+' 个“题目 × 种子”'],
+  ['每题运行时间',isNaN(num(r.seconds_per_q))?'—':(num(r.seconds_per_q).toFixed(2)+' 秒（'+r.seconds_source+'；8 题一批并行，折算到每题）')],
   ['平均生成 token',f0(num(r.mean_tokens))+'（Original70 '+f0(num(r.original70_mean_tokens))+'，省 '+f1(num(r.saving_pct))+'%）'],['准确率',f1(num(r.accuracy))+'%，比 Original70 '+f2(num(r.delta_pp))+' pp']]
   .forEach(([k,v])=>{const b=document.createElement('b');b.textContent=k;const s=document.createElement('span');s.textContent=v;kv.append(b,s)});
- const h=document.createElement('div');h.style.cssText='font-size:.8rem;color:#5b6b72;margin:6px 0 2px';h.textContent='框架图';
- const fw=document.createElement('div');fw.style.overflowX='auto';fw.appendChild(flow(I.steps,I.loop,col(r)));
- const p=document.createElement('p');p.textContent='怎么做：'+I.how;td.append(kv,h,fw,p);tr.appendChild(td);return tr}
+ const h=document.createElement('div');h.style.cssText='font-size:.8rem;color:#5b6b72;margin:8px 0 4px';h.textContent='完整流程（每题从上到下执行；虚线框是判断，右边写的是“是 / 否”时去哪）';
+ const fw=document.createElement('div');fw.style.overflowX='auto';fw.appendChild(flow(I.steps,col(r)));td.append(kv,h,fw);tr.appendChild(td);return tr}
 function table(){const tb=document.querySelector('#tbl tbody');tb.replaceChildren();let L=M.filter(r=>!st.gpu2||r.gpu===st.gpu2);
  const by=(k)=>(a,b)=>{const va=num(a[k]),vb=num(b[k]);return (isNaN(vb)?-Infinity:vb)-(isNaN(va)?-Infinity:va)};
  const ncol=14;let groups=null;
