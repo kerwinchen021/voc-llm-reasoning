@@ -14,14 +14,14 @@ ol li,ul li{margin:.25rem 0}
 </style>
 <h1>VoC 方法全景：架构、训练、策略，以及 scaling law 做到了哪一步</h1>
 <p class="muted">项目：Compute-Optimal Stochastic Metareasoning（计算最优的随机元推理）· 模型 Qwen3-0.6B（fp16，固定版本）· 本页按论文 v78 草稿与实际运行代码整理，2026-11-27。开发数据与独立验收分开标注。</p>
-<div class="toc"><a href="#s0">一页结论</a><a href="#s1">元推理是什么</a><a href="#s2">总框架图</a><a href="#s3">每一步怎么做</a><a href="#s4">怎么训练</a><a href="#s5">贪心还是随机</a><a href="#s6">logistic 是什么</a><a href="#s7">数据集</a><a href="#s8">效果</a><a href="#s9">scaling law 进度</a><a href="#s10">下一步</a></div>
+<div class="toc"><a href="#s0">一页结论</a><a href="#s1">元推理是什么</a><a href="#s2">总框架图</a><a href="#s3">每一步怎么做</a><a href="#s4">怎么训练</a><a href="#s5">贪心还是随机</a><a href="#s6">logistic 是什么</a><a href="#s7">数据集</a><a href="#s8">效果</a><a href="#s9">scaling law 进度</a><a href="#s10">下一步</a><a href="#s11">v61 逐步决策结果</a></div>
 
 <h2 id="s0">一页结论</h2>
 <div class="tiles">
  <div class="tile"><div class="k">目标一：又准又省（每格 +0.10 pp 且省 50% token）</div><div class="v ok">开发集达到</div><div class="muted">4090 上 6 个种子 11/12 格过线：准确率 +2.73 pp [+1.09, +4.17]，省 54.6% 生成 token，每题 2.16 秒（Original70 5.57 秒）。</div></div>
  <div class="tile"><div class="k">独立验收（新题，预登记）</div><div class="v no">1/4 格过线</div><div class="muted">TabMWP 新题 2 × 1,600：四格都省 54.8–57.3% token，但准确率和 Original70 持平（合计 −0.19 pp；84.4% 对 84.6%）。这些题对模型偏容易，准确率提升空间小。</div></div>
  <div class="tile"><div class="k">和外部方法比</div><div class="v ok">唯一同时做到两条</div><div class="muted">外部 13 种无训练方法 0 格过线。省一半 token 的外部方法准确率都掉 9–15 pp；准确率比我们高的（自洽投票、调参 DEER）token 都比 Original70 还多。</div></div>
- <div class="tile"><div class="k">目标二：随机元推理的 scaling law</div><div class="v no">还没有达到</div><div class="muted">只有一个“在排除的预算上能预测好温度”的有利信号（32 道复用题），补充实验没复现；随机选择相对贪心的净收益在所有正式检验里都不显著。详见第 9 节。</div></div>
+ <div class="tile"><div class="k">目标二：随机元推理的 scaling law</div><div class="v no">没有达到（v61 已按原设计重做）</div><div class="muted">逐步决策版在 2,712 条反事实记录上：控制器不超过 v60，随训练量完全不改善（幂律指数≈0），随机相对贪心无稳定收益。详见第 11 节。</div></div>
 </div>
 <div class="callout warn"><b>最关键的一点：</b>现在让我们赢的 v60 是一个<b>贪心、确定性</b>的有界级联，几乎不依赖“随机性”。论文标题里的“随机元推理”和它的 scaling law 还没有被证据支撑。这两件事要分开讲：效率结果已经很强；scaling law 需要重新设计实验（第 10 节）。</div>
 
@@ -179,4 +179,23 @@ ol li,ul li{margin:.25rem 0}
 <li>scaling 改成<b>控制器价值随训练证据量 D 的变化</b>：D 越大，Q̂ 排序越准，能省多少推理成本、多少道题后回本。这个更容易测出单调规律。</li>
 <li>随机 vs 贪心保留为一个清楚的负面结论加诊断方法：“排序误差的纠正何时能抵消偏离代价”。</li></ol>
 <p class="muted">我的建议：先等独立验收结果。如果 v60 在新题上过线，用方案 B 作为主线最稳；方案 A 里的第 3 点（把随机放到 v60 的决策点上）成本最低，可以作为第一个补充实验，用它判断随机这条线还值不值得继续投入。需要你决定走哪条，以及是否批准相应的 GPU 时间。</p>
+
+<h2 id="s11">11. v61：按原设计“每一步都由策略决策”的结果（2026-11-27）</h2>
+<p>在思考到 64 / 128 / 256 token 三个检查点上，由价值网络在 STOP（按 v60 的方式作答）、VERIFY（插入自查提示再想 64 token 后作答）、RESTART（换种子重来）、CONTINUE（想到下一个检查点）之间选择。为了能离线比较任何策略，在每个检查点把每个动作都实际执行了一遍：开发题 1,100 道 × 2 个种子 + 512 道训练题，共 2,712 条完整的反事实记录（GPU 约 6.5 小时，170/170 批回执全部核对一致）。预登记见 v61-perstep/PREREGISTRATION.md（commit 66ee78e / d89b553）。</p>
+<table><tr><th>策略（开发题 1,100 × 2 种子，RTX 4090）</th><th>准确率</th><th>平均 token</th><th>说明</th></tr>
+<tr><td>v60 = 永远在 64 处 STOP</td><td class="n">43.6%</td><td class="n">334</td><td>和之前的 v60 结果一致（同一次运行里的一列）</td></tr>
+<tr><td>永远在 128 处 STOP</td><td class="n">44.4%</td><td class="n">408</td><td>固定规则</td></tr>
+<tr><td>永远在 256 处 STOP</td><td class="n">46.3%</td><td class="n">498</td><td>固定规则：多想 192 token，+2.7 pp</td></tr>
+<tr><td>永远在 64 处 VERIFY / 永远 RESTART</td><td class="n">44.2% / 43.8%</td><td class="n">392 / 394</td><td>固定规则</td></tr>
+<tr><td><b>逐步控制器（贪心），只看推理前缀</b></td><td class="n">42.3–44.2%</td><td class="n">353–422</td><td>18 种配置（训练题 32–1,024 × 预算 1–3 个检查点）</td></tr>
+<tr><td><b>逐步控制器（贪心），加试答探针</b></td><td class="n">42.2–44.8%</td><td class="n">363–441</td><td>同上，试答 token 已计入</td></tr>
+<tr><td>事后最优（每题挑运气最好的动作）</td><td class="n">63–75%</td><td class="n">320–338</td><td>上限，被单次采样的噪声严重夸大</td></tr></table>
+<h3>结论</h3>
+<ul>
+<li><b>逐步控制器没有超过 v60，也没有超过固定规则连成的那条线。</b>例如加探针、3 个检查点时 44.1% / 417 token；把“64 处停”和“256 处停”按比例混合，同样的 token 能到约 44.9%。</li>
+<li><b>原因：在这些检查点上，哪道题值得多想几乎无法从状态里预测。</b>同一道题换一个种子，在 64 处作答的对错只有 73.5% 一致；训练侧排序误差 ρ 在所有配置里都约 0.27，不随训练量变化。“事后最优”的 63–75% 主要是在挑运气。</li>
+<li><b>Scaling law：没有出现。</b>控制器离事后最优的差距随训练题数 D（32 → 1,024）的幂律指数是 −0.003 / +0.001 / +0.005（三个预算），即完全平坦：多给训练数据不改善决策。</li>
+<li><b>随机 vs 贪心：</b>最好的 Softmax 相对贪心的净效用在 −0.008 到 +0.013 之间来回，没有稳定方向。按 (D, B, ρ) 预测温度的规则在留出的预算上遗憾 0.0005（前缀版）/ 0.0007（探针版），贪心为 0.0023 / 0.0025。方向上更好，但差值不到 0.2 个百分点的准确率，在这个噪声水平下不构成规律。</li>
+</ul>
+<div class="callout warn"><b>这对论文意味着：</b>在 Qwen3-0.6B 和这些题上，每一步的“计算价值”基本不可预测，所以计算最优的策略退化成最简单的固定有界流程（v60）；学习型逐步控制和随机选择都加不上价值。这是一个清楚、可复现的负面发现，支持第 10 节的方案 B（“计算最优元推理”为主线，随机部分作为诊断）。如果仍要找正面的 scaling law，需要换能让价值可预测的条件：更大的模型、更难且噪声更小的题，或者每个动作多次采样来降低标签噪声。</div>
 </html>
