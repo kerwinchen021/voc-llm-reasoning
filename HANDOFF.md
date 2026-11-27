@@ -55,6 +55,11 @@
 
 ## 正在做与下一步
 
+**2026-11-27 02:15 状态**
+- 用户指出 v60 是固定步骤强制作答，不符合“每一步由策略决策”的原设计；要求按原设计重做并在其上做 scaling law。已预登记 v61 逐步元推理（v61-perstep/PREREGISTRATION.md，commit 66ee78e）：检查点 64/128/256，动作 STOP / VERIFY / RESTART / CONTINUE，反事实全表采集 + 离线拟合与策略回放 + scaling law（D × B × ρ）。
+- 排表：voc-fv1-o70（约 90%）→ llm-steering P3/P2 两个作业 → voc-fv1-v60 → voc-v61-collect。优先级问题已写回报。
+- 研究站新增置顶页“VoC 方法全景”（architecture），说明 v60 实测路径 86.7% 第 3 步直接合格、Original70 控制器只在 0.1% 的题上被调用，scaling law 尚未达到。
+
 **2026-11-26 18:25 状态**
 - 独立验收 fresh-validation-v1 已预登记（PREREGISTRATION.md，commit bc39fac）：TabMWP 自由作答题转选择题（free2mc v3），test/dev 各 1,600 题，主对象 p64_c512 对 Original70，种子 103303/103307，同一张 RTX 4090（实例 62751599）。ASDiv/SVAMP 因早期轮次用过、题目清单不在本机而弃用（用户决定）。
 - GPU 排表：voc-fv1-o70-20261126（约 12 h）→ voc-fv1-v60-20261126（约 4 h），已获准，排在 llm-steering 作业之后。
