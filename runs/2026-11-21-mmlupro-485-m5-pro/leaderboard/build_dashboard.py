@@ -79,6 +79,28 @@ for key, f in final.items():
     methods.append((f'ext_{fam}_{role}', label, cat, origin, 'RTX 4090', cfg if cfg != '-' else '—', res, O4090))
 for hw, O in (('RTX 5090', O5090), ('RTX 4090', O4090)):
     methods.append((f"base_o70_{hw[-4:]}", 'Original70（基准）', '基准', 'baseline', hw, '原始策略', {k: (v['correct'], v['cost']) for k, v in O.items()}, O))
+
+def per_q_seconds(pats, arm=None):
+    """Measured wall seconds per question-seed (batches of 8 run together), from the run's own batch receipts."""
+    sec = n = 0
+    for pat in pats:
+        for f in glob.glob(str(RUN / pat)):
+            b = json.load(open(f)); a = b['arms'][arm] if arm else b['arm']; sec += a['seconds']; n += len(b['ids'])
+    return (sec / n) if n else None
+def ext_rate():
+    tot = tok = 0
+    for f in glob.glob(str(RUN / 'ext-baselines-a/results/out/batches/*/*.json')):
+        a = json.load(open(f))['arm']; s = a['seconds']; tot += s['native'] + s['full'] + s['nothink']
+        tok += sum(r['think_tokens'] + r['full']['n'] + r['nothink']['n'] for r in a['rows'])
+    return tot / tok
+EXT_RATE = ext_rate()
+SECS = {'ours_c512_5090': per_q_seconds(['voc-batch-3/results/out/batches/p64_c512/*/*.json']),
+        'ours_c448_5090': per_q_seconds(['voc-batch-1/results/out/batches/p64_c448/*/*.json', 'voc-batch-3/results/out/batches/p64_c448/*/*.json']),
+        'ours_c416_5090': per_q_seconds(['voc-batch-2/results/out/batches/p64_c416/*/*.json', 'voc-batch-3/results/out/batches/p64_c416/*/*.json']),
+        'base_o70_4090': per_q_seconds(['o70-4090-a/results/out/batches/*/*.json', 'o70-4090-b/results/out/batches/*/*.json', 'o70-4090-c/results/out/batches/*/*.json'], 'original70'),
+        'base_o70_5090': per_q_seconds(['o70-5090/results/out/batches/*/*.json', 'o70-seeds/results/out/batches/*/*.json'], 'original70')}
+for cap in ('416', '448', '512'):
+    SECS[f'ours_c{cap}_4090'] = per_q_seconds([f'voc-batch-4/results/out/batches/p64_c{cap}/*/*.json', f'voc-batch-5/results/out/batches/p64_c{cap}/*/*.json'])
 def boot(byq, B=1000):
     qs = list(byq); rng = random.Random(0); out = []
     for _ in range(B):
@@ -86,6 +108,15 @@ def boot(byq, B=1000):
         for q in (rng.choice(qs) for _ in qs): s += byq[q][0]; n += byq[q][1]
         out.append(100 * s / n)
     out.sort(); return out[int(.025 * B)], out[int(.975 * B) - 1]
+def seconds_of(mid, mean_cost):
+    if SECS.get(mid):
+        return dict(seconds_per_q=round(SECS[mid], 2), seconds_source='实测')
+    if mid == 'ours_c416_swap2_5090' and SECS.get('ours_c416_5090'):
+        base = sum(v['cost'] for v in c416.values()) / len(c416)
+        return dict(seconds_per_q=round(SECS['ours_c416_5090'] * mean_cost / base, 2), seconds_source='估算（按实测 v60 上限 416 的速度折算）')
+    if mid.startswith('ext_original70_sc4') and SECS.get('base_o70_4090'):
+        return dict(seconds_per_q=round(4 * SECS['base_o70_4090'], 2), seconds_source='估算（4 × 实测 Original70）')
+    return dict(seconds_per_q=round(EXT_RATE * mean_cost, 2), seconds_source='估算（离线回放，按同卡原生生成速度折算）')
 mrows, crows, trows = [], [], []
 EDGES = list(range(0, 2049, 128)) + [10 ** 9]
 for mid, name, fam, origin, hw, cfg, res, O in methods:
@@ -113,6 +144,7 @@ for mid, name, fam, origin, hw, cfg, res, O in methods:
                       mean_tokens=round(sum(cost) / n, 1), original70_mean_tokens=round(cost0 / n, 1), saving_pct=round(100 * (1 - sum(cost) / cost0), 1),
                       cells_passed=sum(c[2] for c in cl), cells_total=len(cl), worst_cell_pp=round(min(c[0] for c in cl), 2),
                       min_cell_saving_pct=round(min(c[1] for c in cl), 1), mmlupro_delta_pp=round(panel['mmlupro477'], 2), tabmwp_delta_pp=round(panel['tabmwp623'], 2),
+                      **seconds_of(mid, sum(cost) / n),
                       tokens_p10=q(.1), tokens_p25=q(.25), tokens_median=q(.5), tokens_p75=q(.75), tokens_p90=q(.9)))
     for a, b in zip(EDGES, EDGES[1:]):
         trows.append(dict(method=mid, bin_low=a, bin_high=(b if b < 10 ** 9 else ''), share_pct=round(100 * sum(a <= x < b for x in cost) / n, 2)))
