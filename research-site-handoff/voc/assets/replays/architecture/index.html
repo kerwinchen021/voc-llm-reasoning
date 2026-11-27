@@ -1,0 +1,182 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VoC 方法全景：架构、训练、策略与 scaling law 进度</title><style>
+*{box-sizing:border-box}body{max-width:74rem;margin:2rem auto;padding:0 1.2rem 4rem;background:#faf9f6;color:#203341;font:15px/1.65 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+h1{font-size:1.75rem;line-height:1.25;margin:.2rem 0 .4rem}h2{font-size:1.25rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid #dfe4e1}h3{font-size:1.02rem;margin:1.2rem 0 .3rem}
+.muted{color:#5b6b72;font-size:.88rem}.card{background:#fff;border:1px solid #d5dcd8;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem;margin:1rem 0}.tile{background:#fff;border:1px solid #d5dcd8;border-radius:10px;padding:.9rem 1rem}
+.tile .k{font-size:.8rem;color:#5b6b72}.tile .v{font-size:1.35rem;font-weight:650;margin:.15rem 0}.ok{color:#1a7f4b}.no{color:#b3261e}.wait{color:#b07b0e}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin:.6rem 0}th,td{border-bottom:1px solid #e4e8e6;padding:6px 8px;text-align:left;vertical-align:top}th{color:#5b6b72;font-weight:600;background:#f4f6f5}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:600}
+.p-ok{background:#e3f4ea;color:#1a7f4b}.p-no{background:#fbe5e3;color:#b3261e}.p-wait{background:#fdf2dc;color:#8a5f06}.p-mid{background:#e8eef7;color:#2f5f9e}
+.eq{font-family:system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;background:#f4f6f8;border-radius:6px;padding:.5rem .8rem;margin:.5rem 0;font-size:1.02rem;overflow-x:auto}
+.toc a{color:#2f6fb3;text-decoration:none;margin-right:1rem;font-size:.9rem}svg text{font-family:system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}.figwrap{overflow-x:auto}
+.callout{border-left:4px solid #2f6fb3;background:#f2f6fb;padding:.6rem .9rem;border-radius:0 8px 8px 0;margin:.8rem 0}.warn{border-left-color:#c0392b;background:#fcf1f0}
+ol li,ul li{margin:.25rem 0}
+</style>
+<h1>VoC 方法全景：架构、训练、策略，以及 scaling law 做到了哪一步</h1>
+<p class="muted">项目：Compute-Optimal Stochastic Metareasoning（计算最优的随机元推理）· 模型 Qwen3-0.6B（fp16，固定版本）· 本页按论文 v78 草稿与实际运行代码整理，2026-11-27。开发数据与独立验收分开标注。</p>
+<div class="toc"><a href="#s0">一页结论</a><a href="#s1">元推理是什么</a><a href="#s2">总框架图</a><a href="#s3">每一步怎么做</a><a href="#s4">怎么训练</a><a href="#s5">贪心还是随机</a><a href="#s6">logistic 是什么</a><a href="#s7">数据集</a><a href="#s8">效果</a><a href="#s9">scaling law 进度</a><a href="#s10">下一步</a></div>
+
+<h2 id="s0">一页结论</h2>
+<div class="tiles">
+ <div class="tile"><div class="k">目标一：又准又省（每格 +0.10 pp 且省 50% token）</div><div class="v ok">开发集达到</div><div class="muted">4090 上 6 个种子 11/12 格过线：准确率 +2.73 pp [+1.09, +4.17]，省 54.6% 生成 token，每题 2.16 秒（Original70 5.57 秒）。</div></div>
+ <div class="tile"><div class="k">独立验收（新题）</div><div class="v wait">正在 GPU 上跑</div><div class="muted">TabMWP 自由作答转选择题 2 × 1,600 题，已预登记（commit bc39fac），预计今天上午出结果。</div></div>
+ <div class="tile"><div class="k">和外部方法比</div><div class="v ok">唯一同时做到两条</div><div class="muted">外部 13 种无训练方法 0 格过线。省一半 token 的外部方法准确率都掉 9–15 pp；准确率比我们高的（自洽投票、调参 DEER）token 都比 Original70 还多。</div></div>
+ <div class="tile"><div class="k">目标二：随机元推理的 scaling law</div><div class="v no">还没有达到</div><div class="muted">只有一个“在排除的预算上能预测好温度”的有利信号（32 道复用题），补充实验没复现；随机选择相对贪心的净收益在所有正式检验里都不显著。详见第 9 节。</div></div>
+</div>
+<div class="callout warn"><b>最关键的一点：</b>现在让我们赢的 v60 是一个<b>贪心、确定性</b>的有界级联，几乎不依赖“随机性”。论文标题里的“随机元推理”和它的 scaling law 还没有被证据支撑。这两件事要分开讲：效率结果已经很强；scaling law 需要重新设计实验（第 10 节）。</div>
+
+<h2 id="s1">1. 元推理（metareasoning）是什么意思</h2>
+<p>推理模型每多想一步都要花 token。<b>元推理</b>就是“对推理本身做决策”：在推理进行到某个状态时，判断下一步的计算<b>值不值得做</b>——是现在就作答，还是接着想、复核一下、或者推倒重来。我们用 <b>VoC（Value of Computation，计算的价值）</b>来衡量：</p>
+<div class="eq">价值 Q(s, a) = 期望[ 答对（1 或 0） − 0.1 × 这个动作新增的 token ÷ 1024 ]</div>
+<p>也就是说，每多花 1,024 个 token，要多换来 10 个百分点的正确率才算划算。控制器的任务是：在状态 s 估计每个动作 a 的 Q，然后选一个。“计算最优（compute-optimal）”指在给定准确率要求下，让<b>训练成本 + 推理成本</b>最小：</p>
+<div class="eq">min over D, B, π ：C<sub>训练</sub>(D) + M × C<sub>推理</sub>(D, B, π)，约束：准确率 A(D, B, π) ≥ 目标</div>
+<p class="muted">D = 用来训练控制器的反事实样本量；B = 剩余的生成预算；π = 选动作的规则（贪心或随机）；M = 部署时要回答的题数。</p>
+
+<h2 id="s2">2. 总框架图</h2>
+<p class="muted">上：控制器怎么训练（离线，一次性）。中：部署时每道题怎么走（v60 有界级联，我们的主方法）。下：选动作的规则（贪心 / 随机），以及 scaling law 要回答的问题。</p>
+<div class="card figwrap">
+<svg viewBox="0 0 1120 860" width="100%" style="min-width:980px" role="img" aria-label="VoC 总框架图">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6b7680"/></marker>
+<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2f6fb3"/></marker></defs>
+<style>.lane{fill:#f6f8fa;stroke:#d5dcd8}.box{fill:#fff;stroke:#2f6fb3;stroke-width:1.4}.dbox{fill:#fff8e6;stroke:#d49a1e;stroke-width:1.4;stroke-dasharray:5 3}.gbox{fill:#eef6f0;stroke:#2e8b57;stroke-width:1.4}.obox{fill:#fff;stroke:#7a8790;stroke-width:1.2}
+.t{font-size:13px;fill:#203341}.ts{font-size:11.5px;fill:#5b6b72}.tb{font-size:13px;font-weight:700;fill:#203341}.lt{font-size:15px;font-weight:700;fill:#2f6fb3}.a{stroke:#6b7680;stroke-width:1.4;fill:none;marker-end:url(#ar)}.ab{stroke:#2f6fb3;stroke-width:1.6;fill:none;marker-end:url(#arb)}</style>
+<!-- lane 1: training -->
+<rect class="lane" x="6" y="6" width="1108" height="232" rx="12"/><text class="lt" x="22" y="32">① 训练控制器（离线，一次）</text>
+<rect class="obox" x="22" y="50" width="160" height="78" rx="8"/><text class="tb" x="34" y="72">训练题</text><text class="ts" x="34" y="92">70 道 GSM8K（训练）</text><text class="ts" x="34" y="108">30 道 GSM8K（校准）</text><text class="ts" x="34" y="122">算术应用题</text>
+<rect class="box" x="210" y="50" width="170" height="78" rx="8"/><text class="tb" x="222" y="72">保存推理前缀 s</text><text class="ts" x="222" y="92">模型先想 256 token</text><text class="ts" x="222" y="108">每题 1 个前缀</text>
+<rect class="box" x="408" y="50" width="210" height="78" rx="8"/><text class="tb" x="420" y="72">反事实续写</text><text class="ts" x="420" y="92">每个可行动作各跑 4 次</text><text class="ts" x="420" y="108">STOP / CONTINUE / VERIFY / RESTART</text><text class="ts" x="420" y="122">（同一前缀，配对种子）</text>
+<rect class="box" x="646" y="50" width="200" height="78" rx="8"/><text class="tb" x="658" y="72">效用标签</text><text class="ts" x="658" y="92">答对 − 0.1 × 新增 token / 1024</text><text class="ts" x="658" y="108">→ 每个 (s, a) 的平均价值</text>
+<rect class="box" x="874" y="50" width="226" height="78" rx="8"/><text class="tb" x="886" y="72">10 个前缀特征</text><text class="ts" x="886" y="92">推理长度、剩余预算、字数、数字/</text><text class="ts" x="886" y="108">等号/换行数、不确定用词、是否结束、</text><text class="ts" x="886" y="122">能否核验</text>
+<path class="a" d="M182,89 H208"/><path class="a" d="M380,89 H406"/><path class="a" d="M618,89 H644"/><path class="a" d="M846,89 H872"/>
+<rect class="gbox" x="210" y="150" width="560" height="74" rx="8"/><text class="tb" x="224" y="172">五头价值网络 Q̂（5 个自助采样的线性头，预测时取平均）</text><text class="ts" x="224" y="192">损失 = 平方误差 + 0.2 × 成对 logistic 排序损失（第 6 节）；300 轮，学习率 0.01 → 衰减；梯度裁剪 ±10</text><text class="ts" x="224" y="210">只训练这个小网络；推理模型 Qwen3-0.6B 完全冻结，一个参数都不动</text>
+<path class="a" d="M987,128 V187 H772"/><rect class="obox" x="800" y="150" width="300" height="74" rx="8"/><text class="tb" x="812" y="172">产物：Original70 控制器</text><text class="ts" x="812" y="192">权重冻结；后面所有实验都复用它</text><text class="ts" x="812" y="210">（论文所有方法的对照基准）</text>
+<!-- lane 2: inference v60 -->
+<rect class="lane" x="6" y="252" width="1108" height="372" rx="12"/><text class="lt" x="22" y="278">② 部署：每道题怎么走（v60 有界级联，我们的主方法；全程贪心）</text>
+<rect class="obox" x="22" y="296" width="130" height="62" rx="8"/><text class="tb" x="34" y="320">一道题</text><text class="ts" x="34" y="340">（带 4 个选项）</text>
+<rect class="box" x="180" y="296" width="170" height="62" rx="8"/><text class="tb" x="192" y="318">1 原生思考</text><text class="ts" x="192" y="338">只想 64 个 token 就截断</text>
+<rect class="box" x="378" y="296" width="200" height="62" rx="8"/><text class="tb" x="390" y="318">2 强制作答</text><text class="ts" x="390" y="338">插入 &lt;/think&gt;，最多 N = 512 token</text>
+<rect class="dbox" x="606" y="290" width="220" height="74" rx="20"/><text class="tb" x="620" y="314">3 答案合格？</text><text class="ts" x="620" y="334">合法的 \boxed{数字}，或通过</text><text class="ts" x="620" y="350">有理数算术核验（= VERIFY）</text>
+<rect class="box" x="874" y="296" width="226" height="62" rx="8"/><text class="tb" x="886" y="318">7 选项晚选择</text><text class="ts" x="886" y="338">对 4 个选项各算一次概率，取最高</text>
+<path class="a" d="M152,327 H178"/><path class="a" d="M350,327 H376"/><path class="a" d="M578,327 H604"/><path class="ab" d="M826,327 H872"/><text class="ts" x="832" y="318" fill="#2f6fb3">是</text>
+<path class="a" d="M716,364 V392"/><text class="ts" x="724" y="384">否</text>
+<rect class="box" x="606" y="394" width="220" height="62" rx="8"/><text class="tb" x="620" y="416">4 REPAIR 短修复</text><text class="ts" x="620" y="436">追加作答提示“Final numerical answer:”</text><text class="ts" x="620" y="450">再写 ≤64 token</text>
+<path class="a" d="M716,456 V482"/><text class="ts" x="724" y="474">仍不合格</text>
+<rect class="box" x="378" y="484" width="448" height="62" rx="8"/><text class="tb" x="392" y="506">5 RESTART：换新种子重新思考 256 token，交给 Original70</text><text class="ts" x="392" y="526">五头 Q̂ 贪心选 STOP / CONTINUE / VERIFY / RESTART，执行后强制作答</text>
+<path class="a" d="M600,546 V572"/><text class="ts" x="608" y="564">仍不合格</text>
+<rect class="box" x="378" y="574" width="448" height="40" rx="8"/><text class="tb" x="392" y="599">6 FALLBACK：用原种子把 Original70 完整跑一遍</text>
+<path class="a" d="M826,425 H892"/><path class="a" d="M826,515 H892"/><path style="stroke:#6b7680;stroke-width:1.4;fill:none" d="M826,594 H892 V362"/><path class="a" d="M892,380 V361"/>
+<rect class="gbox" x="940" y="404" width="160" height="70" rx="8"/><text class="tb" x="954" y="428">8 输出答案</text><text class="ts" x="954" y="448">平均 333 token</text><text class="ts" x="954" y="464">（Original70 734）</text>
+<path class="a" d="M1020,358 V402"/>
+<text class="tb" x="22" y="392">实测路径（4090，6,600 次）</text>
+<text class="ts" x="22" y="412">• 第 3 步直接合格：86.7%（平均 296 token）</text>
+<text class="ts" x="22" y="430">• 短修复：12.2%（平均 587 token）</text>
+<text class="ts" x="22" y="448">• 算术核验：0.9%</text>
+<text class="ts" x="22" y="466">• RESTART / FALLBACK：0.1%</text>
+<text class="ts" x="22" y="484">• 用到第 7 步选项选择：32.5%</text>
+<text class="tb" x="22" y="514">要点</text>
+<text class="ts" x="22" y="534">• v60 本身不训练参数；前缀 64、</text><text class="ts" x="22" y="550">  上限 512 在开发集网格上按规则选出</text>
+<text class="ts" x="22" y="568">• 只有第 5、6 步调用训练好的</text><text class="ts" x="22" y="584">  Original70 控制器（0.1% 的题）</text>
+<text class="ts" x="22" y="602">• 生成温度 0，选动作贪心</text>
+<!-- lane 3: selector & scaling -->
+<rect class="lane" x="6" y="638" width="1108" height="214" rx="12"/><text class="lt" x="22" y="664">③ 选动作的规则（贪心 vs 随机）与 scaling law 要回答的问题</text>
+<rect class="box" x="22" y="684" width="250" height="150" rx="8"/><text class="tb" x="34" y="706">贪心</text><text class="ts" x="34" y="726">选 Q̂ 最大的动作</text><text class="ts" x="34" y="744">v60 和 Original70 现在都用它</text><text class="ts" x="34" y="772">优点：Q̂ 准确时一步最优</text><text class="ts" x="34" y="790">缺点：Q̂ 排错时会一直错</text>
+<rect class="box" x="296" y="684" width="300" height="150" rx="8"/><text class="tb" x="308" y="706">随机（Softmax 族）</text><text class="ts" x="308" y="726">π(a) ∝ π₀(a) · exp(Q̂(s,a) / T)</text><text class="ts" x="308" y="744">T 越小越接近贪心；π₀ 是训练时的动作频率</text><text class="ts" x="308" y="762">对照：Top-K、ε-greedy、均匀、Thompson</text><text class="ts" x="308" y="790">只在“纠正排错的收益 &gt; 偏离最优的损失”</text><text class="ts" x="308" y="806">时才有用（第 5 节）</text>
+<rect class="dbox" x="620" y="684" width="480" height="150" rx="20"/><text class="tb" x="636" y="708">Scaling law 想回答：温度 T* 该怎么随条件变化？</text><text class="ts" x="636" y="730">T* = f( D 训练证据量 , B 剩余预算 , ρ 排序可靠度 )</text><text class="ts" x="636" y="750">并据此决定：多花训练成本 D 值不值（第 9 节）</text><text class="ts" x="636" y="776">现状：只测了 D ∈ {24, 48, 96}、5 个预算、1 个模型、GSM8K；</text><text class="ts" x="636" y="794">有一个有利信号但没复现，随机相对贪心的净收益不显著。</text><text class="ts" x="636" y="816" fill="#b3261e">→ 目前还不能称为 scaling law</text>
+<path class="a" d="M272,759 H294"/><path class="a" d="M596,759 H618"/>
+</svg></div>
+
+<h2 id="s3">3. 每一步具体怎么做（v60，按执行顺序）</h2>
+<table><tr><th>#</th><th>步骤</th><th>具体做法</th><th>训练了什么</th><th>参数 / 预算</th></tr>
+<tr><td>1</td><td>原生思考</td><td>用 Qwen3 的思考模式正常生成，第 64 个 token 时截断，保存为状态 s。</td><td>无</td><td>前缀 64（开发集上试过 32 / 48 / 64 / 80 / 128）</td></tr>
+<tr><td>2</td><td>强制作答</td><td>在思考后插入 &lt;/think&gt;，要求模型直接写答案，生成到 \boxed{…} 闭合或到上限为止。温度 0。</td><td>无</td><td>上限 N = 512（试过 384–640 共 7 档）</td></tr>
+<tr><td>3</td><td>判断是否合格</td><td>依次检查：① 有理数算术核验能否支持这个答案（通过就记作 VERIFY 路径接受）；② 是否是合法的 \boxed{数字}；③ 单位规范化后是否合法。</td><td>无（规则）</td><td>—</td></tr>
+<tr><td>4</td><td>REPAIR 短修复</td><td>答案写了但格式不合格：在后面追加 “Final numerical answer: \boxed{”，再生成最多 64 个 token。</td><td>无</td><td>≤64 token</td></tr>
+<tr><td>5</td><td>RESTART</td><td>仍不合格：换一个新种子，重新思考 256 token，把这个新状态交给 Original70 控制器，由五头 Q̂ 贪心选动作并执行，最后强制作答。</td><td>复用 Original70 的五头 Q̂</td><td>前缀 256，动作 ≤512，作答 ≤4,096</td></tr>
+<tr><td>6</td><td>FALLBACK</td><td>还不合格：用原来的种子把 Original70 完整跑一遍，用它的答案。</td><td>同上</td><td>同上</td></tr>
+<tr><td>7</td><td>选项晚选择</td><td>如果答案不在 4 个选项里，或来自修复：在推理后加 “Choose the listed numerical value most supported by the work above”，对每个选项算一次概率（只打分，不生成），取最高。</td><td>无</td><td>每题 1 次打分</td></tr>
+<tr><td>8</td><td>输出</td><td>所有生成 token、提交的输入 token、修复和重来都计入成本。</td><td>—</td><td>—</td></tr></table>
+
+<h3>Original70 控制器可选的四个动作</h3>
+<table><tr><th>动作</th><th>做什么</th><th>什么时候可用</th></tr>
+<tr><td><b>STOP</b></td><td>立刻请求最终答案（不是放弃，作答本身也花 token）。</td><td>总是</td></tr>
+<tr><td><b>CONTINUE</b></td><td>在原前缀后面接着想，最多 512 token，然后强制作答。</td><td>前缀还没结束时</td></tr>
+<tr><td><b>VERIFY</b></td><td>对前缀里的算术式给出有理数精确核验的反馈，再继续想。</td><td>前缀里有可核验的式子时（训练集 100 个状态里只有 23 个可用）</td></tr>
+<tr><td><b>RESTART</b></td><td>换一个新的策略提示从头想；旧前缀花掉的 token 照样计费。</td><td>总是</td></tr></table>
+
+<h2 id="s4">4. 怎么训练</h2>
+<ol>
+<li><b>收集状态：</b>在 70 道 GSM8K 训练题上，让冻结的 Qwen3-0.6B 先想 256 token，保存这个推理前缀（状态 s）。剩余输出预算 4,608 token。</li>
+<li><b>反事实续写：</b>对同一个前缀，把每个可行动作各执行 4 次（配对种子），记录每次是否答对、新增了多少 token。这叫“反事实”是因为同一状态下所有动作都试过，而不只是实际选中的那个。</li>
+<li><b>效用标签：</b>Q(s,a) = 平均[ 答对 − 0.1 × 新增 token / 1024 ]。</li>
+<li><b>特征：</b>10 个只依赖前缀的特征（推理长度、剩余预算、题目和前缀字数、数字 / 等号 / 换行个数、不确定用词、是否已结束、能否核验），标准化。</li>
+<li><b>拟合：</b>用题目层面的自助采样得到 5 份训练集，各训练一个线性头；损失 = 平方误差 + 0.2 × 成对 logistic 排序损失；300 轮，学习率 0.01/(1+e/100)，梯度裁剪 ±10，权重衰减 0.001，种子 42。预测时取 5 个头平均。</li>
+<li><b>校准：</b>另 30 道 GSM8K 题的残差用来校准保守规则；随机选择器的温度等也在这 30 道题上选好后封存。</li>
+</ol>
+<div class="callout warn"><b>注意：</b>按实测路径，v60 有 86.7% 的题在第 3 步直接合格，12.2% 靠短修复，只有 0.1% 走到需要 Original70 控制器的第 5、6 步。也就是说，<b>现在的效率优势几乎全部来自不需要训练的有界级联</b>，训练出来的价值网络基本没被用到。这对论文的叙事很重要（第 10 节）。</div>
+<p class="muted">训练只发生在这个小网络上。推理模型本身一个参数都不改，所以整套方法可以套在任何冻结的模型上。</p>
+
+<h2 id="s5">5. 贪心还是随机：怎么选</h2>
+<p>设 Q̂ 是预测值、Q 是真实值，e<sub>a</sub> = Q̂<sub>a</sub> − Q<sub>a</sub> 是预测误差，g 是贪心选出的动作。任何随机策略 π 相对贪心的收益可以精确拆成两项：</p>
+<div class="eq">V(π) − Q<sub>g</sub> = Σ<sub>a</sub> π<sub>a</sub>(e<sub>g</sub> − e<sub>a</sub>) &nbsp;−&nbsp; Σ<sub>a</sub> π<sub>a</sub>(Q̂<sub>g</sub> − Q̂<sub>a</sub>)<br><span style="font-size:.85rem">　　　　　　　 = 纠正排错带来的收益 　 − 　偏离预测最优付出的代价</span></div>
+<ul><li>第二项永远 ≥ 0：随机就是在放弃你认为最好的那个动作。</li>
+<li>只有当 Q̂ 把动作<b>排错</b>，而且随机恰好把概率分给真正更好的动作时，第一项才大于第二项，随机才有用。</li>
+<li>如果所有动作的预测都同样偏高，排序不变，随机没有任何好处。</li></ul>
+<p><b>我们怎么决定：</b></p>
+<table><tr><th>情况</th><th>用什么</th><th>依据</th></tr>
+<tr><td>部署（v60、Original70）</td><td><span class="pill p-ok">贪心</span></td><td>所有正式检验里，随机相对贪心的净收益都不显著，而且通常多花 token。</td></tr>
+<tr><td>论文的主候选</td><td><span class="pill p-mid">参考加权 Softmax</span></td><td>π ∝ π₀ · exp(Q̂/T)，T 在 30 道校准题上选（要求 token 不多于贪心时准确率最高），选完封存。</td></tr>
+<tr><td>按条件选温度</td><td><span class="pill p-wait">T* = f(D, B, ρ)</span></td><td>用训练证据量、预算和训练侧排序误差预测最优温度——这就是 scaling law 要做的事，证据还不够（第 9 节）。</td></tr></table>
+<p><b>实测结果：</b>在冻结阶段的 48 道新题上，参考加权 Softmax 比贪心准确率高 1.39 pp，但区间 [−1.39, +4.17] 包含 0，而且多花 14.5 token。用独立续写拆开看：纠错收益 0.0356 &lt; 偏离代价 0.0407，所以随机净亏。</p>
+
+<h2 id="s6">6. “logistic” 在这里是什么意思</h2>
+<p>训练价值网络时，我们不只要求它把每个动作的价值猜准（平方误差），还要求它把<b>动作之间谁更好</b>排对。后一部分用的是<b>成对 logistic 排序损失</b>：对同一状态下的两个动作 i、j，如果实测 i 比 j 好，就惩罚</p>
+<div class="eq">w<sub>ij</sub> · log( 1 + exp( −(Q̂<sub>i</sub> − Q̂<sub>j</sub>) ) )</div>
+<p>它就是逻辑回归在“谁更好”这个二分类上的损失：预测差距越符合实测方向，惩罚越小。权重 w<sub>ij</sub> 在两动作实测差距比续写噪声还小时会被调低，避免逼模型学噪声。总损失 = 平方误差 + 0.2 × 这个排序项。</p>
+<p class="muted">另外，第 5 节的 Softmax 选择本身也是多类 logistic（多项 logit）形式：选中动作 a 的概率 ∝ exp(Q̂<sub>a</sub>/T)。</p>
+
+<h2 id="s7">7. 用了哪些数据集</h2>
+<table><tr><th>用途</th><th>数据</th><th>规模</th><th>性质</th></tr>
+<tr><td>训练控制器</td><td>GSM8K</td><td>70 训练 + 30 校准</td><td>训练</td></tr>
+<tr><td>冻结阶段主检验</td><td>GSM8K + MATH-500 混合</td><td>48 题新题</td><td>独立</td></tr>
+<tr><td>预算 / scaling 研究</td><td>GSM8K</td><td>96 训练 + 32 开发，5 个预算</td><td>开发（复用题）</td></tr>
+<tr><td>新题上的冻结策略</td><td>GSM8K</td><td>48 题 × 3 前缀种子</td><td>独立</td></tr>
+<tr><td>终端动作对比</td><td>MathQA</td><td>512 + 816 题</td><td>独立</td></tr>
+<tr><td>有界级联（v58/v60 前身）</td><td>ASDiv + AllArith；AllArith</td><td>224；384</td><td>独立</td></tr>
+<tr><td>迁移</td><td>MMLU-Pro 数值数学；非数学主题；MathBench</td><td>600；485；257</td><td>独立</td></tr>
+<tr><td>v60 开发与排行榜</td><td>MMLU-Pro + TabMWP</td><td>477 + 623，4090 上 6 个种子</td><td>开发</td></tr>
+<tr><td>正在跑的独立验收</td><td>TabMWP 自由作答 → 四选一</td><td>test 1,600 + dev 1,600，2 个种子</td><td>独立（预登记）</td></tr></table>
+
+<h2 id="s8">8. 达到了什么效果</h2>
+<table><tr><th>实验</th><th>准确率 vs Original70</th><th>省生成 token</th><th>状态</th></tr>
+<tr><td>v60 上限 512，RTX 4090，6 种子（开发）</td><td class="n">+2.73 pp [+1.09, +4.17]</td><td class="n">54.6%</td><td><span class="pill p-ok">11/12 格过线</span></td></tr>
+<tr><td>v60 上限 512，RTX 5090，4 种子（开发）</td><td class="n">+4.07 pp</td><td class="n">54.0%</td><td><span class="pill p-ok">8/8</span></td></tr>
+<tr><td>外部最好的“省一半”方法（Dynasor / s1 / 答案收敛，调参）</td><td class="n">−12 到 −13 pp</td><td class="n">56–57%</td><td><span class="pill p-no">0/8</span></td></tr>
+<tr><td>外部准确率最高（自洽投票 ×4）</td><td class="n">+12.89 pp</td><td class="n">−556%（6.6 倍）</td><td><span class="pill p-no">0/8</span></td></tr>
+<tr><td>论文：ASDiv + AllArith 224 题（独立）</td><td class="n">+2.01 pp</td><td class="n">52.2%</td><td><span class="pill p-ok">达到</span></td></tr>
+<tr><td>论文：MMLU-Pro 数值 600 题（独立，旧版级联）</td><td class="n">−1.17 pp</td><td class="n">26.2%</td><td><span class="pill p-no">未达到</span></td></tr>
+<tr><td>早先独立验收 847 题</td><td class="n">+4.60 / +6.14 pp</td><td class="n">38.6% / 42.5%</td><td><span class="pill p-no">省不到一半</span></td></tr>
+<tr><td>正在跑：TabMWP 新题 2 × 1,600</td><td class="n">—</td><td class="n">—</td><td><span class="pill p-wait">今天上午</span></td></tr></table>
+<p class="muted">每题耗时（4090 实测，8 题一批折算）：v60 2.16 秒，Original70 5.57 秒。开发集上 4090 的单种子 MMLU-Pro 噪声约 ±2.2 pp，所以 12 格里有 1 格没过属于正常波动；独立验收用更大的题集正是为此。</p>
+
+<h2 id="s9">9. Scaling law：目标是什么，做到了没有</h2>
+<div class="callout"><b>论文的目标：</b>不是“又一个省 token 的方法”，而是回答<b>什么时候值得为控制器多花训练成本、什么时候该用随机而不是贪心</b>，并且这个答案能用一条规律提前预测：最优温度 T* = f(D, B, ρ)，进而给出“训练成本 + M 道题的推理成本”最小的配置。</div>
+<table><tr><th>要证明的事</th><th>我们测到了什么</th><th>判定</th></tr>
+<tr><td>1. 规律能在没见过的预算上预测好配置</td><td>在排除的预算 1000 / 4000 上，带排序可靠度的规则遗憾值 0.0017，只按 D 和 B 的规则 0.0163，贪心 / 固定温度 0.0233。<br>但只用了 32 道复用题、每个动作 2 次续写。</td><td><span class="pill p-mid">有利信号</span></td></tr>
+<tr><td>2. 换一批独立的自助种子还成立</td><td>D = 96 的补充实验：没有任何配置在两组里同时过线；可靠度规则遗憾 0.0183，和只按 D、B 的规则一样，比固定常数温度（0.0125）还差。</td><td><span class="pill p-no">没复现</span></td></tr>
+<tr><td>3. 随机在某个区域稳定地优于贪心</td><td>只有 B = 2000、D = 96 一个点净收益为正（+0.028，区间 [−0.011, +0.075]）；B = 1000 / 4000 / 4608 都是负的。冻结阶段：纠错 0.0356 &lt; 代价 0.0407。新题 48 道：净收益 +0.0268，区间 [−0.0056, +0.0659]。</td><td><span class="pill p-no">不显著</span></td></tr>
+<tr><td>4. 自变量覆盖足够宽，能拟合出“律”</td><td>D 只有 24 / 48 / 96 三档；5 个预算；只有 1 个模型（0.6B）；只有 GSM8K。</td><td><span class="pill p-no">范围太窄</span></td></tr>
+<tr><td>5. 训练 + 推理的计算最优权衡</td><td>写出了目标式和回本公式 M = ΔC<sub>训练</sub> / ΔC<sub>推理</sub>；开发集上学习型候选和固定混合在同一准确率 72.92% 下分别 546.7 和 520.3 token，固定混合反而更省。</td><td><span class="pill p-wait">只有框架</span></td></tr></table>
+<div class="callout warn"><b>结论：scaling law 的目标目前没有达到。</b>我们有一个诊断工具（第 5 节的分解）、一个有利但没复现的配置预测信号，以及一个清楚的负面发现：在这个规模上，排序误差的纠正不足以抵消随机带来的损失，贪心很难被打败。论文里这一点已经写得比较克制（“不是独立的预测律”），但标题和动机仍然在承诺 scaling law。</div>
+
+<h2 id="s10">10. 下一步怎么改进（建议，供你决定）</h2>
+<h3>方案 A：把 scaling law 重新做实（工作量大，结论最硬）</h3>
+<ol><li><b>拉开自变量：</b>训练证据量 D 从 24 扩到 768（按 2 倍取 6 档），每档用<b>新题</b>而不是复用题；预算 B 保留 5–6 档；模型至少 3 个尺寸（Qwen3 0.6B / 1.7B / 4B）。这样才有足够多的点去拟合一条曲线。</li>
+<li><b>直接拟合“净收益”：</b>因变量用第 5 节的“纠错 − 代价”，看它在什么 (D, B, ρ, 模型大小) 区域变成正的。理论预测：D 小、排序误差大且误差在动作间相关时，随机才可能有利。</li>
+<li><b>把学习和随机性放到 v60 真正做决策的地方：</b>现在价值网络只在 0.1% 的题上被调用，随机只用在 256 token 那个老决策点上。v60 真正的分岔在“第 3 步合格后要不要直接交卷、要不要多想一点或复核”。在那里训练一个小价值网络，再比较贪心和 Softmax，学习和随机才会和我们最强的系统挂钩。</li></ol>
+<h3>方案 B：把论文主线改成“计算最优的元推理”，随机部分作为诊断（更稳）</h3>
+<ol><li>主结果用 v60：在冻结模型上又准又省（等今天的独立验收确认）。</li>
+<li>需要正视：v60 的收益主要来自不训练的级联，学习型控制器几乎没参与。可以在 v60 的第 3 步加一个学习型“再想一点 / 复核”决策，看能不能在 54% 的节省之上再提准确率。</li>
+<li>scaling 改成<b>控制器价值随训练证据量 D 的变化</b>：D 越大，Q̂ 排序越准，能省多少推理成本、多少道题后回本。这个更容易测出单调规律。</li>
+<li>随机 vs 贪心保留为一个清楚的负面结论加诊断方法：“排序误差的纠正何时能抵消偏离代价”。</li></ol>
+<p class="muted">我的建议：先等独立验收结果。如果 v60 在新题上过线，用方案 B 作为主线最稳；方案 A 里的第 3 点（把随机放到 v60 的决策点上）成本最低，可以作为第一个补充实验，用它判断随机这条线还值不值得继续投入。需要你决定走哪条，以及是否批准相应的 GPU 时间。</p>
+</html>

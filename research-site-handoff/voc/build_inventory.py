@@ -1670,6 +1670,7 @@ def prepare_home(items,recent):
         "schemaVersion":1,"project":PROJECT,"projectId":"voc","timeZone":str(TZ),
         "title":"VoC · 研究工作台","currentNotionHome":nav.get("home",{}).get("sourceUrl"),
         "pinnedIds":[identity for identity in (
+            "voc-method-architecture",
             "voc-replay-leaderboard",
             "voc-report-p51-leaderboard-20261124",
             batch_result["itemId"] if batch_result else (recent["id"] if recent else None),
@@ -1701,7 +1702,7 @@ def prepare_home(items,recent):
             "sourceUrl":PAPER_PAGE,"historyCategory":"paper",
         },
         "publishedHistory":{"manifest":"manifest.json","sectionId":"history","sourceUrl":HISTORY_PAGE},
-        "navigation":[*([{"title":"VoC 排行榜（交互：我们 vs 外部方法）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
+        "navigation":[*([{"title":"VoC 方法全景：架构、训练与 scaling law","entryId":"voc-method-architecture"}] if "voc-method-architecture" in ids else []),*([{"title":"VoC 排行榜（交互：我们 vs 外部方法）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
                       *([{"title":"175 题冻结迁移 · 数值校正回放","entryId":"voc-replay-calibrated"}] if "voc-replay-calibrated" in ids else []),
                       *([{"title":"短算式、原生终答与配对账单","entryId":"voc-replay-expression"}] if "voc-replay-expression" in ids else []),
                       *([{"title":"逐题播放 351 题续写预算","entryId":"voc-replay-mixed-budget"}] if "voc-replay-mixed-budget" in ids else []),
@@ -1798,6 +1799,12 @@ def main():
             resultSummary="正确数 113／117，对照 106／107。完整生成节省 54.58%／48.46%。历史题的新读出，未达双种子门槛。",
             localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本地回放生成时间",
             versions=[{"version":"calibrated-action-83f79d230a77","localPath":replay,"sha256":digest(ROOT/replay)}]))
+    if replay := local_file("assets/replays/architecture/index.html"):
+        items.append(entry("voc-method-architecture","VoC 方法全景：架构、训练、策略与 scaling law 进度","figure",
+            summary="完整框架图（训练 / 部署 / 选动作规则）、v60 每一步做法、控制器怎么训练、贪心还是随机、logistic 排序损失、数据集、效果，以及 scaling law 目标的达成情况和下一步建议。",
+            resultSummary="效率目标在开发集达到（4090 六种子 11/12 格，+2.73 pp、省 54.6%）；独立验收进行中；随机元推理的 scaling law 尚未达到。",
+            localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
+            versions=[{"version":"方法全景","localPath":replay,"sha256":digest(ROOT/replay)}]))
     if replay := local_file("assets/replays/leaderboard/index.html"):
         items.append(entry("voc-replay-leaderboard","VoC 排行榜 · 我们 vs 外部方法（交互）","figure",
             summary="同一模型、同一批开发题、4 个种子：散点图（准确率差 vs 省 token）、综合排行、每个方法 8 个格子的分布和每题 token 分布。外部方法标红。",
