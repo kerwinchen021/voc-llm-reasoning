@@ -7,8 +7,8 @@ h1{font-size:1.6rem;line-height:1.25;margin:.2rem 0}h2{font-size:1.1rem;margin:0
 .chart{position:relative;overflow:hidden}svg text{font-size:11px;fill:#5b6b72}
 .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #cad2ce;box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:6px;padding:.45rem .6rem;font-size:.8rem;max-width:270px;z-index:2}
 .tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
-th,td{padding:5px 7px;border-bottom:1px solid #e4e8e6;text-align:right;white-space:nowrap}th:nth-child(-n+4),td:nth-child(-n+4){text-align:left}
-th{color:#5b6b72;cursor:pointer}tr.ext td{color:#c0392b}tr.ours td:first-child{font-weight:600}tr.ctl td{color:#8a979c}.pass{color:#1a7f4b;font-weight:600}
+th,td{padding:5px 7px;border-bottom:1px solid #e4e8e6;text-align:right;white-space:nowrap}th:nth-child(-n+5),td:nth-child(-n+5){text-align:left}td.rk{text-align:right!important}
+th{color:#5b6b72;cursor:pointer}tr.ext td{color:#c0392b}tr.ours td:first-child{font-weight:600}tr.ctl td{color:#8a979c}tr.band td{background:#eef2f6;color:#203341;font-weight:600;text-align:left}td.rk{color:#8a979c}.pass{color:#1a7f4b;font-weight:600}
 select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{font-size:.85rem;color:#5b6b72;max-width:62rem}
 </style>
 <h1>VoC 排行榜：我们的方法 vs 外部已有方法</h1>
@@ -26,9 +26,13 @@ select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{f
 <label><input type="checkbox" id="clip" checked> 横轴只看 −100% 到 80%（投票类会出界）</label></div>
 <div class="legend"><span><i class="sw" style="background:#2f6fb3"></i>我们</span><span><i class="sw" style="background:#c0392b"></i>外部方法</span><span><i class="sw" style="background:#9aa5a9"></i>基准 / 对照</span></div>
 <div class="chart" id="scatter"></div></div>
-<div class="card"><h2>综合排行</h2><p class="muted">默认排序：过门槛的格子数，再看最差那一格。点表头换排序。红色行是外部方法。</p>
+<div class="card"><h2>综合排行</h2><p class="muted">可以选排序方式：综合（过门槛格子数，再看最差那一格）、按准确率、按省 token，或者先按准确率分档、档内按省 token 排。也可以点表头按任意一列排。红色行是外部方法。</p>
+<div class="controls"><label>排序 <select id="mode"><option value="rank">综合（过门槛格子 → 最差格）</option><option value="acc">按准确率（高 → 低）</option><option value="save">按省 token（多 → 少）</option><option value="band">按准确率分档，档内按省 token</option></select></label>
+<span id="bandopts" hidden>&nbsp; <label>分档依据 <select id="bandkey"><option value="accuracy">准确率 %</option><option value="delta_pp">比 Original70 的差（pp）</option></select></label>
+&nbsp; <label>每档宽度 <select id="bandw"><option>5</option><option>2</option><option>1</option><option>10</option></select> 个百分点</label></span>
+&nbsp; <label>显卡 <select id="gpu2"><option value="">全部</option><option>RTX 5090</option><option>RTX 4090</option></select></label></div>
 <div class="tablewrap"><table id="tbl"><thead><tr>
-<th data-k="name">方法</th><th data-k="family">类别</th><th data-k="gpu">显卡</th><th data-k="config">设置</th><th data-k="accuracy">准确率 %</th><th data-k="delta_pp">比 Original70（pp）</th><th data-k="ci_low">95% 区间</th><th data-k="mean_tokens">平均 token</th><th data-k="saving_pct">省 token %</th><th data-k="cells_passed">过门槛格子</th><th data-k="worst_cell_pp">最差格（pp）</th><th data-k="mmlupro_delta_pp">MMLU-Pro（pp）</th><th data-k="tabmwp_delta_pp">TabMWP（pp）</th>
+<th data-k="">#</th><th data-k="name">方法</th><th data-k="family">类别</th><th data-k="gpu">显卡</th><th data-k="config">设置</th><th data-k="accuracy">准确率 %</th><th data-k="delta_pp">比 Original70（pp）</th><th data-k="ci_low">95% 区间</th><th data-k="mean_tokens">平均 token</th><th data-k="saving_pct">省 token %</th><th data-k="cells_passed">过门槛格子</th><th data-k="worst_cell_pp">最差格（pp）</th><th data-k="mmlupro_delta_pp">MMLU-Pro（pp）</th><th data-k="tabmwp_delta_pp">TabMWP（pp）</th>
 </tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h2>每个方法的 8 个格子</h2><p class="muted">8 个点 = 2 个题库 × 4 个种子各自的准确率差。实心＝这一格过门槛（准确率 ≥ +0.10 pp 且省 ≥ 50%），空心＝没过。绿色虚线是 +0.10 pp。</p><div class="chart" id="cells"></div></div>
 <div class="card"><h2>每道题用了多少 token：分布</h2><p class="muted">线：10%–90% 的题；框：25%–75%；竖线：中位数（每道题、每个种子各算一次）。下方可选一个方法，和同卡 Original70 比完整直方图。</p>
@@ -45,7 +49,7 @@ const NS='http://www.w3.org/2000/svg',num=v=>v===''||v==null?NaN:+v;
 const f1=v=>isNaN(v)?'—':v.toFixed(1),f2=v=>isNaN(v)?'—':(v>0?'+':'')+v.toFixed(2),f0=v=>isNaN(v)?'—':Math.round(v).toLocaleString('en-US');
 const col=r=>r.origin==='ours'?'#2f6fb3':r.origin==='external'?'#c0392b':'#9aa5a9';
 const rank=(a,b)=>(num(b.cells_passed)-num(a.cells_passed))||(num(b.worst_cell_pp)-num(a.worst_cell_pp))||(num(b.delta_pp)-num(a.delta_pp));
-const st={gpu:'',clip:true,sort:null,dir:-1,pick:null};
+const st={gpu:'',gpu2:'',clip:true,sort:null,dir:-1,pick:null,mode:'rank',bandkey:'accuracy',bandw:5};
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function txt(p,x,y,s,a={}){const e=el('text',Object.assign({x,y},a),p);e.textContent=s;return e}
 function lin(d0,d1,r0,r1){return v=>r0+(v-d0)/(d1-d0)*(r1-r0)}
@@ -73,11 +77,22 @@ function scatter(){const box=document.getElementById('scatter');box.querySelecto
  data.forEach(r=>{const cx=x(Math.max(xmin,num(r.saving_pct))),cy=y(num(r.delta_pp));const c=el('circle',{cx,cy,r:r.origin==='ours'?7:5.5,fill:col(r),'fill-opacity':.85,stroke:r.gpu==='RTX 4090'?'#203341':'none'},svg);
   c.addEventListener('pointermove',ev=>tt.show(ev,tl(r)));c.addEventListener('pointerleave',()=>tt.hide());
   if(W>560&&(r.origin==='ours'||num(r.saving_pct)>=50||Math.abs(num(r.delta_pp))>7))txt(svg,cx+8,cy+4,r.name.replace(/（.*）/,''),{fill:col(r)})})}
-function table(){const tb=document.querySelector('#tbl tbody');tb.replaceChildren();let L=M.slice().sort(rank);
+function table(){const tb=document.querySelector('#tbl tbody');tb.replaceChildren();let L=M.filter(r=>!st.gpu2||r.gpu===st.gpu2);
+ const by=(k)=>(a,b)=>{const va=num(a[k]),vb=num(b[k]);return (isNaN(vb)?-Infinity:vb)-(isNaN(va)?-Infinity:va)};
+ const ncol=14;let groups=null;
  if(st.sort){const k=st.sort;L.sort((a,b)=>{const va=num(a[k]),vb=num(b[k]);const c=isNaN(va)||isNaN(vb)?String(a[k]).localeCompare(String(b[k])):va-vb;return -st.dir*c})}
- L.forEach(r=>{const tr=document.createElement('tr');tr.className=r.origin==='ours'?'ours':r.origin==='external'?'ext':'ctl';
-  [r.name,r.family,r.gpu,r.config,f1(num(r.accuracy)),f2(num(r.delta_pp)),'['+f2(num(r.ci_low))+', '+f2(num(r.ci_high))+']',f0(num(r.mean_tokens)),f1(num(r.saving_pct)),r.cells_passed+'/'+r.cells_total,f2(num(r.worst_cell_pp)),f2(num(r.mmlupro_delta_pp)),f2(num(r.tabmwp_delta_pp))]
-  .forEach((s,i)=>{const td=document.createElement('td');td.textContent=s;if(i===9&&r.cells_passed===r.cells_total)td.className='pass';tr.appendChild(td)});tb.appendChild(tr)})}
+ else if(st.mode==='acc')L.sort((a,b)=>by('accuracy')(a,b)||by('saving_pct')(a,b));
+ else if(st.mode==='save')L.sort((a,b)=>by('saving_pct')(a,b)||by('accuracy')(a,b));
+ else if(st.mode==='band'){const k=st.bandkey,w=st.bandw,lo=r=>Math.floor(num(r[k])/w)*w;
+  L.sort((a,b)=>(lo(b)-lo(a))||by('saving_pct')(a,b)||by(k)(a,b));groups=lo}
+ else L.sort(rank);
+ let cur=null,i=0;
+ L.forEach(r=>{if(groups){const g=groups(r);if(g!==cur){cur=g;i=0;const tr=document.createElement('tr');tr.className='band';const td=document.createElement('td');td.colSpan=ncol;
+   const unit=st.bandkey==='accuracy'?'%':' pp',lab=st.bandkey==='accuracy'?'准确率 ':'比 Original70 ';
+   const n=L.filter(x=>groups(x)===g).length;td.textContent=lab+(g>0&&st.bandkey!=='accuracy'?'+':'')+g+' 到 '+(g+st.bandw>0&&st.bandkey!=='accuracy'?'+':'')+(g+st.bandw)+unit+'（'+n+' 个方法，档内按省 token 排）';tr.appendChild(td);tb.appendChild(tr)}}
+  i++;const tr=document.createElement('tr');tr.className=r.origin==='ours'?'ours':r.origin==='external'?'ext':'ctl';
+  [String(i),r.name,r.family,r.gpu,r.config,f1(num(r.accuracy)),f2(num(r.delta_pp)),'['+f2(num(r.ci_low))+', '+f2(num(r.ci_high))+']',f0(num(r.mean_tokens)),f1(num(r.saving_pct)),r.cells_passed+'/'+r.cells_total,f2(num(r.worst_cell_pp)),f2(num(r.mmlupro_delta_pp)),f2(num(r.tabmwp_delta_pp))]
+  .forEach((s,j)=>{const td=document.createElement('td');td.textContent=s;if(j===0)td.className='rk';if(j===10&&r.cells_passed===r.cells_total)td.className='pass';tr.appendChild(td)});tb.appendChild(tr)})}
 function rowsChart(id,order,draw,lo,hi,fmt){const box=document.getElementById(id);box.querySelectorAll('svg').forEach(n=>n.remove());
  const W=Math.max(320,box.clientWidth),rh=22,m={t:8,r:16,b:30,l:Math.min(250,W*.42)},H=m.t+m.b+rh*order.length,x=lin(lo,hi,m.l,W-m.r);
  const svg=el('svg',{width:W,height:H,role:'img'},box);ticks(lo,hi,Math.max(3,Math.floor((W-m.l)/80))).forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b,stroke:'#eef1ef'},svg);txt(svg,x(v),H-m.b+16,fmt(v),{'text-anchor':'middle'})});
@@ -107,6 +122,10 @@ function hist(){const box=document.getElementById('hist');box.querySelectorAll('
 function picker(){const sel=document.getElementById('pick'),L=M.filter(r=>r.origin!=='baseline').sort(rank);if(!st.pick&&L.length)st.pick=L[0].method;
  sel.replaceChildren(...L.map(r=>new Option(r.name+' · '+r.gpu,r.method)));sel.value=st.pick;sel.onchange=()=>{st.pick=sel.value;hist()}}
 document.getElementById('gpu').onchange=e=>{st.gpu=e.target.value;scatter()};document.getElementById('clip').onchange=e=>{st.clip=e.target.checked;scatter()};
-document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;st.dir=st.sort===k?-st.dir:-1;st.sort=k;table()});
+document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(!k)return;st.dir=st.sort===k?-st.dir:-1;st.sort=k;table()});
+const $=id=>document.getElementById(id);
+$('mode').onchange=e=>{st.mode=e.target.value;st.sort=null;$('bandopts').hidden=st.mode!=='band';table()};
+$('bandkey').onchange=e=>{st.bandkey=e.target.value;table()};$('bandw').onchange=e=>{st.bandw=+e.target.value;table()};
+$('gpu2').onchange=e=>{st.gpu2=e.target.value;table()};
 function all(){scatter();cells();boxes();hist()}tiles();table();picker();all();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,150)});
 </script></html>
