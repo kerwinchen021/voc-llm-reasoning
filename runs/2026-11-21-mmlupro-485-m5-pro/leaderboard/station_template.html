@@ -26,8 +26,9 @@ select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{f
 <label><input type="checkbox" id="clip" checked> 横轴只看 −100% 到 80%（投票类会出界）</label></div>
 <div class="legend"><span><i class="sw" style="background:#2f6fb3"></i>我们</span><span><i class="sw" style="background:#c0392b"></i>外部方法</span><span><i class="sw" style="background:#9aa5a9"></i>基准 / 对照</span></div>
 <div class="chart" id="scatter"></div></div>
-<div class="card"><h2>综合排行</h2><p class="muted">可以选排序方式：综合（过门槛格子数，再看最差那一格）、按准确率、按省 token，或者先按准确率分档、档内按省 token 排。也可以点表头按任意一列排。<b>点任意一行展开</b>：看配置、每题运行时间、框架图和做法。红色行是外部方法。</p>
-<div class="controls"><label>排序 <select id="mode"><option value="rank">综合（过门槛格子 → 最差格）</option><option value="acc">按准确率（高 → 低）</option><option value="save">按省 token（多 → 少）</option><option value="band">按准确率分档，档内按省 token</option></select></label>
+<div class="card"><h2>综合排行</h2><p class="muted">可以选排序方式：综合（过门槛格子数，再看最差那一格）、按准确率、按省 token，或者先按准确率分档、档内按省 token 排，或者先按平均 token 分档、token 差不多的方法之间比准确率。也可以点表头按任意一列排。<b>点任意一行展开</b>：看配置、每题运行时间、框架图和做法。红色行是外部方法。</p>
+<div class="controls"><label>排序 <select id="mode"><option value="rank">综合（过门槛格子 → 最差格）</option><option value="acc">按准确率（高 → 低）</option><option value="save">按省 token（多 → 少）</option><option value="band">按准确率分档，档内按省 token</option><option value="tokband">按平均 token 分档，档内按准确率</option></select></label>
+<span id="tokopts" hidden>&nbsp; <label>每档宽度 <select id="tokw"><option>200</option><option>100</option><option>500</option><option>1000</option></select> token</label></span>
 <span id="bandopts" hidden>&nbsp; <label>分档依据 <select id="bandkey"><option value="accuracy">准确率 %</option><option value="delta_pp">比 Original70 的差（pp）</option></select></label>
 &nbsp; <label>每档宽度 <select id="bandw"><option>5</option><option>2</option><option>1</option><option>10</option></select> 个百分点</label></span>
 &nbsp; <label>显卡 <select id="gpu2"><option value="">全部</option><option>RTX 5090</option><option>RTX 4090</option></select></label></div>
@@ -49,7 +50,7 @@ const NS='http://www.w3.org/2000/svg',num=v=>v===''||v==null?NaN:+v;
 const f1=v=>isNaN(v)?'—':v.toFixed(1),f2=v=>isNaN(v)?'—':(v>0?'+':'')+v.toFixed(2),f0=v=>isNaN(v)?'—':Math.round(v).toLocaleString('en-US');
 const col=r=>r.origin==='ours'?'#2f6fb3':r.origin==='external'?'#c0392b':'#9aa5a9';
 const rank=(a,b)=>(num(b.cells_passed)-num(a.cells_passed))||(num(b.worst_cell_pp)-num(a.worst_cell_pp))||(num(b.delta_pp)-num(a.delta_pp));
-const st={gpu:'',gpu2:'',clip:true,sort:null,dir:-1,pick:null,mode:'rank',bandkey:'accuracy',bandw:5};
+const st={gpu:'',gpu2:'',clip:true,sort:null,dir:-1,pick:null,mode:'rank',bandkey:'accuracy',bandw:5,tokw:200};
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function txt(p,x,y,s,a={}){const e=el('text',Object.assign({x,y},a),p);e.textContent=s;return e}
 function lin(d0,d1,r0,r1){return v=>r0+(v-d0)/(d1-d0)*(r1-r0)}
@@ -137,11 +138,15 @@ function table(){const tb=document.querySelector('#tbl tbody');tb.replaceChildre
  else if(st.mode==='save')L.sort((a,b)=>by('saving_pct')(a,b)||by('accuracy')(a,b));
  else if(st.mode==='band'){const k=st.bandkey,w=st.bandw,lo=r=>Math.floor(num(r[k])/w)*w;
   L.sort((a,b)=>(lo(b)-lo(a))||by('saving_pct')(a,b)||by(k)(a,b));groups=lo}
+ else if(st.mode==='tokband'){const w=st.tokw,lo=r=>Math.floor(num(r.mean_tokens)/w)*w;
+  L.sort((a,b)=>(lo(a)-lo(b))||by('accuracy')(a,b)||(num(a.mean_tokens)-num(b.mean_tokens)));groups=lo}
  else L.sort(rank);
  let cur=null,i=0;
  L.forEach(r=>{if(groups){const g=groups(r);if(g!==cur){cur=g;i=0;const tr=document.createElement('tr');tr.className='band';const td=document.createElement('td');td.colSpan=ncol;
-   const unit=st.bandkey==='accuracy'?'%':' pp',lab=st.bandkey==='accuracy'?'准确率 ':'比 Original70 ';
-   const n=L.filter(x=>groups(x)===g).length;td.textContent=lab+(g>0&&st.bandkey!=='accuracy'?'+':'')+g+' 到 '+(g+st.bandw>0&&st.bandkey!=='accuracy'?'+':'')+(g+st.bandw)+unit+'（'+n+' 个方法，档内按省 token 排）';tr.appendChild(td);tb.appendChild(tr)}}
+   const n=L.filter(x=>groups(x)===g).length;
+   if(st.mode==='tokband'){td.textContent='平均 '+g.toLocaleString('en-US')+'–'+(g+st.tokw).toLocaleString('en-US')+' token（'+n+' 个方法，档内按准确率排）'}
+   else{const unit=st.bandkey==='accuracy'?'%':' pp',lab=st.bandkey==='accuracy'?'准确率 ':'比 Original70 ';
+   td.textContent=lab+(g>0&&st.bandkey!=='accuracy'?'+':'')+g+' 到 '+(g+st.bandw>0&&st.bandkey!=='accuracy'?'+':'')+(g+st.bandw)+unit+'（'+n+' 个方法，档内按省 token 排）'}tr.appendChild(td);tb.appendChild(tr)}}
   i++;const tr=document.createElement('tr');tr.className=r.origin==='ours'?'ours':r.origin==='external'?'ext':'ctl';tr.onclick=()=>{const nx=tr.nextSibling;if(nx&&nx.className==='det'){nx.remove();tr.classList.remove('open')}else{tr.after(detail(r));tr.classList.add('open')}};
   [String(i),r.name,r.family,r.gpu,r.config,f1(num(r.accuracy)),f2(num(r.delta_pp)),'['+f2(num(r.ci_low))+', '+f2(num(r.ci_high))+']',f0(num(r.mean_tokens)),f1(num(r.saving_pct)),r.cells_passed+'/'+r.cells_total,f2(num(r.worst_cell_pp)),f2(num(r.mmlupro_delta_pp)),f2(num(r.tabmwp_delta_pp))]
   .forEach((s,j)=>{const td=document.createElement('td');td.textContent=s;if(j===0)td.className='rk';if(j===10&&r.cells_passed===r.cells_total)td.className='pass';tr.appendChild(td)});tb.appendChild(tr)})}
@@ -176,7 +181,8 @@ function picker(){const sel=document.getElementById('pick'),L=M.filter(r=>r.orig
 document.getElementById('gpu').onchange=e=>{st.gpu=e.target.value;scatter()};document.getElementById('clip').onchange=e=>{st.clip=e.target.checked;scatter()};
 document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(!k)return;st.dir=st.sort===k?-st.dir:-1;st.sort=k;table()});
 const $=id=>document.getElementById(id);
-$('mode').onchange=e=>{st.mode=e.target.value;st.sort=null;$('bandopts').hidden=st.mode!=='band';table()};
+$('mode').onchange=e=>{st.mode=e.target.value;st.sort=null;$('bandopts').hidden=st.mode!=='band';$('tokopts').hidden=st.mode!=='tokband';table()};
+$('tokw').onchange=e=>{st.tokw=+e.target.value;table()};
 $('bandkey').onchange=e=>{st.bandkey=e.target.value;table()};$('bandw').onchange=e=>{st.bandw=+e.target.value;table()};
 $('gpu2').onchange=e=>{st.gpu2=e.target.value;table()};
 function all(){scatter();cells();boxes();hist()}tiles();table();picker();all();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,150)});
