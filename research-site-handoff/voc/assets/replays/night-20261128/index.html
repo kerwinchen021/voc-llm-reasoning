@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VoC 一夜成果：11-27 晚 → 11-28 中午</title><style>
+*{box-sizing:border-box}body{max-width:74rem;margin:2rem auto;padding:0 1.2rem 4rem;background:#faf9f6;color:#203341;font:15px/1.65 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+h1{font-size:1.75rem;line-height:1.25;margin:.2rem 0 .4rem}h2{font-size:1.25rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid #dfe4e1}h3{font-size:1.02rem;margin:1.2rem 0 .3rem}
+.muted{color:#5b6b72;font-size:.88rem}.card{background:#fff;border:1px solid #d5dcd8;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem;margin:1rem 0}.tile{background:#fff;border:1px solid #d5dcd8;border-radius:10px;padding:.9rem 1rem}
+.tile .k{font-size:.8rem;color:#5b6b72}.tile .v{font-size:1.35rem;font-weight:650;margin:.15rem 0}.ok{color:#1a7f4b}.no{color:#b3261e}.wait{color:#b07b0e}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin:.6rem 0}th,td{border-bottom:1px solid #e4e8e6;padding:6px 8px;text-align:left;vertical-align:top}th{color:#5b6b72;font-weight:600;background:#f4f6f5}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.callout{border-left:4px solid #2f6fb3;background:#f2f6fb;padding:.6rem .9rem;border-radius:0 8px 8px 0;margin:.8rem 0}.warn{border-left-color:#c0392b;background:#fcf1f0}
+.bar{height:10px;background:#2f6fb3;border-radius:3px;display:inline-block;vertical-align:middle}
+</style>
+<h1>VoC 一夜成果（2026-11-27 晚 → 11-28 中午）</h1>
+<p class="muted">项目：Compute-Optimal Stochastic (Meta)Reasoning · Qwen3-0.6B / 1.7B · 所有数字来自本项目运行目录中的报告文件（v61-perstep/THREE_CLAIMS_v61.md、v62-hidden/V62_06b_REPORT.md、PEEK_17b_partial.md、local-verifier/README.md、v63-sampling 部分结果），生成于 11-28 12:10 ET。</p>
+
+<div class="tiles">
+<div class="tile"><div class="k">逐步挑动作（0.6B，预登记）</div><div class="v no">不超过固定策略</div><div class="muted">控制器 43.4%/424 tok vs STOP@64 43.6%/334 · 0/4 格过线</div></div>
+<div class="tile"><div class="k">隐藏状态读"会不会答对"</div><div class="v ok">AUC 0.67 / 0.72</div><div class="muted">0.6B / 1.7B；前缀特征 0.57 / 0.59</div></div>
+<div class="tile"><div class="k">隐藏状态读"哪个动作更好"</div><div class="v no">AUC ≈ 0.5</div><div class="muted">两个模型都看不出</div></div>
+<div class="tile"><div class="k">随机多样本（0.6B）</div><div class="v ok">+13.7 pp</div><div class="muted">8 样本投票 45.2% vs 单样本 31.5%（T=0.3，416 题）</div></div>
+<div class="tile"><div class="k">GPU（RTX 4090）</div><div class="v ok">多数时间 78–100%</div><div class="muted">01:00 起三项目同卡并行；01:30–02:02 空闲约 30 分钟</div></div>
+</div>
+
+<h2>1. 原始目标的三个结论：在逐步框架上都已可测量</h2>
+<div class="card"><table>
+<tr><th>结论</th><th>测什么</th><th>v61 / v62 测得</th><th>状态</th></tr>
+<tr><td>① 下一步计算的价值</td><td>随机偏离 greedy：纠偏收益 − 偏离代价</td><td>最优温度下 0.072 − 0.066 = +0.006（隐藏状态）；前缀 0.050 − 0.048</td><td class="no">≈ 0</td></tr>
+<tr><td>② 何时值得随机 T*(D,B,ρ)</td><td>留一预算外推遗憾</td><td>规则 0.0007 vs greedy 0.0059（隐藏）；0.0005 vs 0.0023（前缀）；遗憾不随 D 下降</td><td class="wait">方向对，收益太小</td></tr>
+<tr><td>③ 准确率约束下的总成本</td><td>采集 + 训练 + 推理，回本请求量</td><td>每道训练题采集约 3,730 token；所有请求量与准确率下限下全局最优都是零训练的 STOP@t</td><td class="no">学习控制器不划算</td></tr>
+</table>
+<div class="callout warn">诊断：动作优势只有 3.2% 能跨独立思考轨迹复现；继续思考让答案变对（12.5%）与变错（12.8%）几乎一样多，且事先读不出来。这是"逐步挑动作"在小模型上失败的根本原因，可作为论文中的负结果与诊断。</div></div>
+
+<h2>2. v62：隐藏状态 + 第二个模型</h2>
+<div class="card"><h3>0.6B 预登记分析（170 批完成；与 v61 逐题轨迹完全一致，可复现）</h3>
+<table><tr><th>策略</th><th>准确率</th><th>token/题</th><th>utility</th></tr>
+<tr><td>固定 STOP@64（零训练）</td><td class="n">43.55%</td><td class="n">334</td><td class="n">0.3984</td></tr>
+<tr><td>固定 STOP@128</td><td class="n">44.36%</td><td class="n">408</td><td class="n">—</td></tr>
+<tr><td>固定 STOP@256</td><td class="n">46.27%</td><td class="n">498</td><td class="n">—</td></tr>
+<tr><td>逐步控制器 · 前缀特征（B=3, D=1024）</td><td class="n">43.18%</td><td class="n">396</td><td class="n">0.3931</td></tr>
+<tr><td>逐步控制器 · 隐藏状态（B=3, D=1024）</td><td class="n">43.39%</td><td class="n">424</td><td class="n">0.3925</td></tr></table>
+<p>H1（内部表示能让控制器超过固定策略）：<b class="no">不支持</b>。</p>
+<h3>1.7B 进度（106/170 批，11:51；中途数据）</h3>
+<p>1.7B 更强：STOP@64 54.3%（540 tok）、STOP@256 56.4%。隐藏状态预测"停下会不会答对"AUC 0.72，但"继续/重启是否更好"仍 0.48–0.56。正式结论预计 16:00 前后。</p></div>
+
+<h2>3. 随机推理：多样本 + 何时停（论文正面主线候选）</h2>
+<div class="card"><h3>v63 GPU 网格（进行中）：0.6B，思考 ≤256，T=0.3，已完成 416 题 × 8 样本</h3>
+<table><tr><th>样本数 K</th><th>token/题</th><th>首样本</th><th>多数投票</th><th>2 票一致即停</th><th>pass@K（上限）</th></tr>
+<tr><td>1</td><td class="n">449</td><td class="n">31.5%</td><td class="n">31.5%</td><td class="n">31.5% @449</td><td class="n">31.5%</td></tr>
+<tr><td>2</td><td class="n">897</td><td class="n">31.5%</td><td class="n">36.1%</td><td class="n">36.1% @897</td><td class="n">42.5%</td></tr>
+<tr><td>4</td><td class="n">1,793</td><td class="n">31.5%</td><td class="n">41.8%</td><td class="n">41.6% @1,504</td><td class="n">54.1%</td></tr>
+<tr><td>8</td><td class="n">3,586</td><td class="n">31.5%</td><td class="n"><b>45.2%</b></td><td class="n">43.8% @2,155</td><td class="n">61.5%</td></tr></table>
+<p class="muted">网格共 1100 题 × T∈{0.3,0.6,1.0} × 思考上限 {128,256,512} × 2 个模型，并对每个候选答案在每个样本推理之后打分（带推理的软投票）。第一次启动（04:50）因同卡显存不足失败，改为显存自适应后 10:45 重新开工，目前约 400 token/s。</p>
+<h3>Mac 本地（MLX）小测试</h3>
+<ul><li>160 题 × 4 样本：投票 44.4% vs 单样本 31.9%；"2 票一致即停"同精度省 15% token；前两个样本一致的题准确率 74%（这就是"再采一个样本值多少"的信号）。</li>
+<li>不看推理、只看题目的答案似然不能挑答案（题内配对 0.48），需要带推理的打分——已放进 v63。</li></ul>
+<div class="callout">与 v60 的作答流程不同，这里单样本绝对准确率较低（约 32%），只比较方法之间的相对差别。</div></div>
+
+<h2>4. 下一步建议</h2>
+<div class="card"><ol>
+<li><b>论文主线转向"随机采样的计算分配"</b>：在 温度 T × 思考长度 L × 样本数 K 上找计算最优点，用答案一致性 / 带推理打分估计"再采一个样本的价值"决定何时停；拟合给定预算下最优 (T, L, K) 的规律，并比较 0.6B 与 1.7B。</li>
+<li>"逐步挑动作"保留为诊断章节：可复现的负结果 + 原因（动作优势不可预测）。</li>
+<li>v63 与 v62 1.7B 跑完后，按同一页面更新结果，并上传研究站。</li></ol></div>
