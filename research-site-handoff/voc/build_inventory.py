@@ -1670,6 +1670,7 @@ def prepare_home(items,recent):
         "schemaVersion":1,"project":PROJECT,"projectId":"voc","timeZone":str(TZ),
         "title":"VoC · 研究工作台","currentNotionHome":nav.get("home",{}).get("sourceUrl"),
         "pinnedIds":[identity for identity in (
+            "voc-report-afternoon-20261128",
             "voc-report-night-20261128",
             "voc-method-architecture",
             "voc-replay-leaderboard",
@@ -1703,7 +1704,7 @@ def prepare_home(items,recent):
             "sourceUrl":PAPER_PAGE,"historyCategory":"paper",
         },
         "publishedHistory":{"manifest":"manifest.json","sectionId":"history","sourceUrl":HISTORY_PAGE},
-        "navigation":[*([{"title":"一夜成果（11-27 晚 → 11-28 中午）","entryId":"voc-report-night-20261128"}] if "voc-report-night-20261128" in ids else []),*([{"title":"VoC 方法全景：架构、训练与 scaling law","entryId":"voc-method-architecture"}] if "voc-method-architecture" in ids else []),*([{"title":"VoC 排行榜（交互：我们 vs 外部方法）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
+        "navigation":[*([{"title":"下午进展：两个方向与三条 scaling law","entryId":"voc-report-afternoon-20261128"}] if "voc-report-afternoon-20261128" in ids else []),*([{"title":"一夜成果（11-27 晚 → 11-28 中午）","entryId":"voc-report-night-20261128"}] if "voc-report-night-20261128" in ids else []),*([{"title":"VoC 方法全景：架构、训练与 scaling law","entryId":"voc-method-architecture"}] if "voc-method-architecture" in ids else []),*([{"title":"VoC 排行榜（交互：我们 vs 外部方法）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
                       *([{"title":"175 题冻结迁移 · 数值校正回放","entryId":"voc-replay-calibrated"}] if "voc-replay-calibrated" in ids else []),
                       *([{"title":"短算式、原生终答与配对账单","entryId":"voc-replay-expression"}] if "voc-replay-expression" in ids else []),
                       *([{"title":"逐题播放 351 题续写预算","entryId":"voc-replay-mixed-budget"}] if "voc-replay-mixed-budget" in ids else []),
@@ -1800,6 +1801,12 @@ def main():
             resultSummary="正确数 113／117，对照 106／107。完整生成节省 54.58%／48.46%。历史题的新读出，未达双种子门槛。",
             localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本地回放生成时间",
             versions=[{"version":"calibrated-action-83f79d230a77","localPath":replay,"sha256":digest(ROOT/replay)}]))
+    if replay := local_file("assets/replays/afternoon-20261128/index.html"):
+        items.append(entry("voc-report-afternoon-20261128","VoC 下午进展：两个方向与三条 scaling law 的状态","figure",
+            summary="方向 1（高准确率下省更多 token）：v60 仍最好，最大浪费在作答阶段；方向 2（论文三条定律）：再采一个样本的价值已拟合，最优随机程度与计算最优点在采集中。",
+            resultSummary="覆盖率 1−pass@k ≈ 0.70·k^−0.29（T=0.3）/ k^−0.31（T=0.6）；投票+带推理打分破平 k=8 达 44.8%；3 票一致即停用 78% token 得 98% 准确率。",
+            localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
+            versions=[{"version":"afternoon-20261128","localPath":replay,"sha256":digest(ROOT/replay)}]))
     if replay := local_file("assets/replays/night-20261128/index.html"):
         items.append(entry("voc-report-night-20261128","VoC 一夜成果：11-27 晚 → 11-28 中午","figure",
             summary="三个原始结论在逐步框架上的量化（v61/v62）、隐藏状态与 1.7B、随机多样本投票与「何时停」、本地 MLX 测试、GPU 同卡并行利用率与下一步建议。",
