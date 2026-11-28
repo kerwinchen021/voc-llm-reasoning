@@ -60,7 +60,7 @@ ${=SSH} "[ -f $RUN/pid ] && kill -0 \$(cat $RUN/pid)" < /dev/null || { echo "ful
 echo "started v62 full run"
 # ---- v63 sampling, same lease, same GPU ----
 ZIP2=../../v63-sampling/panfeng-voc-v63-sampling.zip
-[ "$(shasum -a 256 "$ZIP2" | cut -d' ' -f1)" = "36756126a3bd028d0983cbcc322acd304b0624c5f0d68625882e1d90b25b80b1" ] || { echo "v63 package hash mismatch"; exit 2; }
+[ "$(shasum -a 256 "$ZIP2" | cut -d' ' -f1)" = "461668e50a74e573793db64f3fd6f3d56a310b6b039782be525595743b1051ac" ] || { echo "v63 package hash mismatch"; exit 2; }
 ${=SSH} "mkdir -p $RUN2 && cat > $RUN2/pkg.zip" < "$ZIP2" || exit 4
 ${=SSH} "cd $RUN2 && rm -rf pkg smoke && mkdir pkg && cd pkg && python3 -m zipfile -e ../pkg.zip . && chmod +x run_sampling.sh" < /dev/null || exit 4
 ${=SSH} "cd $RUN2/pkg && HF_HUB_OFFLINE=1 timeout 900 /venv/main/bin/python sample_job.py $M6 $RUN2/smoke --smoke > $RUN2/smoke.log 2>&1 && test -f $RUN2/smoke/DONE" < /dev/null || { ${=SSH} "tail -30 $RUN2/smoke.log" < /dev/null; echo "v63 smoke failed (v62 keeps running)"; exit 0; }
