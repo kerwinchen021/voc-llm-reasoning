@@ -13,3 +13,4 @@ find "$R" "$HOME/.cache/huggingface/hub" -maxdepth 4 -iname "*qwen3*" 2>/dev/nul
 find "$R" -maxdepth 4 -name "model.safetensors" 2>/dev/null | head
 sysctl -n machdep.cpu.brand_string; sysctl -n hw.memsize
 } > env_probe.log 2>&1
+
