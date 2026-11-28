@@ -3,7 +3,14 @@
 # 2026-11-28 17:40 ET: early stop of this (slow, memory-holding) v63b run so the GPU is freed for v63c and other projects.
 # One-shot: when STOP_REQUESTED exists here, stop the run's process group and mark the output complete (all rows kept).
 if [ -f STOP_REQUESTED ] && [ ! -f STOP_DONE ]; then
-  ${=SSH} 'R=/workspace/voc/v63b; [ -f $R/pid ] && kill -TERM -- -$(cat $R/pid) 2>/dev/null; sleep 5; pkill -f "v63b/pkg/sample_job.py" 2>/dev/null; touch $R/out/ALL_DONE; echo "stopped early $(date -Is)" > $R/out/STOPPED_EARLY' < /dev/null && touch STOP_DONE
+  ${=SSH} 'bash -s' > stop.log 2>&1 <<'STOP' && touch STOP_DONE
+R=/workspace/voc/v63b
+for p in $(pgrep -f run_sampling.sh) $(pgrep -f sample_job.py); do
+  [ "$(readlink /proc/$p/cwd)" = "$R/pkg" ] && kill -TERM $p && echo "killed $p $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null)"
+done
+sleep 3
+touch $R/out/ALL_DONE; echo "stopped early $(date -Is)" > $R/out/STOPPED_EARLY; echo ok
+STOP
 fi
 P=../results-partial; S=$P/.stamp
 if [ ! -f $S ] || [ $(( $(date +%s) - $(stat -f %m $S 2>/dev/null || echo 0) )) -gt 1800 ]; then
