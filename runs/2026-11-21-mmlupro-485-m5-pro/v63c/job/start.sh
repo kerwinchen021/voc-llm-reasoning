@@ -1,7 +1,7 @@
 #!/bin/zsh
 # VoC v63 stochastic-reasoning grid (v63c faster sampler, remaining grid stages). Upload, smoke, start in background. cwd = this dir.
 set -u
-ZIP=../panfeng-voc-v63c.zip; ZIPSHA=589167145ffd84bc7ab8c562435cd33776cdcd2ee4d9384da7fcb4c032a5abab; RUN=/workspace/voc/v63c
+ZIP=../panfeng-voc-v63c.zip; ZIPSHA=be4513a8bde6acd941e42a6342b00d092374675ead07b9ade676e5524265e2ec; RUN=/workspace/voc/v63c
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
 if ${=SSH} "[ -f $RUN/pid ] && kill -0 \$(cat $RUN/pid)" < /dev/null; then echo "adopting running run"; exit 0; fi
 M6=/workspace/voc/qwen3-0.6b; M17=/workspace/voc/qwen3-1.7b

@@ -1,5 +1,10 @@
 #!/bin/zsh
 # "<done> <total>" = finished stages of 6; also mirror outputs read-only into ../results-partial every 30 min.
+# 2026-11-28 17:40 ET: early stop of this (slow, memory-holding) v63b run so the GPU is freed for v63c and other projects.
+# One-shot: when STOP_REQUESTED exists here, stop the run's process group and mark the output complete (all rows kept).
+if [ -f STOP_REQUESTED ] && [ ! -f STOP_DONE ]; then
+  ${=SSH} 'R=/workspace/voc/v63b; [ -f $R/pid ] && kill -TERM -- -$(cat $R/pid) 2>/dev/null; sleep 5; pkill -f "v63b/pkg/sample_job.py" 2>/dev/null; touch $R/out/ALL_DONE; echo "stopped early $(date -Is)" > $R/out/STOPPED_EARLY' < /dev/null && touch STOP_DONE
+fi
 P=../results-partial; S=$P/.stamp
 if [ ! -f $S ] || [ $(( $(date +%s) - $(stat -f %m $S 2>/dev/null || echo 0) )) -gt 1800 ]; then
   mkdir -p $P && touch $S

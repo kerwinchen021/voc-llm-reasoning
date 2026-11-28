@@ -17,11 +17,13 @@ stage() {  # name model think batch
     echo "stage $1 FAILED, retry in 300 s"; sleep 300
   done
 }
+# 0.6B/L256: finish T=0.6 and T=1.0 in place (v63b was stopped early 11-28 17:40 ET; its rows are resumed, not redone)
+while [ ! -f /workspace/voc/v63b/out/06b_L256/DONE ] && [ "$(date -u +%s)" -lt "$DEADLINE" ]; do
+  $PY sample_job.py "$M6" /workspace/voc/v63b/out/06b_L256 --think 256 --n 1100 --batch 96 && break; sleep 300; done
 stage 17b_L256 "$M17" 256 64
 stage 06b_L512 "$M6"  512 64
 stage 06b_L128 "$M6"  128 96
 stage 17b_L512 "$M17" 512 48
 stage 17b_L128 "$M17" 128 64
-while [ ! -f /workspace/voc/v63b/out/ALL_DONE ] && [ "$(date -u +%s)" -lt "$DEADLINE" ]; do sleep 600; done
 $PY finalize.py "$M6" /workspace/voc/v63b/out/06b_L256 || true
 touch "$OUT/ALL_DONE"
