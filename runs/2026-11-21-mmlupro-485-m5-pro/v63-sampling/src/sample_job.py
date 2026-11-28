@@ -47,6 +47,29 @@ def count(row, stops):
     return n
 
 
+def run_batch(model, tok, a, T, batch, think_end, eos_ids):
+    out = []
+    base = [tok.apply_chat_template([{"role": "user", "content": PROMPT.format(question=q["question"])}], add_generation_prompt=True,
+                                    enable_thinking=True, tokenize=False) for q, _ in batch]
+    seed = int(hashlib.sha256(f"{T}/{batch[0][0]['id']}/{batch[0][1]}".encode()).hexdigest(), 16) % 2**31
+    th, _ = gen(model, tok, base, a.think, T, seed, eos=[think_end] + eos_ids)
+    thinks, closed, n1 = [], [], []
+    for row in th:
+        n = count(row, [think_end] + eos_ids); ids = row[:n].tolist()
+        closed.append(think_end in ids); n1.append(n); thinks.append(tok.decode([t for t in ids if t not in eos_ids], skip_special_tokens=False))
+    p2 = [b + t + ("\n\n" if c else "\n</think>\n\n") for b, t, c in zip(base, thinks, closed)]
+    an, lps = gen(model, tok, p2, a.answer, T, seed + 1, stop_box=True)
+    for i, ((q, k), row) in enumerate(zip(batch, an)):
+        n = count(row, eos_ids); text = tok.decode(row[:n], skip_special_tokens=True); m = BOX.search(text)
+        if m:  # cut after the first closed box
+            text = text[:m.end()]; n = min(n, len(tok(text, add_special_tokens=False).input_ids))
+        lp = lps[i, :n].float().tolist()
+        out.append((json.dumps(dict(id=q["id"], k=k, T=T, think=thinks[i], closed=closed[i], answer_text=text,
+                                boxed=m.group(1).strip() if m else None, think_tokens=n1[i], answer_tokens=n,
+                                answer_lp_mean=sum(lp) / max(1, len(lp)))) + "\n", n1[i] + n))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("model", type=Path); ap.add_argument("out", type=Path)
     ap.add_argument("--n", type=int, default=400); ap.add_argument("--K", type=int, default=8)
@@ -69,29 +92,17 @@ def main():
         done = {(d["id"], d["k"]) for d in map(json.loads, f.open())} if f.exists() else set()
         items = [(q, k) for q in qs for k in range(a.K) if (q["id"], k) not in done]
         w = f.open("a")
-        for b0 in range(0, len(items), a.batch):
+        b0 = 0
+        while b0 < len(items):
             batch = items[b0:b0 + a.batch]
-            base = [tok.apply_chat_template([{"role": "user", "content": PROMPT.format(question=q["question"])}], add_generation_prompt=True,
-                                            enable_thinking=True, tokenize=False) for q, _ in batch]
-            seed = int(hashlib.sha256(f"{T}/{batch[0][0]['id']}/{batch[0][1]}".encode()).hexdigest(), 16) % 2**31
-            th, _ = gen(model, tok, base, a.think, T, seed, eos=[think_end] + eos_ids)
-            thinks, closed, n1 = [], [], []
-            for row in th:
-                n = count(row, [think_end] + eos_ids); ids = row[:n].tolist()
-                closed.append(think_end in ids); n1.append(n); thinks.append(tok.decode([t for t in ids if t not in eos_ids], skip_special_tokens=False))
-            p2 = [b + t + ("\n\n" if c else "\n</think>\n\n") for b, t, c in zip(base, thinks, closed)]
-            an, lps = gen(model, tok, p2, a.answer, T, seed + 1, stop_box=True)
-            for i, ((q, k), row) in enumerate(zip(batch, an)):
-                n = count(row, eos_ids); text = tok.decode(row[:n], skip_special_tokens=True); m = BOX.search(text)
-                if m:  # cut after the first closed box
-                    text = text[:m.end()]; n = min(n, len(tok(text, add_special_tokens=False).input_ids))
-                lp = lps[i, :n].float().tolist()
-                w.write(json.dumps(dict(id=q["id"], k=k, T=T, think=thinks[i], closed=closed[i], answer_text=text,
-                                        boxed=m.group(1).strip() if m else None, think_tokens=n1[i], answer_tokens=n,
-                                        answer_lp_mean=sum(lp) / max(1, len(lp)))) + "\n")
-                ntok += n1[i] + n
-            w.flush()
-            print(json.dumps(dict(T=T, done=b0 + len(batch), total=len(items), s=round(time.time() - t0), tok_s=round(ntok / (time.time() - t0)))), flush=True)
+            try:
+                done_batch = run_batch(model, tok, a, T, batch, think_end, eos_ids)
+            except torch.OutOfMemoryError:
+                torch.cuda.empty_cache(); a.batch = max(4, a.batch // 2); print(json.dumps(dict(oom=True, batch=a.batch)), flush=True)
+                time.sleep(20); continue
+            for line, n in done_batch: w.write(line); ntok += n
+            w.flush(); b0 += len(batch)
+            print(json.dumps(dict(T=T, done=b0, total=len(items), batch=a.batch, s=round(time.time() - t0), tok_s=round(ntok / (time.time() - t0)))), flush=True)
         w.close()
         # reasoning-conditioned cross scores
         S = {}
@@ -107,17 +118,22 @@ def main():
                 pre = tok(base + s["think"] + ("\n\n" if s["closed"] else "\n</think>\n\n") + INDUCE, add_special_tokens=False).input_ids
                 for c in cands: jobs.append((s["k"], c, pre, tok(c + "}$", add_special_tokens=False).input_ids))
             res = {}
-            for j0 in range(0, len(jobs), 32):
-                J = jobs[j0:j0 + 32]
+            j0, cb = 0, 32
+            while j0 < len(jobs):
+                J = jobs[j0:j0 + cb]
                 seqs = [x[2] + x[3] for x in J]; L = max(map(len, seqs))
                 ids = torch.tensor([[tok.pad_token_id] * (L - len(x)) + x for x in seqs], device=model.device)
                 att = torch.tensor([[0] * (L - len(x)) + [1] * len(x) for x in seqs], device=model.device)
-                with torch.inference_mode():
-                    lg = model(input_ids=ids, attention_mask=att, position_ids=(att.cumsum(-1) - 1).clamp_min(0)).logits.float().log_softmax(-1)
+                try:
+                    with torch.inference_mode():
+                        lg = model(input_ids=ids, attention_mask=att, position_ids=(att.cumsum(-1) - 1).clamp_min(0)).logits.float().log_softmax(-1)
+                except torch.OutOfMemoryError:
+                    del ids, att; torch.cuda.empty_cache(); cb = max(1, cb // 2); time.sleep(10); continue
                 for r, (k, c, pre, cid) in enumerate(J):
                     st = L - len(cid)
                     tgt = ids[r, st:]; lp = lg[r, st - 1:L - 1].gather(1, tgt[:, None])[:, 0]
                     res.setdefault(str(k), {})[c] = dict(sum=float(lp.sum()), mean=float(lp.mean()), n=int(len(tgt)))
+                del lg; j0 += len(J)
             cw.write(json.dumps(dict(id=q["id"], cands=cands, scores=res)) + "\n"); cw.flush()
         cw.close(); print(json.dumps(dict(T=T, cross="done", s=round(time.time() - t0))), flush=True)
     (a.out / "DONE").write_text("ok")
