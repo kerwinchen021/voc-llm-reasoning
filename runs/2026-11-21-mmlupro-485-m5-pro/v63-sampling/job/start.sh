@@ -1,6 +1,8 @@
 #!/bin/zsh
 # VoC v63 stochastic-reasoning grid (resubmission, OOM-adaptive). Upload, smoke, start in background. cwd = this dir.
 set -u
+# RETIRED 2026-11-28 19:40 ET: superseded by v63c (voc-20261128152927), which resumes the same output dir. Never restart.
+echo "v63b retired: superseded by v63c"; exit 9
 ZIP=../panfeng-voc-v63-sampling.zip; ZIPSHA=d3fabe9ec0a356980b877d063ebe9aae635aec6ec3247f057022af13a8d8dea7; RUN=/workspace/voc/v63b
 [ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
 if ${=SSH} "[ -f $RUN/pid ] && kill -0 \$(cat $RUN/pid)" < /dev/null; then echo "adopting running run"; exit 0; fi
