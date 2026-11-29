@@ -19,5 +19,6 @@ P=../results-partial; S=$P/.stamp
 if [ ! -f $S ] || [ $(( $(date +%s) - $(stat -f %m $S 2>/dev/null || echo 0) )) -gt 1800 ]; then
   mkdir -p $P && touch $S
   ${=SSH} "cd /workspace/voc/v63c && tar czf - out full.log smoke.log 2>/dev/null" < /dev/null | tar xzf - -C $P 2>/dev/null
+  mkdir -p $P/v63b && ${=SSH} "cd /workspace/voc/v63b && tar czf - out/06b_L256 2>/dev/null" < /dev/null | tar xzf - -C $P/v63b 2>/dev/null
 fi
 ${=SSH} "echo \$(ls /workspace/voc/v63c/out/*/DONE 2>/dev/null | wc -l) 5" < /dev/null
