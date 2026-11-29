@@ -11,3 +11,4 @@ cmd = f"mkdir -p ../results-06b-partial && {ssh} 'cd /workspace/voc/v62-collect-
 print(subprocess.run(cmd, shell=True, capture_output=True, text=True))
 PY
 echo done >> peek.log
+
