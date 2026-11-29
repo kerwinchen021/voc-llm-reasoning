@@ -44,13 +44,13 @@ def gen(model, tok, texts, max_new, T, seed, stop_box=False, eos=None):
     enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
     torch.manual_seed(seed)
     kw = dict(max_new_tokens=max_new, do_sample=True, temperature=T, top_p=0.95, top_k=20, pad_token_id=tok.pad_token_id,
-              return_dict_in_generate=True, output_scores=stop_box)
+              return_dict_in_generate=True, output_scores=False)  # scores of every step x vocab were ~15 GB at batch 96
     if eos is not None: kw["eos_token_id"] = eos
     if stop_box: kw["stopping_criteria"] = StoppingCriteriaList([StopOnBox(tok, enc.input_ids.shape[1])])
     with torch.inference_mode():
         out = model.generate(**enc, **kw)
     new = out.sequences[:, enc.input_ids.shape[1]:]
-    lps = model.compute_transition_scores(out.sequences, out.scores, normalize_logits=True) if stop_box else None
+    lps = None
     return new, lps
 
 
@@ -93,7 +93,7 @@ def run_batch(model, tok, a, T, batch, think_end, eos_ids):
         n = count(row, eos_ids); text = texts[i]; m = BOX.search(text)
         if m:  # cut after the first closed box
             text = text[:m.end()]; n = min(n, len(tok(text, add_special_tokens=False).input_ids))
-        lp = lps[i, :n].float().tolist()
+        lp = []
         out.append((json.dumps(dict(id=q["id"], k=k, T=T, think=thinks[i], closed=closed[i], answer_text=text,
                                 boxed=m.group(1).strip() if m else None, think_tokens=n1[i], answer_tokens=n,
                                 forced=forced.get(i, (None, 0))[0], forced_tokens=forced.get(i, (None, 0))[1],
