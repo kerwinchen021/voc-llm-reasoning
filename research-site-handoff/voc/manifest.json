@@ -3,7 +3,7 @@
   "project": "LLM Generative AI / VoC",
   "projectId": "voc",
   "timeZone": "America/New_York",
-  "generatedAt": "2026-11-28T22:09:00-05:00",
+  "generatedAt": "2026-11-29T16:57:24-05:00",
   "homepage": "homepage.json",
   "assetRoot": ".",
   "home": {
@@ -14,6 +14,8 @@
     "title": "VoC · 研究工作台",
     "currentNotionHome": "https://app.notion.com/p/418dffaee8d881169c97e138ff6f741e",
     "pinnedIds": [
+      "voc-best-viz-20261129",
+      "voc-report-laws-20261129",
       "voc-report-afternoon-20261128",
       "voc-report-night-20261128",
       "voc-method-architecture",
@@ -331,14 +333,15 @@
       }
     ],
     "progress": {
-      "lastVerifiedAt": "2026-11-28T19:38:51-05:00",
-      "stage": "外部无训练基线复现完成",
-      "updatedAt": "2026-11-25T06:20:00-05:00",
-      "currentWork": "按作者要求，把 DEER、CoDE-Stop、Dynasor-CoT、答案收敛早停、HALT、s1 预算强制、NoThinking、自洽投票/ESC 在同一设置（Qwen3-0.6B，开发集 4 种子，同一张 RTX 4090 上的 Original70 对照）下复现：没有一个通过门槛；能省一半 token 的方法准确率掉 9–15 pp，DEER/CoDE-Stop/HALT 在 0.6B 上省不到 30–50%，投票类准确率最高但成本 4–6.6 倍。v60 有界级联仍是唯一在省一半档不掉准确率的方法。见报告 P51。",
+      "lastVerifiedAt": "2026-11-29T16:57:09-05:00",
+      "stage": "随机推理三条定律：拟合与选择优化",
+      "updatedAt": "2026-11-29T16:50:00-05:00",
+      "currentWork": "论文方向（Compute-Optimal Stochastic Reasoning）：v63 随机推理网格（1,100 道开发题，Qwen3-0.6B/1.7B，思考上限 128/256/512，温度 0.3/0.6/1.0，每题 8 样本）已完成 14 个设定。三条定律：① 一个都没答对的比例 ≈ c·k^−α（α=0.29–0.44）；② 最优温度随样本预算升高（少样本 0.3、4 次以上 0.6，1.0 从不最优）；③ 最佳准确率 ≈ a+b·ln(token)。今天新增学习型加权投票/停止：1.7B 52.6% @ 2,109 token，与 8 次投票同准、用一半 token。省 token 方向：v60 有界级联仍最好（+4.1 pp、省 54%，5090 8/8，4090 11/12）。",
       "blockers": [
-        "MMLU-Pro 上每个种子都 ≥ +0.10 pp 并不稳；独立验证的判定口径和题量需要作者决定。"
+        "GPU 与另两个项目共用，按优先级排队（v63c 剩 2 段、v64 已排队）。",
+        "加 Qwen3-4B 检验定律②需要作者批准。"
       ],
-      "next": "第二阶段外部基线（BOSS、CoT2-Meta）待批准 GPU 时间；独立验证方案仍待作者决定。",
+      "next": "跑完 1.7B 思考 512（T=1.0）与思考 128，重拟合三条定律；v64 用答案末尾隐状态学置信度，检验能否继续缩小覆盖率（~72%）与投票（~50%）的差距；论文同步到 Overleaf。",
       "sourceUrl": "https://app.notion.com/p/418dffaee8d8811a86efdead78870711",
       "localSummaryId": "voc-local-reproduction-notes",
       "latestDevelopmentId": "voc-local-run-short-option-rotation-development"
@@ -1054,6 +1057,14 @@
     },
     "navigation": [
       {
+        "title": "最佳可视化：随机推理的三条规律（11-29）",
+        "entryId": "voc-best-viz-20261129"
+      },
+      {
+        "title": "三条 scaling law：第一版拟合（11-29）",
+        "entryId": "voc-report-laws-20261129"
+      },
+      {
         "title": "下午进展：两个方向与三条 scaling law",
         "entryId": "voc-report-afternoon-20261128"
       },
@@ -1191,18 +1202,18 @@
     }
   },
   "totals": {
-    "records": 692,
-    "offlineItems": 450,
+    "records": 694,
+    "offlineItems": 452,
     "byKind": {
       "paper": 75,
       "experiment": 447,
       "report": 62,
-      "figure": 107,
+      "figure": 109,
       "website": 1
     },
     "offlineCurrentReviewFigures": 69,
     "websiteVersions": 71,
-    "distinctOfflineFiles": 1031
+    "distinctOfflineFiles": 1033
   },
   "gaps": {
     "paperNumbersWithoutNotionRecord": [],
@@ -26552,6 +26563,57 @@
     },
     {
       "project": "LLM Generative AI / VoC",
+      "id": "voc-best-viz-20261129",
+      "title": "最佳可视化：随机推理的三条规律（交互图）",
+      "kind": "figure",
+      "summary": "定律①一个都没答对的比例随样本数按幂律下降（14 个设定在对数坐标里都是直线）；定律②最优温度随样本预算升高；定律③准确率–token 前沿按对数增长，学习型加权停止位于前沿上。",
+      "publishedAt": null,
+      "updatedAt": "2026-11-29T16:57:09-05:00",
+      "firstSeenAt": null,
+      "publishedDate": null,
+      "firstSeenDate": null,
+      "dateBasis": "本机生成时间",
+      "status": "development",
+      "resultSummary": "① 全错比例=c·k^−α，α=0.36–0.44（0.6B）/0.29–0.32（1.7B），样本翻倍投票多 2–4 pp；② 思考 128/256 时 k≤3 用 T*=0.3、k≥4–5 用 0.6，思考 512 全程 0.6，T=1.0 在 32 格里 0 次最优；③ 最佳准确率=0.086+0.049·ln B（0.6B）/0.185+0.041·ln B（1.7B），token 翻倍多 3.4/2.8 pp；1.7B 加权停止 52.6%@2,109 token，与 8 次投票同准、用一半 token。开发数据。",
+      "localPath": "assets/replays/laws-viz-20261129/index.html",
+      "sourceUrl": null,
+      "versions": [
+        {
+          "version": "laws-viz-20261129",
+          "localPath": "assets/replays/laws-viz-20261129/index.html",
+          "sha256": "18675b344d867a878360b766da429573bdafa0bdd9b442768f3f3f4335837353"
+        }
+      ],
+      "previewPath": "assets/replays/laws-viz-20261129/preview.png",
+      "availability": "offline"
+    },
+    {
+      "project": "LLM Generative AI / VoC",
+      "id": "voc-report-laws-20261129",
+      "title": "Compute-Optimal Stochastic Reasoning：三条 scaling law 第一版拟合",
+      "kind": "figure",
+      "summary": "定律①覆盖率与投票随样本数的幂律/对数增长；定律②最优温度随样本预算升高、随模型可靠度下降；定律③准确率–token 前沿由自适应停止占据。",
+      "publishedAt": null,
+      "updatedAt": "2026-11-29T13:22:21-05:00",
+      "firstSeenAt": null,
+      "publishedDate": null,
+      "firstSeenDate": null,
+      "dateBasis": "本机生成时间",
+      "status": "development",
+      "resultSummary": "1−pass@k≈c·k^−α（α=0.29–0.40，随 T 升高）；1.7B 的 T* 在 k≤2 为 0.3、k≥4 为 0.6；2 票一致即停用 37% token 得 8 投票约 98% 准确率；强制作答使 1.7B 单样本 17.8→43.4%。",
+      "localPath": "assets/replays/laws-20261129/index.html",
+      "sourceUrl": null,
+      "versions": [
+        {
+          "version": "laws-20261129",
+          "localPath": "assets/replays/laws-20261129/index.html",
+          "sha256": "f1b7e8a8a9d8b5a90d850d9c983cdb624fbf206c0ff252554803ac2118b6f453"
+        }
+      ],
+      "availability": "offline"
+    },
+    {
+      "project": "LLM Generative AI / VoC",
       "id": "voc-report-afternoon-20261128",
       "title": "VoC 下午进展：两个方向与三条 scaling law 的状态",
       "kind": "figure",
@@ -26648,6 +26710,7 @@
           "sha256": "ecfa6da4d3e2f81223e36f795653092a803b561984030df09a6c72e3384280af"
         }
       ],
+      "previewPath": "assets/replays/leaderboard/preview.png",
       "availability": "offline"
     },
     {

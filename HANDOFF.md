@@ -251,3 +251,9 @@ PYTHONPATH="$D:$R" OPENBLAS_NUM_THREADS=1 .audit-env/bin/python "$R/fit_science_
 - [首页配置](research-site-handoff/voc/homepage.json) 的 `navigation` 给出原有私有图片审核入口，`visualizations` 和 `publishedHistory` 连接图表、回放与完整历史。按批次、图 ID 和图像哈希读取反馈，作者批准确切版本后入稿。
 - 站点在本机 [所有者登录入口](http://127.0.0.1:8187/)。在项目根目录运行 `python3 research-site-handoff/voc/build_inventory.py` 重建本项目清单。中央站刷新与私有缓存说明见 [站点交接](research-site-handoff/voc/README.md)。缺失历史资产及其可查来源列在 [缺项清单](research-site-handoff/voc/gaps.json)。
 - 更新本页保留当前决策，详细按日期追加至 [实验日志](runs/2026-11-21-mmlupro-485-m5-pro/LOCAL_REPRODUCTION.md)。每份结论都应能回到对应的登记、批次或审计文件。
+
+## 2026-11-29 17:10 ET — 论文 v79（Overleaf 已更新）+ 研究站首页
+- 论文改名为 Compute-Optimal Stochastic Reasoning；新增第 7 节 “Scaling Laws of Stochastic Reasoning”（三条定律拟合 + Table 2 + Figure 4 pgfplots + 加权停止），摘要与贡献各加一句；Overleaf 编译无错，21 页。本地存档 output/pdf/v79-draft/。
+- 定时任务「VoC 论文每日更新 + Overleaf 评论处理」（每天 21:37 ET）现在也负责每天用最新结果更新论文。
+- 研究站 VoC 首页加大号展示区（最佳结果 / 最佳可视化 / 排行榜 / 图片审核），每条定律带拟合数字；已发布 GitHub（16:58）。
+- 学习型加权投票/停止：v63c/analysis/WEIGHTED_VOTE_20261129.md。v64 隐状态作业已排队（priority 0.9，在 v63c 之后）。

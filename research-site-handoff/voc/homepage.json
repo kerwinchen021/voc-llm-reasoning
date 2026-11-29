@@ -6,6 +6,8 @@
   "title": "VoC · 研究工作台",
   "currentNotionHome": "https://app.notion.com/p/418dffaee8d881169c97e138ff6f741e",
   "pinnedIds": [
+    "voc-best-viz-20261129",
+    "voc-report-laws-20261129",
     "voc-report-afternoon-20261128",
     "voc-report-night-20261128",
     "voc-method-architecture",
@@ -323,14 +325,15 @@
     }
   ],
   "progress": {
-    "lastVerifiedAt": "2026-11-28T19:38:51-05:00",
-    "stage": "外部无训练基线复现完成",
-    "updatedAt": "2026-11-25T06:20:00-05:00",
-    "currentWork": "按作者要求，把 DEER、CoDE-Stop、Dynasor-CoT、答案收敛早停、HALT、s1 预算强制、NoThinking、自洽投票/ESC 在同一设置（Qwen3-0.6B，开发集 4 种子，同一张 RTX 4090 上的 Original70 对照）下复现：没有一个通过门槛；能省一半 token 的方法准确率掉 9–15 pp，DEER/CoDE-Stop/HALT 在 0.6B 上省不到 30–50%，投票类准确率最高但成本 4–6.6 倍。v60 有界级联仍是唯一在省一半档不掉准确率的方法。见报告 P51。",
+    "lastVerifiedAt": "2026-11-29T16:57:09-05:00",
+    "stage": "随机推理三条定律：拟合与选择优化",
+    "updatedAt": "2026-11-29T16:50:00-05:00",
+    "currentWork": "论文方向（Compute-Optimal Stochastic Reasoning）：v63 随机推理网格（1,100 道开发题，Qwen3-0.6B/1.7B，思考上限 128/256/512，温度 0.3/0.6/1.0，每题 8 样本）已完成 14 个设定。三条定律：① 一个都没答对的比例 ≈ c·k^−α（α=0.29–0.44）；② 最优温度随样本预算升高（少样本 0.3、4 次以上 0.6，1.0 从不最优）；③ 最佳准确率 ≈ a+b·ln(token)。今天新增学习型加权投票/停止：1.7B 52.6% @ 2,109 token，与 8 次投票同准、用一半 token。省 token 方向：v60 有界级联仍最好（+4.1 pp、省 54%，5090 8/8，4090 11/12）。",
     "blockers": [
-      "MMLU-Pro 上每个种子都 ≥ +0.10 pp 并不稳；独立验证的判定口径和题量需要作者决定。"
+      "GPU 与另两个项目共用，按优先级排队（v63c 剩 2 段、v64 已排队）。",
+      "加 Qwen3-4B 检验定律②需要作者批准。"
     ],
-    "next": "第二阶段外部基线（BOSS、CoT2-Meta）待批准 GPU 时间；独立验证方案仍待作者决定。",
+    "next": "跑完 1.7B 思考 512（T=1.0）与思考 128，重拟合三条定律；v64 用答案末尾隐状态学置信度，检验能否继续缩小覆盖率（~72%）与投票（~50%）的差距；论文同步到 Overleaf。",
     "sourceUrl": "https://app.notion.com/p/418dffaee8d8811a86efdead78870711",
     "localSummaryId": "voc-local-reproduction-notes",
     "latestDevelopmentId": "voc-local-run-short-option-rotation-development"
@@ -1045,6 +1048,14 @@
     "sourceUrl": "https://app.notion.com/p/41cdffaee8d8817e9e52e71fb34630ac"
   },
   "navigation": [
+    {
+      "title": "最佳可视化：随机推理的三条规律（11-29）",
+      "entryId": "voc-best-viz-20261129"
+    },
+    {
+      "title": "三条 scaling law：第一版拟合（11-29）",
+      "entryId": "voc-report-laws-20261129"
+    },
     {
       "title": "下午进展：两个方向与三条 scaling law",
       "entryId": "voc-report-afternoon-20261128"

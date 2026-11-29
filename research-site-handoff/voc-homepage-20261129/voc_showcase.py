@@ -1,0 +1,85 @@
+
+
+# VoC (researcher 2026-11-29 16:42): large showcase right under the title — best results, best visualization,
+# leaderboard and figure review. Numbers are copied from the published leaderboard data (11-27) and the v63
+# weighted-stop analysis (11-29); all development data.
+VOC_LEADERBOARD = (
+    # name, gpu, accuracy, delta vs Original70 (pp), mean tokens, saving %, cells, ours
+    ("v60 有界级联（上限 512）", "RTX 5090", 43.32, 4.07, 334, 54.0, "8/8", True),
+    ("v60 + 低置信度补跑（上限 416）", "RTX 5090", 42.70, 3.45, 327, 54.9, "8/8", True),
+    ("v60 有界级联（上限 512）", "RTX 4090", 43.14, 2.73, 333, 54.6, "11/12", True),
+    ("自洽投票 / ESC（×4）", "RTX 4090", 53.18, 12.89, 3921, -431.8, "0/8", False),
+    ("DEER 早停", "RTX 4090", 47.68, 7.39, 888, -20.5, "0/8", False),
+    ("CoDE-Stop", "RTX 4090", 46.43, 6.14, 766, -3.8, "0/8", False),
+    ("NoThinking（省一半档外部最好）", "RTX 4090", 30.86, -9.43, 194, 73.7, "0/8", False),
+)
+
+
+def voc_showcase(project):
+    def entry(identity):
+        return project.by_id.get(identity, {})
+    viz, board, laws = entry("voc-best-viz-20261129"), entry("voc-replay-leaderboard"), entry("voc-report-laws-20261129")
+    review = f"/projects/{project.slug}/figure-review"
+    pending = len(active_review_entries(project, figure_entries(project)))
+    tile = ('background:#fff;border:1px solid #d6dcd9;border-radius:14px;padding:22px 24px;'
+            'display:flex;flex-direction:column;gap:10px')
+    head = 'font-size:1.5rem;margin:0'
+    big = 'font-size:2.3rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums'
+
+    def picture(row, label):
+        target = row.get("url")
+        if not target:
+            return ""
+        image = row.get("previewUrl")
+        body = (f'<img src="{e(image)}" alt="{e(label)}" loading="lazy" '
+                f'style="width:100%;border:1px solid #e2e6e4;border-radius:10px;display:block">' if image else "")
+        return f'<a href="{e(target)}">{body}</a>'
+
+    rows = "".join(
+        f'<tr style="{"background:#eef6f8" if ours else ""}"><td>{i}</td>'
+        f'<td style="text-align:left;color:{"#1f5f8b" if ours else "#b23b2a"};font-weight:{600 if ours else 400}">{e(name)}</td>'
+        f'<td style="text-align:left">{e(gpu)}</td><td>{acc:.1f}%</td><td>{delta:+.1f}</td><td>{tok:,}</td>'
+        f'<td>{saving:+.0f}%</td><td><b>{e(cells)}</b></td></tr>'
+        for i, (name, gpu, acc, delta, tok, saving, cells, ours) in enumerate(VOC_LEADERBOARD, 1))
+    table = ('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:1.02rem;'
+             'font-variant-numeric:tabular-nums;text-align:right" class="voc-board">'
+             '<thead><tr style="color:#5d6c73"><th>#</th><th style="text-align:left">方法</th><th style="text-align:left">显卡</th>'
+             '<th>准确率</th><th>比 Original70（pp）</th><th>平均 token</th><th>省 token</th><th>过门槛格子</th></tr></thead>'
+             f'<tbody>{rows}</tbody></table></div>'
+             '<style>.voc-board td,.voc-board th{padding:9px 10px;border-bottom:1px solid #e6eae8;white-space:nowrap}</style>')
+    results = (
+        f'<article style="{tile};border-top:6px solid #2e7d4f"><h2 style="{head}">🏆 最佳结果</h2>'
+        f'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">'
+        f'<div><div class="meta">方向 1 · 高准确率下省 token</div><div style="{big}">+4.1 pp · 省 54%</div>'
+        f'<p style="font-size:1.05rem;margin:.3rem 0">v60 有界级联（上限 512）：准确率 43.3%，Original70 39.3%；平均 334 token，Original70 725。'
+        f'5090 上 8/8 格过门槛，4090 复现 11/12。</p></div>'
+        f'<div><div class="meta">方向 2 · 随机推理（论文）</div><div style="{big}">52.6% @ 2,109 token</div>'
+        f'<p style="font-size:1.05rem;margin:.3rem 0">Qwen3-1.7B 学习型加权停止：与 8 次投票（52.5% @ 4,155）一样准，只用一半 token；'
+        f'比“3 票一致即停”少用 15% token。</p></div>'
+        f'<div><div class="meta">外部方法对照</div><div style="{big}">0 / 15 过门槛</div>'
+        f'<p style="font-size:1.05rem;margin:.3rem 0">能省一半 token 的外部方法准确率都要掉 9–15 pp；投票类最准，但成本是 Original70 的 4–6.6 倍。</p></div>'
+        f'</div><p class="meta">开发数据（MMLU-Pro + TabMWP 开发题）；正式结论待独立新题验证。</p>'
+        f'<div class="actions">{link(laws.get("url"), "三条定律数据表", "button secondary")}</div></article>')
+    visual = (
+        f'<article style="{tile};border-top:6px solid #1f6f8b"><h2 style="{head}">📈 最佳可视化 · 随机推理的三条规律</h2>'
+        f'<ol style="font-size:1.06rem;margin:0;padding-left:1.3rem;display:grid;gap:6px">'
+        f'<li><b>再采一个样本的价值：</b>全错比例 = c·k<sup>−α</sup>，α = 0.36–0.44（0.6B）/ 0.29–0.32（1.7B）；样本翻倍，全错降到原来的 74–82%，投票多 2–4 个百分点。</li>'
+        f'<li><b>什么时候随机：</b>思考 128/256 时 k ≤ 3 用 T* = 0.3、k ≥ 4–5 用 0.6；思考 512 全程 0.6；k = 8 时 0.6 比 0.3 高 0.1–2.1 个百分点，T = 1.0 在 32 格里 0 次最优。</li>'
+        f'<li><b>计算最优前沿：</b>最佳准确率 = 0.086 + 0.049·ln B（0.6B）/ 0.185 + 0.041·ln B（1.7B）；token 翻倍，多 3.4 / 2.8 个百分点。</li></ol>'
+        f'{picture(viz, "三条规律图")}'
+        f'<div class="actions">{link(viz.get("url"), "打开交互大图", "button")}</div></article>')
+    leaderboard = (
+        f'<article style="{tile};border-top:6px solid #d0632a"><h2 style="{head}">🥇 排行榜 · 我们 vs 外部方法</h2>'
+        f'<p style="font-size:1.05rem;margin:0">同一模型（Qwen3-0.6B）、同一批开发题、每个方法只和同一张显卡上的 Original70 比。'
+        f'门槛：每一格准确率 ≥ +0.10 pp 且省 ≥ 50% token。蓝色是我们，红色是外部方法。</p>{table}'
+        f'{picture(board, "排行榜散点图")}'
+        f'<div class="actions">{link(board.get("url"), "打开完整排行榜（可排序、看每格）", "button")}</div></article>')
+    figures = (
+        f'<article style="{tile};border-top:6px solid #7a4fa0"><h2 style="{head}">🖼 图片审核</h2>'
+        f'<div style="{big}">{pending} 张待审</div>'
+        f'<p style="font-size:1.05rem;margin:0">逐张打开原图、读图说明（怎么读、坐标与图例、能读出什么），并可留言。论文图改完后在这里复审。</p>'
+        f'<div class="actions">{link(review, "打开图片审核", "button")}'
+        f'{link(review + "?view=history", "历史与参考图", "button secondary")}</div></article>')
+    return ('<section style="margin:18px 0 26px;display:grid;gap:20px">'
+            f'{results}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px">'
+            f'{visual}{figures}</div>{leaderboard}</section>')
