@@ -45,8 +45,17 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.eq{b
 <p>需要思考长度 L ∈ {128, 256, 512} × T × K × 两个模型的完整网格，在每个预算下选最优 (T, L, K, 停止规则)，并比较 0.6B 多采样 vs 1.7B 少采样。只有 L=256、0.6B 的数据已到。</p>
 </div>
 
+<h2>补充（19:45）：v62 1.7B 预登记结果与跨模型规律</h2>
+<div class="card"><table><tr><th></th><th>0.6B 前缀</th><th>0.6B 隐藏</th><th>1.7B 前缀</th><th>1.7B 隐藏</th></tr>
+<tr><td>固定 STOP@64（零训练）</td><td class="n">43.5% / 334</td><td class="n">同左</td><td class="n">60.3% / 533</td><td class="n">同左</td></tr>
+<tr><td>逐步控制器（B=3, D=1024）</td><td class="n">43.2% / 396</td><td class="n">43.4% / 424</td><td class="n">59.5% / 558</td><td class="n">59.3% / 569</td></tr>
+<tr><td>可靠度 ρ（越小越可靠）</td><td class="n">0.275</td><td class="n">0.281</td><td class="n"><b>0.240</b></td><td class="n"><b>0.243</b></td></tr>
+<tr><td>"停下会不会答对" AUC</td><td class="n">—</td><td class="n">0.667</td><td class="n">—</td><td class="n"><b>0.748</b></td></tr>
+<tr><td>纠偏收益 / 偏离代价</td><td class="n">0.050 / 0.048</td><td class="n">0.072 / 0.066</td><td class="n">0.019 / 0.018</td><td class="n">0.022 / 0.022</td></tr>
+<tr><td>T* 规则 / greedy 遗憾</td><td class="n">0.0005 / 0.0023</td><td class="n">0.0007 / 0.0059</td><td class="n">0.0005 / 0.0005</td><td class="n">0.0013 / 0.0005</td></tr></table>
+<p><b>跨模型规律（定律 ② 的方向）：</b>模型越可靠（ρ 越小），随机偏离的收益和代价都越小，最优温度向 greedy 收缩（0.6B 常见 T*=0.5，1.7B 多为 0.02–0.1）——"排序误差越大，越值得随机"。两点只能给出方向，拟合定律需要第三个模型（如 Qwen3-4B）。H1（隐藏状态让逐步控制器超过固定策略）在两个模型上都不支持；H2（ρ 随模型变化）支持。</p></div>
 <h2>GPU 与时间表</h2>
 <div class="card"><ul>
-<li>v62 1.7B：159/170 批（15:25），即将完成；之后按预登记分析（ρ 是否随模型变化、规则能否跨模型外推）。</li>
-<li>v63b（旧采样器，约 290 tok/s）：只完成 0.6B / L256 这一组。</li>
+<li>v62 1.7B：已完成并分析（见上）。</li>
+<li>v63b（旧采样器）已撤回；18:15 起按用户要求 LLM Steering 优先，v63c 夜里在 LLM 包 23/24 之后续跑（含 0.6B/L256 的剩余温度）。</li>
 <li>v63c（新采样器：按 token 判停、批量可回升、强制作答）：剩余 5 组已排队，与 v63b 并行；预计明天完成网格，届时三条定律全部拟合并更新本页。</li></ul></div>
