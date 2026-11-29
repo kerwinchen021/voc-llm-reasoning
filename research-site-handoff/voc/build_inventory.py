@@ -1670,6 +1670,7 @@ def prepare_home(items,recent):
         "schemaVersion":1,"project":PROJECT,"projectId":"voc","timeZone":str(TZ),
         "title":"VoC · 研究工作台","currentNotionHome":nav.get("home",{}).get("sourceUrl"),
         "pinnedIds":[identity for identity in (
+            "voc-report-laws-20261129",
             "voc-report-afternoon-20261128",
             "voc-report-night-20261128",
             "voc-method-architecture",
@@ -1704,7 +1705,7 @@ def prepare_home(items,recent):
             "sourceUrl":PAPER_PAGE,"historyCategory":"paper",
         },
         "publishedHistory":{"manifest":"manifest.json","sectionId":"history","sourceUrl":HISTORY_PAGE},
-        "navigation":[*([{"title":"下午进展：两个方向与三条 scaling law","entryId":"voc-report-afternoon-20261128"}] if "voc-report-afternoon-20261128" in ids else []),*([{"title":"一夜成果（11-27 晚 → 11-28 中午）","entryId":"voc-report-night-20261128"}] if "voc-report-night-20261128" in ids else []),*([{"title":"VoC 方法全景：架构、训练与 scaling law","entryId":"voc-method-architecture"}] if "voc-method-architecture" in ids else []),*([{"title":"VoC 排行榜（交互：我们 vs 外部方法）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
+        "navigation":[*([{"title":"三条 scaling law：第一版拟合（11-29）","entryId":"voc-report-laws-20261129"}] if "voc-report-laws-20261129" in ids else []),*([{"title":"下午进展：两个方向与三条 scaling law","entryId":"voc-report-afternoon-20261128"}] if "voc-report-afternoon-20261128" in ids else []),*([{"title":"一夜成果（11-27 晚 → 11-28 中午）","entryId":"voc-report-night-20261128"}] if "voc-report-night-20261128" in ids else []),*([{"title":"VoC 方法全景：架构、训练与 scaling law","entryId":"voc-method-architecture"}] if "voc-method-architecture" in ids else []),*([{"title":"VoC 排行榜（交互：我们 vs 外部方法）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
                       *([{"title":"175 题冻结迁移 · 数值校正回放","entryId":"voc-replay-calibrated"}] if "voc-replay-calibrated" in ids else []),
                       *([{"title":"短算式、原生终答与配对账单","entryId":"voc-replay-expression"}] if "voc-replay-expression" in ids else []),
                       *([{"title":"逐题播放 351 题续写预算","entryId":"voc-replay-mixed-budget"}] if "voc-replay-mixed-budget" in ids else []),
@@ -1801,6 +1802,12 @@ def main():
             resultSummary="正确数 113／117，对照 106／107。完整生成节省 54.58%／48.46%。历史题的新读出，未达双种子门槛。",
             localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本地回放生成时间",
             versions=[{"version":"calibrated-action-83f79d230a77","localPath":replay,"sha256":digest(ROOT/replay)}]))
+    if replay := local_file("assets/replays/laws-20261129/index.html"):
+        items.append(entry("voc-report-laws-20261129","Compute-Optimal Stochastic Reasoning：三条 scaling law 第一版拟合","figure",
+            summary="定律①覆盖率与投票随样本数的幂律/对数增长；定律②最优温度随样本预算升高、随模型可靠度下降；定律③准确率–token 前沿由自适应停止占据。",
+            resultSummary="1−pass@k≈c·k^−α（α=0.29–0.40，随 T 升高）；1.7B 的 T* 在 k≤2 为 0.3、k≥4 为 0.6；2 票一致即停用 37% token 得 8 投票约 98% 准确率；强制作答使 1.7B 单样本 17.8→43.4%。",
+            localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
+            versions=[{"version":"laws-20261129","localPath":replay,"sha256":digest(ROOT/replay)}]))
     if replay := local_file("assets/replays/afternoon-20261128/index.html"):
         items.append(entry("voc-report-afternoon-20261128","VoC 下午进展：两个方向与三条 scaling law 的状态","figure",
             summary="方向 1（高准确率下省更多 token）：v60 仍最好，最大浪费在作答阶段；方向 2（论文三条定律）：再采一个样本的价值已拟合，最优随机程度与计算最优点在采集中。",

@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VoC 三条 scaling law：第一版拟合（11-29 凌晨）</title><style>
+*{box-sizing:border-box}body{max-width:74rem;margin:2rem auto;padding:0 1.2rem 4rem;background:#faf9f6;color:#203341;font:15px/1.65 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+h1{font-size:1.75rem;line-height:1.25;margin:.2rem 0 .4rem}h2{font-size:1.25rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid #dfe4e1}h3{font-size:1.02rem;margin:1.2rem 0 .3rem}
+.muted{color:#5b6b72;font-size:.88rem}.card{background:#fff;border:1px solid #d5dcd8;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem;margin:1rem 0}.tile{background:#fff;border:1px solid #d5dcd8;border-radius:10px;padding:.9rem 1rem}
+.tile .k{font-size:.8rem;color:#5b6b72}.tile .v{font-size:1.25rem;font-weight:650;margin:.15rem 0}.ok{color:#1a7f4b}.no{color:#b3261e}.wait{color:#b07b0e}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin:.6rem 0}th,td{border-bottom:1px solid #e4e8e6;padding:6px 8px;text-align:left;vertical-align:top}th{color:#5b6b72;font-weight:600;background:#f4f6f5}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.eq{background:#f4f6f8;border-radius:6px;padding:.5rem .8rem;margin:.5rem 0;font-size:1.02rem}
+.callout{border-left:4px solid #2f6fb3;background:#f2f6fb;padding:.6rem .9rem;border-radius:0 8px 8px 0;margin:.8rem 0}.warn{border-left-color:#c0392b;background:#fcf1f0}
+</style>
+<h1>Compute-Optimal Stochastic Reasoning：三条 scaling law 的第一版拟合</h1>
+<p class="muted">数据：v63 随机推理网格（MMLU-Pro 477 + TabMWP 623 = 1,100 题 × 每设定 8 个样本），Qwen3-0.6B / 1.7B，思考上限 L、温度 T；答案取 \boxed{}，没有时取 ≤24 token 的强制作答。2026-11-29 02:30 ET 生成；网格仍在跑（0.6B L512、L128 与 1.7B L512、L128）。另含 v62 逐步元推理的可靠度结果。</p>
+
+<div class="tiles">
+<div class="tile"><div class="k">定律 ①：再采一个样本的价值</div><div class="v ok">已拟合（2 模型 × 3 温度）</div><div class="muted">覆盖率 1−pass@k ∝ k<sup>−α</sup>，α=0.29–0.40，随 T 升高</div></div>
+<div class="tile"><div class="k">定律 ②：最优随机程度 T*</div><div class="v ok">方向清楚</div><div class="muted">T* 随样本预算 k 升高、随模型可靠度下降</div></div>
+<div class="tile"><div class="k">定律 ③：计算最优点</div><div class="v ok">前沿已画出</div><div class="muted">"2 票一致即停"占据前沿：1.7B 用 37% token 得 8 投票 96% 准确率</div></div>
+</div>
+
+<h2>定律 ①：准确率与覆盖率随样本数 k 的增长</h2>
+<div class="card"><table><tr><th>模型 / 思考 / T</th><th>k=1</th><th>k=2</th><th>k=4</th><th>k=8</th><th>pass@8</th><th>覆盖率拟合 1−pass@k</th><th>投票拟合</th></tr>
+<tr><td>1.7B / 256 / 0.3</td><td class="n">43.4%</td><td class="n">43.5</td><td class="n">48.0</td><td class="n">50.3</td><td class="n">69.0</td><td class="n">0.56·k<sup>−0.292</sup></td><td class="n">0.424 + 0.040 ln k</td></tr>
+<tr><td>1.7B / 256 / 0.6</td><td class="n">42.5%</td><td class="n">42.7</td><td class="n">48.7</td><td class="n"><b>51.8</b></td><td class="n">70.4</td><td class="n">0.57·k<sup>−0.321</sup></td><td class="n">0.412 + 0.051 ln k</td></tr>
+<tr><td>1.7B / 256 / 1.0</td><td class="n">41.6%</td><td class="n">41.6</td><td class="n">48.1</td><td class="n">51.4</td><td class="n">69.9</td><td class="n">0.58·k<sup>−0.320</sup></td><td class="n">0.401 + 0.055 ln k</td></tr>
+<tr><td>0.6B / 512 / 0.3</td><td class="n">42.1%</td><td class="n">42.0</td><td class="n">46.1</td><td class="n">47.1</td><td class="n">74.2</td><td class="n">0.59·k<sup>−0.394</sup></td><td class="n">0.415 + 0.030 ln k</td></tr>
+<tr><td>0.6B / 256 / 1.0 *</td><td class="n">33.6%</td><td class="n">35.1</td><td class="n">41.1</td><td class="n">44.7</td><td class="n">70.6</td><td class="n">0.68·k<sup>−0.396</sup></td><td class="n">0.326 + 0.058 ln k</td></tr>
+<tr><td>0.6B / 256 / 0.6 *</td><td class="n">30.7%</td><td class="n">34.9</td><td class="n">40.0</td><td class="n">43.5</td><td class="n">65.4</td><td class="n">0.72·k<sup>−0.337</sup></td><td class="n">0.308 + 0.063 ln k</td></tr>
+<tr><td>0.6B / 256 / 0.3 *</td><td class="n">31.4%</td><td class="n">35.2</td><td class="n">40.3</td><td class="n">43.2</td><td class="n">62.0</td><td class="n">0.70·k<sup>−0.286</sup></td><td class="n">0.316 + 0.058 ln k</td></tr></table>
+<p class="muted">* 0.6B / 256 的 T=0.3、0.6 由旧采样器生成，没有强制作答（T=1.0 有 72%），所以单样本准确率偏低、与其他行不完全可比；跑完后统一补强制作答再更新。</p>
+<div class="eq">覆盖率：1 − pass@k ≈ c · k<sup>−α</sup>，α 随温度升高（0.6B：0.29 → 0.34 → 0.40）；投票：acc(k) ≈ a + b · ln k，b ≈ 0.03–0.06</div>
+<p>含义：随机采样的"答案在样本里"概率按幂律增长且温度越高越快，但投票只能兑现其中一部分（k=8 时 1.7B 覆盖 70%、投票 52%）。思考更长（0.6B L512）单样本更准，但投票增益变小（b 从 0.06 降到 0.03）——"想得更久"和"多想几次"在部分上可以互相替代。</p></div>
+
+<h2>定律 ②：最优随机程度 T*</h2>
+<div class="card"><table><tr><th>样本预算 k</th><th>1.7B 各温度投票准确率（0.3 / 0.6 / 1.0）</th><th>T*</th></tr>
+<tr><td>1</td><td class="n">43.4 / 42.5 / 41.6%</td><td class="n"><b>0.3</b></td></tr>
+<tr><td>2</td><td class="n">43.5 / 42.7 / 41.6%</td><td class="n"><b>0.3</b></td></tr>
+<tr><td>4</td><td class="n">48.0 / 48.7 / 48.1%</td><td class="n"><b>0.6</b></td></tr>
+<tr><td>8</td><td class="n">50.3 / 51.8 / 51.4%</td><td class="n"><b>0.6</b></td></tr></table>
+<div class="eq">T* 随样本预算 k 升高：只采 1–2 个样本时应接近确定性（低 T），预算越大越应该随机（T≈0.6）。</div>
+<p>与 v62（逐步元推理）合起来：模型越可靠（排序误差 ρ 从 0.6B 的 0.275 降到 1.7B 的 0.240），随机偏离的收益越小、最优温度越低。两条结合即论文的 T*(预算, 可靠度) 的方向：<b>预算越大、排序越不可靠，越值得随机</b>。目前只有两个模型、三个温度，要拟合成定量公式还需要更细的温度网格和第三个模型（如 4B）。</p></div>
+
+<h2>定律 ③：计算最优点（准确率 vs 每题 token）</h2>
+<div class="card"><table><tr><th>每题 token</th><th>准确率</th><th>前沿上的策略</th></tr>
+<tr><td class="n">451</td><td class="n">33.6%</td><td>0.6B，思考≤256，T=1.0，单样本</td></tr>
+<tr><td class="n">519</td><td class="n">43.4%</td><td>1.7B，思考≤256，T=0.3，单样本（+强制作答）</td></tr>
+<tr><td class="n">1,522</td><td class="n">49.5%</td><td>1.7B，T=0.3，<b>2 票一致即停</b>（最多 8 个）</td></tr>
+<tr><td class="n">1,574</td><td class="n">50.1%</td><td>1.7B，T=1.0，2 票一致即停</td></tr>
+<tr><td class="n">2,483</td><td class="n">51.5%</td><td>1.7B，T=0.6，3 票一致即停</td></tr>
+<tr><td class="n">4,155</td><td class="n">51.8%</td><td>1.7B，T=0.6，固定 8 样本投票</td></tr></table>
+<p>结论：(1) 自适应停止（再采一个样本的价值低于成本就停）在每个预算上都优于固定样本数：1.7B 用 37% 的 token（1,522 vs 4,151）达到 8 样本投票 96–99% 的准确率；(2) 在这两个模型里，同样的 token 花在更大的模型上（1.7B 少采）优于花在小模型上多采；(3) 前沿上的最优温度随预算从 0.3 走向 0.6，与定律 ② 一致。</p></div>
+
+<h2>方向 1（省 token）的新线索</h2>
+<div class="card"><p>强制作答几乎不花 token（平均 +15），却把 1.7B 单样本从 17.8% 提到 43.4%（81% 的样本原本没在作答预算内写出答案）。0.6B 思考≤512 + 强制作答单样本 42.1% / 704 tok。下一步测：0.6B 思考 64–128 + 强制作答 + "2 票一致即停"，能否在每题 ≤366 token 内超过 v60（43.6% / 334）。</p></div>
+<div class="callout warn">尚未完成：0.6B 思考 256 的 T=0.3/0.6 待补强制作答；0.6B L128、1.7B L512/L128 在跑；第三个模型（4B）需用户批准 GPU。</div>

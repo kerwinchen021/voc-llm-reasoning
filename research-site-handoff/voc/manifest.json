@@ -3,7 +3,7 @@
   "project": "LLM Generative AI / VoC",
   "projectId": "voc",
   "timeZone": "America/New_York",
-  "generatedAt": "2026-11-27T00:10:00-05:00",
+  "generatedAt": "2026-11-28T22:09:00-05:00",
   "homepage": "homepage.json",
   "assetRoot": ".",
   "home": {
@@ -14,6 +14,8 @@
     "title": "VoC · 研究工作台",
     "currentNotionHome": "https://app.notion.com/p/418dffaee8d881169c97e138ff6f741e",
     "pinnedIds": [
+      "voc-report-afternoon-20261128",
+      "voc-report-night-20261128",
       "voc-method-architecture",
       "voc-replay-leaderboard",
       "voc-report-p51-leaderboard-20261124",
@@ -329,7 +331,7 @@
       }
     ],
     "progress": {
-      "lastVerifiedAt": "2026-11-27T00:09:29-05:00",
+      "lastVerifiedAt": "2026-11-28T19:38:51-05:00",
       "stage": "外部无训练基线复现完成",
       "updatedAt": "2026-11-25T06:20:00-05:00",
       "currentWork": "按作者要求，把 DEER、CoDE-Stop、Dynasor-CoT、答案收敛早停、HALT、s1 预算强制、NoThinking、自洽投票/ESC 在同一设置（Qwen3-0.6B，开发集 4 种子，同一张 RTX 4090 上的 Original70 对照）下复现：没有一个通过门槛；能省一半 token 的方法准确率掉 9–15 pp，DEER/CoDE-Stop/HALT 在 0.6B 上省不到 30–50%，投票类准确率最高但成本 4–6.6 倍。v60 有界级联仍是唯一在省一半档不掉准确率的方法。见报告 P51。",
@@ -1052,6 +1054,14 @@
     },
     "navigation": [
       {
+        "title": "下午进展：两个方向与三条 scaling law",
+        "entryId": "voc-report-afternoon-20261128"
+      },
+      {
+        "title": "一夜成果（11-27 晚 → 11-28 中午）",
+        "entryId": "voc-report-night-20261128"
+      },
+      {
         "title": "VoC 方法全景：架构、训练与 scaling law",
         "entryId": "voc-method-architecture"
       },
@@ -1181,18 +1191,18 @@
     }
   },
   "totals": {
-    "records": 690,
-    "offlineItems": 448,
+    "records": 692,
+    "offlineItems": 450,
     "byKind": {
       "paper": 75,
       "experiment": 447,
       "report": 62,
-      "figure": 105,
+      "figure": 107,
       "website": 1
     },
     "offlineCurrentReviewFigures": 69,
     "websiteVersions": 71,
-    "distinctOfflineFiles": 1029
+    "distinctOfflineFiles": 1031
   },
   "gaps": {
     "paperNumbersWithoutNotionRecord": [],
@@ -26542,12 +26552,62 @@
     },
     {
       "project": "LLM Generative AI / VoC",
+      "id": "voc-report-afternoon-20261128",
+      "title": "VoC 下午进展：两个方向与三条 scaling law 的状态",
+      "kind": "figure",
+      "summary": "方向 1（高准确率下省更多 token）：v60 仍最好，最大浪费在作答阶段；方向 2（论文三条定律）：再采一个样本的价值已拟合，最优随机程度与计算最优点在采集中。",
+      "publishedAt": null,
+      "updatedAt": "2026-11-28T19:38:51-05:00",
+      "firstSeenAt": null,
+      "publishedDate": null,
+      "firstSeenDate": null,
+      "dateBasis": "本机生成时间",
+      "status": "development",
+      "resultSummary": "覆盖率 1−pass@k ≈ 0.70·k^−0.29（T=0.3）/ k^−0.31（T=0.6）；投票+带推理打分破平 k=8 达 44.8%；3 票一致即停用 78% token 得 98% 准确率。",
+      "localPath": "assets/replays/afternoon-20261128/index.html",
+      "sourceUrl": null,
+      "versions": [
+        {
+          "version": "afternoon-20261128",
+          "localPath": "assets/replays/afternoon-20261128/index.html",
+          "sha256": "ad81461f9fd1617bf50b98a81ded0bcb15e8a771c7ea79e05ee7bbc29bf082b8"
+        }
+      ],
+      "availability": "offline"
+    },
+    {
+      "project": "LLM Generative AI / VoC",
+      "id": "voc-report-night-20261128",
+      "title": "VoC 一夜成果：11-27 晚 → 11-28 中午",
+      "kind": "figure",
+      "summary": "三个原始结论在逐步框架上的量化（v61/v62）、隐藏状态与 1.7B、随机多样本投票与「何时停」、本地 MLX 测试、GPU 同卡并行利用率与下一步建议。",
+      "publishedAt": null,
+      "updatedAt": "2026-11-28T12:01:15-05:00",
+      "firstSeenAt": null,
+      "publishedDate": null,
+      "firstSeenDate": null,
+      "dateBasis": "本机生成时间",
+      "status": "development",
+      "resultSummary": "逐步挑动作不超过固定策略（0.6B 预登记 0/4）；隐藏状态知道会不会答对（AUC 0.67/0.72）但不知道哪个动作更好；8 样本投票 +13.7 pp。",
+      "localPath": "assets/replays/night-20261128/index.html",
+      "sourceUrl": null,
+      "versions": [
+        {
+          "version": "night-20261128",
+          "localPath": "assets/replays/night-20261128/index.html",
+          "sha256": "fe38d5949aaffe510c5df74964d5a8827de1c9e8bc5f10c48f3a47a963a079d3"
+        }
+      ],
+      "availability": "offline"
+    },
+    {
+      "project": "LLM Generative AI / VoC",
       "id": "voc-method-architecture",
       "title": "VoC 方法全景：架构、训练、策略与 scaling law 进度",
       "kind": "figure",
       "summary": "完整框架图（训练 / 部署 / 选动作规则）、v60 每一步做法、控制器怎么训练、贪心还是随机、logistic 排序损失、数据集、效果，以及 scaling law 目标的达成情况和下一步建议。",
       "publishedAt": null,
-      "updatedAt": "2026-11-27T00:09:29-05:00",
+      "updatedAt": "2026-11-27T16:19:39-05:00",
       "firstSeenAt": null,
       "publishedDate": null,
       "firstSeenDate": null,
@@ -26560,7 +26620,7 @@
         {
           "version": "方法全景",
           "localPath": "assets/replays/architecture/index.html",
-          "sha256": "b8ce995206a5c49409f927339f0a5122cdfcf0772b941b409cdbf3c28133b0da"
+          "sha256": "b53d28a15bdda7247638d9d2285a89420b434a1596fdaf79ab80f655d91743b6"
         }
       ],
       "availability": "offline"
