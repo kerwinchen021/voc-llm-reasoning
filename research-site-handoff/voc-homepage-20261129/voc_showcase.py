@@ -53,9 +53,9 @@ def voc_showcase(project):
         f'<div><div class="meta">方向 1 · 高准确率下省 token</div><div style="{big}">+4.1 pp · 省 54%</div>'
         f'<p style="font-size:1.05rem;margin:.3rem 0">v60 有界级联（上限 512）：准确率 43.3%，Original70 39.3%；平均 334 token，Original70 725。'
         f'5090 上 8/8 格过门槛，4090 复现 11/12。</p></div>'
-        f'<div><div class="meta">方向 2 · 随机推理（论文）</div><div style="{big}">52.6% @ 2,109 token</div>'
-        f'<p style="font-size:1.05rem;margin:.3rem 0">Qwen3-1.7B 学习型加权停止：与 8 次投票（52.5% @ 4,155）一样准，只用一半 token；'
-        f'比“3 票一致即停”少用 15% token。</p></div>'
+        f'<div><div class="meta">方向 2 · 随机推理（论文）</div><div style="{big}">55.8% @ 2,564 token</div>'
+        f'<p style="font-size:1.05rem;margin:.3rem 0">Qwen3-1.7B 用答案末尾隐状态挑答案并决定何时停：比 8 次多数投票（51.8% @ 4,155）高 4 个百分点、少用 38% token；'
+        f'12 个设定里隐状态加权投票全部胜过多数投票（+2.2 至 +5.3 pp）。</p></div>'
         f'<div><div class="meta">外部方法对照</div><div style="{big}">0 / 15 过门槛</div>'
         f'<p style="font-size:1.05rem;margin:.3rem 0">能省一半 token 的外部方法准确率都要掉 9–15 pp；投票类最准，但成本是 Original70 的 4–6.6 倍。</p></div>'
         f'</div><p class="meta">开发数据（MMLU-Pro + TabMWP 开发题）；正式结论待独立新题验证。</p>'
@@ -63,9 +63,9 @@ def voc_showcase(project):
     visual = (
         f'<article style="{tile};border-top:6px solid #1f6f8b"><h2 style="{head}">📈 最佳可视化 · 随机推理的三条规律</h2>'
         f'<ol style="font-size:1.06rem;margin:0;padding-left:1.3rem;display:grid;gap:6px">'
-        f'<li><b>再采一个样本的价值：</b>全错比例 = c·k<sup>−α</sup>，α = 0.36–0.44（0.6B）/ 0.29–0.32（1.7B）；样本翻倍，全错降到原来的 74–82%，投票多 2–4 个百分点。</li>'
-        f'<li><b>什么时候随机：</b>思考 128/256 时 k ≤ 3 用 T* = 0.3、k ≥ 4–5 用 0.6；思考 512 全程 0.6；k = 8 时 0.6 比 0.3 高 0.1–2.1 个百分点，T = 1.0 在 32 格里 0 次最优。</li>'
-        f'<li><b>计算最优前沿：</b>最佳准确率 = 0.086 + 0.049·ln B（0.6B）/ 0.185 + 0.041·ln B（1.7B）；token 翻倍，多 3.4 / 2.8 个百分点。</li></ol>'
+        f'<li><b>再采一个样本的价值：</b>全错比例 = c·k<sup>−α</sup>，α = 0.36–0.44（0.6B）/ 0.29–0.34（1.7B），18 个设定全部吻合；样本翻倍，全错降到原来的 74–82%，投票多 2–4 个百分点。</li>'
+        f'<li><b>什么时候随机：</b>最优温度随样本数上升：只采 1 次时 6 种设定里 5 种 T* = 0.3，采 8 次时 6 种全是 T* ≥ 0.6；T = 1.0 只在思考最长的 1.7B、k ≥ 3 时略好（≤ 0.5 个百分点）。</li>'
+        f'<li><b>计算最优前沿：</b>最佳准确率 = 0.086 + 0.049·ln B（0.6B）/ 0.088 + 0.054·ln B（1.7B），R² ≈ 0.95；token 翻倍，多 3.4 / 3.7 个百分点；用隐状态挑答案，同等 token 再高 3–5 个百分点。</li></ol>'
         f'{picture(viz, "三条规律图")}'
         f'<div class="actions">{link(viz.get("url"), "打开交互大图", "button")}</div></article>')
     leaderboard = (
