@@ -59,7 +59,7 @@ def voc_showcase(project):
         f'<div><div class="meta">外部方法对照</div><div style="{big}">0 / 15 过门槛</div>'
         f'<p style="font-size:1.05rem;margin:.3rem 0">能省一半 token 的外部方法准确率都要掉 9–15 pp；投票类最准，但成本是 Original70 的 4–6.6 倍。</p></div>'
         f'</div><p class="meta">开发数据（MMLU-Pro + TabMWP 开发题）；正式结论待独立新题验证。</p>'
-        f'<div class="actions">{link(laws.get("url"), "三条定律数据表", "button secondary")}</div></article>')
+        f'<div class="actions">{link(entry("voc-method-20261130").get("url"), "方法与结论（12/7 报告版）", "button")}{link(laws.get("url"), "三条定律数据表", "button secondary")}</div></article>')
     visual = (
         f'<article style="{tile};border-top:6px solid #1f6f8b"><h2 style="{head}">📈 最佳可视化 · 随机推理的三条规律</h2>'
         f'<ol style="font-size:1.06rem;margin:0;padding-left:1.3rem;display:grid;gap:6px">'
