@@ -1,0 +1,14 @@
+\subsection{Interpretation and Failure Mode}
+The primary's uncertain accuracy gain costs additional time and tokens. No frozen alternative improves both pooled accuracy and token point estimates over greedy. The legacy conservative rule saves 10.62\% tokens but loses 1.39 accuracy points. Greedy already chooses STOP in 113/144 episodes, limiting savings from indiscriminately favoring cheap actions.
+
+The independent reference confirms selected-value optimism, but relative error correction is smaller than estimated-value sacrifice. The primary adds 9.80\% tokens for only 0.036 accuracy points. Optimism alone therefore does not justify the sampler.
+
+All prespecified non-singleton reliability subgroups have negative primary utility contrasts. High head disagreement ($n=10$) gives $-0.0112$ (pointwise CI $[-0.0226,-0.0007]$). This exploratory, unadjusted result does not support using raw disagreement as a sufficient reason to randomize.
+
+The deterministic probability mode chooses STOP on all 24 reference prefixes. It matches greedy's observed accuracy at 36.57 fewer tokens; the sampler costs 92.67 more tokens than its mode. Observed equality does not establish population noninferiority. These supplementary expectations are not additional online runs.
+
+\paragraph{Descriptive coverage.}
+Eight of the 48 seed-31001 states exceed at least one training feature's range; nine greedy predictions exceed the feasible utility interval $[-0.45,1]$. Each count includes six MATH states. These are descriptive extrapolation checks, not causal or sequential distribution-shift measurements.
+
+The supported conclusion is narrow: selected-value optimism can coexist with no useful stochastic improvement, because error correction need not compensate for sacrificed value and additional computation.
+

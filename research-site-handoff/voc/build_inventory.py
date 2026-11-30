@@ -1806,7 +1806,7 @@ def main():
     if replay := local_file("assets/replays/laws-viz-20261129/index.html"):
         items.append(entry("voc-best-viz-20261129","最佳可视化：随机推理的三条规律（交互图）","figure",
             summary="定律①一个都没答对的比例随样本数按幂律下降（14 个设定在对数坐标里都是直线）；定律②最优温度随样本预算升高；定律③准确率–token 前沿按对数增长，学习型加权停止位于前沿上。",
-            resultSummary="18 个设定全部完成。① 全错比例=c·k^−α，α=0.36–0.44（0.6B）/0.29–0.34（1.7B），样本翻倍投票多 2–4 pp；② 最优温度随样本数上升：k=1 时 6 种里 5 种 T*=0.3，k=8 时全部 T*≥0.6，T=1.0 仅在 1.7B 思考 512、k≥3 略好（≤0.5 pp）；③ 最佳准确率=0.086+0.049·ln B（0.6B）/0.088+0.054·ln B（1.7B），token 翻倍多 3.4/3.7 pp；隐状态加权停止 1.7B 55.8%@2,564 token，比 8 票多数投票高 4 pp、少 38% token。开发数据。",
+            resultSummary="18 个设定全部完成。① 全错比例=c·k^−α，α=0.36–0.44（0.6B）/0.29–0.34（1.7B），样本翻倍投票多 2–4 pp；② 最优温度随样本数上升：k=1 时 6 种里 5 种 T*=0.3，k=8 时全部 T*≥0.6，T=1.0 仅在 1.7B 思考 512、k≥3 略好（≤0.5 pp）；③ 最佳准确率=0.086+0.049·ln B（0.6B）/0.088+0.054·ln B（1.7B），token 翻倍多 3.4/3.7 pp；隐状态加权停止 1.7B 55.8%@2,564 token，比 8 票多数投票高 4 pp、少 38% token；18 个设定隐状态加权投票全部胜过多数投票（+2.2~+7.7 pp，最高 59.4%）。开发数据。",
             localPath=replay,previewPath="assets/replays/laws-viz-20261129/preview.png",updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
             versions=[{"version":"laws-viz-20261129","localPath":replay,"sha256":digest(ROOT/replay)}]))
     if replay := local_file("assets/replays/laws-20261129/index.html"):

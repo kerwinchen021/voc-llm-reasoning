@@ -1,0 +1,37 @@
+\subsection{Numerical Questions Outside the Mathematics Category}
+\label{app:mmlupro-cross-subject}
+An independent execution on an M5 Pro ran Original70, the unchanged
+640-token cascade, and a registered terminal-repair policy on 485
+non-mathematics MMLU-Pro questions. The three policies share the
+Qwen3-0.6B FP16 weights and use seeds 102529 and 102533. An audit regraded
+all 2,910 outputs. The measurements count each submitted input, including
+repeated contexts, and amortize wall time over the measured batch.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Paired local measurements on 485 numerical MMLU-Pro questions outside
+mathematics. Costs are per question.}
+\begin{tabular}{llrrrr}
+\toprule
+Seed & Policy & Accuracy (\%) & Output tokens & Total tokens & Seconds\\
+\midrule
+102529 & Original70 & 24.74 & 835.0 & 1601.9 & 1.985\\
+       & 640-token cascade & 24.74 & 724.1 & 1692.9 & 1.330\\
+       & Terminal repair & 23.51 & 658.1 & 1622.1 & 1.290\\
+\addlinespace
+102533 & Original70 & 24.54 & 865.8 & 1673.5 & 2.017\\
+       & 640-token cascade & 24.54 & 750.5 & 1794.3 & 1.352\\
+       & Terminal repair & 28.25 & 687.8 & 1743.4 & 1.308\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The unchanged cascade ties the baseline on both seeds and reduces
+generated output by 13.30\%. Terminal repair changes accuracy by $-1.24$
+and $+3.71$ points. Pooled accuracy changes by $+1.24$ points (95\%
+paired interval $[-1.65,4.12]$); generated output falls 20.87\%, total
+tokens increase 2.75\%, and elapsed time falls 35.09\%. The signs of the
+two seed effects differ and neither policy meets the joint target.
+For the cascade, the frozen forecast trained on MathQA reaches
+20.91\% weighted absolute percentage error after observing the prefix
+and Q action, compared with 26.64\% from the question alone.

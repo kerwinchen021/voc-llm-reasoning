@@ -1,0 +1,15 @@
+\section{Actual-Budget Study Protocol}
+
+\label{sec:budget-detail}
+Question membership is nested across training scales. For each budget,
+we fit a separate five-head controller for each scale and each of the
+three fit seeds. Prefixes are byte-identical across the five retained
+budget collections. Action seeds are paired within each budget. Models
+are fit using training-only outcome means and prediction errors. The
+cost head is action-specific and is fit to log complete output.
+ 
+For fixed $D=96$, a supplementary fit assigns disjoint head seeds across
+all three controllers, unlike the primary fits with overlapping head
+streams. This changes both seed allocation and the support used to
+fit the configuration rule. Resampling keeps all within-question
+draws together, and uses separate continuation indices across budgets.

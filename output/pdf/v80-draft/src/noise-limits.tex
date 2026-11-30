@@ -1,0 +1,31 @@
+\section{Boundaries on the Randomization Hypothesis}
+\label{app:noise-boundary}
+This appendix provides elementary mathematical diagnostics and explicitly synthetic checks. It contains no additional language-model generations, benchmark accuracy, token savings, training-compute measurements or pretrained-model replications. The constructions qualify the research hypothesis; they are not claimed as novel general decision-theoretic results.
+
+\subsection{A Two-Action Gaussian Boundary}
+Fix two true utilities with $\delta=Q_1-Q_0>0$. Assume that the estimated difference $X=\Qhat_1-\Qhat_0$ is Gaussian with mean $\delta$ and variance $\sigma^2>0$. Correlated Gaussian action errors and unequal marginal variances are allowed, provided this difference remains unbiased. Greedy chooses action 1 with probability $\Pr(X>0)$, whereas Softmax at $T>0$ chooses it with probability $\E[\operatorname{sigmoid}(X/T)]$. If $f$ is the density of $X$, their difference is
+\begin{align}
+&\Pr(X>0)-\E[\operatorname{sigmoid}(X/T)]\nonumber\\
+&\qquad=\int_0^\infty\frac{f(x)-f(-x)}{1+\exp(x/T)}\,dx>0.
+\end{align}
+The inequality follows from $f(x)/f(-x)=\exp(2x\delta/\sigma^2)>1$ for $x>0$. Multiplying by $\delta$ shows that every positive finite temperature decreases expected true utility. At $\sigma=0$ the utility loss is $\delta/(1+\exp(\delta/T))$; at $\delta=0$ both actions have the same true utility.
+
+Thus selected-value optimism and estimation noise do not by themselves justify a positive temperature. Heteroskedasticity alone is insufficient in this two-action Gaussian setting. The statement does not cover arbitrary error distributions, arbitrary numbers of actions, an additional aggregate cost constraint, or sequential learning and exploration.
+
+\subsection{A Matched-Error Counterexample}
+Consider the same four true utilities $(0,\delta,\delta,\delta)$, with $\delta=0.1$, under two unbiased estimators. In estimator H, all action errors are independent $\mathcal N(0,\sigma^2/2)$. In estimator I, only the inferior action has error $\varepsilon_0\sim\mathcal N(0,\sigma^2)$; the other errors are zero. For each $a\in\{1,2,3\}$, both estimators have
+\begin{equation}
+\E[(e_a-e_0)^2]=\sigma^2.
+\end{equation}
+Their population advantage RMSE is identical. Correlations between distinct advantage errors are $1/2$ under H and $1$ under I. Marginal action-error variances are not matched.
+
+Under I, greedy utility is $\delta\Phi(\delta/\sigma)$, while the uniform policy has utility $3\delta/4$. Uniform sampling improves utility exactly when $\delta/\sigma<\Phi^{-1}(3/4)$. Under H, the inferior action wins with probability strictly less than $1/4$: if every mean were equal its probability would be $1/4$, and raising the other three means strictly shrinks that event. Hence greedy utility exceeds $3\delta/4$ and uniform sampling is worse.
+
+At $\sigma=0.5$, exact uniform-minus-greedy utility is $-0.0066971$ under H and $+0.0170740$ under I, despite identical population advantage RMSE. These are specified utility units, not accuracy percentage points. This particular scalar error summary therefore does not determine the sign of the benefit; the example does not rule out every scalar reliability statistic. It also does not show that uniform sampling is a useful language-model policy.
+
+For finite $T$, estimator I has exact expected Softmax utility
+\begin{equation}
+\delta\,\E\left[\operatorname{sigmoid}\left((\delta-\varepsilon_0)/T+\log 3\right)\right].
+\end{equation}
+The $\log 3$ term reflects the three equally valued actions. Action multiplicity is part of this construction, not an invariance claim about duplicated action labels. A Gaussian integral evaluates the expectation independently of the Monte Carlo implementation.
+
