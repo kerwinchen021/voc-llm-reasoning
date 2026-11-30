@@ -19,7 +19,7 @@ Offline simulation is faithful to online execution: samples are independent draw
 sampler produces at the end of each answer.
 
 **Usage of the trained network:** consulted on 100% of questions (it decides stop/escalate for every first answer);
-it escalates 44–99% of questions depending on budget, and weights every final vote.
+it escalates 45–99% of questions depending on budget, and weights every final vote.
 
 **Nested result (configuration chosen on one question half, evaluated on the other; both directions averaged),
 accuracy at a token budget vs the best fixed strategy (single sample / majority vote at any (L,T,K) / fixed escalation that
@@ -32,7 +32,7 @@ stops when two answers agree):**
 | ≤ 1,000 | **51.7 @995** | 43.9 @647 | **+7.8** | 43.7 @970 | 41.8 @702 | +1.9 |
 | ≤ 1,500 | 54.1 @1,480 | 50.1 @1,424 | +4.0 | 46.1 @1,400 | 44.4 @1,321 | +1.7 |
 | ≤ 2,000 | 55.2 @1,896 | 50.5 @1,998 | +4.7 | 47.3 @1,763 | 44.3 @1,594 | +3.1 |
-| ≤ 3,000 | 57.1 @2,892 | 51.0 @2,021 | +6.1 | 48.7 @2,549 | 44.3 @1,594 | +4.5 |
+| ≤ 3,000 | 57.1 @2,892 | 51.0 @2,021 | +6.1 | 48.7 @2,549 | 44.3 @1,594 | +4.4 |
 
 (Non-nested envelope, GATED_*.json, is within ~0.5 pp of these.) Development data (1,100 questions, MMLU-Pro math + TabMWP,
 free-form \boxed{} answers). Not directly comparable with v60, which uses the 4-option late choice.
@@ -40,3 +40,8 @@ free-form \boxed{} answers). Not directly comparable with v60, which uses the 4-
 **Next:** (1) the same controller on the v60 path (first answer = v60's 64-token answer; escalate with the probe) needs answer-end
 hidden states for v60 outputs — one prefill job (~30 min); (2) preregistered validation on fresh questions; (3) Qwen3-4B.
 Code: `hpool_dump.py` (probe + dumps), `gated.py` (envelope), `gated_nested.py` (nested check).
+
+**2026-11-30 evening.** VoC-S is now the paper's main model (v84: intro paragraphs 1–2, contribution list, abstract, and a
+paragraph in Section 7). Figure: research-site-handoff/voc/assets/replays/method-20261130/fig_vocs.png
+(script research-site-handoff/voc-homepage-20261129/scripts/fig_vocs.py). Deltas recomputed from fold means
+(0.6B ≤3,000: +4.4, not +4.5; lowest escalation rate 44.5% → reported as 45–99%).

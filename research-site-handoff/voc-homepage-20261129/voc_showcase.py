@@ -50,16 +50,18 @@ def voc_showcase(project):
     results = (
         f'<article style="{tile};border-top:6px solid #2e7d4f"><h2 style="{head}">🏆 最佳结果</h2>'
         f'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">'
+        f'<div><div class="meta">新主模型 · VoC-S（学到的探针决定每道题的算力）</div><div style="{big}">51.7% 对 43.9% · ≈1k token</div>'
+        f'<p style="font-size:1.05rem;margin:.3rem 0">Qwen3-1.7B 同预算下 6/6 胜过最好的固定策略（+1.2 至 +7.8 pp；3k token 内 57.1%）；0.6B 5/6（−0.7 至 +4.4 pp）。'
+        f'学到的探针在 100% 的题上调用，45–99% 的题由它决定继续加算力（v60 里学到的网络只用 0.1%）。</p></div>'
         f'<div><div class="meta">方向 1 · 高准确率下省 token</div><div style="{big}">+4.1 pp · 省 54%</div>'
         f'<p style="font-size:1.05rem;margin:.3rem 0">v60 有界级联（上限 512）：准确率 43.3%，Original70 39.3%；平均 334 token，Original70 725。'
         f'5090 上 8/8 格过门槛，4090 复现 11/12。</p></div>'
-        f'<div><div class="meta">方向 2 · 随机推理（论文）</div><div style="{big}">55.8% @ 2,564 token</div>'
-        f'<p style="font-size:1.05rem;margin:.3rem 0">Qwen3-1.7B 用答案末尾隐状态挑答案并决定何时停：比 8 次多数投票（51.8% @ 4,155）高 4 个百分点、少用 38% token；'
-        f'18 个设定里隐状态加权投票全部胜过多数投票（+2.2 至 +7.7 pp，最高 59.4%）。</p></div>'
+        f'<div><div class="meta">方向 2 · 随机推理（论文）</div><div style="{big}">+2.2 至 +7.7 pp</div>'
+        f'<p style="font-size:1.05rem;margin:.3rem 0">18 个设定里隐状态加权投票全部胜过多数投票（最高 59.4%）；前沿斜率每翻倍从 +3.4–3.7 变成 +5.1–5.2 pp。</p></div>'
         f'<div><div class="meta">外部方法对照</div><div style="{big}">0 / 15 过门槛</div>'
         f'<p style="font-size:1.05rem;margin:.3rem 0">能省一半 token 的外部方法准确率都要掉 9–15 pp；投票类最准，但成本是 Original70 的 4–6.6 倍。</p></div>'
         f'</div><p class="meta">开发数据（MMLU-Pro + TabMWP 开发题）；正式结论待独立新题验证。</p>'
-        f'<div class="actions">{link(entry("voc-method-20261130").get("url"), "方法与结论（12/7 报告版）", "button")}{link(laws.get("url"), "三条定律数据表", "button secondary")}</div></article>')
+        f'<div class="actions">{link(entry("voc-method-20261130").get("url"), "方法与结论（主模型 VoC-S）", "button")}{link(laws.get("url"), "三条定律数据表", "button secondary")}</div></article>')
     visual = (
         f'<article style="{tile};border-top:6px solid #1f6f8b"><h2 style="{head}">📈 最佳可视化 · 随机推理的三条规律</h2>'
         f'<ol style="font-size:1.06rem;margin:0;padding-left:1.3rem;display:grid;gap:6px">'
