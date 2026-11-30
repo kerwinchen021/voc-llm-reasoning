@@ -65,7 +65,7 @@ def voc_showcase(project):
         f'<ol style="font-size:1.06rem;margin:0;padding-left:1.3rem;display:grid;gap:6px">'
         f'<li><b>再采一个样本的价值：</b>全错比例 = c·k<sup>−α</sup>，α = 0.36–0.44（0.6B）/ 0.29–0.34（1.7B），18 个设定全部吻合；样本翻倍，全错降到原来的 74–82%，投票多 2–4 个百分点。</li>'
         f'<li><b>什么时候随机：</b>最优温度随样本数上升：只采 1 次时 6 种设定里 5 种 T* = 0.3，采 8 次时 6 种全是 T* ≥ 0.6；T = 1.0 只在思考最长的 1.7B、k ≥ 3 时略好（≤ 0.5 个百分点）。</li>'
-        f'<li><b>计算最优前沿：</b>最佳准确率 = 0.086 + 0.049·ln B（0.6B）/ 0.088 + 0.054·ln B（1.7B），R² ≈ 0.95；token 翻倍，多 3.4 / 3.7 个百分点；用隐状态挑答案，同等 token 再高 3–7 个百分点。</li></ol>'
+        f'<li><b>计算最优前沿：</b>最佳准确率 = 0.086 + 0.049·ln B（0.6B）/ 0.088 + 0.054·ln B（1.7B），R² ≈ 0.95；token 翻倍，多 3.4 / 3.7 个百分点；换成隐状态选择器后斜率变陡（0.074·ln B），token 翻倍多 5.1–5.2 个百分点；1.7B 约 1,040 token 就到 51.1%。</li></ol>'
         f'{picture(viz, "三条规律图")}'
         f'<div class="actions">{link(viz.get("url"), "打开交互大图", "button")}</div></article>')
     leaderboard = (

@@ -104,3 +104,16 @@ Weighted vote beats majority vote in all 18 (train L, test L, T) pairs, by +2.0 
   above every 1.7B majority-vote configuration (max 52.1%), at ~half their tokens.
 - The gain grows with model reliability and thinking length (1.7B L512 largest), i.e. a better reasoner leaves more value in
   selection than in extra samples.
+
+## Update 2026-11-30 13:45 ET — one probe per model; Law 3 under a learned selector (HPOOL_*.json)
+One probe per model, pooled over its 9 (L, T) settings, cross-fitted by question (same split for every setting). It matches or
+beats the per-setting probes (1.7B AUC 0.87–0.92; 0.6B 0.79–0.85; 8-sample weighted vote 1.7B 52.5–59.3%, 0.6B 45.6–53.4%).
+
+Selector frontier = upper envelope over all settings × {weighted vote at K=1,2,4,8, weighted stop at τ ∈ {0.3,…,3.0}}
+(an envelope over configurations, the same construction as the majority-vote frontier; no single τ is picked):
+- 0.6B: A(B) = −0.073 + 0.0745 ln B (R² 0.98), +5.2 pp per doubling (majority-vote frontier: +3.4).
+- 1.7B: A(B) = −0.018 + 0.0736 ln B (R² 0.96), +5.1 pp per doubling (majority-vote frontier: +3.7).
+- At 2,000 tokens: 1.7B 49.8% → 54.1%, 0.6B 45.5% → 49.3% (law values). 1.7B reaches 51.1% at ~1,040 tokens (two samples,
+  L=256, weighted) and 54.4% at ~1,740 tokens — above every 1.7B majority-vote configuration (max 52.1% at 3,718 tokens).
+- Reading: the learned selector does not just shift the frontier, it steepens it — compute becomes more valuable once the
+  system can tell which sample to trust. This is the paper's Law 3 stated for the selector.
