@@ -35,18 +35,42 @@ for mo, name in (('17b', 'Qwen3-1.7B'), ('06b', 'Qwen3-0.6B')):
                          note='学到的隐状态价值决定每题作答/接着想/重采；参数在另一半题上选'))
     tracks.append(dict(id=f't{mo}', title=f'{name} · 1,100 道开发题 · 每题最多 8 个样本（v63/v64）', rows=rows))
 
-v65 = json.load(open(f'{W}/v65/V65_06b_partial.json'))['nested']
-LAB = {'fixed': ('最好固定策略（单样本 / 多数投票）', False), 'dynasor': ('答案稳定就停（Dynasor 式复现）', False), 'deer': ('答案置信度早停（DEER 式复现）', False),
-       'probe': ('隐状态阈值早停（Zhang et al. / LYNX 式复现）', False), 'deepconf': ('置信度加权投票 + 早停（DeepConf 式复现）', False),
-       'vocs': ('VoC-S 同轨迹续写（我们）', True), 'voca': ('随时检查 VoC（每 32 token 短答案，我们）', True)}
-rows = []
-for k, (lab, ours) in LAB.items():
-    seen = set()
-    for b, v in sorted(v65.get(k, {}).items(), key=lambda t: int(t[0])):
-        key = (round(v['acc'], 1), round(v['tok']))
-        if key in seen: continue
-        seen.add(key); rows.append(dict(method=f'{lab} 预算 ≤{int(b):,}', ours=ours, date='2026-11-30', acc=v['acc'], tok=v['tok'], note='参数在另一半题上选'))
-tracks.append(dict(id='t06b3', title='Qwen3-0.6B · 1,100 道开发题 · 每题 3 条思考轨迹，每 32 token 可检查（v65）', rows=rows))
+LAB = {'vocs': ('VoC-S 同轨迹续写（我们）', True), 'voca': ('随时检查 VoC（每 32 token 短答案，我们）', True),
+       'fixed': ('最好固定策略（单样本 / 多数投票）', False), 'dynasor': ('答案稳定就停（Dynasor 式复现）', False), 'deer': ('答案置信度早停（DEER 式复现）', False),
+       'probe': ('隐状态阈值早停（Zhang et al. / LYNX 式复现）', False), 'deepconf': ('置信度加权投票 + 早停（DeepConf 式复现）', False)}
+for mo, name in (('17b', 'Qwen3-1.7B'), ('06b', 'Qwen3-0.6B')):
+    v65 = json.load(open(f'{W}/v65/V65_{mo}.json'))['nested']
+    rows = []
+    for k, (lab, ours) in LAB.items():
+        seen = set()
+        for bb, v in sorted(v65.get(k, {}).items(), key=lambda t: int(t[0])):
+            key = (round(v['acc'], 1), round(v['tok']))
+            if key in seen: continue
+            seen.add(key); rows.append(dict(method=f'{lab} 预算 ≤{int(bb):,}', ours=ours, date='2026-12-01', acc=v['acc'], tok=v['tok'], note='同一批轨迹；参数在另一半题上选'))
+    tracks.append(dict(id=f't{mo}v65', title=f'{name} · 1,100 道开发题 · 每题 6 条思考轨迹，同一轨迹可续写（v65）', rows=rows))
+
+for mo, name, nq in (('17b', 'Qwen3-1.7B', 200), ('06b', 'Qwen3-0.6B', 300)):
+    v67 = json.load(open(f'{W}/v67/V67_{mo}.json'))
+    N = v67['nested']; rows = []
+    LAB7 = {'paid-stop-final': ('停止思考 + 写完整答案，读写完后的隐状态决定何时停（判断用的试写不计 token）', True),
+            'vocs-2trace': ('VoC-S（2 条轨迹，同轨迹续写，我们）', True), 'free-Q-greedy': ('每步免费信号决定何时停止思考 + 写完整答案（我们）', True),
+            'fixed': ('固定思考长度后写完整答案（预算强制）', False)}
+    for k, (lab, ours) in LAB7.items():
+        seen = set()
+        for bb, v in sorted(N.get(k, {}).items(), key=lambda t: int(t[0])):
+            key = (round(v['acc'], 1), round(v['tok']))
+            if key in seen: continue
+            seen.add(key); rows.append(dict(method=f'{lab} 预算 ≤{int(bb):,}', ours=ours, date='2026-12-01', acc=v['acc'], tok=v['tok'], note='同一批轨迹；参数在另一半题上选'))
+    # strict accounting of the paid rule (every generated write-up counts)
+    pr = [r for r in v67['rows'] if r[0] == 'paid-stop-strict']
+    for bb in (1500, 2000, 3000):
+        got = []
+        for f in (0, 1):
+            c = [r for r in pr if r[2] == f and r[6] <= bb]
+            if not c: got = None; break
+            x = max(c, key=lambda r: r[5]); got.append((x[3], x[4]))
+        if got: rows.append(dict(method=f'同上，所有试写都计 token（严格记账）预算 ≤{bb:,}', ours=True, date='2026-12-01', acc=100 * np.mean([g[0] for g in got]), tok=float(np.mean([g[1] for g in got])), note='严格记账：每次试写的答案都算生成 token'))
+    tracks.append(dict(id=f't{mo}v67', title=f'{name} · {nq} 道开发题 × 2 条轨迹 · 每 32 token 可停止思考并写完整答案（v67）', rows=rows))
 
 try:
     v66 = json.load(open(f'{W}/v66/V66b_06b.json'))['nested']
@@ -86,13 +110,15 @@ def headline(rows):
 for t in tracks: t['headline'] = headline(t['rows'])
 
 # ---------- preview png ----------
-fig, axs = plt.subplots(1, len(tracks), figsize=(5.2 * len(tracks), 4.4))
-for a, t in zip(np.atleast_1d(axs), tracks):
+nc_ = 3; nr_ = (len(tracks) + nc_ - 1) // nc_
+fig, axs = plt.subplots(nr_, nc_, figsize=(5.4 * nc_, 4.3 * nr_))
+for a_ in np.atleast_1d(axs).ravel()[len(tracks):]: a_.axis('off')
+for a, t in zip(np.atleast_1d(axs).ravel(), tracks):
     b = [r for r in t['rows'] if not r['ours']]; o = sorted([r for r in t['rows'] if r['ours']], key=lambda r: r['tok'])
     a.scatter([r['tok'] for r in b], [r['acc'] for r in b], s=28, color='#9aa5ab', label='others / fixed', zorder=2)
     groups = {}
     for r in o: groups.setdefault(r['method'].split('预算')[0].strip(), []).append(r)
-    cols = ['#d0632a', '#1f6f8b', '#2e7d4f', '#8a5aa8']
+    cols = ['#d0632a', '#1f6f8b', '#2e7d4f', '#8a5aa8', '#b5651d']
     order = sorted(groups.items(), key=lambda kv: (0 if kv[0].startswith('VoC-S') or '按概率' in kv[0] else 1))
     for (g, rr), c in zip(order, cols):
         rr = sorted(rr, key=lambda r: r['tok']); a.plot([r['tok'] for r in rr], [r['acc'] for r in rr], '-o', color=c, ms=4.5, lw=2, label=g.replace('（我们）', ' (ours)'), zorder=3)
@@ -115,7 +141,7 @@ fig.tight_layout(); fig.savefig(f'{OUT}/preview.png', dpi=130)
 # ---------- html ----------
 data = json.dumps(tracks, ensure_ascii=False)
 H = f"""<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VoC 排行榜 · 随机推理赛道（2026-11-30）</title>
+<title>VoC 排行榜 · 随机推理赛道（2026-12-01）</title>
 <style>
 :root{{--ink:#1d2b33;--mut:#5d6c73;--line:#d9dfdc;--bg:#f8f7f3;--ours:#d0632a;--oth:#9aa5ab}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}}
@@ -129,7 +155,7 @@ tr.ours td{{background:#fdf1ea}}tr.ours td:nth-child(2){{color:var(--ours);font-
 .chartwrap{{display:grid;grid-template-columns:1fr;gap:10px}}.chartwrap svg{{max-width:820px}}
 .tw{{max-height:420px;overflow:auto}}
 </style><main>
-<p class="mut">LLM Generative AI / VoC · 排行榜（随机推理赛道）· 2026-11-30 更新 · 所有行同一批题、同一 token 记账（思考 + 答案的生成 token），开发数据</p>
+<p class="mut">LLM Generative AI / VoC · 排行榜（随机推理赛道）· 2026-12-01 更新 · 所有行同一批题、同一 token 记账（思考 + 答案的生成 token），开发数据</p>
 <h1>排行榜：用更少的 token 拿更高的准确率</h1>
 <p>每个赛道里，<b style="color:var(--ours)">橙色</b>是我们的模型（标明日期），灰色是固定策略和按论文规则复现的外部方法。
 “我们的”行的参数都是在一半题上选、在另一半题上评；固定策略取事后最好的配置（对它们偏乐观）。
@@ -150,7 +176,7 @@ function chart(t){{
   [100,200,300,500,700,1000,1500,2000,3000,5000,7000].forEach(v=>{{if(Math.log10(v)>=x0&&Math.log10(v)<=x1)s+=`<line x1="${{X(v)}}" x2="${{X(v)}}" y1="${{m.t}}" y2="${{H-m.b}}" stroke="#f2f4f3"/><text x="${{X(v)}}" y="${{H-m.b+16}}" text-anchor="middle">${{v>=1000?v/1000+'k':v}}</text>`}});
   s+=`<text x="${{(W+m.l)/2}}" y="${{H-6}}" text-anchor="middle">每题生成 token（对数）</text>`;
   const groups={{}};t.rows.filter(r=>r.ours).forEach(r=>{{const g=r.method.split('预算')[0].trim();(groups[g]=groups[g]||[]).push(r)}});
-  const cols=['#d0632a','#1f6f8b','#2e7d4f','#8a5aa8'];let gi=0;
+  const cols=['#d0632a','#1f6f8b','#2e7d4f','#8a5aa8','#b5651d'];let gi=0;
   for(const g of Object.keys(groups).sort((a,b)=>((b.startsWith('VoC-S')||b.includes('按概率'))?1:0)-((a.startsWith('VoC-S')||a.includes('按概率'))?1:0))){{const rr=groups[g].sort((a,b)=>a.tok-b.tok);s+=`<polyline fill="none" stroke="${{cols[gi%4]}}" stroke-width="2.2" points="${{rr.map(r=>X(r.tok)+','+Y(r.acc)).join(' ')}}"/>`;
     rr.forEach(r=>{{s+=`<circle cx="${{X(r.tok)}}" cy="${{Y(r.acc)}}" r="5" fill="${{cols[gi%4]}}" data-i="${{t.rows.indexOf(r)}}"/>`}});gi++}}
   t.rows.filter(r=>!r.ours).forEach(r=>{{s+=`<circle cx="${{X(r.tok)}}" cy="${{Y(r.acc)}}" r="4.5" fill="#9aa5ab" data-i="${{t.rows.indexOf(r)}}"/>`}});

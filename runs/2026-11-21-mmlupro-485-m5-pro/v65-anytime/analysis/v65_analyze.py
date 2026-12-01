@@ -41,23 +41,32 @@ def load(res, tag):
         ch = np.load(f[:-6] + '_check.npy'); wu = np.load(f[:-6] + '_wu.npy')
         for l in open(f):
             r = json.loads(l)
+            if r['k'] > int(os.environ.get('KMAX', 99)): continue
             for c in r['checks']: c['h'] += off_c; c['ok'] = ok(r['id'], c['ans'])
             for w in r['writeups']:
                 w['h'] += off_w; w['ans'] = w['boxed'] if w['boxed'] is not None else w['forced']; w['ok'] = ok(r['id'], w['ans'])
             T[(r['id'], r['k'])] = r
         CH.append(ch); WU.append(wu); off_c += len(ch); off_w += len(wu)
-    return meta, T, np.concatenate(CH).astype(np.float32), np.concatenate(WU).astype(np.float32)
+    return meta, T, np.concatenate(CH), np.concatenate(WU)
 
 
 def probe(X, y, groups, extra=None, k=48, folds=5):
-    """Cross-fitted P(correct) by question folds (no question is scored by a probe that saw it)."""
+    """Cross-fitted P(correct) by question folds; scaler/PCA fit on <= 40k training rows, transforms in chunks (memory)."""
     p = np.zeros(len(y)); g = np.array([int(hashlib.sha256(('v65-probe/' + q).encode()).hexdigest(), 16) % folds for q in groups])
     Xf = X.reshape(len(X), -1)
+    rng = np.random.RandomState(0)
+    def Z(idx, sc, pca):
+        out = []
+        for i in range(0, len(idx), 20000):
+            part = idx[i:i + 20000]
+            z = pca.transform(sc.transform(Xf[part].astype(np.float32)))
+            out.append(np.hstack([z] + ([extra[part]] if extra is not None else [])))
+        return np.vstack(out)
     for f in range(folds):
-        tr, te = g != f, g == f
-        sc = StandardScaler().fit(Xf[tr]); pca = PCA(min(k, Xf.shape[1]), random_state=0).fit(sc.transform(Xf[tr]))
-        Z = lambda idx: np.hstack([pca.transform(sc.transform(Xf[idx]))] + ([extra[idx]] if extra is not None else []))
-        lr = LogisticRegression(C=0.1, max_iter=2000).fit(Z(tr), y[tr]); p[te] = lr.predict_proba(Z(te))[:, 1]
+        tr = np.where(g != f)[0]; te = np.where(g == f)[0]
+        fit = tr if len(tr) <= 40000 else rng.choice(tr, 40000, replace=False)
+        sc = StandardScaler().fit(Xf[fit].astype(np.float32)); pca = PCA(min(k, Xf.shape[1]), random_state=0).fit(sc.transform(Xf[fit].astype(np.float32)))
+        lr = LogisticRegression(C=0.1, max_iter=2000).fit(Z(fit, sc, pca), y[fit]); p[te] = lr.predict_proba(Z(te, sc, pca))[:, 1]
     return p
 
 
