@@ -298,3 +298,10 @@ PYTHONPATH="$D:$R" OPENBLAS_NUM_THREADS=1 .audit-env/bin/python "$R/fit_science_
 - 每个模型一个探针（9 个 L×T 设定合并训练，按题目两折交叉拟合）≥ 逐设定探针。选择器前沿（所有设定×K×τ 的上包络，与多数投票前沿同一构造，不挑单一 τ）：0.6B A=−0.073+0.0745·ln B（R² 0.98），1.7B A=−0.018+0.0736·ln B（R² 0.96），token 翻倍 +5.1–5.2 pp（多数投票前沿 +3.4–3.7）。1.7B 约 1,040 token 51.1%、1,740 token 54.4%，超过任何 1.7B 多数投票配置（最高 52.1% @3,718）。见 v64-hidden/analysis/HPOOL_*.json。
 - 论文 v83（Overleaf 编译无错 21 页；存 output/pdf/v83-draft/）：第 7 节加选择器前沿公式 (eq:law3sel) 与图 4(b) 点状阶梯线；摘要加“steepens the compute-optimal frontier”。
 - 研究站最佳可视化页与首页已改好（加选择器前沿线与新拟合）；另一个 Claude 会话占用电脑，尚未发布。
+
+## 2026-11-30 21:40 ET — 每日论文任务：无新评论、无新结果，论文未改
+- 评论：Overleaf 项目全部评论线程为 0（Review 面板“No comments or suggestions”，/threads 接口返回空），本次处理 0 条。
+- 结果：自 v84（18:45 ET，已写入 VoC-S 控制器：摘要、引言、贡献、第 7 节段落；数字来自 v64-hidden/analysis/VOC_S_CONTROLLER_20261130.md 与 GATED_*.json）以来无新结果文件。v65-anytime 仍在运行（status.sh 21:37 ET 为 running），尚无 results/analysis 输出；v63c/analysis 最新仍为 LAWS_18settings_20261130.json。
+- 核对：Overleaf main.tex 与 output/pdf/v84-draft/main.tex 完全一致（39,284 字节，SHA-256 894b1085ca38…）。Overleaf 当前编译状态：无错误（3 个既有警告）。
+- 未改正文、未生成新版本，最新仍为 v84-draft。注：HANDOFF 里此前没有 v84 的条目（v84 由另一会话生成），特此补记。
+- 下一步：v65-anytime 出结果后再更新第 7 节。

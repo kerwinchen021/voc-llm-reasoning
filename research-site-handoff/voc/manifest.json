@@ -3,7 +3,7 @@
   "project": "LLM Generative AI / VoC",
   "projectId": "voc",
   "timeZone": "America/New_York",
-  "generatedAt": "2026-11-30T18:16:32-05:00",
+  "generatedAt": "2026-11-30T18:50:48-05:00",
   "homepage": "homepage.json",
   "assetRoot": ".",
   "home": {
@@ -334,15 +334,15 @@
       }
     ],
     "progress": {
-      "lastVerifiedAt": "2026-11-30T18:16:04-05:00",
-      "stage": "随机推理三条定律：拟合与选择优化",
-      "updatedAt": "2026-11-30T00:40:00-05:00",
-      "currentWork": "论文方向（Compute-Optimal Stochastic Reasoning）：v63 随机推理网格 18 个设定全部完成（1,100 道开发题，Qwen3-0.6B/1.7B，思考上限 128/256/512，温度 0.3/0.6/1.0，每题 8 样本）。三条定律：① 全错比例 ≈ c·k^−α（α=0.29–0.44）；② 最优温度随样本数上升（k=1 多为 0.3，k=8 全部 ≥0.6）；③ 最佳准确率 ≈ a+b·ln(token)，token 翻倍多 3.4/3.7 pp。v64 隐状态置信探针：12 个设定里加权投票全部胜过多数投票（+2.2~+5.3 pp），1.7B 55.8% @ 2,564 token（8 票多数 51.8% @ 4,155）。省 token 方向：v60 有界级联仍最好（+4.1 pp、省 54%）。",
+      "lastVerifiedAt": "2026-11-30T18:47:27-05:00",
+      "stage": "主模型换成 VoC-S：学到的价值探针在每道题上决定计算",
+      "updatedAt": "2026-11-30T18:55:00-05:00",
+      "currentWork": "新主模型 VoC-S（随机 VoC 控制器）：冻结的 Qwen3 + 读答案末尾隐状态的价值探针。每题先便宜作答；探针 p₁ ≥ θ 就停，否则接着想（更长思考）、再按定律② 用 T=0.6 重采，并按探针概率加权投票，票差 ≥ τ 停。开发集嵌套选参：同预算胜过最好的固定策略，1.7B 6/6 预算 +1.2~+7.8 pp（≈1k token：51.7% 对 43.9%），0.6B 5/6（−0.7~+4.4 pp）。学到的网络在 100% 的题上调用（v60 里 Original70 只用 0.1%），45–99% 的题由它决定继续加算力。论文 v84：引言、摘要、贡献与第 7 节改为以 VoC-S 为主模型（Overleaf 同步，编译无错）。",
       "blockers": [
         "GPU 与另两个项目共用，按优先级排队。",
         "加 Qwen3-4B 检验定律②需要作者批准。"
       ],
-      "next": "v64b 补 1.7B 思考 512/128 的隐状态；检验探针跨设定/跨温度迁移与留出题效果；把隐状态选择器写进论文第 7 节并更新定律①③。",
+      "next": "（需批准）一次 GPU 前向任务提取 v60 答案隐状态，把探针接到 v60 第③步，打通 330–1,000 token 段；在全新题上预登记验证 VoC-S；Qwen3-4B。",
       "sourceUrl": "https://app.notion.com/p/418dffaee8d8811a86efdead78870711",
       "localSummaryId": "voc-local-reproduction-notes",
       "latestDevelopmentId": "voc-local-run-short-option-rotation-development"
@@ -1058,7 +1058,7 @@
     },
     "navigation": [
       {
-        "title": "方法与结论（12/7 报告版）",
+        "title": "方法与结论（12/7 报告版）· 主模型 VoC-S",
         "entryId": "voc-method-20261130"
       },
       {
@@ -26569,28 +26569,32 @@
     {
       "project": "LLM Generative AI / VoC",
       "id": "voc-method-20261130",
-      "title": "VoC 方法与结论（12/7 报告版）：直觉、系统、训练、三条定律与可提交结论",
+      "title": "VoC 方法与结论（12/7 报告版）：主模型 VoC-S、直觉、训练、三条定律与可提交结论",
       "kind": "report",
-      "summary": "从直觉到系统：v60 有界级联（单路径、省 54%）+ 随机推理层（按定律②设温度、读答案末尾隐状态的置信探针加权投票并决定何时停）；每个部件怎么训练；什么时候该随机、什么时候停；三个主结果、失败的尝试、12/7 能写的结论清单与 12/27 终稿计划。",
+      "summary": "新主模型 VoC-S：冻结的推理模型 + 读答案末尾隐状态的价值探针，在每道题上决定作答 / 接着想 / 按定律②的温度重采 / 加权复核；低预算备选为 v60 有界级联（省 54%）；每个部件怎么训练；什么时候该随机、什么时候停；三个主结果、失败的尝试、12/7 能写的结论清单与 12/27 终稿计划。",
       "publishedAt": null,
-      "updatedAt": "2026-11-30T18:16:04-05:00",
+      "updatedAt": "2026-11-30T18:47:27-05:00",
       "firstSeenAt": null,
       "publishedDate": null,
       "firstSeenDate": null,
       "dateBasis": "本机生成时间",
       "status": "development",
-      "resultSummary": "开发集：v60 +2.7~+4.1 pp、省 54–56% token（外部 15 种 0 过线）；三条定律 18/18 设定吻合；隐状态选择器 +2.2~+7.7 pp，前沿斜率每翻倍 +3.4~3.7 → +5.1~5.2 pp。独立题与跨数据集的边界已标明。",
+      "resultSummary": "开发集（嵌套选参）：VoC-S 同预算胜过最好的固定策略，1.7B 6/6 预算 +1.2~+7.8 pp（≈1k token：51.7% 对 43.9%），0.6B 5/6（−0.7~+4.4 pp）；学到的探针在 100% 的题上调用、45–99% 的题上决定继续加算力。v60 +2.7~+4.1 pp、省 54–56% token（外部 15 种 0 过线）；三条定律 18/18 设定吻合；隐状态选择器 +2.2~+7.7 pp，前沿斜率每翻倍 +3.4~3.7 → +5.1~5.2 pp。独立题与跨数据集的边界已标明。",
       "localPath": "assets/replays/method-20261130/index.html",
       "sourceUrl": null,
       "versions": [
         {
           "version": "method-20261130",
           "localPath": "assets/replays/method-20261130/index.html",
-          "sha256": "1f2a78e9206c91f9f8f8af40a5c8f12a18eb50a53fe9c047dd7ac40bdc5e9d1f"
+          "sha256": "9183f392dfdc4f3f646b165ebc469e2382ab0efa8ec288c9cd5deefcf322a5a6"
         }
       ],
       "previewPath": "assets/replays/method-20261130/preview.png",
       "assets": [
+        {
+          "name": "fig_vocs.png",
+          "localPath": "assets/replays/method-20261130/fig_vocs.png"
+        },
         {
           "name": "fig_upper_right.png",
           "localPath": "assets/replays/method-20261130/fig_upper_right.png"
