@@ -72,22 +72,24 @@ for mo, name, nq in (('17b', 'Qwen3-1.7B', 200), ('06b', 'Qwen3-0.6B', 300)):
         if got: rows.append(dict(method=f'同上，所有试写都计 token（严格记账）预算 ≤{bb:,}', ours=True, date='2026-12-01', acc=100 * np.mean([g[0] for g in got]), tok=float(np.mean([g[1] for g in got])), note='严格记账：每次试写的答案都算生成 token'))
     tracks.append(dict(id=f't{mo}v67', title=f'{name} · {nq} 道开发题 × 2 条轨迹 · 每 32 token 可停止思考并写完整答案（v67）', rows=rows))
 
-try:
-    v66 = json.load(open(f'{W}/v66/V66b_06b.json'))['nested']
-    LAB6 = {'fixed': ('固定停止位置', False), 'dynasor': ('答案稳定就停（Dynasor 式）', False), 'deer': ('答案置信度早停（DEER 式）', False),
-            'probe': ('隐状态阈值早停（Zhang et al. / LYNX 式）', False), 'Q-softmax-D1': ('每 token 小 Q 网络 · 按概率抽（我们）', True),
-            'Q-gate-D1': ('每 token 小 Q 网络 · 学到何时取最高/何时抽（我们）', True), 'PG-sampled-D1': ('每 token 直接训练的随机策略（我们）', True),
-            'Q-greedy-D16': ('每 16 token 小 Q 网络 · 取最高（我们）', True)}
+LAB6 = {'fixed': ('固定停止位置', False), 'dynasor': ('答案稳定就停（Dynasor 式）', False), 'deer': ('答案置信度早停（DEER 式）', False),
+        'probe': ('隐状态阈值早停（Zhang et al. / LYNX 式）', False), 'Q-softmax-D1': ('每 token 小 Q 网络 · 按概率抽（我们）', True),
+        'Q-gate-D1': ('每 token 小 Q 网络 · 学到何时取最高/何时抽（我们）', True), 'Q-greedy-D1': ('每 token 小 Q 网络 · 取最高（我们）', True)}
+for path, title, date in ((f'{W}/v66/V66b_06b.json', 'Qwen3-0.6B · 200 道开发题 × 2 条轨迹 · 每个 token 都可决策（v66）', '2026-11-30'),
+                          (f'{W}/v66c/V66b_06b_more.json', 'Qwen3-0.6B · 另外 300 道开发题 × 2 条轨迹 · 每个 token 都可决策（v66c，复现）', '2026-12-01'),
+                          (f'{W}/v66c/V66b_17b.json', 'Qwen3-1.7B · 200 道开发题 × 2 条轨迹 · 每个 token 都可决策（v66c）', '2026-12-01')):
+    try:
+        v66 = json.load(open(path))['nested']
+    except FileNotFoundError:
+        continue
     rows = []
     for k, (lab, ours) in LAB6.items():
         seen = set()
-        for b, v in sorted(v66.get(k, {}).items(), key=lambda t: int(t[0])):
+        for bb, v in sorted(v66.get(k, {}).items(), key=lambda t: int(t[0])):
             key = (round(v['acc'], 1), round(v['tok']))
             if key in seen or v['tok'] < 100: continue
-            seen.add(key); rows.append(dict(method=f'{lab} 预算 ≤{int(b)}', ours=ours, date='2026-11-30', acc=v['acc'], tok=v['tok'], note='同一批轨迹；参数在另一半题上选'))
-    tracks.append(dict(id='t06tok', title='Qwen3-0.6B · 200 道开发题 × 2 条轨迹 · 每个 token 都可决策（v66）', rows=rows))
-except FileNotFoundError:
-    pass
+            seen.add(key); rows.append(dict(method=f'{lab} 预算 ≤{int(bb)}', ours=ours, date=date, acc=v['acc'], tok=v['tok'], note='同一批轨迹；参数在另一半题上选'))
+    tracks.append(dict(id='tok' + path.split('/')[-1][6:-5], title=title, rows=rows))
 
 
 def headline(rows):

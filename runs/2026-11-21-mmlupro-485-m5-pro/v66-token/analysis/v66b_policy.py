@@ -106,11 +106,11 @@ def train_gate(T, keys, st, cont, lam, tau, D, steps=80, lr=0.5, l2=1e-3):
     return g
 
 
-def train_pg(T, keys, st, lam, D, steps=120, l2=1e-3):
+def train_pg(T, keys, st, lam, D, steps=300, l2=1e-3):
     d = st.Z[keys[0]].shape[1]; w = np.zeros(d); w[-1] = -4.0; m = np.zeros(d); v2 = np.zeros(d)
     cache = {k: (pts_of(T[k]['n'], D),) for k in keys}
     cache = {k: (p, np.c_[st.Z[k][p, :-1], st.P[k][p], np.ones(len(p))], rewards(T[k], p, lam)[0]) for k, (p,) in cache.items()}
-    d = next(iter(cache.values()))[1].shape[1]; w = np.zeros(d); w[-1] = -4.0; m = np.zeros(d); v2 = np.zeros(d)
+    d = next(iter(cache.values()))[1].shape[1]; w = np.zeros(d); w[-1] = -np.log(np.mean([len(c[0]) for c in cache.values()])); m = np.zeros(d); v2 = np.zeros(d)
     for it in range(steps):
         G = np.zeros(d)
         for k, (p, X, R) in cache.items():
