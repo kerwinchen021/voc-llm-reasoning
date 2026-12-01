@@ -54,6 +54,14 @@ methods += [('ours_c416_swap2_5090', 'v60 + 低置信度补跑（上限 416）',
             ('ours_c512_5090', 'v60（上限 512）', 'VoC（我们）', 'ours', 'RTX 5090', '前缀 64，答案上限 512', plain(c512), O5090),
             ('ours_c448_5090', 'v60（上限 448）', 'VoC（我们）', 'ours', 'RTX 5090', '前缀 64，答案上限 448', plain(c448), O5090),
             ('ours_c416_5090', 'v60（上限 416）', 'VoC（我们）', 'ours', 'RTX 5090', '前缀 64，答案上限 416', plain(c416), O5090)]
+# v68 (2026-12-01): per-token exit inside the v60 answer; out-of-fold (cross-fitted by question) expected correctness / tokens per row
+V68 = RUN / 'v68-answer/analysis/V68_PERROW.json'
+if V68.exists():
+    for mid, name, cfg, d in json.load(open(V68)):
+        res = {}
+        for k, (ok, cost) in d.items():
+            p_, q_, s_ = k.split('|'); res[(p_, q_, int(s_))] = (ok, cost)
+        methods.append((mid, name, 'VoC（我们）', 'ours', 'RTX 5090', cfg, res, O5090))
 for cap in ('416', '448', '512'):  # voc-batch-4 (RTX 4090), appears once its results are fetched
     man = RUN / 'voc-batch-4/results/out/manifest.json'
     done = man.exists() and json.load(open(man)).get('status') == 'complete'
@@ -111,6 +119,9 @@ def boot(byq, B=1000):
 def seconds_of(mid, mean_cost):
     if SECS.get(mid):
         return dict(seconds_per_q=round(SECS[mid], 2), seconds_source='实测')
+    if mid.startswith('ours_v68') and SECS.get('ours_c512_5090'):
+        base = sum(v['cost'] for v in c512.values()) / len(c512)
+        return dict(seconds_per_q=round(SECS['ours_c512_5090'] * mean_cost / base, 2), seconds_source='估算（按实测 v60 上限 512 的速度按生成 token 折算；每 token 决策的小网络计算未计入）')
     if mid == 'ours_c416_swap2_5090' and SECS.get('ours_c416_5090'):
         base = sum(v['cost'] for v in c416.values()) / len(c416)
         return dict(seconds_per_q=round(SECS['ours_c416_5090'] * mean_cost / base, 2), seconds_source='估算（按实测 v60 上限 416 的速度折算）')

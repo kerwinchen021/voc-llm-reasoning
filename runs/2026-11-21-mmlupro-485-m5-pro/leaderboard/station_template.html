@@ -12,7 +12,7 @@ th{color:#5b6b72;cursor:pointer}tr.ext td{color:#c0392b}tr.ours td:first-child{f
 select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{font-size:.85rem;color:#5b6b72;max-width:62rem}
 </style>
 <h1>VoC 排行榜：我们的方法 vs 外部已有方法</h1>
-<p>同一模型（Qwen3-0.6B）、同一批开发题（MMLU-Pro 477 + TabMWP 623）、同样 4 个种子，每个方法都只和<b>同一张显卡上的 Original70</b> 比较。<span style="color:#c0392b">红色是别人的方法</span>，<span style="color:#2f6fb3">蓝色是我们的</span>，灰色是基准和对照。</p>
+<p>同一模型（Qwen3-0.6B）、同一批开发题（MMLU-Pro 477 + TabMWP 623）、同样 4 个种子，每个方法都只和<b>同一张显卡上的 Original70</b> 比较。<span style="color:#c0392b">红色是别人的方法</span>，<span style="color:#2f6fb3">蓝色是我们的</span>，灰色是基准和对照。<b>2026-12-01 新增：v68 答案内每 token 退出</b>（名称里带日期；点开看做法）。</p>
 <p class="muted">数据更新：__UPDATED__ · 由 runs/2026-11-21-mmlupro-485-m5-pro/leaderboard/build_dashboard.py 与 build_station_page.py 生成，开发数据。</p>
 <div class="tiles">
  <div class="card"><div class="lbl">我们最好的方法：过门槛的格子</div><div class="big" id="t-ours">—</div><div class="lbl" id="t-ours-name"></div></div>
@@ -43,7 +43,7 @@ select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{f
 <li>每个方法只和同一张显卡上的 Original70 比：只换显卡，Original70 本身就会变 0.6–2.3 个百分点，所以 5090 的行和 4090 的行不能直接相减。</li>
 <li>外部方法按论文在我们的设置下重新实现：早停类方法共用一种中途试答探针，试答 token 计入成本；CoDE-Stop 的代码读不到，按论文描述重写；参数只在开发集的选择部分上调。</li>
 <li>"低置信度补跑"规则只在 5090 开发数据上选过；在 4090 上用冻结规则检验（voc-batch-4）只过了 7/8，没有复现，已放弃。v60 上限 512 在 5090 上 8/8；在 4090 上补到 6 个种子后是 11/12（唯一未过的是 MMLU-Pro 种子 103317，−0.21 个百分点）。</li>
-<li>投票类（4 次采样）成本是 Original70 的 4–6.6 倍，散点图默认截在左边界。以上都是开发数据，正式结论要在独立新题上验证。</li></ul></details>
+<li>v68（2026-12-01）：同一批 v60 行（同卡 RTX 5090 上 v60 实际写出的 token），在答案的每个 token 处都算出“现在退出会答什么”。小网络按题交叉拟合：用一半题训练和选参数、另一半题评分，再交换，所以每一行的结果都来自没见过这道题的网络。随机策略给的是精确期望。退出写答案用 RTX 4090 重放，和 v60 不完全同卡。</li><li>投票类（4 次采样）成本是 Original70 的 4–6.6 倍，散点图默认截在左边界。以上都是开发数据，正式结论要在独立新题上验证。</li></ul></details>
 <script>
 const M=__METHODS__,C=__CELLS__,T=__TOKENS__;
 const NS='http://www.w3.org/2000/svg',num=v=>v===''||v==null?NaN:+v;
@@ -81,6 +81,12 @@ function scatter(){const box=document.getElementById('scatter');box.querySelecto
 
 const PROBE='外部方法统一设置：原生思考最多 1,024 token；“试答”是在思考中途插入 “The final answer is \\boxed{” 让模型贪心写出不超过 24 个 token 的答案，试答花的 token 全部计入成本。不训练任何参数。';
 const INFO={
+ v68:{src:'我们：v68 答案内每 token 退出（2026-12-01 新增）',
+  one:'在 v60 的基础上，模型写答案时每写一个 token，小网络都判断一次：现在就收尾写出 \\boxed{} 答案，还是继续写；目标是准确率略高、省掉答案后半段的 token。',
+  train:'训练两个小网络，只用开发集一半的题训练、另一半题评分，再交换（按题交叉拟合）。① 退出头：逻辑回归，输入当前隐状态（第 L/2、3L/4 层各 PCA 到 64 维）+ 位置 + 最近 16/64 个答案 token 的平均对数概率和熵，预测“现在退出能否答对”。② 继续头：岭回归，用拟合 Q 迭代估计“继续写下去”的价值。随机策略的退出概率、以及“何时取最高、何时抽样”的门，都按“准确率 − λ × token/1024”的精确梯度训练。λ 和策略类型只在训练那一半题上选：准确率至少比对照（Original70 或 v60）高 0.5 个百分点的配置里，选 token 最少的。',
+  acts:'每个答案 token 处两个动作：EXIT（追加 v60 自己的修复提示 “Final numerical answer: \\boxed{”，写出 ≤16 token 的答案）/ CONTINUE（接着写下一个 token）。一直不退出就是原来的 v60（包括它的修复、重来、回退）。退出时写的答案 token 计入成本；小网络的决策计算不计 token。',
+  sel:'四种：取最高（贪心）、按 softmax 概率抽样、学出来的门（每个 token 决定这一步取最高还是抽样）、直接训练的随机退出策略（PG）。本行用哪一种见“本行配置”。随机策略的准确率和 token 是对抽样的精确期望。',
+  steps:[['原生思考 64 token（同 v60）','a'],['插入 </think>，开始写答案（同 v60，上限 512）','a'],['每写一个 token：小网络读这一步的隐状态，估计“退出”和“继续”的价值','a'],['退出？（取最高，或按训练出的概率抽）','d','否 → 继续写下一个 token'],['追加 “Final numerical answer: \\boxed{”，写出 ≤16 token 的答案','a'],['输出答案','o']]},
  v60:{src:'我们：VoC v60 有界级联',
   one:'只让模型想 64 个 token 就要求它作答；答得不合格，再按“短修复 → 重来 → 回退”逐级补救。',
   train:'v60 本身没有需要训练的参数。前缀长度（64）和答案上限（416/448/512）是在开发集网格（voc-batch-1/2）上按事先登记的规则选出的。补救的第 5、6 步借用 Original70 已经训练好的五头价值网络（训练方法见 Original70 那一行），没有重新训练。',
@@ -127,7 +133,7 @@ const INFO={
   steps:[['原生思考 ≤1,024 token','a'],['完整写出解答','o']]},
  native_short:{src:'对照：原生思考 1,024 + 短答',one:'想满后只写一个简短的最终答案。',train:'不训练。',acts:'无。',sel:'单次生成。',
   steps:[['原生思考 ≤1,024 token','a'],['只写短答案（≤24 token）','o']]}};
-function infoKey(r){const m=r.method;if(m.includes('swap2'))return'swap2';if(m.startsWith('ours_'))return'v60';if(m.startsWith('base_o70'))return'o70';
+function infoKey(r){const m=r.method;if(m.startsWith('ours_v68'))return'v68';if(m.includes('swap2'))return'swap2';if(m.startsWith('ours_'))return'v60';if(m.startsWith('base_o70'))return'o70';
  const f=m.replace(/^ext_/,'');return Object.keys(INFO).sort((a,b)=>b.length-a.length).find(k=>f.startsWith(k))}
 function flow(steps,color){const W=580,bw=430,x0=8,gap=20;
  const wrap=t=>{const o=[];let s='';for(const ch of t){s+=ch;if(s.length>=30&&/[，、：；）\s]/.test(ch)){o.push(s);s=''}}if(s)o.push(s);return o};
