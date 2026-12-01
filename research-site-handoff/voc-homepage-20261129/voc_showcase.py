@@ -4,14 +4,30 @@
 # leaderboard and figure review. Numbers are copied from the published leaderboard data (11-27) and the v63
 # weighted-stop analysis (11-29); all development data.
 VOC_LEADERBOARD = (
-    # name, gpu, accuracy, delta vs Original70 (pp), mean tokens, saving %, cells, ours
-    ("v60 有界级联（上限 512）", "RTX 5090", 43.32, 4.07, 334, 54.0, "8/8", True),
-    ("v60 + 低置信度补跑（上限 416）", "RTX 5090", 42.70, 3.45, 327, 54.9, "8/8", True),
-    ("v60 有界级联（上限 512）", "RTX 4090", 43.14, 2.73, 333, 54.6, "11/12", True),
-    ("自洽投票 / ESC（×4）", "RTX 4090", 53.18, 12.89, 3921, -431.8, "0/8", False),
-    ("DEER 早停", "RTX 4090", 47.68, 7.39, 888, -20.5, "0/8", False),
-    ("CoDE-Stop", "RTX 4090", 46.43, 6.14, 766, -3.8, "0/8", False),
-    ("NoThinking（省一半档外部最好）", "RTX 4090", 30.86, -9.43, 194, 73.7, "0/8", False),
+    # name, gpu, accuracy, delta vs Original70 (pp), mean tokens, saving %, cells, ours, date
+    ("v60 有界级联（上限 512）", "RTX 5090", 43.32, 4.07, 334, 54.0, "8/8", True, "2026-11-27"),
+    ("v60 + 低置信度补跑（上限 416）", "RTX 5090", 42.70, 3.45, 327, 54.9, "8/8", True, "2026-11-27"),
+    ("v60 有界级联（上限 512）", "RTX 4090", 43.14, 2.73, 333, 54.6, "11/12", True, "2026-11-27"),
+    ("自洽投票 / ESC（×4）", "RTX 4090", 53.18, 12.89, 3921, -431.8, "0/8", False, "2026-11-27"),
+    ("DEER 早停", "RTX 4090", 47.68, 7.39, 888, -20.5, "0/8", False, "2026-11-27"),
+    ("CoDE-Stop", "RTX 4090", 46.43, 6.14, 766, -3.8, "0/8", False, "2026-11-27"),
+    ("NoThinking（省一半档外部最好）", "RTX 4090", 30.86, -9.43, 194, 73.7, "0/8", False, "2026-11-27"),
+)
+
+# VoC (researcher 2026-11-30 23:37): put the current models on the leaderboard with dates. Free-form answers, same questions,
+# same token accounting (thinking + answer tokens); "ours" rows chosen on one half of the questions, scored on the other.
+VOC_BOARD_1130 = (
+    # track, method, date, accuracy, tokens/question, ours
+    ("1.7B · 1,100 题", "VoC-S（学到的隐状态价值，每题自适应）", "2026-11-30", 54.1, 1480, True),
+    ("1.7B · 1,100 题", "VoC-S，预算 ≤1k", "2026-11-30", 51.7, 995, True),
+    ("1.7B · 1,100 题", "多数投票 ×8（思考 512，T=1.0）", "2026-11-29", 52.0, 6215, False),
+    ("1.7B · 1,100 题", "多数投票 ×8（思考 256，T=0.6）", "2026-11-29", 51.8, 4155, False),
+    ("1.7B · 1,100 题", "固定升级：两票一致就停", "2026-11-29", 51.0, 2022, False),
+    ("0.6B · 1,100 题 × 3 轨迹", "VoC-S，同一轨迹续写", "2026-11-30", 46.0, 903, True),
+    ("0.6B · 1,100 题 × 3 轨迹", "置信度加权投票 + 早停（DeepConf 式复现）", "2026-11-30", 45.9, 1412, False),
+    ("0.6B · 1,100 题 × 3 轨迹", "答案置信度早停（DEER 式复现）", "2026-11-30", 40.2, 556, False),
+    ("0.6B · 200 题 × 2 轨迹", "每个 token 一个小 Q 网络 + 学到何时取最高/何时抽", "2026-11-30", 38.5, 392, True),
+    ("0.6B · 200 题 × 2 轨迹", "答案置信度早停（DEER 式），同 token 内最好的规则", "2026-11-30", 30.3, 347, False),
 )
 
 
@@ -19,6 +35,7 @@ def voc_showcase(project):
     def entry(identity):
         return project.by_id.get(identity, {})
     viz, board, laws = entry("voc-best-viz-20261129"), entry("voc-replay-leaderboard"), entry("voc-report-laws-20261129")
+    board2 = entry("voc-leaderboard-20261130")
     review = f"/projects/{project.slug}/figure-review"
     pending = len(active_review_entries(project, figure_entries(project)))
     tile = ('background:#fff;border:1px solid #d6dcd9;border-radius:14px;padding:22px 24px;'
@@ -39,12 +56,12 @@ def voc_showcase(project):
         f'<tr style="{"background:#eef6f8" if ours else ""}"><td>{i}</td>'
         f'<td style="text-align:left;color:{"#1f5f8b" if ours else "#b23b2a"};font-weight:{600 if ours else 400}">{e(name)}</td>'
         f'<td style="text-align:left">{e(gpu)}</td><td>{acc:.1f}%</td><td>{delta:+.1f}</td><td>{tok:,}</td>'
-        f'<td>{saving:+.0f}%</td><td><b>{e(cells)}</b></td></tr>'
-        for i, (name, gpu, acc, delta, tok, saving, cells, ours) in enumerate(VOC_LEADERBOARD, 1))
+        f'<td>{saving:+.0f}%</td><td><b>{e(cells)}</b></td><td>{e(date)}</td></tr>'
+        for i, (name, gpu, acc, delta, tok, saving, cells, ours, date) in enumerate(VOC_LEADERBOARD, 1))
     table = ('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:1.02rem;'
              'font-variant-numeric:tabular-nums;text-align:right" class="voc-board">'
              '<thead><tr style="color:#5d6c73"><th>#</th><th style="text-align:left">方法</th><th style="text-align:left">显卡</th>'
-             '<th>准确率</th><th>比 Original70（pp）</th><th>平均 token</th><th>省 token</th><th>过门槛格子</th></tr></thead>'
+             '<th>准确率</th><th>比 Original70（pp）</th><th>平均 token</th><th>省 token</th><th>过门槛格子</th><th>日期</th></tr></thead>'
              f'<tbody>{rows}</tbody></table></div>'
              '<style>.voc-board td,.voc-board th{padding:9px 10px;border-bottom:1px solid #e6eae8;white-space:nowrap}</style>')
     results = (
@@ -70,12 +87,29 @@ def voc_showcase(project):
         f'<li><b>计算最优前沿：</b>最佳准确率 = 0.086 + 0.049·ln B（0.6B）/ 0.088 + 0.054·ln B（1.7B），R² ≈ 0.95；token 翻倍，多 3.4 / 3.7 个百分点；换成隐状态选择器后斜率变陡（0.074·ln B），token 翻倍多 5.1–5.2 个百分点；1.7B 约 1,040 token 就到 51.1%。</li></ol>'
         f'{picture(viz, "三条规律图")}'
         f'<div class="actions">{link(viz.get("url"), "打开交互大图", "button")}</div></article>')
+    rows2 = "".join(
+        f'<tr style="{"background:#fdf1ea" if ours else ""}"><td style="text-align:left">{e(tr)}</td>'
+        f'<td style="text-align:left;color:{"#d0632a" if ours else "#5d6c73"};font-weight:{600 if ours else 400}">{e(name)}{"（我们）" if ours else ""}</td>'
+        f'<td>{e(date)}</td><td>{acc:.1f}%</td><td>{tok:,}</td></tr>'
+        for tr, name, date, acc, tok, ours in VOC_BOARD_1130)
+    table2 = ('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:1.02rem;'
+              'font-variant-numeric:tabular-nums;text-align:right" class="voc-board">'
+              '<thead><tr style="color:#5d6c73"><th style="text-align:left">赛道</th><th style="text-align:left">方法</th><th>日期</th>'
+              '<th>准确率</th><th>token/题</th></tr></thead>'
+              f'<tbody>{rows2}</tbody></table></div>')
     leaderboard = (
-        f'<article style="{tile};border-top:6px solid #d0632a"><h2 style="{head}">🥇 排行榜 · 我们 vs 外部方法</h2>'
-        f'<p style="font-size:1.05rem;margin:0">同一模型（Qwen3-0.6B）、同一批开发题、每个方法只和同一张显卡上的 Original70 比。'
+        f'<article style="{tile};border-top:6px solid #d0632a"><h2 style="{head}">🥇 排行榜 · 随机推理赛道（2026-11-30）</h2>'
+        f'<div style="{big};color:#d0632a">+2.0 pp · 少用 76% token</div>'
+        f'<p style="font-size:1.05rem;margin:0">Qwen3-1.7B：VoC-S 54.1% @ 1,480 token/题，对照里最好的 8 票多数投票 52.0% @ 6,215。'
+        f'0.6B：同一轨迹续写的 VoC-S 46.0% @ 903 对 DeepConf 式 45.9% @ 1,412（少 36%）；每个 token 一个小 Q 网络在 ≤400 token 时 38.5%，同 token 内最好的规则 30.3%。'
+        f'同一批开发题、同一 token 记账；我们的参数在另一半题上选。</p>{table2}'
+        f'{picture(board2, "随机推理赛道排行榜图")}'
+        f'<div class="actions">{link(board2.get("url"), "打开随机推理赛道排行榜（可悬停、按赛道）", "button")}</div>'
+        f'<h3 style="margin:14px 0 4px">v60 四选一赛道（2026-11-27）</h3>'
+        f'<p style="font-size:1.0rem;margin:0">同一模型（Qwen3-0.6B）、同一批开发题、每个方法只和同一张显卡上的 Original70 比。'
         f'门槛：每一格准确率 ≥ +0.10 pp 且省 ≥ 50% token。蓝色是我们，红色是外部方法。</p>{table}'
         f'{picture(board, "排行榜散点图")}'
-        f'<div class="actions">{link(board.get("url"), "打开完整排行榜（可排序、看每格）", "button")}</div></article>')
+        f'<div class="actions">{link(board.get("url"), "打开 v60 完整排行榜（可排序、看每格）", "button secondary")}</div></article>')
     figures = (
         f'<article style="{tile};border-top:6px solid #7a4fa0"><h2 style="{head}">🖼 图片审核</h2>'
         f'<div style="{big}">{pending} 张待审</div>'
