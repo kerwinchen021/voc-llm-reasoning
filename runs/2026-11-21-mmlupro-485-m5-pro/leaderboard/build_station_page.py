@@ -9,5 +9,5 @@ def rows(name): return list(csv.DictReader(open(HERE / 'dashboard' / name, encod
 def js(x): return json.dumps(x, ensure_ascii=False).replace('</', '<\\/')
 tpl = (HERE / 'station_template.html').read_text(encoding='utf-8')
 now = datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %Z')
-html = tpl.replace('__METHODS__', js(rows('methods.csv'))).replace('__CELLS__', js(rows('cells.csv'))).replace('__TOKENS__', js(rows('tokens.csv'))).replace('__UPDATED__', now)
+html = tpl.replace('__METHODS__', js(rows('methods.csv'))).replace('__CELLS__', js(rows('cells.csv'))).replace('__TOKENS__', js(rows('tokens.csv'))).replace('__UPDATED__', now).replace('__EXTRA__', js(json.load(open(HERE / 'dashboard' / 'extra_rows.json', encoding='utf-8'))))
 OUT.parent.mkdir(parents=True, exist_ok=True); OUT.write_text(html, encoding='utf-8'); print(OUT, len(html))

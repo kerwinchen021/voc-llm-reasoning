@@ -10,9 +10,13 @@ h1{font-size:1.6rem;line-height:1.25;margin:.2rem 0}h2{font-size:1.1rem;margin:0
 th,td{padding:5px 7px;border-bottom:1px solid #e4e8e6;text-align:right;white-space:nowrap}th:nth-child(-n+5),td:nth-child(-n+5){text-align:left}td.rk{text-align:right!important}
 th{color:#5b6b72;cursor:pointer}tr.ext td{color:#c0392b}tr.ours td:first-child{font-weight:600}tr.ctl td{color:#8a979c}tr.det td{background:#fbfcfd;white-space:normal;text-align:left;color:#203341!important;font-weight:400!important;padding:10px 14px}tr.det .kv{display:grid;grid-template-columns:8.5em 1fr;gap:4px 12px;line-height:1.55;font-size:.82rem;margin-bottom:6px}tr.det .kv b{color:#5b6b72;font-weight:500}tr.det p{margin:.4rem 0;font-size:.84rem;max-width:60rem}tbody tr:not(.band):not(.det){cursor:pointer}tbody tr.open td{background:#f1f5fa}tr.band td{background:#eef2f6;color:#203341;font-weight:600;text-align:left}td.rk{color:#8a979c}.pass{color:#1a7f4b;font-weight:600}
 select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{font-size:.85rem;color:#5b6b72;max-width:62rem}
+.tag{display:inline-block;font-size:.72rem;padding:1px 6px;border-radius:9px;background:#eef3f7;color:#2f6fb3;margin-right:3px;white-space:nowrap}.tag.star{background:#fff2d6;color:#9a6200;font-weight:600}.tag.paper{background:#f3eef7;color:#6b4f8a}.tag.ext{background:#fbecea;color:#c0392b}.tag.ctl{background:#f0f2f1;color:#7a8790}
+#utbl td:nth-child(2){white-space:normal;min-width:16rem}#utbl td:nth-child(3){white-space:normal;max-width:15rem}#utbl td:nth-child(4){white-space:normal;min-width:9rem;max-width:12rem;color:#5b6b72;font-size:.78rem}
+tr.paperrow td{color:#6b4f8a}
 </style>
-<h1>VoC 排行榜：我们的方法 vs 外部已有方法</h1>
-<p>同一模型（Qwen3-0.6B）、同一批开发题（MMLU-Pro 477 + TabMWP 623）、同样 4 个种子，每个方法都只和<b>同一张显卡上的 Original70</b> 比较。<span style="color:#c0392b">红色是别人的方法</span>，<span style="color:#2f6fb3">蓝色是我们的</span>，灰色是基准和对照。<b>2026-12-01 新增：v68 答案内每 token 退出</b>（名称里带日期；点开看做法）。</p>
+<h1>VoC 总排行榜：我们的方法、基线和全部相关论文</h1>
+<p>一张总表放下所有方法：我们的方法（<span style="color:#2f6fb3">蓝色</span>）、已在我们设置下复现的外部方法（<span style="color:#c0392b">红色</span>）、对照（灰色），以及还没有复现的相关论文（紫色，只有思路介绍）。每一行都和<b>同一批题上的 Original70</b>（原论文 VoC 控制器，★ 基线）比准确率和 token。最下面是标准设置（1,100 题 × 4 种子、同卡逐格配对）的详细图表。<b>2026-12-01 新增：v68 答案内每 token 退出、v63–v67 各赛道、相关论文。</b></p>
+
 <p class="muted">数据更新：__UPDATED__ · 由 runs/2026-11-21-mmlupro-485-m5-pro/leaderboard/build_dashboard.py 与 build_station_page.py 生成，开发数据。</p>
 <div class="tiles">
  <div class="card"><div class="lbl">我们最好的方法：过门槛的格子</div><div class="big" id="t-ours">—</div><div class="lbl" id="t-ours-name"></div></div>
@@ -20,6 +24,15 @@ select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{f
  <div class="card"><div class="lbl">"省一半 token"档：我们最好 vs 外部最好</div><div class="big" id="t-half">—</div><div class="lbl">准确率比 Original70（百分点）</div></div>
  <div class="card"><div class="lbl">门槛（每格都要满足）</div><div class="big">+0.10 pp · 省 50%</div><div class="lbl">格数 = 题库数 × 种子数（4 种子 = 8 格，6 种子 = 12 格）</div></div>
 </div>
+<div class="card" id="allcard"><h2>总表：所有方法、所有设置、所有相关论文</h2>
+<p class="muted">一张表里列出：我们的全部方法（v60、v63–v68）、已经在我们设置下复现的外部方法、对照，以及还没有复现的相关论文（只有思路介绍，没有数字）。<b>标“★ 基线”的是需要特别对照的方法</b>：原论文 VoC 控制器 Original70（只有 STOP / CONTINUE / VERIFY / RESTART 4 个策略）、Knowing When to Quit（每个 token 判断是否中止）、CoT2-Meta（元控制器）。不同“设置”用的题和采样方式不同，准确率不能跨设置直接比；所以每一行都给出<b>同一批题上 Original70 的准确率和 token</b>（RTX 5090，4 个种子的平均），“比 Original70”和“省 token”都是和它比。1.7B 没有 Original70，这两列空着。点任意一行看思路介绍。</p>
+<div class="controls"><label>设置 <select id="u_set"><option value="">全部</option></select></label>
+&nbsp; <label>类别 <select id="u_kind"><option value="">全部</option><option value="ours">我们</option><option value="base">★ 基线与外部方法</option><option value="paper">未复现的相关论文</option><option value="control">对照</option></select></label>
+&nbsp; <label>模型 <select id="u_model"><option value="">全部</option><option>Qwen3-0.6B</option><option>Qwen3-1.7B</option></select></label>
+&nbsp; <label>排序 <select id="u_sort"><option value="goal">目标：准确率高于同题 Original70 的里面，按省 token 多少排</option><option value="delta">比 Original70 的差（高 → 低）</option><option value="acc">准确率（高 → 低）</option><option value="tok">平均 token（少 → 多）</option><option value="date">日期（新 → 旧）</option></select></label>
+&nbsp; <label><input type="checkbox" id="u_papers" checked> 显示未复现的论文</label></div>
+<div class="tablewrap"><table id="utbl"><thead><tr><th>#</th><th>方法</th><th>标注</th><th>设置</th><th>模型</th><th>准确率 %</th><th>平均 token</th><th>同题 Original70</th><th>比 Original70（pp）</th><th>省 token %</th><th>过门槛格子</th><th>日期</th></tr></thead><tbody></tbody></table></div></div>
+<h2 style="margin-top:1.6rem">标准设置的详细比较（1,100 题 × 4 种子，同卡 Original70 逐格配对）</h2>
 <div class="card"><h2>准确率提升 vs 省下的 token</h2>
 <p class="muted">每个点是一个方法。横轴：相对 Original70 省下的生成 token（负数＝花得更多）；纵轴：准确率相对 Original70 的差。绿色区域是门槛区；带黑边的点测自 RTX 4090。鼠标放在点上看详情。</p>
 <div class="controls"><label>显卡 <select id="gpu"><option value="">全部</option><option>RTX 5090</option><option>RTX 4090</option></select></label>
@@ -87,6 +100,20 @@ const INFO={
   acts:'每个答案 token 处两个动作：EXIT（追加 v60 自己的修复提示 “Final numerical answer: \\boxed{”，写出 ≤16 token 的答案）/ CONTINUE（接着写下一个 token）。一直不退出就是原来的 v60（包括它的修复、重来、回退）。退出时写的答案 token 计入成本；小网络的决策计算不计 token。',
   sel:'四种：取最高（贪心）、按 softmax 概率抽样、学出来的门（每个 token 决定这一步取最高还是抽样）、直接训练的随机退出策略（PG）。本行用哪一种见“本行配置”。随机策略的准确率和 token 是对抽样的精确期望。',
   steps:[['原生思考 64 token（同 v60）','a'],['插入 </think>，开始写答案（同 v60，上限 512）','a'],['每写一个 token：小网络读这一步的隐状态，估计“退出”和“继续”的价值','a'],['退出？（取最高，或按训练出的概率抽）','d','否 → 继续写下一个 token'],['追加 “Final numerical answer: \\boxed{”，写出 ≤16 token 的答案','a'],['输出答案','o']]},
+ vocs:{src:'我们：VoC-S 同轨迹续写的随机推理（v63–v65）',one:'每道题先采一条思考轨迹，较早写出答案；小网络读答案末尾的隐状态，估计这个答案对的概率，够高就停。不够就在同一条轨迹上接着想（续写，前面的 token 不浪费），还不够再重新采一条（温度 0.6），最后按小网络给的概率加权投票。',
+  train:'价值探针：逻辑回归，输入写完答案后的隐状态，预测答案是否正确（按题交叉拟合）。阈值 θ、投票领先 τ、最多样本数 M 只在一半题上选，另一半题评分。',acts:'停止并输出 / 同一轨迹续写 / 重新采一条新轨迹',sel:'生成按温度采样（第一条 T=0.3，之后 0.6）；停、续、重采由阈值决定。',
+  steps:[['采一条思考轨迹，思考 128 token 后写答案','a'],['小网络读答案末尾隐状态，估计答对概率 p','a'],['p ≥ θ？','d','是 → 输出'],['同一轨迹接着想到 256 / 512 token，再写答案','a'],['仍不够：重新采一条轨迹（T=0.6）','a'],['按 p 加权投票，领先 ≥ τ 或用满 M 条就输出','o']]},
+ voca:{src:'我们：随时检查 VoC（v65）',one:'思考时每 32 个 token 插一次短答案检查，读检查后的隐状态决定停、续写还是重采。',train:'检查头：逻辑回归预测短答案是否正确；参数在一半题上选。',acts:'停止 / 续写 / 重采',sel:'阈值决定（取最高）。',steps:[['思考','a'],['每 32 token 插入短答案检查','a'],['检查后的隐状态够有把握？','d','否 → 继续'],['输出','o']]},
+ v66:{src:'我们：每个思考 token 一个小 Q 网络（v66 / v66c）',one:'模型每想一个 token，小网络都判断：现在停下写短答案，还是继续想。可以取最高，也可以按 softmax 概率抽，还学了一个门，决定每一步是取最高还是抽样。',
+  train:'退出头：逻辑回归（隐状态 PCA 2×64 + 对数概率、熵），预测现在停下的短答案是否正确；继续头：岭回归，拟合 Q 迭代；门和随机策略按“准确率 − λ × token/1024”的精确梯度训练；参数在一半题上选。',
+  acts:'STOP（关闭思考，写 ≤16 token 的短答案）/ CONTINUE（再想一个 token）',sel:'四种：取最高、softmax 抽样、学出来的门、直接训练的随机策略（PG）。',
+  steps:[['思考一个 token','a'],['小网络读隐状态，估计“停”和“继续”的价值','a'],['停？（取最高或按训练出的概率抽）','d','否 → 回到第 1 步'],['关闭思考，写短答案','o']]},
+ v67:{src:'我们：停止思考后写完整答案（v67）',one:'每 32 个思考 token 判断一次要不要停止思考；停下后写完整答案（≤256 token）。“读写完后的隐状态”版本先试写，再决定接受还是继续想。',
+  train:'免费头：思考中的隐状态预测“现在停下写完整答案会不会对”；付费头：用写完后的隐状态预测；参数在一半题上选。',acts:'停止思考并写完整答案 / 继续思考',sel:'阈值（取最高）与按概率抽两种；“严格记账”行把每次试写都计入 token。',
+  steps:[['思考 32 token','a'],['（可选）试写完整答案，读写完后的隐状态','a'],['停？','d','否 → 继续思考'],['写完整答案并输出','o']]},
+ deepconf:{src:'DeepConf（Fu et al., 2025）式复现',one:'多条轨迹逐条生成，用每条轨迹末尾 token 的置信度给答案加权投票，领先足够多就提前停，不再采新轨迹。',train:'不训练。',acts:'再采一条 / 停止投票',sel:'置信度阈值，确定性。',steps:[['采一条轨迹并作答','a'],['按末尾置信度加权投票','a'],['领先足够？','d','否 → 再采一条'],['输出','o']]},
+ probe:{src:'隐状态探针阈值早停：Zhang et al.（2025）/ LYNX（Akgül et al., 2025）式复现',one:'思考时读隐状态，训练小探针预测“现在停下答案是否正确”，超过阈值就停。LYNX 另外只在 “wait / hmm” 这类提示词处判断，并用保形校准控制出错率。',train:'训练逻辑回归探针；我们的复现只用阈值，没有做保形校准。',acts:'继续思考 / 停止作答',sel:'单一阈值，确定性。',steps:[['思考','a'],['探针读隐状态，给出答对概率','a'],['≥ 阈值？','d','否 → 继续'],['停止并作答','o']]},
+ fixedpol:{src:'对照：固定策略（单样本 / 多数投票 / 固定思考长度）',one:'每道题用同样的思考长度和样本数，不按题目调整。表里列的是事后挑出的最好配置，结果偏乐观。',train:'不训练。',acts:'无。',sel:'固定。',steps:[['按固定长度思考、固定样本数','a'],['（多数投票）','o']]},
  v60:{src:'我们：VoC v60 有界级联',
   one:'只让模型想 64 个 token 就要求它作答；答得不合格，再按“短修复 → 重来 → 回退”逐级补救。',
   train:'v60 本身没有需要训练的参数。前缀长度（64）和答案上限（416/448/512）是在开发集网格（voc-batch-1/2）上按事先登记的规则选出的。补救的第 5、6 步借用 Original70 已经训练好的五头价值网络（训练方法见 Original70 那一行），没有重新训练。',
@@ -212,4 +239,43 @@ $('tokw').onchange=e=>{st.tokw=+e.target.value;table()};
 $('bandkey').onchange=e=>{st.bandkey=e.target.value;table()};$('bandw').onchange=e=>{st.bandw=+e.target.value;table()};
 $('gpu2').onchange=e=>{st.gpu2=e.target.value;table()};
 function all(){scatter();cells();boxes();hist()}tiles();table();picker();all();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,150)});
+
+const EXTRA=__EXTRA__;
+const U_STD='标准：1,100 题 × 4 种子，同卡逐格配对';
+function u_tag(r){if(r.method&&r.method.startsWith('base_o70'))return[['★ 基线：只有 4 个策略（STOP / CONTINUE / VERIFY / RESTART）','star']];
+ if(r.origin==='ours')return[['我们','']];if(r.origin==='external')return[['外部方法 · 已复现','ext']];return[['对照','ctl']]}
+const U_ALL=[...M.map(r=>({src:'std',name:r.name+(r.origin!=='ours'&&r.gpu?'（'+r.gpu+'）':''),origin:r.origin==='baseline'?'base':r.origin,tags:u_tag(r),setting:'标准 · 1,100 题 × 4 种子 · '+r.gpu.replace('RTX ',''),model:'Qwen3-0.6B',
+   acc:num(r.accuracy),tok:num(r.mean_tokens),o70a:num(r.original70_accuracy),o70t:num(r.original70_mean_tokens),delta:num(r.delta_pp),saving:num(r.saving_pct),
+   cells:r.cells_passed+' / '+r.cells_total,date:r.method.startsWith('ours_v68')?'2026-12-01':'2026-11-27',ref:r})),
+ ...EXTRA.rows.map(r=>({src:'extra',name:r.name,origin:r.origin==='external'?'external':r.origin,tags:r.origin==='ours'?[['我们','']]:r.origin==='external'?[['外部方法 · 已复现（同轨迹）','ext']]:[['对照','ctl']],
+   setting:r.setting,model:r.model,acc:r.acc,tok:r.tok,o70a:r.o70_acc,o70t:r.o70_tok,delta:r.delta,saving:r.saving,cells:'—',date:r.date,note:r.note,track:r.track})),
+ ...EXTRA.papers.map(p=>({src:'paper',name:p.name,origin:'paper',tags:[...(p.tag?[[p.tag,p.tag.startsWith('★')?'star':'']]:[]),['论文 · 未复现','paper']],setting:'论文（未复现）',model:'—',
+   acc:NaN,tok:NaN,o70a:NaN,o70t:NaN,delta:NaN,saving:NaN,cells:'—',date:'',p}))];
+(function(){const sel=document.getElementById('u_set');[...new Set(U_ALL.filter(r=>r.src!=='paper').map(r=>r.setting))].forEach(v=>sel.append(new Option(v,v)))})();
+const ust={set:'',kind:'',model:'',sort:'goal',papers:true,open:null};
+function u_key(r){const d=isNaN(r.delta)?-1e9:r.delta,sv=isNaN(r.saving)?-1e9:r.saving;
+ if(ust.sort==='goal')return r.src==='paper'?[3,0]:(d>=0.1?[0,-sv]:(isNaN(r.delta)?[2,-r.acc]:[1,-d]));
+ if(ust.sort==='delta')return r.src==='paper'?[2,0]:[isNaN(r.delta)?1:0,-d];if(ust.sort==='acc')return r.src==='paper'?[2,0]:[0,-r.acc];
+ if(ust.sort==='tok')return r.src==='paper'?[2,0]:[0,r.tok];return[0,-(Date.parse(r.date)||0)]}
+function u_detail(r){if(r.src==='std')return detail(r.ref);const tr=document.createElement('tr');tr.className='det';const td=document.createElement('td');td.colSpan=12;
+ const kv=document.createElement('div');kv.className='kv';const add=(k,v,url)=>{const b=document.createElement('b');b.textContent=k;const sp=document.createElement('span');
+  if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=v;sp.append(a)}else sp.textContent=v;kv.append(b,sp)};
+ if(r.src==='paper'){const p=r.p;add('论文',p.cite,p.url);add('类别',p.cat);add('思路',p.idea);add('训练什么',p.trained);add('和我们的区别',p.diff);add('在本排行榜上',p.status)}
+ else{const n=r.name,k=/VoC-S/.test(n)?'vocs':/随时检查/.test(n)?'voca':/每 token 小 Q/.test(n)?'v66':/(停止思考|写完整答案|免费信号|严格记账)/.test(n)?'v67':/Dynasor/.test(n)?'dynasor':/DEER/.test(n)?'deer':/DeepConf/.test(n)?'deepconf':/(LYNX|Zhang)/.test(n)?'probe':'fixedpol';
+  const I=INFO[k]||{};add('方法',(I.src||n));add('一句话',I.one||'—');add('怎么训练',I.train||'—');add('动作 / 策略',I.acts||'—');add('随机还是贪心',I.sel||'—');
+  add('赛道',r.track);add('本行说明',r.note||'—');add('同题 Original70',isNaN(r.o70a)?'没有（1.7B 没有 Original70）':f1(r.o70a)+'%，'+f0(r.o70t)+' token');
+  if(I.steps){td.append(kv);const box=document.createElement('div');box.append(flow(I.steps,r.origin==='ours'?'#2f6fb3':r.origin==='external'?'#c0392b':'#7a8790'));td.append(box);tr.append(td);return tr}}
+ td.append(kv);tr.append(td);return tr}
+function u_table(){const tb=document.querySelector('#utbl tbody');tb.replaceChildren();
+ const kindOk=r=>!ust.kind||(ust.kind==='base'?(r.origin==='external'||r.origin==='base'||(r.src==='paper'&&(r.tags||[]).some(t=>t[1]==='star'))):ust.kind==='paper'?r.src==='paper':r.origin===ust.kind);
+ let L=U_ALL.filter(r=>(ust.papers||r.src!=='paper')&&(!ust.model||r.model===ust.model||r.src==='paper')&&kindOk(r));
+ if(ust.set)L=L.filter(r=>r.setting===ust.set||r.src==='paper');
+ L.sort((a,b)=>{const x=u_key(a),y=u_key(b);return x[0]-y[0]||x[1]-y[1]});
+ L.forEach((r,i)=>{const tr=document.createElement('tr');tr.className=r.src==='paper'?'paperrow':r.origin==='ours'?'ours':r.origin==='external'?'ext':'ctl';tr.style.cursor='pointer';
+  const tg=document.createElement('td');(r.tags||[]).forEach(([t,c])=>{const s=document.createElement('span');s.className='tag '+c;s.textContent=t;tg.append(s)});
+  const cells=[i+1,r.name,null,r.setting,r.model,f1(r.acc),f0(r.tok),isNaN(r.o70a)?'—':f1(r.o70a)+'% / '+f0(r.o70t),f2(r.delta),f1(r.saving),r.cells,r.date];
+  cells.forEach((v,j)=>{if(j===2){tr.append(tg);return}const td=document.createElement('td');td.textContent=v;if(j===0)td.className='rk';tr.append(td)});
+  tr.onclick=()=>{const n=tr.nextSibling;if(n&&n.classList&&n.classList.contains('det')){n.remove();return}tr.after(u_detail(r))};tb.append(tr)})}
+['u_set','u_kind','u_model','u_sort'].forEach(id=>document.getElementById(id).onchange=e=>{ust[id.slice(2)]=e.target.value;u_table()});
+document.getElementById('u_papers').onchange=e=>{ust.papers=e.target.checked;u_table()};u_table();
 </script></html>

@@ -38,7 +38,7 @@ def voc_showcase(project):
     def entry(identity):
         return project.by_id.get(identity, {})
     viz, board, laws = entry("voc-best-viz-20261129"), entry("voc-replay-leaderboard"), entry("voc-report-laws-20261129")
-    board2 = entry("voc-leaderboard-20261130")
+    board2 = entry("voc-replay-leaderboard")
     review = f"/projects/{project.slug}/figure-review"
     pending = len(active_review_entries(project, figure_entries(project)))
     tile = ('background:#fff;border:1px solid #d6dcd9;border-radius:14px;padding:22px 24px;'
@@ -101,18 +101,18 @@ def voc_showcase(project):
               '<th>准确率</th><th>token/题</th></tr></thead>'
               f'<tbody>{rows2}</tbody></table></div>')
     leaderboard = (
-        f'<article style="{tile};border-top:6px solid #d0632a"><h2 style="{head}">🥇 排行榜 · 随机推理赛道（2026-12-01 更新）</h2>'
+        f'<article style="{tile};border-top:6px solid #d0632a"><h2 style="{head}">🥇 总排行榜（2026-12-01 更新：全部方法 + ★ 基线 + 相关论文）</h2>'
         f'<div style="{big};color:#d0632a">+2.0 pp · 少用 76% token</div>'
         f'<p style="font-size:1.05rem;margin:0">Qwen3-1.7B：VoC-S 54.1% @ 1,480 token/题，对照里最好的 8 票多数投票 52.0% @ 6,215。'
         f'6 条轨迹同轨迹续写：1.7B 52.5% @ 994 对 DeepConf 式 52.1% @ 2,807（少 65%）；0.6B 48.9% @ 1,467 对 47.6% @ 2,597（少 44%）。停止思考后写完整答案（试写不计 token）：1.7B 53.0% @ 548 对固定思考长度 44.7% @ 646。每个 token 一个小 Q 网络在 ≤400 token 时 38.5%，同 token 内最好的规则 30.3%。'
         f'同一批开发题、同一 token 记账；我们的参数在另一半题上选。</p>{table2}'
-        f'{picture(board2, "随机推理赛道排行榜图")}'
-        f'<div class="actions">{link(board2.get("url"), "打开随机推理赛道排行榜（可悬停、按赛道）", "button")}</div>'
-        f'<h3 style="margin:14px 0 4px">v60 四选一赛道（2026-11-27）</h3>'
+        f'{picture(board2, "总排行榜图")}'
+        f'<div class="actions">{link(board2.get("url"), "打开总排行榜（一张表：我们、基线、相关论文）", "button")}</div>'
+        f'<h3 style="margin:14px 0 4px">总排行榜里的标准设置部分（1,100 题 × 4 种子，2026-11-27 起）</h3>'
         f'<p style="font-size:1.0rem;margin:0">同一模型（Qwen3-0.6B）、同一批开发题、每个方法只和同一张显卡上的 Original70 比。'
         f'门槛：每一格准确率 ≥ +0.10 pp 且省 ≥ 50% token。蓝色是我们，红色是外部方法。</p>{table}'
         f'{picture(board, "排行榜散点图")}'
-        f'<div class="actions">{link(board.get("url"), "打开 v60 完整排行榜（可排序、看每格）", "button secondary")}</div></article>')
+        f'</article>')
     figures = (
         f'<article style="{tile};border-top:6px solid #7a4fa0"><h2 style="{head}">🖼 图片审核</h2>'
         f'<div style="{big}">{pending} 张待审</div>'

@@ -1670,14 +1670,13 @@ def prepare_home(items,recent):
         "schemaVersion":1,"project":PROJECT,"projectId":"voc","timeZone":str(TZ),
         "title":"VoC · 研究工作台","currentNotionHome":nav.get("home",{}).get("sourceUrl"),
         "pinnedIds":[identity for identity in (
-            "voc-leaderboard-20261130",
+            "voc-replay-leaderboard",
             "voc-method-20261130",
             "voc-best-viz-20261129",
             "voc-report-laws-20261129",
             "voc-report-afternoon-20261128",
             "voc-report-night-20261128",
             "voc-method-architecture",
-            "voc-replay-leaderboard",
             "voc-report-p51-leaderboard-20261124",
             batch_result["itemId"] if batch_result else (recent["id"] if recent else None),
             "voc-paper-v75","voc-figure-01") if identity in ids],
@@ -1708,7 +1707,7 @@ def prepare_home(items,recent):
             "sourceUrl":PAPER_PAGE,"historyCategory":"paper",
         },
         "publishedHistory":{"manifest":"manifest.json","sectionId":"history","sourceUrl":HISTORY_PAGE},
-        "navigation":[*([{"title":"排行榜 · 随机推理赛道（11-30，含每 token 小 Q 网络）","entryId":"voc-leaderboard-20261130"}] if "voc-leaderboard-20261130" in ids else []),*([{"title":"方法与结论（12/7 报告版）· 主模型 VoC-S","entryId":"voc-method-20261130"}] if "voc-method-20261130" in ids else []),*([{"title":"最佳可视化：随机推理的三条规律（11-29）","entryId":"voc-best-viz-20261129"}] if "voc-best-viz-20261129" in ids else []),*([{"title":"三条 scaling law：第一版拟合（11-29）","entryId":"voc-report-laws-20261129"}] if "voc-report-laws-20261129" in ids else []),*([{"title":"下午进展：两个方向与三条 scaling law","entryId":"voc-report-afternoon-20261128"}] if "voc-report-afternoon-20261128" in ids else []),*([{"title":"一夜成果（11-27 晚 → 11-28 中午）","entryId":"voc-report-night-20261128"}] if "voc-report-night-20261128" in ids else []),*([{"title":"VoC 方法全景：架构、训练与 scaling law","entryId":"voc-method-architecture"}] if "voc-method-architecture" in ids else []),*([{"title":"VoC 排行榜（交互：我们 vs 外部方法）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
+        "navigation":[*([{"title":"总排行榜（12-01 更新：全部方法 + 基线 + 相关论文）","entryId":"voc-replay-leaderboard"}] if "voc-replay-leaderboard" in ids else []),*([{"title":"方法与结论（12/7 报告版）· 主模型 VoC-S","entryId":"voc-method-20261130"}] if "voc-method-20261130" in ids else []),*([{"title":"最佳可视化：随机推理的三条规律（11-29）","entryId":"voc-best-viz-20261129"}] if "voc-best-viz-20261129" in ids else []),*([{"title":"三条 scaling law：第一版拟合（11-29）","entryId":"voc-report-laws-20261129"}] if "voc-report-laws-20261129" in ids else []),*([{"title":"下午进展：两个方向与三条 scaling law","entryId":"voc-report-afternoon-20261128"}] if "voc-report-afternoon-20261128" in ids else []),*([{"title":"一夜成果（11-27 晚 → 11-28 中午）","entryId":"voc-report-night-20261128"}] if "voc-report-night-20261128" in ids else []),*([{"title":"VoC 方法全景：架构、训练与 scaling law","entryId":"voc-method-architecture"}] if "voc-method-architecture" in ids else []),*([{"title":"VoC 排行榜（同硬件、开发面板，含种子复现）","entryId":"voc-report-p51-leaderboard-20261124"}] if "voc-report-p51-leaderboard-20261124" in ids else []),*([{"title":"2026-11-23 下午总结：有界级联与实验矩阵","entryId":"voc-report-p50-afternoon-20261123"}] if "voc-report-p50-afternoon-20261123" in ids else []),*([{"title":"数值选项换序实验","entryId":"voc-replay-option-order"}] if "voc-replay-option-order" in ids else []),*([{"title":"STOP 后的三个终答位置","entryId":"voc-replay-stop-release"}] if "voc-replay-stop-release" in ids else []),
                       *([{"title":"175 题冻结迁移 · 数值校正回放","entryId":"voc-replay-calibrated"}] if "voc-replay-calibrated" in ids else []),
                       *([{"title":"短算式、原生终答与配对账单","entryId":"voc-replay-expression"}] if "voc-replay-expression" in ids else []),
                       *([{"title":"逐题播放 351 题续写预算","entryId":"voc-replay-mixed-budget"}] if "voc-replay-mixed-budget" in ids else []),
@@ -1850,8 +1849,8 @@ def main():
             localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
             versions=[{"version":"方法全景","localPath":replay,"sha256":digest(ROOT/replay)}]))
     if replay := local_file("assets/replays/leaderboard/index.html"):
-        items.append(entry("voc-replay-leaderboard","VoC 排行榜 · 我们 vs 外部方法（交互）","figure",
-            summary="同一模型、同一批开发题、4 个种子：散点图（准确率差 vs 省 token）、综合排行、每个方法 8 个格子的分布和每题 token 分布。外部方法标红。",
+        items.append(entry("voc-replay-leaderboard","VoC 总排行榜（2026-12-01 更新）：我们的全部方法、★ 基线和相关论文","figure",
+            summary="一张总表：我们的方法（v60、v63–v68）、已复现的外部方法、对照，以及 16 篇未复现的相关论文（含思路介绍）；★ 标出 Original70（只有 4 个策略）、Knowing When to Quit、CoT2-Meta。每行都和同一批题上的 Original70 比准确率和 token；下方保留标准设置（1,100 题 × 4 种子）的散点图、格子和 token 分布。",
             resultSummary="外部无训练方法 0/8 格过门槛；我们的 v60（5090）最好 8/8。各方法只和同一张显卡上的 Original70 比较。开发数据。",
             localPath=replay,previewPath="assets/replays/leaderboard/preview.png" if (ROOT/"assets/replays/leaderboard/preview.png").is_file() else None,updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
             versions=[{"version":"排行榜数据","localPath":replay,"sha256":digest(ROOT/replay)}]))
