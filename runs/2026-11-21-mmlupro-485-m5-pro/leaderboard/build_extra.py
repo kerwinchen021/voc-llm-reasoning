@@ -108,5 +108,11 @@ P = [
       cat='预算预测（需微调）', trained='冷启动微调 + 强化学习',
       idea='先让模型预测这道题需要多少 token，再按这个预算推理；用户也可以手动填预算。', diff='一次性预算，不在推理中途决策。', status='未复现（需要微调）。'),
 ]
+
+PUB = {'Knowing When to Quit': '2026-04（ICML 2026）', 'CoT2-Meta': '2026-03', 'Meta-Reasoner': '2025-02', 'MERA': '2025-08（ACL 2026）', 'OS-Pruner': '2026-07（NeurIPS 2026）',
+       'Same Beliefs': '2026-10', 'TERMINATOR': '2026-03', 'When Does Learning': '2026-06', 'EAT': '2025-09', 'ThinkBrake': '2025-10', 'Conformal Thinking': '2026-02',
+       'REFRAIN': '2025-10（ACL 2026）', 'ESTAR': '2026-02', 'Settle': '2026-09', 'Prune to Probe': '2026-11', 'SelfBudgeter': '2025-05'}
+for x in P:
+    x['pub'] = next(v for k, v in PUB.items() if x['name'].startswith(k))
 json.dump(dict(rows=rows, papers=P), open('/root/w/lb/extra_rows.json', 'w'), ensure_ascii=False, indent=0)
 print(len(rows), len(P))
