@@ -64,3 +64,10 @@ python3 agent_status.py stop --project <项目> --reason "原因"
 - **何时上报**：开工时、状态变化时、每次自我检测醒来时（至少一次 heartbeat）、停下前。超过 30 分钟没有上报，页面会把本项目标成「可能已停」。
 - 有 `--next-check` 时，填的是用 send_later 设定的下一次提醒时间。
 - 不写凭据或私有映射；GPU 排表的状态由 `gpu_queue.py` 维护，页面会自动对照。
+
+## 终端窗口用完即关（2026-12-02 用户要求）
+
+- 通过控制电脑在 Terminal 里跑 `.command` 或命令后，确认脚本已结束（看到「完成」「退出码」「按回车关闭」或「[进程已完成]」），**立刻关掉那个终端窗口**：后台工具点窗口的关闭按钮（AXCloseButton），弹出「是否终止」时只在脚本确已结束的情况下点「终止」。
+- 仍在运行的任务（如 `panfeng_scheduler.command`、采集或训练进程）不要关；不确定就先截图看输出。
+- 新写的 `.command` 结尾不要用 `read "?按回车关闭"` 卡住窗口，改为结束后直接退出（如 `osascript -e 'tell application "Terminal" to close front window' &` 或终端设置「Shell 退出时关闭窗口」），日志写进文件备查。
+- 每轮控制电脑结束时检查一遍 Terminal 窗口，只留正在跑的；然后释放电脑控制锁。

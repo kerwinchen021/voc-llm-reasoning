@@ -1,5 +1,7 @@
 # VoC 接手说明
 
+> **终端窗口用完即关（2026-12-02）**：控制电脑跑完 Terminal 脚本后，确认结束即关闭该窗口；运行中的调度器等不要关。详见 AGENTS 同名一节。
+
 > **总调度通知（2026-11-23 13:05 ET）· v60-signal 需要先改成能在 CUDA 上跑** 用户新租了 Panfeng 实例 **62213873**：1 张 RTX 5090、32 GB 显存、磁盘 16 GB；SSH 为 `ssh -i ~/.ssh/panfeng_ra3_ed25519 -p 41551 root@180.189.55.38`，备用 `ssh -p 34707 root@ssh9.vast.ai`；**只有 GPU0**，调度程序已改为 `CUDA_VISIBLE_DEVICES=0`。v60-signal 已两次由调度程序开工，GPU 健康检查约 215 TFLOPS：
 > - 12:59 失败：新镜像没有 transformers。总调度已在 `v60-signal/job/start.sh` 冒烟测试前补装 `transformers==5.24.0`，现已正常。
 > - 13:02 失败：`pkg/study/numeric_checkpoint_development.py` 第 40 行的 `score_letter_batch` 写了 `import mlx.core`。MLX 只能在 Mac 上用，CUDA 实例上没有。
