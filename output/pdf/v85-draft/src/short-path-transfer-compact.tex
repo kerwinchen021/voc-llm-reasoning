@@ -1,0 +1,28 @@
+\subsection{Evidence-Aware Answer Recovery Across Two Benchmarks}
+\label{app:evidence-restart}
+On the previous 192-question ASDiv study, 22 fixed short paths invoke a repair. They yield three correct answers, compared with 11 for Original70 in those same states. The other 362 fixed short paths yield 288 correct answers against 284 for Original70. This motivates an intervention focused on malformed and truncated answers.
+
+We keep the model and Q checkpoint frozen. The first complete numeric box ends generation. When a box has a strictly scalar value with an explicit unit, we recover the number only if the requested unit agrees. We compare greedy and low-temperature first answers and test a fresh rerun with 256 native reasoning and 256 answer tokens before the existing repair path. We retain the independent fallback. All generated attempts are included in the cost. Decode temperature controls answer generation within each policy.
+
+The 128-question development screen keeps both seeds together. Its selected recipe uses greedy decoding with the existing short repair before an independent rerun. It reaches 75.39\% at 258.64 produced tokens per question. The held-out study freezes the recipe and compares it with Original70 and the fixed short path. It includes 96 ASDiv groups and 128 groups from the authors' AllArith subset~\citep{roy2015arithmetic}. Both cohorts exclude recorded project exposure and matching normalized question bodies. The full panel has 448 question-seed pairs. We resample eight-question blocks with both seeds and retain the two dataset sizes in the pooled estimate. Wall time is measured on the same Metal backend for every arm and is divided by the eight questions in the batch.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Deployment results with a separate accuracy and cost estimate for each dataset.}
+\begin{tabular}{llrrr}
+\toprule
+Dataset & Policy & Accuracy (\%) & Output tokens & Seconds \\
+\midrule
+ASDiv & Original70 & 81.77 & 518.83 & 3.212 \\
+ & Fixed short path (v58) & 79.17 & 261.81 & 1.688 \\
+ & Greedy with answer recovery & 84.38 & 261.91 & 1.890 \\
+AllArith & Original70 & 87.50 & 438.04 & 2.293 \\
+ & Fixed short path (v58) & 88.67 & 194.39 & 0.918 \\
+ & Greedy with answer recovery & 89.06 & 198.84 & 0.880 \\
+\bottomrule
+\end{tabular}
+\end{table}
+On ASDiv the accuracy change is $+2.60$ percentage points (95\% interval $[-1.04, +6.25]$). Generated-token savings are 49.52\%.
+On AllArith the accuracy change is $+1.56$ percentage points (95\% interval $[-1.56, +5.08]$). Generated-token savings are 54.61\%.
+The pooled accuracy difference is $+2.01$ points (95\% interval $[-0.45, +4.46]$), with 52.21\% generated-token savings. Pre-inference complete-output forecast WAPE is 30.10\% (28.60\% on ASDiv and 31.58\% on AllArith).
+A secondary forecast using the common 64-token checkpoint changes WAPE by $-0.58$ points (95\% interval $[-1.28, +0.10]$).

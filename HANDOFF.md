@@ -305,3 +305,15 @@ PYTHONPATH="$D:$R" OPENBLAS_NUM_THREADS=1 .audit-env/bin/python "$R/fit_science_
 - 核对：Overleaf main.tex 与 output/pdf/v84-draft/main.tex 完全一致（39,284 字节，SHA-256 894b1085ca38…）。Overleaf 当前编译状态：无错误（3 个既有警告）。
 - 未改正文、未生成新版本，最新仍为 v84-draft。注：HANDOFF 里此前没有 v84 的条目（v84 由另一会话生成），特此补记。
 - 下一步：v65-anytime 出结果后再更新第 7 节。
+
+## 2026-12-01 21:40 ET — 论文 v85（每日任务：评论 + 结果更新）
+- 评论：Overleaf /threads 接口返回空，Review 面板显示“No comments or suggestions”，未解决评论 0 条，本次处理 0 条。
+- 新结果（自 v84 起）：v65-anytime/analysis/V65_V67_REPORT.md（同轨迹续写 VoC-S、v67 何时停止思考）、v66-token/analysis/V66_REPORT.md、v66c-token/analysis/V66C_REPORT.md（每 token 决策，1.7B + 0.6B 新 300 题，配对 bootstrap）、v67-writeup/analysis/V67B_REPORT.md（严格记账两级/三级）、v64-hidden/analysis/GATED_NESTED_EXT_*.json（VoC-S 扩展阶梯，负面，未入稿）。三条定律与 Table 2 / Figure 4 无新拟合，未改。v68-answer 仍在运行（只有 V68_P20/PERROW.json，无报告），未入稿。
+- 第 7 节在 VoC-S 控制器段后新增两段（均注明开发数据）：
+  · “Continuing the same trajectory”：1.7B 52.5% @994 vs 置信度过滤投票 52.1% @2,807（少 65% token）；0.6B 48.9% @1,467 vs 47.6% @2,597（少 44%）；与独立采样版对比注明不同批、仅供参考；每 32 token 短答案检查无效（短答案 27/34% vs 完整 38/42%，AUC 0.70–0.71 vs 0.82–0.90）。
+  · “When to stop thinking”：每 32 token 停对上限 77.5%/76.3%（想到底 45.8%/43.0%）；试写免费的理想记账 1.7B 53.0% @548 vs 固定 44.7% @646，严格记账需 2,707 token；两级规则 1.7B 不如 VoC-S、0.6B 两轨迹 +2.0–3.5（接近噪声）；每 token 小 Q 网络在 300–400 token 预算比最好规则高 1.7B +7.0 [3.0, 11.1]、0.6B +3.9–4.4（CI 不含 0），400–500 token 持平但少 16–31% token；贪心过早停在新题上不稳定复现。
+- 摘要加一句（同轨迹续写少 44–65% token；每 token 停止 +3.9–7.0 pp @300–400 token），贡献“Scaling laws”条加一句；第 4 节加 \label{sec:rand}（未引用，无副作用）。
+- 编译：Overleaf 无错误（3 个既有警告），22 页（原 21 页）。
+- 存档 output/pdf/v85-draft/：compute-optimal-stochastic-reasoning-v85-draft.pdf、v85-draft-source.zip、src/。~/Downloads 访问再次被拒，没有走 Overleaf 菜单下载；改为按 Overleaf zip 的 CRC32 逐一核对 38 个文件（v83 源码 + v84 main.tex 加本次改动 + 从 Overleaf 读取的 framework-figure.tex，全部一致，main.tex 43,160 字节 CRC adb23f56），在 Claude 云端工作区 TeX Live 编译（22 页，无错误）。PDF 与 Overleaf 同源但排版引擎不同，字节不完全一致。
+- 待清理：output/pdf/v85-draft/_to_delete/（v83 遗留 main.bbl 与 zip 临时文件，无删除权限，请手动删除）。
+- 下一步：v68-answer 出报告后评估是否入稿；若要让每日任务直接从 Overleaf 菜单下载，需要在桌面应用里给本任务授予“下载”文件夹权限。

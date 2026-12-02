@@ -1,0 +1,21 @@
+\subsection{Independent Replication and Domain Cost Calibration}
+\label{app:scale-confirm}
+The evidence-aware policy is frozen after the two-benchmark comparison. A disjoint AllArith cohort evaluates 384 number-masked question groups with two new seeds. Both arms use the same FP16 weights, paired seeds, and randomized arm order on Apple Metal. We resample eight-question batches with both seeds and count every generated token, including any additional attempts.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Replication of the frozen v60 inference policy. Wall time is amortized over batches of eight.}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Accuracy (\%) & Generated tokens & Seconds \\
+\midrule
+Original70 & 89.84 & 439.20 & 2.942 \\
+Frozen v60 short path & 90.49 & 186.17 & 1.062 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Accuracy changes by $+0.65$ points (95\% paired interval $[-1.69, +3.12]$). Generated-token savings are 57.61\% and measured wall-time savings are 63.91\%. The two seed-specific accuracy changes are $+1.30$ and $0.00$ points.
+
+For each frozen cost model we multiply the output estimate by the ratio of observed to predicted mean tokens in the earlier 128-question AllArith cohort. This calibration changes the cost forecast alone. On the independent cohort, query-only WAPE changes from 35.39\% to 20.13\%. From the 64-token checkpoint the corresponding values are 35.67\% and 20.97\%.
+A stratified pooled summary of the two separate AllArith cohorts covers 512 questions, with an accuracy change of $+0.88$ points (95\% interval $[-1.07, +2.83]$) and 56.86\% token savings. The confirmatory comparison above uses the second cohort alone.
