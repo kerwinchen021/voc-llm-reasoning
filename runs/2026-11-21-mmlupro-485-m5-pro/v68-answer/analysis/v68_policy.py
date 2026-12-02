@@ -47,10 +47,11 @@ def load(res):
             ok[n] = float(r['v60_correct']); cost[n] = r['v60_cost']
             lp = np.r_[0.0, np.array(r['lp'])[:-1]] if n else np.zeros(0)  # tokens before t
             en = np.r_[0.0, np.array(r['ent'])[:-1]] if n else np.zeros(0)
-            st = S[r['h0']:r['h0'] + n].reshape(n, -1)
+            st = S[r['h0']:r['h0'] + n][:, :, :int(os.environ.get('PCADIM', 64))].reshape(n, -1)
             pos = np.arange(n) / 512
-            X = np.hstack([st, np.c_[pos, roll(lp, 16), roll(en, 16), roll(lp, 64), roll(en, 64), np.full(n, r['prefix'] / 64)]]) if n else np.zeros((0, 2 * 64 + 6))
-            rows.append(dict(key=(r['panel'], r['id'], r['seed']), q=r['id'], n=n, ok=ok, cost=cost, X=X, an=np.array(r['an'], float)))
+            X = np.hstack([st, np.c_[pos, roll(lp, 16), roll(en, 16), roll(lp, 64), roll(en, 64), np.full(n, r['prefix'] / 64)]]).astype(np.float32) if n else np.zeros((0, 2 * int(os.environ.get('PCADIM', 64)) + 6), np.float32)
+            rows.append(dict(key=(r['panel'], r['id'], r['seed']), q=r['id'], n=n, ok=ok, cost=cost, X=X, an=np.array(r['an'], float),
+                             alp=np.array([x if x is not None else -5.0 for x in r['alp']], float), prefix=r['prefix']))
     return rows
 
 

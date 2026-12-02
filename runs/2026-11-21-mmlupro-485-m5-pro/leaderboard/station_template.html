@@ -15,7 +15,7 @@ select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{f
 tr.paperrow td{color:#6b4f8a}
 </style>
 <h1>VoC 总排行榜：我们的方法、基线和全部相关论文</h1>
-<p>一张总表放下所有方法：我们的方法（<span style="color:#2f6fb3">蓝色</span>）、已在我们设置下复现的外部方法（<span style="color:#c0392b">红色</span>）、对照（灰色），以及还没有复现的相关论文（紫色，只有思路介绍）。每一行都和<b>同一批题上的 Original70</b>（原论文 VoC 控制器，★ 基线）比准确率和 token。最下面是标准设置（1,100 题 × 4 种子、同卡逐格配对）的详细图表。<b>2026-12-01 新增：v68 答案内每 token 退出、v63–v67 各赛道、相关论文。</b></p>
+<p>一张总表放下所有方法：我们的方法（<span style="color:#2f6fb3">蓝色</span>）、已在我们设置下复现的外部方法（<span style="color:#c0392b">红色</span>）、对照（灰色），以及还没有复现的相关论文（紫色，只有思路介绍）。每一行都和<b>同一批题上的 Original70</b>（原论文 VoC 控制器，★ 基线）比准确率和 token。最下面是标准设置（1,100 题 × 4 种子、同卡逐格配对）的详细图表。<b>2026-12-01 新增：v68 答案内每 token 退出、v68b 每 token 四个动作（STOP / CONTINUE / VERIFY / RESTART）、v63–v67 各赛道、相关论文。</b></p>
 
 <p class="muted">数据更新：__UPDATED__ · 由 runs/2026-11-21-mmlupro-485-m5-pro/leaderboard/build_dashboard.py 与 build_station_page.py 生成，开发数据。</p>
 <div class="tiles">
@@ -103,6 +103,12 @@ function scatter(){const box=document.getElementById('scatter');box.querySelecto
 
 const PROBE='外部方法统一设置：原生思考最多 1,024 token；“试答”是在思考中途插入 “The final answer is \\boxed{” 让模型贪心写出不超过 24 个 token 的答案，试答花的 token 全部计入成本。不训练任何参数。';
 const INFO={
+ v68b:{src:'我们：v68b 每个答案 token 四个动作 STOP / CONTINUE / VERIFY / RESTART（2026-12-01 新增）',
+  one:'在 v60 写答案时，每写一个 token，小网络都在四个动作里选一个：现在收尾（STOP）、接着写（CONTINUE）、先试写一次答案看把握再决定（VERIFY）、放弃这次从头重来（RESTART）。和原论文 Original70 一样是 4 个动作，但不是只在第 256 个 token 决策一次，而是每个 token 都决策。',
+  train:'按题交叉拟合（一半题训练、选参数，另一半评分，再交换）。小网络（都只读模型自己的隐状态，2×32 维 + 位置、对数概率、熵）：① 现在停下能否答对（逻辑回归）；② 一直写到 v60 结束能否答对、还要多少 token（逻辑回归 + 岭回归）；③ 试写后读到答案置信度时，接受能否答对、继续能否答对（逻辑回归）；④ 重来一次能否答对、要多少 token（逻辑回归 + 岭回归）；⑤ VERIFY 的期望价值（岭回归）。四个动作的价值 = 答对概率 − λ × token/1024；在 v60 的基础上做一步策略改进。VERIFY / RESTART 要比其他动作高出安全边际 d 才会被选，λ、d、策略类型只在训练那一半题上选。',
+  acts:'STOP：追加 “Final numerical answer: \\boxed{” 写出答案。CONTINUE：写下一个 token。VERIFY：先试写一次答案（试写的 token 计入成本），读它的置信度，再决定接受还是丢掉试写、继续写。RESTART：已花的 token 照算，重新思考 64 token 再写答案（离线评估用同一道题下一个种子的 v60 轨迹当作“重来的那一次”），每题最多重来一次。',
+  sel:'三种：取最高（贪心）、softmax 按概率抽、学出来的门（每个 token 决定这一步取最高还是抽）。准确率和 token 是对抽样的精确期望。',
+  steps:[['原生思考 64 token（同 v60）','a'],['开始写答案；每写一个 token，小网络估计 4 个动作的价值','a'],['选动作（取最高 / 按概率抽 / 门）','d','CONTINUE → 写下一个 token'],['VERIFY：试写答案、读置信度 → 接受或继续','a'],['RESTART：重新思考 64 token、重新写答案','a'],['STOP：写出 \\boxed{} 答案','o']]},
  v68:{src:'我们：v68 答案内每 token 退出（2026-12-01 新增）',
   one:'在 v60 的基础上，模型写答案时每写一个 token，小网络都判断一次：现在就收尾写出 \\boxed{} 答案，还是继续写；目标是准确率略高、省掉答案后半段的 token。',
   train:'训练两个小网络，只用开发集一半的题训练、另一半题评分，再交换（按题交叉拟合）。① 退出头：逻辑回归，输入当前隐状态（第 L/2、3L/4 层各 PCA 到 64 维）+ 位置 + 最近 16/64 个答案 token 的平均对数概率和熵，预测“现在退出能否答对”。② 继续头：岭回归，用拟合 Q 迭代估计“继续写下去”的价值。随机策略的退出概率、以及“何时取最高、何时抽样”的门，都按“准确率 − λ × token/1024”的精确梯度训练。λ 和策略类型只在训练那一半题上选：准确率至少比对照（Original70 或 v60）高 0.5 个百分点的配置里，选 token 最少的。',
@@ -169,7 +175,7 @@ const INFO={
   steps:[['原生思考 ≤1,024 token','a'],['完整写出解答','o']]},
  native_short:{src:'对照：原生思考 1,024 + 短答',one:'想满后只写一个简短的最终答案。',train:'不训练。',acts:'无。',sel:'单次生成。',
   steps:[['原生思考 ≤1,024 token','a'],['只写短答案（≤24 token）','o']]}};
-function infoKey(r){const m=r.method;if(m.startsWith('ours_v68'))return'v68';if(m.includes('swap2'))return'swap2';if(m.startsWith('ours_'))return'v60';if(m.startsWith('base_o70'))return'o70';
+function infoKey(r){const m=r.method;if(m.startsWith('ours_v68b'))return'v68b';if(m.startsWith('ours_v68'))return'v68';if(m.includes('swap2'))return'swap2';if(m.startsWith('ours_'))return'v60';if(m.startsWith('base_o70'))return'o70';
  const f=m.replace(/^ext_/,'');return Object.keys(INFO).sort((a,b)=>b.length-a.length).find(k=>f.startsWith(k))}
 function flow(steps,color){const W=580,bw=430,x0=8,gap=20;
  const wrap=t=>{const o=[];let s='';for(const ch of t){s+=ch;if(s.length>=30&&/[，、：；）\s]/.test(ch)){o.push(s);s=''}}if(s)o.push(s);return o};
