@@ -1,0 +1,238 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v68 方法详解：写答案时每个 token 都决定一次“现在收尾还是接着写”</title>
+<style>
+*{box-sizing:border-box}body{max-width:56rem;margin:2rem auto;padding:0 1.1rem;background:#faf9f6;color:#203341;font:16px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:1.75rem;line-height:1.3;margin:.2rem 0 .6rem}h2{font-size:1.3rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid #dfe5e2}h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+p,li{max-width:50rem}.muted{color:#5b6b72;font-size:.9rem}.card{background:#fff;border:1px solid #cad2ce;border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}
+.key{background:#eef5fb;border-left:4px solid #2f6fb3}.warn{background:#fff7e8;border-left:4px solid #c98a14}.ok{background:#eef8f1;border-left:4px solid #1a7f4b}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums;margin:.6rem 0}th,td{padding:6px 8px;border-bottom:1px solid #e4e8e6;text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left}
+th{color:#5b6b72;font-weight:600}tr.ours td:first-child{color:#2f6fb3;font-weight:600}tr.ext td:first-child{color:#c0392b}tr.base td:first-child{color:#7a8790}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:#f1f3f2;padding:1px 4px;border-radius:4px}
+pre{background:#f6f7f6;border:1px solid #e1e5e3;border-radius:6px;padding:.7rem .9rem;overflow-x:auto;font-size:.84rem;line-height:1.5;white-space:pre-wrap}
+mark{background:#fff0b3;padding:0 2px}.hl-bad{background:#fbe1dd}.hl-good{background:#d9f1e2}
+nav.toc{font-size:.92rem}nav.toc a{color:#2f6fb3;text-decoration:none}nav.toc li{margin:.1rem 0}
+.strip{display:flex;height:22px;border-radius:4px;overflow:hidden;border:1px solid #cad2ce;margin:.3rem 0}.strip span{flex:1}
+dl.gloss dt{font-weight:600;margin-top:.6rem}dl.gloss dd{margin:.1rem 0 0 1.2rem}
+svg text{font-family:system-ui,sans-serif}
+</style></head><body>
+<p class="muted">VoC 研究站 · 方法说明 · 2026-12-01 · 数据：开发集（MMLU-Pro 477 题 + TabMWP 623 题，4 个随机种子，共 4,400 行），模型 Qwen3-0.6B</p>
+<h1>v68 方法详解：模型写答案时，每写一个 token 就决定一次“现在收尾，还是接着写”</h1>
+
+<div class="card key"><b>一句话：</b>我们让一个很小的“裁判网络”在大模型写答案的过程中盯着它的内部状态，每写一个 token（大约半个英文单词）就判断一次：现在立刻把最终答案写出来，还是让它继续写。目的：在准确率不低于、最好略高于对照方法的前提下，少写没用的 token。v68b 在这个基础上把每一步的选择从 2 个扩成 4 个：<b>STOP（收尾）/ CONTINUE（接着写）/ VERIFY（先试写看看把握）/ RESTART（放弃这次，从头重来）</b>。</div>
+
+<nav class="toc card"><b>目录</b><ol>
+<li><a href="#s1">先说背景：模型怎么“想”和“写”，token 为什么要省</a></li>
+<li><a href="#s2">我们之前的方法 v60 是什么</a></li>
+<li><a href="#s3">v60 的浪费在哪里：一个真实例子</a></li>
+<li><a href="#s4">v68 的想法</a></li>
+<li><a href="#s5">v68 每一步具体做什么（流程）</a></li>
+<li><a href="#s6">“裁判网络”看什么、输出什么</a></li>
+<li><a href="#s7">裁判网络怎么训练</a></li>
+<li><a href="#s8">“取最高”和“按概率抽”：随机策略是什么</a></li>
+<li><a href="#s9">v68b：四个动作 STOP / CONTINUE / VERIFY / RESTART</a></li>
+<li><a href="#s10">怎么保证比较是公平的</a></li>
+<li><a href="#s11">结果</a></li>
+<li><a href="#s12">局限和还没做的事</a></li>
+<li><a href="#s13">术语表</a></li>
+<li><a href="#s14">代码和数据在哪里</a></li></ol></nav>
+
+<h2 id="s1">1. 先说背景：模型怎么“想”和“写”，token 为什么要省</h2>
+<p><b>大语言模型是一个字一个字往外写的。</b>更准确地说，它每次写出一个 <b>token</b>。token 是比“词”还小的文字片段：一个常见的英文单词通常是 1 个 token，长一点的词会被切成 2–3 个，一个数字、一个标点、一个空格也常常各占一个 token。模型每写一个 token 都要把整个神经网络算一遍，所以<b>写的 token 越多，花的时间和钱越多</b>。排行榜上“平均 token”就是平均每道题模型一共写了多少个 token。</p>
+<p><b>“推理模型”会先想、再答。</b>我们用的 Qwen3-0.6B 是一个会“思考”的小模型：拿到题目后，它先在 <code>&lt;think&gt; … &lt;/think&gt;</code> 里写一段草稿（思考），然后再写给人看的正式答案，最后把答案放进 <code>\boxed{…}</code> 里，比如 <code>\boxed{1/243}</code>。我们只看方框里的内容对不对。</p>
+<p><b>为什么要省 token？</b>想得越久、写得越长，准确率通常会高一点，但代价增长得很快。我们的研究问题就是：<b>花同样多（或者更少）的 token，怎样拿到更高的准确率</b>。所有比较都用同一个尺子：</p>
+<ul><li><b>准确率</b>：答对的题占多少（%）。</li>
+<li><b>平均 token</b>：平均每道题模型一共<b>生成</b>了多少 token（思考 + 答案 + 任何额外的试写，全部算上）。我们插进去的提示文字不是模型生成的，不算；小网络做判断的计算也不算 token。</li>
+<li><b>对照 Original70</b>：原论文的 VoC 控制器（下面会讲），所有方法都在同一道题、同一个随机种子上和它比。</li></ul>
+
+<h2 id="s2">2. 我们之前的方法 v60 是什么</h2>
+<p>先说更早的基线 <b>Original70</b>（原论文的方法）：让模型思考到第 256 个 token，然后由一个训练好的“价值网络”在 4 个动作里选一个——STOP（马上作答）、CONTINUE（再想 512 个 token）、VERIFY（用算术工具核对推理里的算式，把结果告诉模型）、RESTART（换个提示从头想）。<b>它只在第 256 个 token 那一刻决策一次。</b>在我们的开发集上它的准确率约 39%，平均约 725 token。</p>
+<p>我们之前最好的方法叫 <b>v60</b>（“有界级联”），做法很简单：</p>
+<ol><li>只让模型思考 <b>64 个 token</b>，然后强行结束思考（插入 <code>&lt;/think&gt;</code>）。</li>
+<li>让模型直接写正式答案，最多 512 个 token，写到 <code>\boxed{…}</code> 为止。</li>
+<li>如果答案不合格（没有写出合法的数字），再按“短修复 → 重来 → 回退到 Original70”逐级补救。</li></ol>
+<p>v60 的效果：准确率 43.3%，平均 334 token。比 Original70 高约 4 个百分点，还少用了一半多的 token。秘密在于：这个小模型在“正式答案”里其实也会一步一步推导，所以思考阶段可以很短。</p>
+
+<h2 id="s3">3. v60 的浪费在哪里：一个真实例子</h2>
+<p>下面是开发集里的一道真实题目（MMLU-Pro，编号 7943，种子 103307）：</p>
+<div class="card"><b>题目（原文为英文，这里翻译）：</b>老师罚全班把 10 乘以 1/3，连乘 5 次。John 发现只要把 10 乘以<b>一个</b>分数就能得到同样的结果。这个分数是多少？选项：1/243、1/2、1/729、1/100、1/3、1/27、1/68、1/64、1/125、1/81。<b>正确答案：1/243。</b></div>
+<p>v60 先思考了 64 个 token（只是复述了一下题目），然后写了 369 个 token 的答案。答案的关键一段是：</p>
+<pre>… Now, raising this result to the fifth power:
+  (10/3)^5 = 10^5 / 3^5 = <mark>100000/243</mark>
+We are told that this value is equal to multiplying 10 by a single fraction …
+…（又写了 200 多个 token 的绕圈推导）…
+Thus, the single fraction is:  \boxed{\frac{1}{243}}</pre>
+<p>为了研究“如果在中途就让它收尾会怎样”，我们在答案的<b>每一个 token 处</b>都做了一次实验：把已经写的部分保留，后面接上一句 <code>Final numerical answer: \boxed{</code>，让模型立刻写出它此刻会给的答案。下面这条色带就是这道题 369 个位置的结果（每一小格是答案里的一段位置，红 = 此刻收尾会答错，绿 = 会答对）：</p>
+<div class="strip" id="strip"></div>
+<p class="muted">左端 = 答案第 0 个 token，右端 = 第 369 个 token。前 151 个位置，模型此刻收尾会写 1/27（错，而且它对这个错答案的把握还很高）；从第 152 个 token（刚写出 “3^5 = 243” 那里）开始，它此刻收尾就会写 1/243（对），并且一直对到最后。</p>
+<div class="card ok"><b>这个例子说明了两件事：</b><br>① <b>有浪费</b>：如果在第 160 个 token 左右收尾，答案同样正确，一共只花 64 + 160 + 6 ≈ 230 token，而 v60 花了 433，省下近一半。<br>② <b>不能乱停</b>：如果太早收尾（前 151 个 token），答案是错的。而且错的时候模型的把握看起来也不低，所以“模型自己觉得有把握就停”这种简单规则会上当。我们需要一个更聪明的判断。</div>
+<p>在全部 4,400 行数据上统计：v60 的答案平均有 265 个 token；如果每道题都能在“最好的那个位置”收尾（事后才知道，叫“神谕”），准确率可以从 43% 提到 71%。这说明“什么时候收尾”这件事的上限很大，难点在于事先判断。</p>
+
+<h2 id="s4">4. v68 的想法</h2>
+<p>v68 不改大模型本身，也不改 v60 的前半部分（思考 64 个 token、开始写答案）。它只在<b>写答案的过程中</b>加一个旁观的小网络：</p>
+<ul><li>大模型每写一个 token，小网络就读一下大模型此刻的“内部状态”（见第 6 节），算出两个数：<b>“现在收尾的话，答对的可能性多大”</b>和<b>“继续写下去的话，最后的结果值多少”</b>。</li>
+<li>如果“现在收尾”更划算，就立刻接上 <code>Final numerical answer: \boxed{</code> 让模型写出答案，结束这道题。</li>
+<li>否则让大模型接着写下一个 token，然后再问一次。</li>
+<li>如果一直没有收尾，就等于原来的 v60（包括它所有的补救步骤）。所以 v68 最差也就是“偶尔早停了一下”的 v60。</li></ul>
+<p>“划算”的定义是一个很简单的公式（叫<b>价值</b>）：</p>
+<div class="card key" style="text-align:center;font-size:1.1rem">价值 ＝ 答对的概率 − λ × （花的 token 数 ÷ 1024）</div>
+<p>λ（读作 lambda）是“一个 token 有多贵”的旋钮：λ = 0 表示只在乎答对，不在乎 token；λ 越大，越愿意为了省 token 而早点收尾。我们试了 λ = 0、0.05、0.1、0.2、0.4 几档，具体用哪一档不由人拍脑袋，而是按第 10 节的规则在另一半题上选出来。</p>
+
+<h2 id="s5">5. v68 每一步具体做什么（流程）</h2>
+<svg viewBox="0 0 760 430" width="100%" role="img" aria-label="v68 流程图">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5b6b72"/></marker></defs>
+<g font-size="14">
+<rect x="230" y="10" width="300" height="44" rx="8" fill="#eef5fb" stroke="#2f6fb3"/><text x="380" y="37" text-anchor="middle">① 读题，模型思考 64 个 token</text>
+<rect x="230" y="80" width="300" height="44" rx="8" fill="#eef5fb" stroke="#2f6fb3"/><text x="380" y="107" text-anchor="middle">② 结束思考，开始写正式答案</text>
+<rect x="190" y="150" width="380" height="54" rx="8" fill="#fff" stroke="#2f6fb3"/><text x="380" y="173" text-anchor="middle">③ 小网络读此刻的内部状态，算出</text><text x="380" y="193" text-anchor="middle">“现在收尾”的价值 和 “接着写”的价值</text>
+<polygon points="380,230 520,275 380,320 240,275" fill="#fff7e8" stroke="#c98a14"/><text x="380" y="270" text-anchor="middle">④ 收尾更划算？</text><text x="380" y="290" text-anchor="middle" font-size="12" fill="#5b6b72">（取最高 或 按概率抽）</text>
+<rect x="560" y="252" width="190" height="46" rx="8" fill="#fff" stroke="#7a8790"/><text x="655" y="272" text-anchor="middle">⑤ 否：大模型再写</text><text x="655" y="290" text-anchor="middle">一个答案 token</text>
+<rect x="215" y="350" width="330" height="54" rx="8" fill="#eef8f1" stroke="#1a7f4b"/><text x="380" y="373" text-anchor="middle">⑥ 是：接上 “Final numerical answer: \boxed{”</text><text x="380" y="393" text-anchor="middle">模型写出答案（约 5 个 token），结束</text>
+<path d="M380 54 V78" stroke="#5b6b72" marker-end="url(#ar)"/><path d="M380 124 V148" stroke="#5b6b72" marker-end="url(#ar)"/><path d="M380 204 V228" stroke="#5b6b72" marker-end="url(#ar)"/>
+<path d="M520 275 H558" stroke="#5b6b72" marker-end="url(#ar)"/><path d="M655 252 V177 H572" stroke="#5b6b72" fill="none" marker-end="url(#ar)"/>
+<path d="M380 320 V348" stroke="#5b6b72" marker-end="url(#ar)"/>
+<text x="540" y="266" font-size="12" fill="#5b6b72">否</text><text x="390" y="340" font-size="12" fill="#5b6b72">是</text>
+<text x="10" y="300" font-size="12" fill="#5b6b72">如果写满 512 个答案 token</text><text x="10" y="318" font-size="12" fill="#5b6b72">或模型自己写完了，</text><text x="10" y="336" font-size="12" fill="#5b6b72">就按原来的 v60 结束</text>
+</g></svg>
+<p>注意第 ③ 步对每一个答案 token 都要做，一道题可能做几百次。但小网络非常小（就是几百个数字的乘加），和大模型生成一个 token 相比几乎不花时间，而且它<b>不生成任何文字</b>，所以不计入 token。</p>
+
+<h2 id="s6">6. “裁判网络”看什么、输出什么</h2>
+<h3>它看什么：大模型的“内部状态”</h3>
+<p>大模型在写每个 token 之前，内部会算出一长串数字（Qwen3-0.6B 每一层是 1,024 个数字），叫<b>隐状态</b>。可以把它理解成模型此刻“脑子里在想什么”的快照：它对题目的理解、它打算写什么、它有多确定，都以某种方式编码在里面。之前很多研究发现，从隐状态里可以读出“这个答案对不对”的信号（见总排行榜里的 Zhang et al. 2025、Knowing When to Quit 等论文）。</p>
+<p>我们从中间两层（第 14 层和第 21 层，一共 28 层）取隐状态。1,024 个数字太多，小网络容易学偏，所以先用 <b>PCA（主成分分析）</b> 把每层压缩到最重要的 64 个方向（v68b 用 32 个）。PCA 是一种不看答案对错、只看数据本身分布的压缩方法，所以不会偷看答案。</p>
+<p>除此之外，小网络还看几个简单的数：</p>
+<ul><li><b>位置</b>：答案已经写了多少个 token。</li>
+<li><b>对数概率</b>：模型对自己刚写的每个 token 有多确定（越接近 0 越确定）。我们取最近 16 个和最近 64 个 token 的平均。</li>
+<li><b>熵</b>：模型此刻对“下一个写什么”有多犹豫（越大越犹豫），同样取最近 16 / 64 个的平均。</li></ul>
+<p>这些全部是大模型写字时<b>本来就会算出来的</b>东西，读取它们不需要额外生成任何 token。</p>
+<h3>它输出什么</h3>
+<ul><li><b>退出头</b>：一个数，表示“如果现在收尾，答对的概率”。</li>
+<li><b>继续头</b>：一个数，表示“如果接着写（之后也继续按这个规则判断），最终的价值是多少”。</li></ul>
+<p>为了不被某一个 token 的偶然波动误导，两个数都取最近 16 个位置的平均再比较。</p>
+
+<h2 id="s7">7. 裁判网络怎么训练</h2>
+<h3>第一步：收集“如果在这里收尾会怎样”的数据</h3>
+<p>我们拿排行榜开发集上 v60 实际写出的全部 4,400 份答案（1,100 道题 × 4 个随机种子），在 GPU 上逐个处理：</p>
+<ol><li>把 v60 当时写的文字原样喂回模型（不重新生成），记下答案里每一个 token 处的隐状态、对数概率、熵。</li>
+<li>在答案的<b>每一个 token 处</b>都分叉一次：接上 <code>Final numerical answer: \boxed{</code>，让模型写出此刻的答案（最多 16 个 token），记下这个答案、它用了几个 token、模型对它的把握。</li></ol>
+<p>这样每份答案都有一条像第 3 节那样的“红绿色带”：知道在任何位置收尾，答案对不对、要花多少 token。一共大约 117 万个位置。这一步在一张 RTX 4090 上跑了约 3.5 小时。</p>
+<h3>第二步：训练退出头</h3>
+<p>退出头是一个<b>逻辑回归</b>：最简单的一种分类器，本质上是“把输入的每个数乘一个权重、加起来、再压到 0–1 之间当作概率”。训练目标：用某个位置的输入，预测“在这个位置收尾会不会答对”。</p>
+<h3>第三步：训练继续头（拟合 Q 迭代）</h3>
+<p>“继续写下去值多少”没法直接看到，因为它取决于以后在哪里收尾。我们用强化学习里常用的<b>拟合 Q 迭代</b>来估计：</p>
+<ol><li>先假设“永远不收尾”，那么每个位置继续写的价值就是 v60 最终的结果（答对得 1 分，减去 λ × token 成本）。</li>
+<li>用一个<b>岭回归</b>（带一点防过拟合惩罚的线性回归）去拟合这些价值。</li>
+<li>有了“收尾价值”和“继续价值”的估计，就得到一个新的判断规则；按新规则重新算出每个位置“继续写”的真实价值，再拟合一次。重复 3 次。</li></ol>
+<p>整个计算是精确的：对每份答案、每个位置，都能按规则算出“最终会在哪里停、答对没有、花了多少 token”的期望，不需要再跑大模型。</p>
+
+<h2 id="s8">8. “取最高”和“按概率抽”：随机策略是什么</h2>
+<p>有了两个价值，最直接的做法是<b>取最高</b>：哪个大就选哪个（也叫“贪心”）。但两个价值都是估计出来的，有误差；当它们很接近时，硬选一边可能是错的。所以我们还试了几种<b>随机策略</b>：</p>
+<ul><li><b>softmax 按概率抽</b>：两个价值越接近，抽到两边的概率越接近；差得越多，越偏向大的那个。有一个“温度” τ 控制随机程度。</li>
+<li><b>学出来的门</b>：再训练一个小网络，在每个 token 处决定“这一步是取最高，还是按概率抽”。它按“价值”的精确梯度训练。</li>
+<li><b>直接训练的随机策略（PG）</b>：不经过两个价值头，直接训练一个“在这里收尾的概率”的小网络，让它最大化平均价值（同样用精确梯度）；部署时也可以对它“取最高”（概率 &gt; 0.5 就收尾）。</li></ul>
+<p>随机策略的准确率和 token 都是对所有可能抽样结果的<b>精确期望</b>，不是抽一次碰运气。</p>
+
+<h2 id="s9">9. v68b：四个动作 STOP / CONTINUE / VERIFY / RESTART</h2>
+<p>原论文的 Original70 有 4 个动作，但只在一个时刻决策一次。v68b 把这 4 个动作放到<b>每一个答案 token</b> 上：</p>
+<table><tr><th>动作</th><th>做什么</th><th>花多少 token</th></tr>
+<tr><td>STOP 收尾</td><td style="text-align:left">接上 “Final numerical answer: \boxed{”，写出答案，结束。</td><td>约 5 个</td></tr>
+<tr><td>CONTINUE 接着写</td><td style="text-align:left">大模型再写一个答案 token，然后再判断。</td><td>1 个</td></tr>
+<tr><td>VERIFY 试写看看</td><td style="text-align:left">先试写一次答案（花的 token 照算），读模型对这个答案的把握，再决定接受它（就此结束），还是丢掉试写、继续写答案。</td><td>约 5 个</td></tr>
+<tr><td>RESTART 从头重来</td><td style="text-align:left">放弃这次（已经花的 token 照算），重新思考 64 个 token、重新写答案。每道题最多重来一次。</td><td>已花的 + 新的一整次</td></tr></table>
+<p>每个动作都有一个小网络估计它的价值（同样是“答对概率 − λ × token”）：</p>
+<ul><li>STOP：退出头（同上）。</li>
+<li>CONTINUE：“一直写到 v60 结束能否答对”（逻辑回归）和“还要写多少 token”（岭回归）。</li>
+<li>VERIFY：试写之后能看到答案的把握，再用两个逻辑回归比较“接受”和“继续”；VERIFY 的期望价值用岭回归估计。</li>
+<li>RESTART：“重来一次能否答对、要多少 token”。离线评估时，“重来的那一次”用同一道题<b>另一个随机种子</b>的 v60 答案代替（它就是同一个方法的另一次独立尝试）。</li></ul>
+<p><b>安全边际</b>：VERIFY 和 RESTART 必须比其他动作的估计价值高出一个边际 d 才会被选（d 也在训练那一半题上选），防止小网络因为估计误差乱用它们。</p>
+<p>v68b 的结果在第 11 节。简要说：<b>RESTART 有用</b>（学会了在约三分之一的题上重来，准确率超过 v60），<b>VERIFY 基本没用</b>（试写出来的答案在任何把握下都不如一直写到底准）。注意：原论文的 VERIFY 是“用算术工具核对算式再反馈”，和我们这里的“试写看看把握”不一样，原论文那种还没做。</p>
+
+<h2 id="s10">10. 怎么保证比较是公平的</h2>
+<ul>
+<li><b>同题、同种子比较</b>：每一行结果都只和同一道题、同一个随机种子、同一张显卡（RTX 5090）上的 Original70 比。排行榜的“格子”= 题库（2 个）× 种子（4 个）= 8 格；“过门槛”要求这一格准确率比 Original70 至少高 0.1 个百分点，且省至少 50% 的 token。</li>
+<li><b>不在考试题上调参（交叉拟合）</b>：把 1,100 道题按编号随机分成两半。用 A 半训练小网络、选 λ 和策略类型，在 B 半评分；再反过来用 B 半训练、在 A 半评分。所以<b>每一道题的成绩都来自一个没见过这道题的网络</b>。同一道题的 4 个种子总是分在同一半，防止“换个种子见过同一题”。</li>
+<li><b>选参数的规则事先定好</b>：在训练那一半里，再分两份做内部交叉验证，估计每种配置的准确率和 token；然后在“准确率比对手（Original70 或 v60）至少高 0.5 个百分点”的配置里，选 token 最少的。如果没有配置达标，就选最准的。</li>
+<li><b>token 全部计入</b>：思考 64 个、答案写到收尾处为止的所有 token、收尾时写的方框答案、VERIFY 的每次试写、RESTART 前已经写的全部 token，都算进去。</li>
+<li><b>一处说明</b>：v60 原来的答案是在 RTX 5090 上生成的；“在第 t 个 token 收尾会写什么”是在 RTX 4090 上重放算出来的。不同显卡的浮点细节可能让个别答案不同。</li>
+</ul>
+
+<h2 id="s11">11. 结果（全部 4,400 行，开发数据）</h2>
+<div class="card"><div id="chart"></div><p class="muted">横轴：平均每题 token（越左越省）；纵轴：准确率。灰色虚线是“把答案硬截断在固定长度”的对照曲线；蓝点是我们的方法，红点是别人的方法（按论文在同一设置下复现，跑在 RTX 4090 上，表里的“比 Original70”是和同卡 Original70（40.4%）比的），灰点是基准。鼠标悬停看名字。</p></div>
+<table id="restab"><tr><th>方法</th><th>准确率</th><th>平均 token</th><th>比 Original70</th><th>省 token</th><th>过门槛格子</th></tr></table>
+<div class="card key"><b>怎么读这些结果：</b>
+<ul><li><b>v68 省 token 档</b>：准确率只比 v60 低约 0.4 个百分点，token 少 14%；和 Original70 比，高 3.6 个百分点、省 61%。</li>
+<li><b>v68 保准确率档</b>：和 v60 准确率持平（43.2% 对 43.3%），少用 4% token，8 个格子全部过门槛。</li>
+<li><b>和“硬截断”比</b>：同样用约 275 个 token，硬截断只有 37.9%，v68 的学出来的策略能到 41–43%。说明“在哪里停”学得是有用的，不是单纯少写。</li>
+<li><b>v68b 四动作</b>：保准确率档靠 RESTART 把准确率提到 44.4%，<b>比 v60 高 1 个百分点</b>，但多用了 16% 的 token，相对 Original70 只省 46%，没过“省一半”的门槛。</li>
+<li><b>和别人的方法比</b>：别人的早停方法（s1 预算强制、Dynasor-CoT 等）调到“省一半 token”时，准确率比同卡 Original70 低 12–13 个百分点；按论文默认参数时准确率较高（如 DEER 45.1%），但 token 比 Original70 还多。</li></ul></div>
+
+<h2 id="s12">12. 局限和还没做的事</h2>
+<div class="card warn"><ul>
+<li>这些都是<b>开发集</b>上的结果。小网络和参数虽然是在“另一半题”上训练和选的，但整个研究过程反复看过这个开发集；正式结论需要在完全没碰过的新题上验证。</li>
+<li>v68 只在 v60 写答案的阶段做决策；思考阶段固定为 64 个 token。在思考阶段每 token 决策（v66）在这个排行榜上不如 v60，因为它的答案太短。</li>
+<li>“现在收尾会答对吗”这个信号不强：退出头的区分能力（AUC）只有 0.6 左右。神谕上限 71% 和实际 43% 之间的差距，主要卡在这里。</li>
+<li>v68b 的 RESTART 是离线评估：用同一道题另一个种子的 v60 答案当作“重来的那一次”，真实部署时需要真的再生成一次。VERIFY 是“试写看把握”，不是原论文的算术核对。</li>
+<li>“收尾时写的答案”是在 RTX 4090 上重放的，v60 原答案在 RTX 5090 上，两者不完全同卡。</li>
+</ul></div>
+
+<h2 id="s13">13. 术语表</h2>
+<dl class="gloss">
+<dt>token</dt><dd>模型一次写出的最小文字单位，大约半个到一个英文单词。我们用它衡量成本。</dd>
+<dt>思考 / 正式答案</dt><dd>推理模型先在 &lt;think&gt; 里写草稿，再写给人看的答案；最终答案放在 \boxed{} 里。</dd>
+<dt>隐状态</dt><dd>模型内部每一层算出的一长串数字，是模型此刻“在想什么”的快照。</dd>
+<dt>PCA（主成分分析）</dt><dd>把很多数字压缩成少数几个最能代表整体变化的方向；不看标签。</dd>
+<dt>对数概率</dt><dd>模型给自己写的那个 token 打的概率取对数；越接近 0 表示越确定。</dd>
+<dt>熵</dt><dd>衡量模型对“下一个写什么”有多犹豫；越大越犹豫。</dd>
+<dt>逻辑回归</dt><dd>最简单的分类器：输入加权求和，再变成 0–1 之间的概率。</dd>
+<dt>岭回归</dt><dd>带轻微惩罚、防止过拟合的线性回归，用来预测一个数。</dd>
+<dt>价值、λ</dt><dd>价值 = 答对概率 − λ × token/1024。λ 是“一个 token 有多贵”。</dd>
+<dt>拟合 Q 迭代</dt><dd>强化学习方法：反复用“按当前规则继续下去的真实结果”去拟合“继续”的价值，直到稳定。</dd>
+<dt>取最高 / 贪心</dt><dd>总是选估计价值最大的动作。</dd>
+<dt>softmax 抽样、温度 τ</dt><dd>按价值大小换算成概率再抽；τ 越大越随机。</dd>
+<dt>学出来的门</dt><dd>一个小网络，每一步决定“取最高”还是“按概率抽”。</dd>
+<dt>PG（策略梯度）</dt><dd>直接训练“收尾概率”的方法，目标是最大化平均价值。</dd>
+<dt>交叉拟合</dt><dd>一半题训练、另一半题评分，再交换；保证每道题的成绩来自没见过它的模型。</dd>
+<dt>神谕</dt><dd>事后才知道的最优选择（比如“在最好的位置收尾”），用来衡量上限，不能实际使用。</dd>
+<dt>Original70</dt><dd>原论文的 VoC 控制器：思考 256 token 后，用价值网络在 STOP / CONTINUE / VERIFY / RESTART 里选一次。所有方法的对照基准。</dd>
+<dt>v60</dt><dd>我们之前的方法：思考 64 token，直接写答案（≤512 token），不合格再逐级补救。</dd>
+</dl>
+
+<h2 id="s14">14. 代码和数据在哪里</h2>
+<ul class="muted">
+<li>GPU 数据采集：<code>runs/2026-11-21-mmlupro-485-m5-pro/v68-answer/src/answer_job.py</code>（每个答案 token 处的隐状态和强制收尾答案）</li>
+<li>两动作策略：<code>v68-answer/analysis/v68_policy.py</code>；四动作策略：<code>v68-answer/analysis/v68_4act.py</code></li>
+<li>结果汇总：<code>v68-answer/analysis/V68_FULL_SUMMARY.json</code>、<code>V68B_4ACT_SUMMARY.json</code>；排行榜每行数据：<code>V68_PERROW.json</code></li>
+<li>排行榜：研究站“总排行榜”（点 v68 / v68b 的行可以看简要说明）。</li></ul>
+
+<script>
+(function(){const s=document.getElementById('strip');for(let i=0;i<37;i++){const e=document.createElement('span');e.style.background=i<15?'#e8a49a':'#8fd0a8';e.title=(i*10)+'–'+(i*10+9)+' 个 token：'+(i<15?'收尾会答 1/27（错）':'收尾会答 1/243（对）');s.appendChild(e)}})();
+const R=[
+ ['Original70（基准，RTX 5090）','base',39.25,725,0,0,'—'],
+ ['v60（我们之前最好的）','ours',43.32,334,4.07,54.0,'8/8'],
+ ['v68 省 token 档（PG 取最高）','ours',42.89,286,3.64,60.6,'6/8'],
+ ['v68 保准确率档（PG 取最高）','ours',43.18,320,3.93,55.9,'8/8'],
+ ['v68 学出来的门','ours',40.96,256,1.71,64.7,'5/8'],
+ ['v68b 四动作 · 保准确率档','ours',44.36,389,5.11,46.3,'2/8'],
+ ['v68b 四动作 · 省 token 档','ours',41.05,274,1.80,62.2,'5/8'],
+ ['s1 预算强制（调到省一半，RTX 4090）','ext',27.89,325,-12.41,56.0,'0/8'],
+ ['Dynasor-CoT（调到省一半，RTX 4090）','ext',27.16,316,-13.14,57.2,'0/8'],
+ ['DEER（论文默认，RTX 4090）','ext',45.14,801,4.84,-8.6,'0/8']];
+const CAP=[[101,22.07],[133,24.00],[163,26.84],[192,30.32],[218,33.07],[239,34.09],[273,37.91],[297,39.14],[334,43.32]];
+const tb=document.getElementById('restab');
+R.forEach(([n,o,a,t,d,sv,cells])=>{const tr=document.createElement('tr');tr.className=o;
+ [n,a.toFixed(1)+'%',t,(d>=0?'+':'')+d.toFixed(2)+' pp',sv.toFixed(1)+'%',cells].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+const W=720,H=360,m={l:50,r:20,t:14,b:40},NS='http://www.w3.org/2000/svg',x0=80,x1=820,y0=20,y1=46;
+const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width','100%');
+const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e};
+for(let v=20;v<=46;v+=5){el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#eef1ef'});el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'#5b6b72'},v+'%')}
+for(let v=100;v<=800;v+=100){el('text',{x:X(v),y:H-m.b+16,'text-anchor':'middle','font-size':11,fill:'#5b6b72'},v)}
+el('text',{x:W-m.r,y:H-6,'text-anchor':'end','font-size':11,fill:'#5b6b72'},'平均 token →');
+el('polyline',{points:CAP.map(([t,a])=>X(t)+','+Y(a)).join(' '),fill:'none',stroke:'#9aa5a9','stroke-dasharray':'4 3'});
+el('text',{x:X(170),y:Y(24.5),'font-size':11,fill:'#7a8790'},'答案硬截断');
+R.forEach(([n,o,a,t])=>{const c=el('circle',{cx:X(t),cy:Y(a),r:o==='ours'?6:5,fill:o==='ours'?'#2f6fb3':o==='ext'?'#c0392b':'#7a8790','fill-opacity':.85});
+ const tt=document.createElementNS(NS,'title');tt.textContent=n+'：'+a.toFixed(1)+'%，'+t+' token';c.appendChild(tt);
+ const lab={'v60（我们之前最好的）':['v60',8,16,'start'],'v68b 四动作 · 保准确率档':['v68b 四动作',8,-8,'start'],'Original70（基准，RTX 5090）':['Original70',8,4,'start'],'DEER（论文默认，RTX 4090）':['DEER',-8,4,'end'],'s1 预算强制（调到省一半，RTX 4090）':['s1 / Dynasor（调到省一半）',10,4,'start'],'v68 省 token 档（PG 取最高）':['v68',-8,-8,'end']}[n];
+ if(lab)el('text',{x:X(t)+lab[1],y:Y(a)+lab[2],'text-anchor':lab[3],'font-size':11,fill:'#203341'},lab[0])});
+document.getElementById('chart').appendChild(svg);
+</script>
+</body></html>
