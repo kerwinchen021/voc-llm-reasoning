@@ -15,7 +15,7 @@ select,label{font:inherit;font-size:.85rem}.controls{margin:.4rem 0}details li{f
 tr.paperrow td{color:#6b4f8a}
 </style>
 <h1>VoC 总排行榜：我们的方法、基线和全部相关论文</h1>
-<p>一张总表放下所有方法：我们的方法（<span style="color:#2f6fb3">蓝色</span>）、已在我们设置下复现的外部方法（<span style="color:#c0392b">红色</span>）、对照（灰色），以及还没有复现的相关论文（紫色，只有思路介绍）。每一行都和<b>同一批题上的 Original70</b>（原论文 VoC 控制器，★ 基线）比准确率和 token。最下面是标准设置（1,100 题 × 4 种子、同卡逐格配对）的详细图表。<b>2026-12-01 新增：v68 答案内每 token 退出、v68b 每 token 四个动作（STOP / CONTINUE / VERIFY / RESTART）、v63–v67 各赛道、相关论文。</b> v68 / v68b 的完整做法（给第一次接触的人看）见 <a href="../method-v68/index.html">v68 方法详解</a>。</p>
+<p>一张总表放下所有方法：我们的方法（<span style="color:#2f6fb3">蓝色</span>）、已在我们设置下复现的外部方法（<span style="color:#c0392b">红色</span>）、对照（灰色），以及还没有复现的相关论文（紫色，只有思路介绍）。每一行都和<b>同一批题上的 Original70</b>（原论文 VoC 控制器，★ 基线）比准确率和 token。最下面是标准设置（1,100 题 × 4 种子、同卡逐格配对）的详细图表。<b>2026-12-01 新增：v68 答案内每 token 退出、v68b 每 token 四个动作（STOP / CONTINUE / VERIFY / RESTART）、v68c 更便宜的 RESTART、v69 原论文式算术 VERIFY（12-02）、v63–v67 各赛道、相关论文。</b> v68 / v68b 的完整做法（给第一次接触的人看）见 <a href="../method-v68/index.html">v68 方法详解</a>。</p>
 
 <p class="muted">数据更新：__UPDATED__ · 由 runs/2026-11-21-mmlupro-485-m5-pro/leaderboard/build_dashboard.py 与 build_station_page.py 生成，开发数据。</p>
 <div class="tiles">
@@ -103,6 +103,17 @@ function scatter(){const box=document.getElementById('scatter');box.querySelecto
 
 const PROBE='外部方法统一设置：原生思考最多 1,024 token；“试答”是在思考中途插入 “The final answer is \\boxed{” 让模型贪心写出不超过 24 个 token 的答案，试答花的 token 全部计入成本。不训练任何参数。';
 const INFO={
+ v68c:{src:'我们：v68c 四个动作 + 更便宜的 RESTART（2026-12-02 新增）',
+  one:'和 v68b 一样，每个答案 token 在 STOP / CONTINUE / VERIFY / RESTART 里选一个；不同的是 RESTART 之后“重来的那一次”也由两动作的小网络管着，可以中途收尾，所以重来更便宜。',
+  train:'同 v68b；“重来能否答对、要多少 token”的小网络改用“重来那次在两动作策略下的期望结果”来训练（岭回归）。λ、安全边际、策略类型只在训练那一半题上选。',
+  acts:'同 v68b；RESTART 后的新尝试也会在合适的位置 STOP。',sel:'取最高 / softmax 抽样 / 学出来的门。',
+  steps:[['原生思考 64 token','a'],['每写一个答案 token：估计 4 个动作的价值','a'],['选动作','d','CONTINUE → 下一个 token'],['RESTART：重新思考 64 token 再写答案，新答案里也每个 token 判断是否收尾','a'],['STOP：写出答案','o']]},
+ v69:{src:'我们：v69 四个动作，VERIFY 换成原论文 Original70 的算术核对（2026-12-02 新增）',
+  one:'VERIFY 不再是“试写看把握”，而是原论文的做法：用有理数算术核对器检查答案里最近一个算式，把“Arithmetic check: …; valid=…; left side=…. Reconsider this step if needed.”这句话原样加进去，让模型接着把答案写完。只有答案里出现可核对的算式时才能选 VERIFY。RESTART 用 v68c 的便宜版本。',
+  train:'GPU 上对 4,400 份答案找出 3,137 个可核对位置（818 个错误算式、2,319 个正确算式），在每个位置加上反馈后让模型续写到答案结束；另做一组同位置、不加反馈的续写作为对照。VERIFY 的价值由逻辑回归 + 岭回归估计，其余同 v68c。',
+  acts:'STOP / CONTINUE / VERIFY（算术核对 + 反馈，然后写完）/ RESTART（便宜版）。核对器本身不生成 token；反馈句是插入的提示，不算生成 token。',
+  sel:'取最高 / softmax 抽样 / 学出来的门。结论：小网络几乎不用 VERIFY；对照实验显示反馈本身不提高准确率（错误算式处 −1.1 个百分点，不显著；正确算式处 −3.6 个百分点）。',
+  steps:[['原生思考 64 token','a'],['每写一个答案 token：估计 4 个动作的价值','a'],['选动作','d','CONTINUE → 下一个 token'],['VERIFY：算术核对器检查最近的算式，把结果反馈给模型，模型写完答案','a'],['STOP：写出答案','o']]},
  v68b:{src:'我们：v68b 每个答案 token 四个动作 STOP / CONTINUE / VERIFY / RESTART（2026-12-01 新增）',
   one:'在 v60 写答案时，每写一个 token，小网络都在四个动作里选一个：现在收尾（STOP）、接着写（CONTINUE）、先试写一次答案看把握再决定（VERIFY）、放弃这次从头重来（RESTART）。和原论文 Original70 一样是 4 个动作，但不是只在第 256 个 token 决策一次，而是每个 token 都决策。',
   train:'按题交叉拟合（一半题训练、选参数，另一半评分，再交换）。小网络（都只读模型自己的隐状态，2×32 维 + 位置、对数概率、熵）：① 现在停下能否答对（逻辑回归）；② 一直写到 v60 结束能否答对、还要多少 token（逻辑回归 + 岭回归）；③ 试写后读到答案置信度时，接受能否答对、继续能否答对（逻辑回归）；④ 重来一次能否答对、要多少 token（逻辑回归 + 岭回归）；⑤ VERIFY 的期望价值（岭回归）。四个动作的价值 = 答对概率 − λ × token/1024；在 v60 的基础上做一步策略改进。VERIFY / RESTART 要比其他动作高出安全边际 d 才会被选，λ、d、策略类型只在训练那一半题上选。',
@@ -175,7 +186,7 @@ const INFO={
   steps:[['原生思考 ≤1,024 token','a'],['完整写出解答','o']]},
  native_short:{src:'对照：原生思考 1,024 + 短答',one:'想满后只写一个简短的最终答案。',train:'不训练。',acts:'无。',sel:'单次生成。',
   steps:[['原生思考 ≤1,024 token','a'],['只写短答案（≤24 token）','o']]}};
-function infoKey(r){const m=r.method;if(m.startsWith('ours_v68b'))return'v68b';if(m.startsWith('ours_v68'))return'v68';if(m.includes('swap2'))return'swap2';if(m.startsWith('ours_'))return'v60';if(m.startsWith('base_o70'))return'o70';
+function infoKey(r){const m=r.method;if(m.startsWith('ours_v69'))return'v69';if(m.startsWith('ours_v68c'))return'v68c';if(m.startsWith('ours_v68b'))return'v68b';if(m.startsWith('ours_v68'))return'v68';if(m.includes('swap2'))return'swap2';if(m.startsWith('ours_'))return'v60';if(m.startsWith('base_o70'))return'o70';
  const f=m.replace(/^ext_/,'');return Object.keys(INFO).sort((a,b)=>b.length-a.length).find(k=>f.startsWith(k))}
 function flow(steps,color){const W=580,bw=430,x0=8,gap=20;
  const wrap=t=>{const o=[];let s='';for(const ch of t){s+=ch;if(s.length>=30&&/[，、：；）\s]/.test(ch)){o.push(s);s=''}}if(s)o.push(s);return o};
@@ -283,7 +294,7 @@ function u_tag(r){if(r.method&&r.method.startsWith('base_o70'))return[['★ 基�
  if(r.origin==='ours')return[['我们','']];if(r.origin==='external')return[['外部方法 · 已复现','ext']];return[['对照','ctl']]}
 const U_ALL=[...M.map(r=>({src:'std',name:r.name+(r.origin!=='ours'&&r.gpu?'（'+r.gpu+'）':''),origin:r.origin==='baseline'?'base':r.origin,tags:u_tag(r),setting:'标准 · 1,100 题 × 4 种子 · '+r.gpu.replace('RTX ',''),model:'Qwen3-0.6B',
    acc:num(r.accuracy),tok:num(r.mean_tokens),o70a:num(r.original70_accuracy),o70t:num(r.original70_mean_tokens),delta:num(r.delta_pp),saving:num(r.saving_pct),
-   cells:r.cells_passed+' / '+r.cells_total,date:r.method.startsWith('ours_v68')?'2026-12-01':'2026-11-27',pub:r.pub||(r.method.startsWith('base_o70')?'原论文':''),ref:r})),
+   cells:r.cells_passed+' / '+r.cells_total,date:(r.method.startsWith('ours_v68c')||r.method.startsWith('ours_v69'))?'2026-12-02':r.method.startsWith('ours_v68')?'2026-12-01':'2026-11-27',pub:r.pub||(r.method.startsWith('base_o70')?'原论文':''),ref:r})),
  ...EXTRA.rows.map(r=>({src:'extra',name:r.name,origin:r.origin==='external'?'external':r.origin,tags:r.origin==='ours'?[['我们','']]:r.origin==='external'?[['外部方法 · 已复现（同轨迹）','ext']]:[['对照','ctl']],
    setting:r.setting,model:r.model,acc:r.acc,tok:r.tok,o70a:r.o70_acc,o70t:r.o70_tok,delta:r.delta,saving:r.saving,cells:'—',date:r.date,note:r.note,track:r.track,pub:r.origin==='external'?((PUBX.find(([re])=>re.test(r.name))||[0,''])[1]):''})).map(r=>{if(r.pub)r.name+='〔论文发布 '+r.pub+'〕';return r}),
  ...EXTRA.papers.map(p=>({src:'paper',name:p.name,origin:'paper',tags:[...(p.tag?[[p.tag,p.tag.startsWith('★')?'star':'']]:[]),['论文 · 未复现','paper']],setting:'论文（未复现）',model:'—',

@@ -1850,7 +1850,7 @@ def main():
             localPath=replay,updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
             versions=[{"version":"方法全景","localPath":replay,"sha256":digest(ROOT/replay)}]))
     if replay := local_file("assets/replays/method-v68/index.html"):
-        items.append(entry("voc-method-v68","v68 方法详解：写答案时每个 token 决定“现在收尾还是接着写”（含 v68b 四个动作）","report",
+        items.append(entry("voc-method-v68","v68 方法详解：写答案时每个 token 决定“现在收尾还是接着写”（含 v68b 四个动作、v68c、v69 算术 VERIFY）","report",
             summary="面向新读者的完整说明：背景（token、思考与答案、Original70、v60）、一个真实例子、v68 的流程、小网络看什么和怎么训练、取最高与按概率抽、v68b 的 STOP / CONTINUE / VERIFY / RESTART、公平比较的做法、全量结果、局限和术语表。",
             resultSummary="v68 保准确率档 43.2% @ 320 token（v60 43.3% @ 334，8/8 格）；省 token 档 42.9% @ 286（比 Original70 +3.6 pp、省 61%）；v68b 四动作 44.4% @ 389（比 v60 高 1.0 pp，多 16% token）。开发数据。",
             localPath=replay,previewPath="assets/replays/method-v68/preview.png",updatedAt=modified(ROOT/replay),status="development",dateBasis="本机生成时间",
