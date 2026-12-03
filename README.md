@@ -109,18 +109,19 @@ python -m unittest discover -s tests                                   # offline
 
 Hardware:
 - The runner picks `cuda`, then Apple `mps`, then `cpu` (override with `--device`). `--dtype auto` means fp16,
-  except fp32 on CPU.
+  the training setting, on every device. On CPU, fp16 gave the same policy scores as fp32 (to 0.01) and ran about 2×
+  faster.
 - The controller was trained in **fp16 on an NVIDIA GPU**, so official numbers should come from CUDA fp16.
 - On the Mac used for the smoke test (M3 Pro, macOS 14.1, torch 2.15), `mps` crashed inside PyTorch with
   `MPSNDArray initWithBuffer … unrecognized selector`, which points to an OS / PyTorch version mismatch. Use
-  `--device cpu` there (about 20 s per run). CPU fp32 numerics differ slightly from GPU fp16.
+  `--device cpu` there (about 12 s per run in fp16).
 - 0.6B needs about 2 GB of GPU memory for inference.
 - The first run downloads Qwen3-0.6B (1.2 GB) at the pinned revision `c1899de2…`.
 
 ### 5b. Tests
 
 ```bash
-python -m unittest discover -s tests                     # 57 tests, < 1 s, no model or download needed
+python -m unittest discover -s tests                     # 71 tests, < 1 s, no model or download needed
 VOC_E2E=1 python -m unittest tests.test_e2e              # + real Qwen3-0.6B end-to-end on one question (~1-2 min, CPU)
 pip install coverage && python -m coverage run --branch \
     --include='inference/*.py,controller/v68/scripts/voc_controller.py' -m unittest discover -s tests && python -m coverage report -m
@@ -150,7 +151,7 @@ pip install coverage && python -m coverage run --branch \
 ```bash
 python inference/make_questions.py --ids inference/smoke3_ids.txt --out outputs/smoke3_questions.jsonl
 python inference/run_math500.py --questions outputs/smoke3_questions.jsonl \
-    --methods voc_balanced no_early_exit fixed_cap_256 --out outputs/smoke3_runs.jsonl
+    --methods voc_balanced voc_token_first no_early_exit fixed_cap_256 --out outputs/smoke3_runs.jsonl
 python evaluation/zhuowei/score_runs.py --selected-ids inference/smoke3_ids.txt \
     --runs outputs/smoke3_runs.jsonl --baseline no_early_exit --out-dir outputs/smoke3_report
 ```
@@ -165,7 +166,7 @@ unreserved questions, or pass your own ID list. The script refuses the 50 holdou
 
 ```bash
 python evaluation/zhuowei/select_math500.py --questions-out outputs/holdout50_questions.jsonl   # verifies the frozen IDs
-python inference/run_math500.py --questions outputs/holdout50_questions.jsonl \
+python inference/run_math500.py --holdout --questions outputs/holdout50_questions.jsonl \
     --methods voc_accuracy_first voc_balanced voc_token_first no_early_exit fixed_cap_256 \
     --out outputs/holdout50_runs.jsonl
 python evaluation/zhuowei/score_runs.py --selected-ids evaluation/zhuowei/holdout50/selected_ids.txt \
@@ -173,7 +174,18 @@ python evaluation/zhuowei/score_runs.py --selected-ids evaluation/zhuowei/holdou
 ```
 
 That is 50 questions × 2 seeds (103303, 103307) × 5 methods = 500 runs. If the run is interrupted, rerun the same
-command and finished rows are skipped. Results: `per_attempt.csv` and `summary.json`, with paired 95% bootstrap
+command and finished rows are skipped.
+
+**Safety rails built into the runner:**
+- **Holdout.** Without `--holdout`, the runner refuses holdout questions. It always refuses the 100 archived
+  questions. With `--holdout`, answers are hidden in the progress log.
+- **Resume.** Resume refuses to append if the existing rows came from another model, weights, code version,
+  device or dtype. Start a new `--out` instead of mixing.
+- **One runner per file.** A lock file next to `--out` keeps a second runner from writing the same file.
+- **Fair timing.** A short warm-up run happens before timing, so the first method isn't charged for kernel
+  start-up.
+- **Shared thinking.** All methods of a (question, seed) should share the same thinking sample. Each row stores
+  `think_sha`, and the runner warns if methods differ (possible on nondeterministic GPUs). Results: `per_attempt.csv` and `summary.json`, with paired 95% bootstrap
 intervals for each method against the baseline.
 
 **Output row (one per method × question × seed).**
@@ -182,11 +194,11 @@ intervals for each method against the baseline.
 | --- | --- |
 | `final_answer` | `\boxed{…}`. Empty if no answer could be parsed (graded as wrong). |
 | `generated_tokens` | thinking + answer + exit-answer tokens |
-| `input_tokens` | every sequence fed to a fresh forward pass: prompt, prompt + thinking (answer phase), full sequence + nudge (exit answer) |
+| `input_tokens` | tokens fed that the model did not generate in this solve: the prompt (thinking stage), prompt + thinking + `</think>` suffix re-fed once for the answer stage, and the 8-token exit nudge when a forced exit is used. The exit reuses the KV cache, so nothing is re-fed there. |
 | `wall_seconds`, `controller_seconds` | full solve time; time spent on controller features and policy (a subset) |
-| `actions` | e.g. `["CONTINUE x120", "STOP"]`, `["CONTINUE x300", "NATURAL_END"]`, `["CONTINUE x256", "CAP"]` |
-| `model_revision`, `policy_version` | pinned model revision; method + weights hash + git commit (`+dirty` if code was modified) |
-| `action`, `stop_at`, `think_tokens`, `answer_tokens`, `exit_tokens`, `device`, `text` | audit fields, ignored by the scorer |
+| `actions` | e.g. `["CONTINUE x120", "STOP"]`, `["CONTINUE x300", "NATURAL_END"]`, `["CONTINUE x256", "CAP", "FORCED_EXIT"]` (`FORCED_EXIT`: no `\boxed{}` in the text, so the nudge produced the answer) |
+| `model_revision`, `policy_version` | `Qwen/Qwen3-0.6B@<revision>`, or `local:<hash>` for a local model folder; method + hash of all weight files + dtype + git commit (`+dirty-<diff hash>` if runner code has uncommitted changes) |
+| `action`, `stop_at`, `forced_exit`, `think_tokens`, `answer_tokens`, `exit_tokens`, `think_sha`, `device` (device/dtype), `env` (torch/transformers versions), `p_stop`, `policy_score` (per answer token, controller runs only), `text` | audit fields, ignored by the scorer |
 
 ### 7. Smoke test result
 
@@ -334,16 +346,16 @@ python -m unittest discover -s tests                                   # 离线�
 ```
 
 硬件：
-- runner 按 `cuda`、Apple `mps`、`cpu` 的顺序自动选设备，可以用 `--device` 指定。`--dtype auto` 默认用 fp16，在 CPU 上改用 fp32。
+- runner 按 `cuda`、Apple `mps`、`cpu` 的顺序自动选设备，可以用 `--device` 指定。`--dtype auto` 在所有设备上都用 fp16，和训练时一致。在 CPU 上，fp16 和 fp32 算出的策略分数相差不到 0.01，而 fp16 快约 2 倍。
 - 控制器是在 **NVIDIA GPU 上用 fp16** 训练的，正式结果应该在 CUDA fp16 上跑。
-- 在做冒烟测试的 Mac 上（M3 Pro、macOS 14.1、torch 2.15），`mps` 在 PyTorch 内部崩溃，报 `MPSNDArray initWithBuffer … unrecognized selector`，看起来是系统和 PyTorch 版本不匹配。这台机器上请用 `--device cpu`（每次运行约 20 秒）。CPU fp32 和 GPU fp16 的数值会有细微差别。
+- 在做冒烟测试的 Mac 上（M3 Pro、macOS 14.1、torch 2.15），`mps` 在 PyTorch 内部崩溃，报 `MPSNDArray initWithBuffer … unrecognized selector`，看起来是系统和 PyTorch 版本不匹配。这台机器上请用 `--device cpu`（fp16 下每次运行约 12 秒）。
 - 0.6B 推理大约需要 2 GB 显存。
 - 首次运行会按固定版本 `c1899de2…` 下载 Qwen3-0.6B（1.2 GB）。
 
 ### 5b. 测试
 
 ```bash
-python -m unittest discover -s tests                     # 57 个测试，不到 1 秒，不需要模型，也不下载
+python -m unittest discover -s tests                     # 71 个测试，不到 1 秒，不需要模型，也不下载
 VOC_E2E=1 python -m unittest tests.test_e2e              # 另加：在一道题上用真 Qwen3-0.6B 端到端跑一遍（CPU 约 1–2 分钟）
 pip install coverage && python -m coverage run --branch \
     --include='inference/*.py,controller/v68/scripts/voc_controller.py' -m unittest discover -s tests && python -m coverage report -m
@@ -368,7 +380,7 @@ pip install coverage && python -m coverage run --branch \
 ```bash
 python inference/make_questions.py --ids inference/smoke3_ids.txt --out outputs/smoke3_questions.jsonl
 python inference/run_math500.py --questions outputs/smoke3_questions.jsonl \
-    --methods voc_balanced no_early_exit fixed_cap_256 --out outputs/smoke3_runs.jsonl
+    --methods voc_balanced voc_token_first no_early_exit fixed_cap_256 --out outputs/smoke3_runs.jsonl
 python evaluation/zhuowei/score_runs.py --selected-ids inference/smoke3_ids.txt \
     --runs outputs/smoke3_runs.jsonl --baseline no_early_exit --out-dir outputs/smoke3_report
 ```
@@ -381,14 +393,21 @@ python evaluation/zhuowei/score_runs.py --selected-ids inference/smoke3_ids.txt 
 
 ```bash
 python evaluation/zhuowei/select_math500.py --questions-out outputs/holdout50_questions.jsonl   # 会校验冻结的题号
-python inference/run_math500.py --questions outputs/holdout50_questions.jsonl \
+python inference/run_math500.py --holdout --questions outputs/holdout50_questions.jsonl \
     --methods voc_accuracy_first voc_balanced voc_token_first no_early_exit fixed_cap_256 \
     --out outputs/holdout50_runs.jsonl
 python evaluation/zhuowei/score_runs.py --selected-ids evaluation/zhuowei/holdout50/selected_ids.txt \
     --runs outputs/holdout50_runs.jsonl --baseline no_early_exit --out-dir outputs/holdout50_report
 ```
 
-总共 50 题 × 2 个种子（103303、103307）× 5 个方法 = 500 次运行。中途断了，重跑同一条命令即可，已完成的行会自动跳过。结果写在 `per_attempt.csv` 和 `summary.json` 里，包含每个方法相对基线的配对 95% bootstrap 置信区间。
+总共 50 题 × 2 个种子（103303、103307）× 5 个方法 = 500 次运行。中途断了，重跑同一条命令即可，已完成的行会自动跳过。
+
+**runner 自带的保护：**
+- **测试集。** 不加 `--holdout` 时拒绝测试集题；100 道归档题任何时候都拒绝。加了 `--holdout` 时，进度日志里不显示答案。
+- **续跑。** 如果已有的行来自别的模型、权重、代码版本、设备或精度，就拒绝续跑。这种情况请换一个新的 `--out`，不要混在一起。
+- **一个文件只能一个 runner。** `--out` 旁边有锁文件，防止两个 runner 同时写同一个文件。
+- **公平计时。** 正式计时前先做一次很短的预热，避免第一个方法替所有方法承担启动开销。
+- **共享思考。** 同一个（题目，种子）下的所有方法应该共享同一段思考。每行记录 `think_sha`，方法之间不一致时（在不确定性的 GPU 上可能发生）runner 会报警。结果写在 `per_attempt.csv` 和 `summary.json` 里，包含每个方法相对基线的配对 95% bootstrap 置信区间。
 
 **输出的每一行（方法 × 题目 × 种子）。**
 
@@ -396,11 +415,11 @@ python evaluation/zhuowei/score_runs.py --selected-ids evaluation/zhuowei/holdou
 | --- | --- |
 | `final_answer` | `\boxed{…}`；解析不出答案时为空，按答错计 |
 | `generated_tokens` | 思考 + 答案 + 交卷 token |
-| `input_tokens` | 每次重新做前向时送入的整段序列：提示、提示 + 思考（答案阶段）、完整序列 + 交卷提示（交卷阶段） |
+| `input_tokens` | 这次求解中送入模型、但不是模型生成的 token：思考阶段的提示；答案阶段重新送入一次的"提示 + 思考 + `</think>` 后缀"；用到强制交卷时的 8 个 token 交卷提示。交卷复用 KV 缓存，不会重新送入整段序列。 |
 | `wall_seconds`、`controller_seconds` | 整题耗时；控制器算特征和策略的耗时（包含在整题耗时内） |
-| `actions` | 例如 `["CONTINUE x120", "STOP"]`、`["CONTINUE x300", "NATURAL_END"]`、`["CONTINUE x256", "CAP"]` |
-| `model_revision`、`policy_version` | 模型的固定版本；方法 + 权重哈希 + git 提交（代码有改动时带 `+dirty`） |
-| `action`、`stop_at`、`think_tokens`、`answer_tokens`、`exit_tokens`、`device`、`text` | 审计字段，打分器不读 |
+| `actions` | 例如 `["CONTINUE x120", "STOP"]`、`["CONTINUE x300", "NATURAL_END"]`、`["CONTINUE x256", "CAP", "FORCED_EXIT"]`（`FORCED_EXIT` 表示正文里没有 `\boxed{}`，答案是靠交卷提示写出来的） |
+| `model_revision`、`policy_version` | `Qwen/Qwen3-0.6B@<版本>`，本地模型目录则为 `local:<哈希>`；方法 + 全部权重文件哈希 + 精度 + git 提交（runner 代码有未提交改动时带 `+dirty-<改动哈希>`） |
+| `action`、`stop_at`、`forced_exit`、`think_tokens`、`answer_tokens`、`exit_tokens`、`think_sha`、`device`（设备/精度）、`env`（torch/transformers 版本）、`p_stop`、`policy_score`（逐答案 token，仅控制器方法有）、`text` | 审计字段，打分器不读 |
 
 ### 7. 冒烟测试结果
 
