@@ -14,7 +14,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import types
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
@@ -26,7 +25,7 @@ sys.path.insert(0, str(ROOT / "evaluation" / "zhuowei"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_math500 as rm  # noqa: E402
 from score_runs import score  # noqa: E402
-from test_run_math500 import FakeController  # noqa: E402
+from test_run_math500 import FakeController, fake_module  # noqa: E402
 
 
 class PipelineE2ETest(unittest.TestCase):
@@ -38,7 +37,7 @@ class PipelineE2ETest(unittest.TestCase):
             (tmp / "ids.txt").write_text("g:0\ng:1\n")
             argv = ["run_math500.py", "--questions", str(tmp / "q.jsonl"), "--out", str(tmp / "runs.jsonl"),
                     "--methods", "voc_balanced", "no_early_exit", "--seeds", "1", "2"]
-            with mock.patch.dict(sys.modules, {"voc_controller": types.SimpleNamespace(Controller=FakeController)}), \
+            with mock.patch.dict(sys.modules, {"voc_controller": fake_module()}), \
                     mock.patch.object(sys, "argv", argv), redirect_stderr(io.StringIO()):
                 rm.main()
             _, report = score(str(tmp / "gold.jsonl"), tmp / "ids.txt", tmp / "runs.jsonl", "numeric",
@@ -50,6 +49,8 @@ class PipelineE2ETest(unittest.TestCase):
         comparison = report["comparisons"][0]
         self.assertEqual((comparison["baseline"], comparison["candidate"]), ("no_early_exit", "voc_balanced"))
         self.assertEqual(comparison["point"]["accuracy_delta_pp"], 0.0)
+        self.assertEqual(comparison["point"]["generated_token_savings_pct"], 50.0)   # fake costs: 100 vs 200
+        self.assertEqual(comparison["point"]["wall_time_savings_pct"], 50.0)         # 1 s vs 2 s
 
 
 @unittest.skipUnless(os.environ.get("VOC_E2E") == "1", "set VOC_E2E=1 to run the real-model end-to-end test")
@@ -76,6 +77,8 @@ class RealModelE2ETest(unittest.TestCase):
         self.assertLessEqual(by_method["fixed_cap_64"]["answer_tokens"], 64)
         self.assertEqual(by_method["no_early_exit"]["controller_seconds"], 0.0)
         self.assertGreater(by_method["voc_balanced"]["controller_seconds"], 0.0)
+        self.assertEqual(len(by_method["voc_balanced"]["policy_score"]), by_method["voc_balanced"]["stop_at"] + 1)
+        self.assertEqual(len({r["think_sha"] for r in rows}), 1)                     # all methods share the thinking
         for r in rows:
             self.assertEqual(r["generated_tokens"], r["think_tokens"] + r["answer_tokens"] + r["exit_tokens"])
             self.assertGreater(r["input_tokens"], r["think_tokens"])
