@@ -1,5 +1,14 @@
 # Evaluation
 
+> **Status 2026-12-02 / 当前状态：** The final MATH-500 evaluation uses Zhuowei's package in [`zhuowei/`](zhuowei/):
+> a frozen 50-question holdout, `score_runs.py` (accuracy, tokens, time, paired bootstrap CIs) and
+> [PROTOCOL.md](zhuowei/PROTOCOL.md). Rows come from [`inference/run_math500.py`](../inference/run_math500.py). See the
+> [root README](../README.md) §6.
+>
+> 最终的 MATH-500 评测用卓炜的 [`zhuowei/`](zhuowei/) 评测包：冻结的 50 题测试集、`score_runs.py`（准确率、token、耗时、配对 bootstrap 置信区间）和 [PROTOCOL.md](zhuowei/PROTOCOL.md)。输入行由 [`inference/run_math500.py`](../inference/run_math500.py) 生成，见[根目录 README](../README.md) §6。
+
+## Fixed-budget harness notes / 固定预算框架说明
+
 The fixed-budget harness in `voc_baseline/` now logs per-attempt correctness,
 generated tokens across both phases, input tokens submitted to both calls,
 inference duration, solver duration, and parse/runtime errors. Missing,
