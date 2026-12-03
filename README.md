@@ -32,7 +32,7 @@ metacognitive control.
 | **Runner that connects the two**: controller + matched baselines → scorer format | [`inference/run_math500.py`](inference/run_math500.py) | Wenhe | Done. 100% test coverage. Smoke-tested on 3 non-holdout questions (§7). |
 | Confidence-based early stopping, metacognitive baseline | — | Zhuowei | Not implemented. |
 | VERIFY / RESTART actions | branch `local-handoff-2026-11-23` (v68b, v69) | Panfeng | Explored offline. Not in this branch. |
-| **Final holdout run** (50 questions × 2 seeds) | — | Wenhe | **Not run yet.** Needs a GPU and a team decision (§8). |
+| **Final holdout run** (50 questions × 2 seeds) | — | Wenhe | **Not run yet.** Needs a GPU and a team decision: the frozen controller never stops on MATH (§7, §8). |
 
 ### 3. What each teammate delivered
 
@@ -202,11 +202,49 @@ intervals for each method against the baseline.
 
 ### 7. Smoke test result
 
-_In progress: the 18-run smoke test (3 questions × 2 seeds × 3 methods, CPU) is running. Results will be added in the next commit._
+Run on 2026-12-02 on a MacBook (M3 Pro, CPU, fp16), code `1fa7234`. Questions: the 3 MATH-500 questions in
+[`inference/smoke3_ids.txt`](inference/smoke3_ids.txt) (levels 2, 5, 3), none in the holdout. Seeds 103303 and 103307,
+4 methods, 24 runs, about 9 minutes. Scored with Zhuowei's `score_runs.py`. **Three questions are a plumbing check,
+not a result.**
+
+| Method | Accuracy | Generated tokens | Input tokens | Wall s | Controller s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `no_early_exit` | 3/3 | 464.7 | 279.7 | 24.7 | 0 |
+| `voc_balanced` | 3/3 | 464.7 | 279.7 | 24.5 | 0.08 |
+| `voc_token_first` | 3/3 | 464.7 | 279.7 | 25.3 | 0.08 |
+| `fixed_cap_256` | 1/3 | 328.2 | 283.7 | 16.6 | 0 |
+
+What it shows:
+1. **The pipeline works end to end.** The prompt, thinking, answer, exit, row format, Math-Verify grading and
+   paired comparison all ran. Answers like `\left(3, \frac{\pi}{2}\right)` were graded correct. All methods of
+   each (question, seed) shared the same thinking sample (6/6 `think_sha` pairs).
+2. **The controller never stopped on MATH.** Both modes behaved exactly like `no_early_exit`. The per-token policy
+   score never crossed 0. The highest values were −0.04 for `token_first` and −2.2 for `balanced`, and the stop
+   head's p(correct if stop now) stayed at or below 0.49.
+3. **The integration is not the cause.** We replayed 100 random rows of Panfeng's own training trajectories
+   (`data/rows.jsonl` on `Panfeng-Final`) through the same feature and policy code:
+
+   | Check | Result |
+   | --- | --- |
+   | prompt token IDs identical to the stored ones | 100/100 |
+   | `token_first` stops, answer tokens saved per row | 41/100 rows, 101.8 saved (Panfeng's dev table: 334 → 232 = 102 ✓) |
+   | `balanced` stops, tokens saved | 9/100 rows, 21.8 saved (dev table: 48; few stops in this sample) |
+   | `accuracy_first` stops, tokens saved | 9/100 rows, 26.2 saved (dev table: 16) |
+   | fp16 vs fp32 policy scores on the same trajectory | equal to within 0.01 |
+
+   So the controller behaves as trained on MMLU-Pro/TabMWP, and on MATH it chooses to keep reasoning (§8.1).
+4. **Bugs found while building this:**
+   - Panfeng's online runner could not run under its own pinned `transformers==5.24.0`:
+     `apply_chat_template` returns a dict there, and `list()` turned the prompt into the key names. Fixed here.
+   - On this Mac, PyTorch's `mps` backend crashed, so we used the CPU.
+
+The earlier version of this smoke run (before the review fixes, fp32) is in `outputs/smoke3_runs_v1.jsonl`
+(not committed). It gave the same accuracies and also had no STOPs.
 
 ### 8. Known issues and open decisions
 
-1. **Domain shift.** v68 was trained on MMLU-Pro (multiple choice) and TabMWP (table word problems). Its exit prompt
+1. **Domain shift (confirmed on the smoke questions).** The controller never stopped on MATH (§7). v68 was trained
+   on MMLU-Pro (multiple choice) and TabMWP (table word problems). Its exit prompt
    says "Final numerical answer", and the answer cap is 512 tokens. MATH-500 needs longer reasoning and symbolic
    answers, so accuracy may drop for **all** methods in this pipeline, not just the controller. Decide with Panfeng:
    evaluate the frozen weights as-is (honest transfer test), or retrain on MATH training data first with steps ①–④ in
@@ -278,7 +316,7 @@ proposal 里有三个对照基线：固定预算 CoT、基于置信度的早停�
 | **把两者接起来的 runner**：控制器 + 对照基线 → 打分器格式 | [`inference/run_math500.py`](inference/run_math500.py) | 文赫 | 已完成，测试覆盖率 100%，在 3 道非测试集题上冒烟通过（见 §7） |
 | 置信度早停、元认知基线 | — | 卓炜 | 未实现 |
 | VERIFY / RESTART 动作 | 分支 `local-handoff-2026-11-23`（v68b、v69） | 攀峰 | 做过离线探索，不在本分支 |
-| **最终测试集运行**（50 题 × 2 个种子） | — | 文赫 | **尚未运行**，需要 GPU 和团队决定（见 §8） |
+| **最终测试集运行**（50 题 × 2 个种子） | — | 文赫 | **尚未运行**，需要 GPU 和团队决定：冻结的控制器在 MATH 上从不停（见 §7、§8） |
 
 ### 3. 各分支交付了什么
 
@@ -423,11 +461,38 @@ python evaluation/zhuowei/score_runs.py --selected-ids evaluation/zhuowei/holdou
 
 ### 7. 冒烟测试结果
 
-_进行中：18 次冒烟运行（3 题 × 2 个种子 × 3 个方法，CPU）正在跑，结果会在下一次提交里补上。_
+2026-12-02 在一台 MacBook（M3 Pro，CPU，fp16）上运行，代码版本 `1fa7234`。题目是 [`inference/smoke3_ids.txt`](inference/smoke3_ids.txt) 里的 3 道 MATH-500 题（难度 2、5、3），都不在测试集里。种子 103303 和 103307，4 个方法，共 24 次运行，约 9 分钟。用卓炜的 `score_runs.py` 打分。**3 道题只用来检查流程能否跑通，不能当结果。**
+
+| 方法 | 准确率 | 生成 token | 输入 token | 墙钟秒 | 控制器秒 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `no_early_exit` | 3/3 | 464.7 | 279.7 | 24.7 | 0 |
+| `voc_balanced` | 3/3 | 464.7 | 279.7 | 24.5 | 0.08 |
+| `voc_token_first` | 3/3 | 464.7 | 279.7 | 25.3 | 0.08 |
+| `fixed_cap_256` | 1/3 | 328.2 | 283.7 | 16.6 | 0 |
+
+说明了什么：
+1. **整条流程能端到端跑通。** 提示、思考、答案、交卷、行格式、Math-Verify 判分、配对比较都正常。像 `\left(3, \frac{\pi}{2}\right)` 这样的写法也判为正确。同一个（题目，种子）下所有方法共享同一段思考（6/6 组 `think_sha` 一致）。
+2. **在 MATH 上控制器一次都没有停。** 两档的行为都和 `no_early_exit` 完全一样。逐 token 的策略分数从没超过 0：`token_first` 最高 −0.04，`balanced` 最高 −2.2；停止头给出的"现在停下会答对"的概率始终不超过 0.49。
+3. **问题不在接入代码。** 我们用同一套特征和策略代码，回放了攀峰自己的 100 条随机训练轨迹（`Panfeng-Final` 分支上的 `data/rows.jsonl`）：
+
+   | 检查项 | 结果 |
+   | --- | --- |
+   | 提示 token 与存档完全一致 | 100/100 |
+   | `token_first` 停下的行数、每行省的答案 token | 41/100 行，省 101.8（攀峰开发表：334 → 232 = 102 ✓） |
+   | `balanced` 停下的行数、省的 token | 9/100 行，省 21.8（开发表：48；这批样本里停得少） |
+   | `accuracy_first` 停下的行数、省的 token | 9/100 行，省 26.2（开发表：16） |
+   | 同一条轨迹上 fp16 和 fp32 的策略分数 | 相差不到 0.01 |
+
+   所以控制器在 MMLU-Pro / TabMWP 上的表现和训练时一致；到了 MATH 上，它自己选择继续推理（见 §8.1）。
+4. **接入过程中发现的 bug：**
+   - 攀峰的在线 runner 在它自己指定的 `transformers==5.24.0` 下根本跑不起来：那个版本的 `apply_chat_template` 返回 dict，`list()` 把提示变成了字段名。本分支已修复。
+   - 这台 Mac 上 PyTorch 的 `mps` 后端会崩溃，所以改用 CPU。
+
+修复评审意见之前（fp32）跑的那版冒烟结果在 `outputs/smoke3_runs_v1.jsonl`（未提交），准确率相同，也同样没有一次 STOP。
 
 ### 8. 已知问题和待定事项
 
-1. **领域不匹配。** v68 是在 MMLU-Pro（选择题）和 TabMWP（表格应用题）上训练的，交卷提示写的是 "Final numerical answer"，答案上限是 512 token。MATH-500 需要更长的推理，答案也常常是符号表达式，所以这条流程里**所有**方法的准确率都可能偏低，不只是控制器。需要和攀峰商量：是直接评测冻结的权重（诚实的迁移测试），还是先按 [controller/v68/README.md](controller/v68/README.md) 的 ①–④ 在 MATH 训练集上重训（0.6B 大约 8 个 GPU 小时）。如果重训，绝不能碰测试集。
+1. **领域不匹配（冒烟题上已经确认）。** 控制器在 MATH 上一次都没有停（见 §7）。v68 是在 MMLU-Pro（选择题）和 TabMWP（表格应用题）上训练的，交卷提示写的是 "Final numerical answer"，答案上限是 512 token。MATH-500 需要更长的推理，答案也常常是符号表达式，所以这条流程里**所有**方法的准确率都可能偏低，不只是控制器。需要和攀峰商量：是直接评测冻结的权重（诚实的迁移测试），还是先按 [controller/v68/README.md](controller/v68/README.md) 的 ①–④ 在 MATH 训练集上重训（0.6B 大约 8 个 GPU 小时）。如果重训，绝不能碰测试集。
 2. **主对照用哪个。** 主对照用 `no_early_exit`；同时报告 `fixed_cap_<N>`，N 只能在开发题上选。
 3. **缺少的基线。** 置信度早停和元认知基线还没实现。置信度早停可以复用这条流程：把策略换成对滑动对数概率或熵设阈值。
 4. **在线和离线结果的差别。** 攀峰的开发集数字是在存下来的轨迹上离线算的。在线 runner 省掉了 v60 后期的选择题步骤和修复级联，所以数字可能不同（见 runner 开头的说明）。
