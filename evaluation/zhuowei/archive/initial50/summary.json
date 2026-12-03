@@ -1,0 +1,311 @@
+{
+  "independent_of_fitting_questions": true,
+  "fixture_only": false,
+  "inputs_sha256": {
+    "manifest.json": "91a33f6e084db1828a87db66a577c9b5ba53196ec287b08587de85b3e9c51e17",
+    "states.jsonl": "a7e2fa0bd6291d97e2aa12491746a46f4feafa971d49dcf287c60eaf064b12f2",
+    "rollouts.jsonl": "45f4bbe1282511b555b35793fee044c957855ae8cf221edd0519968414204428",
+    "errors.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "postprocessing_source_sha256": "eb032e0a079aa3611c9c3c6cd8c33e3b3042440e6e5f09389053d32ba4bec2ef",
+  "score_ready_for_reporting": true,
+  "saved_questions": 50,
+  "checkpoint_errors": 0,
+  "planned_questions": 50,
+  "note": "Frozen one-decision policies, shared paired outcomes. Repeats are not independent questions. No final claim of proposal-wide superiority.",
+  "cost_note": "Full checkpoint + selected action + eligibility + measured controller latency. Generated tokens remain a proxy; input tokens and tool costs separate. Experiment-wide fork cost is not per-policy deployment cost.",
+  "experiment_generated_tokens": 337839,
+  "policies": [
+    {
+      "name": "STOP",
+      "questions": 50,
+      "accuracy": 0.47,
+      "mean_full_generated_tokens": 1139.38,
+      "mean_full_input_tokens_submitted": 468.6,
+      "mean_full_solver_s": 30.209116437330376,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "action_counts_questions": {
+        "STOP": 50
+      },
+      "mean_controller_s": 0.0
+    },
+    {
+      "name": "CONTINUE_ELSE_STOP",
+      "questions": 50,
+      "accuracy": 0.57,
+      "mean_full_generated_tokens": 1354.09,
+      "mean_full_input_tokens_submitted": 1331.67,
+      "mean_full_solver_s": 35.48830229866784,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "action_counts_questions": {
+        "CONTINUE": 50
+      },
+      "mean_controller_s": 0.0
+    },
+    {
+      "name": "VERIFY_ELSE_STOP",
+      "questions": 50,
+      "accuracy": 0.47,
+      "mean_full_generated_tokens": 1134.77,
+      "mean_full_input_tokens_submitted": 527.97,
+      "mean_full_solver_s": 29.90094131400343,
+      "mean_tool_calls": 0.06,
+      "mean_tool_s": 8.2820700481534e-06,
+      "action_counts_questions": {
+        "STOP": 47,
+        "VERIFY": 3
+      },
+      "mean_controller_s": 0.0
+    },
+    {
+      "name": "RESTART_ELSE_STOP",
+      "questions": 50,
+      "accuracy": 0.61,
+      "mean_full_generated_tokens": 1470.73,
+      "mean_full_input_tokens_submitted": 849.84,
+      "mean_full_solver_s": 37.56536008322379,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "action_counts_questions": {
+        "RESTART": 50
+      },
+      "mean_controller_s": 0.0
+    },
+    {
+      "name": "VoC_GainCost_lambda_0.1",
+      "questions": 50,
+      "accuracy": 0.61,
+      "mean_full_generated_tokens": 1455.98,
+      "mean_full_input_tokens_submitted": 874.93,
+      "mean_full_solver_s": 37.2223865210847,
+      "mean_tool_calls": 0.04,
+      "mean_tool_s": 5.937069654464722e-06,
+      "action_counts_questions": {
+        "CONTINUE": 1,
+        "RESTART": 46,
+        "STOP": 1,
+        "VERIFY": 2
+      },
+      "mean_controller_s": 0.0008543524425476789
+    },
+    {
+      "name": "Confidence_lambda_0.1",
+      "questions": 50,
+      "accuracy": 0.57,
+      "mean_full_generated_tokens": 1253.53,
+      "mean_full_input_tokens_submitted": 1168.31,
+      "mean_full_solver_s": 32.751579791470434,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "action_counts_questions": {
+        "CONTINUE": 40,
+        "STOP": 10
+      },
+      "mean_controller_s": 0.00046476986724883315
+    },
+    {
+      "name": "SelfAssess_lambda_0.1",
+      "questions": 50,
+      "accuracy": 0.59,
+      "mean_full_generated_tokens": 1400.74,
+      "mean_full_input_tokens_submitted": 1224.42,
+      "mean_full_solver_s": 36.50420794197591,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "action_counts_questions": {
+        "RESTART": 36,
+        "STOP": 14
+      },
+      "mean_controller_s": 0.2643585458258167
+    }
+  ],
+  "paired_vs_continue": {
+    "STOP": {
+      "accuracy": {
+        "mean_difference": -0.1,
+        "bootstrap_95": {
+          "low": -0.19,
+          "high": -0.02,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -214.71,
+        "bootstrap_95": {
+          "low": -389.4705,
+          "high": -33.92700000000026,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -5.2791858613374645,
+        "bootstrap_95": {
+          "low": -10.809386975893867,
+          "high": 0.2864758069052474,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "VERIFY_ELSE_STOP": {
+      "accuracy": {
+        "mean_difference": -0.1,
+        "bootstrap_95": {
+          "low": -0.19,
+          "high": -0.02,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -219.32,
+        "bootstrap_95": {
+          "low": -381.6315,
+          "high": -53.27900000000009,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -5.587360984664411,
+        "bootstrap_95": {
+          "low": -10.685239905984607,
+          "high": -0.4668761429845488,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "RESTART_ELSE_STOP": {
+      "accuracy": {
+        "mean_difference": 0.04,
+        "bootstrap_95": {
+          "low": -0.05,
+          "high": 0.13,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": 116.64,
+        "bootstrap_95": {
+          "low": 0.40925000000000067,
+          "high": 234.26024999999996,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": 2.0770577845559455,
+        "bootstrap_95": {
+          "low": -1.8873370671537122,
+          "high": 5.920580927745263,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "VoC_GainCost_lambda_0.1": {
+      "accuracy": {
+        "mean_difference": 0.04,
+        "bootstrap_95": {
+          "low": -0.04,
+          "high": 0.13,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": 101.89,
+        "bootstrap_95": {
+          "low": -16.9425,
+          "high": 222.64024999999995,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": 1.7340842224168591,
+        "bootstrap_95": {
+          "low": -2.2835904593496235,
+          "high": 5.6660490741555645,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "Confidence_lambda_0.1": {
+      "accuracy": {
+        "mean_difference": 0.0,
+        "bootstrap_95": {
+          "low": 0.0,
+          "high": 0.0,
+          "degenerate": true,
+          "note": "Zero-width empirical resampling is not certainty about the population."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -100.56,
+        "bootstrap_95": {
+          "low": -160.85025,
+          "high": -46.84,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -2.7367225071974097,
+        "bootstrap_95": {
+          "low": -4.373152784464532,
+          "high": -1.2704963862953602,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "SelfAssess_lambda_0.1": {
+      "accuracy": {
+        "mean_difference": 0.02,
+        "bootstrap_95": {
+          "low": -0.06,
+          "high": 0.1,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": 46.65,
+        "bootstrap_95": {
+          "low": -108.4605,
+          "high": 206.48174999999983,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": 1.0159056433080695,
+        "bootstrap_95": {
+          "low": -3.9208526866364406,
+          "high": 6.045760549628225,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    }
+  },
+  "randomized_fixed_frontier_names": [
+    "VERIFY_ELSE_STOP",
+    "CONTINUE_ELSE_STOP",
+    "RESTART_ELSE_STOP"
+  ],
+  "bootstrap": {
+    "unit": "question",
+    "samples": 20000,
+    "seed": 42,
+    "note": "Paired exploratory pointwise intervals; not simultaneous confidence bands across policies."
+  }
+}

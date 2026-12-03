@@ -1,0 +1,62 @@
+{
+ "model": "Qwen/Qwen3-0.6B",
+ "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+ "dtype": "float16",
+ "layers": [
+  14,
+  21
+ ],
+ "pca_dim": 64,
+ "think_tokens": 64,
+ "answer_cap": 512,
+ "nudge": "\n\nFinal numerical answer: \\boxed{",
+ "exit_max_tokens": 16,
+ "roll_window": 16,
+ "feature_order": [
+  "pca(h14)[64]",
+  "pca(h21)[64]",
+  "pos=t/512",
+  "roll16(lp_prev)",
+  "roll16(ent_prev)",
+  "roll64(lp_prev)",
+  "roll64(ent_prev)",
+  "think_len/64"
+ ],
+ "policy": "exit at token t iff pg_theta . [z_t, rollmean16(p_stop)_t, 1] > 0, z_t = (x_t - scaler_mean) / scaler_scale, p_stop = sigmoid(stop_coef . z + stop_intercept)",
+ "modes": {
+  "accuracy_first": {
+   "lam": 0.05,
+   "dev_out_of_fold": {
+    "acc": 43.11,
+    "tok": 317.65,
+    "delta": 3.86,
+    "saving": 56.21,
+    "o70_acc": 39.25,
+    "o70_tok": 725.41
+   }
+  },
+  "balanced": {
+   "lam": 0.2,
+   "dev_out_of_fold": {
+    "acc": 42.89,
+    "tok": 285.93,
+    "delta": 3.64,
+    "saving": 60.58,
+    "o70_acc": 39.25,
+    "o70_tok": 725.41
+   }
+  },
+  "token_first": {
+   "lam": 0.4,
+   "dev_out_of_fold": {
+    "acc": 40.82,
+    "tok": 232.39,
+    "delta": 1.57,
+    "saving": 67.96,
+    "o70_acc": 39.25,
+    "o70_tok": 725.41
+   }
+  }
+ },
+ "train_rows": 4400
+}
