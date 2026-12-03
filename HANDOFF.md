@@ -1,5 +1,7 @@
 # VoC 接手说明
 
+> **GPU 租用新规（2026-12-02）**：GPU 用完立即 Destroy，新任务重新租；账户同时最多 1 个实例；三项目每天合计 ≤ $8，租前查并记 `research-station/coordination/vast_ledger.md`。细则见 VAST_CONNECT.md 顶部。
+
 > **终端窗口用完即关（2026-12-02）**：控制电脑跑完 Terminal 脚本后，确认结束即关闭该窗口；运行中的调度器等不要关。详见 AGENTS 同名一节。
 
 > **总调度通知（2026-11-23 13:05 ET）· v60-signal 需要先改成能在 CUDA 上跑** 用户新租了 Panfeng 实例 **62213873**：1 张 RTX 5090、32 GB 显存、磁盘 16 GB；SSH 为 `ssh -i ~/.ssh/panfeng_ra3_ed25519 -p 41551 root@180.189.55.38`，备用 `ssh -p 34707 root@ssh9.vast.ai`；**只有 GPU0**，调度程序已改为 `CUDA_VISIBLE_DEVICES=0`。v60-signal 已两次由调度程序开工，GPU 健康检查约 215 TFLOPS：
