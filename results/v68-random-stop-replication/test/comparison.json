@@ -1,0 +1,224 @@
+{
+  "bootstrap": {
+    "draws": 20000,
+    "seed": 20261206,
+    "unit": "question"
+  },
+  "budget_matched": true,
+  "calibration_sha256": "d518e8f827f12034e2cfa92c885779d6bf3ce6a4f596e20e56befcc7cdca7c95",
+  "conclusion": "The policies met the cost tolerance and the paired accuracy interval included zero. A learned-stopping advantage remains uncertain.",
+  "descriptive_two_cohort_summary": {
+    "no_early_exit": {
+      "accuracy": 0.4551569506726457,
+      "attempts": 446,
+      "correct": 203,
+      "generated_tokens": 471.63452914798205
+    },
+    "random_stop": {
+      "accuracy": 0.39461883408071746,
+      "attempts": 446,
+      "correct": 176,
+      "generated_tokens": 408.8744394618834
+    },
+    "voc_token_first": {
+      "accuracy": 0.4103139013452915,
+      "attempts": 446,
+      "correct": 183,
+      "generated_tokens": 397.71973094170403
+    }
+  },
+  "device": "mps/float16",
+  "learned_stopping_advantage_supported": false,
+  "methods": {
+    "no_early_exit": {
+      "accuracy": 0.45528455284552843,
+      "attempts": 246,
+      "controller_seconds": 0.0,
+      "correct": 112,
+      "generated_token_sum": 114275,
+      "generated_tokens": 464.5325203252033,
+      "input_tokens": 273.6991869918699,
+      "mean_stop_depth": null,
+      "median_stop_depth": null,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "no-controller-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|no_early_exit|plan:fc97f01b07007505f74b0b36d6708bf4bd2166500f2583fba8469e29b1564119|questions:b85c9217f488baa8f483f491b88672b8dd738c14a7c87762069cdb6b24e89e7f|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 123,
+      "realized_stops": 0,
+      "scheduled_stops": 0,
+      "stopped_vs_full": {
+        "both_correct": 0,
+        "both_incorrect": 0,
+        "losses": 0,
+        "pairs": 0,
+        "wins": 0
+      },
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 738.2317073170732,
+      "wall_seconds": 12.038066961724931
+    },
+    "random_stop": {
+      "accuracy": 0.4105691056910569,
+      "attempts": 246,
+      "controller_seconds": 0.0,
+      "correct": 101,
+      "generated_token_sum": 98597,
+      "generated_tokens": 400.8008130081301,
+      "input_tokens": 274.5121951219512,
+      "mean_stop_depth": 110.84905660377359,
+      "median_stop_depth": 62,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "no-controller-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|random_stop|plan:fc97f01b07007505f74b0b36d6708bf4bd2166500f2583fba8469e29b1564119|questions:b85c9217f488baa8f483f491b88672b8dd738c14a7c87762069cdb6b24e89e7f|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 123,
+      "realized_stops": 53,
+      "scheduled_stops": 58,
+      "stopped_vs_full": {
+        "both_correct": 6,
+        "both_incorrect": 32,
+        "losses": 13,
+        "pairs": 53,
+        "wins": 2
+      },
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 675.3130081300814,
+      "wall_seconds": 10.24574364497652
+    },
+    "voc_token_first": {
+      "accuracy": 0.4146341463414634,
+      "attempts": 246,
+      "controller_seconds": 0.2996202706344183,
+      "correct": 102,
+      "generated_token_sum": 96836,
+      "generated_tokens": 393.6422764227642,
+      "input_tokens": 274.1219512195122,
+      "mean_stop_depth": 138.77358490566039,
+      "median_stop_depth": 109,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "v68-token_first-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|voc_token_first|plan:fc97f01b07007505f74b0b36d6708bf4bd2166500f2583fba8469e29b1564119|questions:b85c9217f488baa8f483f491b88672b8dd738c14a7c87762069cdb6b24e89e7f|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 123,
+      "realized_stops": 53,
+      "scheduled_stops": 0,
+      "stopped_vs_full": {
+        "both_correct": 0,
+        "both_incorrect": 41,
+        "losses": 11,
+        "pairs": 53,
+        "wins": 1
+      },
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 667.7642276422764,
+      "wall_seconds": 10.532821651553826
+    }
+  },
+  "paired_contrasts": {
+    "random_stop_vs_no_early_exit": {
+      "accuracy_delta_pp": {
+        "ci95": [
+          -8.130081300813007,
+          -1.2195121951219512
+        ],
+        "estimate": -4.471544715447155
+      },
+      "generated_token_delta": {
+        "ci95": [
+          -82.23180894308945,
+          -46.40640243902437
+        ],
+        "estimate": -63.73170731707319
+      },
+      "reference_minus_candidate_token_pct": {
+        "ci95": [
+          11.225001616319062,
+          21.315706364776606
+        ],
+        "estimate": 15.901092325324303
+      },
+      "wall_seconds_delta": {
+        "ci95": [
+          -2.3367132986275805,
+          -1.2749848249672668
+        ],
+        "estimate": -1.792323316748413
+      }
+    },
+    "voc_token_first_vs_no_early_exit": {
+      "accuracy_delta_pp": {
+        "ci95": [
+          -7.317073170731707,
+          -1.2195121951219512
+        ],
+        "estimate": -4.0650406504065035
+      },
+      "generated_token_delta": {
+        "ci95": [
+          -96.45528455284551,
+          -47.36544715447159
+        ],
+        "estimate": -70.89024390243907
+      },
+      "reference_minus_candidate_token_pct": {
+        "ci95": [
+          11.509599704228755,
+          25.71997013968168
+        ],
+        "estimate": 18.008798380767495
+      },
+      "wall_seconds_delta": {
+        "ci95": [
+          -2.2642234223344406,
+          -0.8065050078703124
+        ],
+        "estimate": -1.505245310171106
+      }
+    },
+    "voc_token_first_vs_random_stop": {
+      "accuracy_delta_pp": {
+        "ci95": [
+          -3.6585365853658534,
+          4.471544715447155
+        ],
+        "estimate": 0.40650406504065045
+      },
+      "generated_token_delta": {
+        "ci95": [
+          -36.18709349593496,
+          20.500203252032502
+        ],
+        "estimate": -7.15853658536588
+      },
+      "reference_minus_candidate_token_pct": {
+        "ci95": [
+          -5.028093497698117,
+          9.619509771395524
+        ],
+        "estimate": 1.8185385600396615
+      },
+      "wall_seconds_delta": {
+        "ci95": [
+          -0.5756387826271555,
+          1.1228720982070168
+        ],
+        "estimate": 0.28707800657730703
+      }
+    }
+  },
+  "plan_sha256": "fc97f01b07007505f74b0b36d6708bf4bd2166500f2583fba8469e29b1564119",
+  "previous_comparison_sha256": "a4398b8c539451471eb07bb74d275caf7312818c3fad5bb57eef4a705d2fd516",
+  "primary_paired_outcomes": {
+    "both_correct": 91,
+    "both_incorrect": 134,
+    "losses": 10,
+    "pairs": 246,
+    "wins": 11
+  },
+  "question_count": 123,
+  "runs_sha256": "35759e2e3a59457707fb415d20872e90ee1ae88cc93bccedc4e0137d3d500003",
+  "scheduled_per_seed": 29,
+  "seeds": [
+    103303,
+    103307
+  ],
+  "test_ids_sha256": "28fa1b28683ffd60fed9815c48cfa2ce93cf15b8a3f0beae9812de6044e8a6cb"
+}

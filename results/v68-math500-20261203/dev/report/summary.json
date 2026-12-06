@@ -1,0 +1,153 @@
+{
+  "comparisons": [
+    {
+      "baseline": "no_early_exit",
+      "bootstrap_95_ci": {
+        "accuracy_delta_pp": [
+          -100,
+          0
+        ],
+        "generated_token_savings_pct": [
+          69.53846153846153,
+          82.67581475128645
+        ],
+        "total_token_savings_pct": [
+          38.92857142857142,
+          50.63025210084034
+        ],
+        "wall_time_savings_pct": [
+          67.90378419266119,
+          84.38694928409713
+        ]
+      },
+      "candidate": "confidence_w16_p90",
+      "paired_questions": 2,
+      "point": {
+        "accuracy_delta_pp": -50.0,
+        "generated_token_savings_pct": 77.97356828193833,
+        "total_token_savings_pct": 46.29629629629629,
+        "wall_time_savings_pct": 80.25049944579928
+      }
+    },
+    {
+      "baseline": "no_early_exit",
+      "bootstrap_95_ci": {
+        "accuracy_delta_pp": [
+          0,
+          0
+        ],
+        "generated_token_savings_pct": [
+          -1.2307692307692353,
+          44.42538593481989
+        ],
+        "total_token_savings_pct": [
+          -2.1428571428571352,
+          27.20588235294118
+        ],
+        "wall_time_savings_pct": [
+          1.6877006400626504,
+          44.39277729666065
+        ]
+      },
+      "candidate": "fixed_cap_256",
+      "paired_questions": 2,
+      "point": {
+        "accuracy_delta_pp": 0.0,
+        "generated_token_savings_pct": 28.083700440528638,
+        "total_token_savings_pct": 16.335978835978835,
+        "wall_time_savings_pct": 33.67593945327453
+      }
+    },
+    {
+      "baseline": "no_early_exit",
+      "bootstrap_95_ci": {
+        "accuracy_delta_pp": [
+          0,
+          0
+        ],
+        "generated_token_savings_pct": [
+          0.0,
+          0.0
+        ],
+        "total_token_savings_pct": [
+          0.0,
+          0.0
+        ],
+        "wall_time_savings_pct": [
+          5.77291924867197,
+          12.435944900034057
+        ]
+      },
+      "candidate": "voc_balanced",
+      "paired_questions": 2,
+      "point": {
+        "accuracy_delta_pp": 0.0,
+        "generated_token_savings_pct": 0.0,
+        "total_token_savings_pct": 0.0,
+        "wall_time_savings_pct": 10.763858791252023
+      }
+    }
+  ],
+  "dataset_revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+  "grader": "math",
+  "methods": {
+    "confidence_w16_p90": {
+      "accuracy": 0,
+      "attempts": 2,
+      "controller_seconds": 0.00010270997881889343,
+      "generated_tokens": 100,
+      "input_tokens": 306,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "confidence_w16_p90-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7",
+      "questions": 2,
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 406,
+      "wall_seconds": 3.747604771051556
+    },
+    "fixed_cap_256": {
+      "accuracy": 0.5,
+      "attempts": 2,
+      "controller_seconds": 0.0,
+      "generated_tokens": 326.5,
+      "input_tokens": 306,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "no-controller-cap256|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7",
+      "questions": 2,
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 632.5,
+      "wall_seconds": 12.585450708400458
+    },
+    "no_early_exit": {
+      "accuracy": 0.5,
+      "attempts": 2,
+      "controller_seconds": 0.0,
+      "generated_tokens": 454,
+      "input_tokens": 302,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "no-controller-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7",
+      "questions": 2,
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 756,
+      "wall_seconds": 18.975693895481527
+    },
+    "voc_balanced": {
+      "accuracy": 0.5,
+      "attempts": 2,
+      "controller_seconds": 0.3884711491409689,
+      "generated_tokens": 454,
+      "input_tokens": 302,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "v68-balanced-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7",
+      "questions": 2,
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 756,
+      "wall_seconds": 16.933176999911666
+    }
+  },
+  "runs_sha256": "c873067a934a21ea2f998a07a219b31e914cc4c9c0a226ff0862f3b8b421b5cc",
+  "selected_ids_sha256": "51ee1743bcead0c0cd493b4eb0b05a72ca60c833aee760fe30f68ee1f6eae3a2"
+}

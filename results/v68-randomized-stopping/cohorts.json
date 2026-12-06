@@ -1,0 +1,48 @@
+{
+  "dataset": "HuggingFaceH4/MATH-500",
+  "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+  "dataset_sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132",
+  "prior_manifest_sha256": "c16d37a627f40a7a6692a23654edfb1c8dd9959e6fed0139492b174437e40d23",
+  "prior_test_ids_sha256": "4eefd88e428fa2bc0d3ee9d5f4d6493a92398a6d53aa0929633161efdf770448",
+  "excluded_unique": 277,
+  "excluded_ids_sha256": "54b6bc18291a344358b254953d32ee74ea9374e5360e391a4a72a1cd3a2c9b82",
+  "eligible_before_test_selection": 223,
+  "split_seed": 20261205,
+  "sampling": "Shuffle the sorted unexposed IDs with random.Random(split_seed) and take the first 100.",
+  "dev": {
+    "count": 24,
+    "ids_sha256": "2621e8665f23cff9384fbcfe7d211a6a797093c4a14e87c5f0e1e071f92c774a",
+    "questions_sha256": "e2515e696c8b4ecd4271593b537b3741a0773159fdd7becd701b123eae574078"
+  },
+  "test": {
+    "count": 100,
+    "ids_sha256": "2ee74475433aad473de931af2805b9945839ce6e3fb13293632443df3f9cebe9",
+    "questions_sha256": "9d4c114d95637dee5d40d07dcac89de600d6d882dad3067f95e25b36f7a7a6ed"
+  },
+  "seeds": [
+    103303,
+    103307
+  ],
+  "cap": 512,
+  "observed_dev_stop_depths": [
+    37,
+    44,
+    51,
+    62,
+    80,
+    203,
+    239,
+    326
+  ],
+  "assignment": "Rank IDs or depths by SHA-256 of UTF-8 v68-random-stop-v1|{salt}|{seed}|{item}. Select the first k IDs with salt {phase}-eligible, reorder them with {phase}-recipients, then assign the eight depths cyclically in {phase}-depth-order hash order. Each unselected attempt receives no scheduled early stop. phase is dev or test.",
+  "execution_order": "For the ith question and jth inference seed, use permutation (i + j * (n_orders // 2)) modulo n_orders, both indices zero-based. Permutations use itertools.permutations in the stored method order.",
+  "dev_method_order": [
+    "random_early",
+    "no_early_exit"
+  ],
+  "test_method_order": [
+    "voc_token_first",
+    "random_stop",
+    "no_early_exit"
+  ]
+}

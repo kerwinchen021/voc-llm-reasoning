@@ -4,7 +4,14 @@ This directory is Zhuowei's evaluation deliverable for the course project. It
 keeps the completed MATH-500 evidence from the earlier four-action controller
 separate from the next evaluation of the team's final controller.
 
-## Current status
+## Frozen v68 evaluation
+
+- [50-question comparison of 17 configurations](../../results/v68-remaining-baselines/RESULTS.md) with [method settings](../../results/v68-remaining-baselines/methods.json) and [1,700 scored attempts](../../results/v68-remaining-baselines/report/per_attempt.csv).
+- [Online method implementations](paper_baselines/) and [instructions for reproducing the measurements](paper_baselines/REPRODUCE.md).
+- [Independent evaluation summary](EVALUATION_SUMMARY.md) and [interactive leaderboard](V68_LEADERBOARD.html). Download the HTML file and open it locally.
+- [800 scored v68 token-first attempts](../../results/v68-token-first-800/all_800.csv) across 400 distinct MATH-500 questions and two seeds. The split column identifies 746 formal test attempts, 48 development attempts and 6 supplemental attempts.
+
+## Earlier evaluation handoff
 
 - The [historical archive](archive/README.md) preserves the two earlier,
   nonoverlapping 50-question MATH-500 cohorts and their per-question evidence.
