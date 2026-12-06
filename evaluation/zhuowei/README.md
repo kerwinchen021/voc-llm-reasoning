@@ -11,6 +11,8 @@ separate from the next evaluation of the team's final controller.
 - [Independent evaluation summary](EVALUATION_SUMMARY.md) and [interactive leaderboard](V68_LEADERBOARD.html). Download the HTML file and open it locally.
 - [800 scored v68 token-first attempts](../../results/v68-token-first-800/all_800.csv) across 400 distinct MATH-500 questions and two seeds. The split column identifies 746 formal test attempts, 48 development attempts and 6 supplemental attempts.
 
+[Earlier pilots and raw run logs](../../results/local-trial-logs/README.md) cover the 1- and 10-question runs, rollout records, legacy baseline batches and the interrupted historical-prompt experiment.
+
 ## Earlier evaluation handoff
 
 - The [historical archive](archive/README.md) preserves the two earlier,
