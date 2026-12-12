@@ -67,6 +67,8 @@ def last_boxed(text):
 
 
 MODES = ("accuracy_first", "balanced", "token_first")
+CONFIDENCE_WINDOW = 16
+CONFIDENCE_LOG_THRESHOLD = math.log(0.90)
 
 
 DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
@@ -166,13 +168,17 @@ class Controller:
         return (text[:j].strip() if j is not None else None), n
 
     # ---- one question ---------------------------------------------------------------
-    def solve(self, question, seed=103303, cap=512, controller=True):
+    def solve(self, question, seed=103303, cap=512, controller=True, *, confidence_stop=False):
         """Answer one question. controller=False disables early exit (baseline: greedy CoT up to `cap` tokens).
 
+        confidence_stop=True with controller=False compares the last 16 emitted greedy answer tokens'
+        geometric mean probability against 0.90 at each position with a full window.
         generated_tokens = think + answer + exit tokens (same as `tokens`). input_tokens = tokens fed that the model
         did not generate in this solve: the prompt (thinking stage), the prompt + thinking + suffix re-fed once for the
         answer stage, and the nudge when a forced exit is used. controller_seconds = features + policy time.
         """
+        if controller and confidence_stop:
+            raise ValueError("Choose one early stopping rule")
         t0 = time.perf_counter()
         prefix = self._prompt_ids(question) + self.enc("<think>\n")
         torch.manual_seed(seed)
@@ -201,6 +207,16 @@ class Controller:
             o = self.model(input_ids=torch.tensor([ctx], device=self.device), use_cache=True, output_hidden_states=hidden)
             pending = []                                             # answer tokens not yet fed to the model
             for t in range(cap):
+                if confidence_stop and t >= CONFIDENCE_WINDOW:
+                    # lp_prev[0] is a sentinel. With t >= W the slice contains only emitted answer tokens.
+                    self._sync()
+                    c0 = time.perf_counter()
+                    mean_logp = sum(lp_prev[-CONFIDENCE_WINDOW:]) / CONFIDENCE_WINDOW
+                    stop = mean_logp >= CONFIDENCE_LOG_THRESHOLD
+                    ctrl_s += time.perf_counter() - c0
+                    if stop:
+                        a, n_exit = self._exit_answer(o.past_key_values, [])
+                        return finish(a, "stop", t, n_exit, True)
                 if controller:
                     self._sync()
                     c0 = time.perf_counter()

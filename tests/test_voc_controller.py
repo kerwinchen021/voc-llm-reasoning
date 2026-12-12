@@ -198,6 +198,32 @@ class ControllerTest(unittest.TestCase):
         self.assertEqual(r["input_tokens"], prefix_len() + prefix_len() + 1 + len(tid("\n</think>\n\n")))
         self.assertEqual(len(r["p_stop"]), len(text) + 1)
 
+    def test_confidence_uses_only_trailing_emitted_tokens_and_pays_exit_cost(self):
+        class MixedConfidenceModel(fakes.FakeModel):
+            def __call__(self, *args, **kwargs):
+                output = super().__call__(*args, **kwargs)
+                # First emitted token ~uniform, later tokens virtually certain.
+                output.logits *= 0.01 if len(self.calls) == 1 else 4
+                return output
+
+        model = MixedConfidenceModel(think=tid("t"), queue=tid("abcdefghijklmnopqX9}"))
+        ctl = self.make(model, stop_bias=5.0)
+        row = ctl.solve("q?", controller=False, confidence_stop=True)
+        self.assertEqual((row["action"], row["stop_at"], row["answer"]), ("stop", 17, "9"))
+        self.assertEqual(row["generated_tokens"], 1 + 17 + 2)
+        self.assertEqual(row["input_tokens"], 2 * prefix_len() + 1 + len(tid("\n</think>\n\n")) + NUDGE_LEN)
+        self.assertEqual(row["p_stop"], [])
+        self.assertGreater(row["controller_seconds"], 0)
+        self.assertFalse(any(call["hidden"] for call in model.calls))
+
+    def test_confidence_allows_low_confidence_text_to_finish_naturally(self):
+        text = "ordinary words \\boxed{9}"
+        ctl = self.make(fakes.FakeModel(queue=tid(text) + [EOS]), stop_bias=5.0)
+        row = ctl.solve("q?", controller=False, confidence_stop=True)
+        self.assertEqual((row["action"], row["answer"], row["exit_tokens"]), ("natural_end", "9", 0))
+        with self.assertRaisesRegex(ValueError, "one early stopping rule"):
+            ctl.solve("q?", confidence_stop=True)
+
     def test_solve_natural_end_without_box_uses_exit(self):
         model = fakes.FakeModel(think=[], queue=tid("ab") + [EOS] + tid("3}"))
         c = self.make(model)

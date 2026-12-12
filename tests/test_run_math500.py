@@ -45,8 +45,9 @@ class FakeController:
     def set_mode(self, mode):
         self.mode = mode
 
-    def solve(self, question, seed, cap, controller=True):
-        self.calls.append((question, seed, cap, controller, self.mode if controller else None))
+    def solve(self, question, seed, cap, controller=True, confidence_stop=False):
+        self.calls.append((question, seed, cap, controller, self.mode if controller else None)
+                          + (("confidence",) if confidence_stop else ()))
         answer = question if controller else "0"
         sha = FakeController.think(len(self.calls)) if FakeController.think else "sha-%s-%s" % (question, seed)
         return fake_result(answer=answer, action="stop" if controller else "cap", stop_at=cap // 2,
@@ -67,16 +68,19 @@ class MethodTest(unittest.TestCase):
         self.assertEqual(rm.parse_method("no_early_exit"), (None, 512))
         self.assertEqual(rm.parse_method("fixed_cap_256"), (None, 256))
         self.assertEqual(rm.parse_method("fixed_cap_512"), (None, 512))
+        self.assertEqual(rm.parse_method("confidence_w16_p90"), (None, 512))
         for bad in ("voc", "fixed_cap_0", "fixed_cap_513", "fixed_cap_x", "fixed_cap_"):
             with self.assertRaises(ValueError):
                 rm.parse_method(bad)
 
     def test_policy_version(self):
-        names = ["voc_balanced", "voc_token_first", "no_early_exit", "fixed_cap_256"]
+        names = ["voc_balanced", "voc_token_first", "no_early_exit", "fixed_cap_256", "confidence_w16_p90"]
         self.assertEqual(len({rm.policy_version(m, "w", "float16", "c") for m in names}), len(names))
         v = rm.policy_version("no_early_exit", "w", "float16", "c")
         self.assertEqual(v, "no-controller-cap512|weights:w|dtype:float16|code:c")
         self.assertNotEqual(v, rm.policy_version("no_early_exit", "w", "float32", "c"))
+        self.assertEqual(rm.policy_version("confidence_w16_p90", "w", "float16", "c"),
+                         "confidence_w16_p90-cap512|weights:w|dtype:float16|code:c")
 
 
 class HashTest(unittest.TestCase):
@@ -265,6 +269,13 @@ class MainTest(unittest.TestCase):
         self.assertIn("0 runs to do (8 already", log)
         self.assertEqual(len(FakeController.instances), 1)    # nothing to do: the model is never loaded
         self.assertEqual(len(self.rows()), 8)
+
+    def test_confidence_method_uses_confidence_stop_without_controller(self):
+        self.run_main("--methods", "confidence_w16_p90", "no_early_exit", "--seeds", "1", "--limit", "1")
+        calls = FakeController.instances[0].calls[1:]                       # skip the warm-up
+        self.assertEqual(calls, [("1", 1, 512, False, None, "confidence"), ("1", 1, 512, False, None)])
+        self.assertEqual([r["method"] for r in self.rows()], ["confidence_w16_p90", "no_early_exit"])
+        self.assertTrue(self.rows()[0]["policy_version"].startswith("confidence_w16_p90-cap512|"))
 
     def test_resume_refuses_other_code_or_dtype(self):
         self.run_main("--methods", "no_early_exit", "--seeds", "1", "--limit", "1")

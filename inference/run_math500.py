@@ -5,6 +5,7 @@ Every method uses the same frozen Qwen3-0.6B, prompt, thinking stage, seeds and 
   voc_accuracy_first / voc_balanced / voc_token_first   v68 controller (lambda 0.05 / 0.2 / 0.4), cap 512
   no_early_exit                                         controller off, cap 512
   fixed_cap_<N>                                         controller off, forced exit after N answer tokens
+  confidence_w16_p90                                    stop if trailing 16 answer tokens have geometric mean p >= 0.90
 
 Rows are written question by question (all seeds and methods of one question before the next), so a partial file is
 still paired. Re-running with the same --out resumes: finished (method, problem_id, seed) rows are skipped, and the
@@ -37,6 +38,7 @@ EVAL = ROOT / "evaluation" / "zhuowei"
 HOLDOUT_FILE = EVAL / "holdout50" / "selected_ids.txt"
 ARCHIVE_FILES = (EVAL / "archive" / "initial50" / "selected_ids.txt", EVAL / "archive" / "hard50" / "selected_ids.txt")
 VOC_MODES = {"voc_accuracy_first": "accuracy_first", "voc_balanced": "balanced", "voc_token_first": "token_first"}
+CONFIDENCE_METHOD = "confidence_w16_p90"
 DEFAULT_SEEDS = (103303, 103307)
 FULL_CAP = 512
 WEIGHT_FILES = ("voc_v68_controller.npz", "voc_v68_controller.json", "pca.pt")
@@ -47,13 +49,13 @@ def parse_method(name):
     """Return (mode or None, cap) for a method name; raise ValueError for unknown names."""
     if name in VOC_MODES:
         return VOC_MODES[name], FULL_CAP
-    if name == "no_early_exit":
+    if name in ("no_early_exit", CONFIDENCE_METHOD):
         return None, FULL_CAP
     match = re.fullmatch(r"fixed_cap_(\d+)", name)
     if match and 0 < int(match[1]) <= FULL_CAP:
         return None, int(match[1])
-    raise ValueError("Unknown method %r (use %s, no_early_exit or fixed_cap_<N> with N <= %d)"
-                     % (name, ", ".join(VOC_MODES), FULL_CAP))
+    raise ValueError("Unknown method %r (use %s, %s, no_early_exit or fixed_cap_<N> with N <= %d)"
+                     % (name, ", ".join(VOC_MODES), CONFIDENCE_METHOD, FULL_CAP))
 
 
 def sha_files(paths, n=12):
@@ -91,7 +93,7 @@ def code_version():
 def policy_version(method, weights_sha, dtype, code):
     """Identifies everything that can change a method's outputs apart from the model and the hardware."""
     mode, cap = parse_method(method)
-    rule = "v68-%s" % mode if mode else "no-controller"
+    rule = method if method == CONFIDENCE_METHOD else ("v68-%s" % mode if mode else "no-controller")
     return "%s-cap%d|weights:%s|dtype:%s|code:%s" % (rule, cap, weights_sha, dtype, code)
 
 
@@ -247,7 +249,10 @@ def main():
                 mode, cap = parse_method(method)
                 if mode:
                     ctl.set_mode(mode)
-                result = ctl.solve(text[qid], seed=seed, cap=cap, controller=mode is not None)
+                if method == CONFIDENCE_METHOD:
+                    result = ctl.solve(text[qid], seed=seed, cap=cap, controller=False, confidence_stop=True)
+                else:
+                    result = ctl.solve(text[qid], seed=seed, cap=cap, controller=mode is not None)
                 row = to_record(qid, method, seed, result, revision, versions[method], where, ctl.env)
                 if think.setdefault((qid, seed), row["think_sha"]) != row["think_sha"]:
                     mismatches += 1
