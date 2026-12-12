@@ -2,6 +2,8 @@
 
 [Offline notebook](../evaluation/replication.ipynb) · [Leaderboard](../evaluation/zhuowei/V68_LEADERBOARD.md) · [Interactive table](../evaluation/zhuowei/V68_LEADERBOARD.html) · [Replay guide](../evaluation/zhuowei/paper_baselines/REPRODUCE.md)
 
+These four studies measure transfer and stopping behavior on subsets of MATH-500. The [paper results guide](../docs/PAPER_RESULTS.md#full-benchmarks) covers the separate full MATH-500 and GSM8K experiments.
+
 For the interactive table, download the HTML and open it locally. All comparisons below use the same frozen Qwen3-0.6B. Each test question has two paired seeds, 103303 and 103307. A **run** is one method on one question with one seed.
 
 ## Four distinct test cohorts

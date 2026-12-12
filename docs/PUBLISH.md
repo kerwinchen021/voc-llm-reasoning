@@ -1,9 +1,8 @@
 # Repository and publishing
 
-The project repository is
-[kerwinchen021/voc-llm-reasoning](https://github.com/kerwinchen021/voc-llm-reasoning)
-and is private. For subsequent changes, clone the existing repository and
-use task branches with reviewed commits.
+The [project repository](https://github.com/kerwinchen021/voc-llm-reasoning) is public.
+To run the project, follow the [demo guide](DEMO.md). For subsequent changes,
+clone the existing repository and use task branches with reviewed commits.
 
 The optional helper below was supplied in the original project package. It
 only creates a new repository and refuses an existing one, so it is not the

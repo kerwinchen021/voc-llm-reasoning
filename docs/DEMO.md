@@ -43,7 +43,7 @@ python inference/make_questions.py --ids inference/smoke3_ids.txt \
 head -n 1 "$run/questions.jsonl"
 ```
 
-Allow several minutes for 18 generations on CPU (FP32). Runtime depends on hardware and answer length. On a CUDA machine, change `--device cpu` to `--device cuda` for FP16. Use the same device for all methods.
+Allow several minutes for 18 generations on CPU. The default `--dtype auto` selects FP16 on CPU, MPS and CUDA. Use `--device cuda` on an NVIDIA GPU or add `--dtype float32` for a CPU that needs FP32. Keep the device and precision fixed across methods.
 
 ```bash
 python inference/run_math500.py --questions "$run/questions.jsonl" \
@@ -71,6 +71,11 @@ assert len(rows) == 18
 assert set(report["methods"]) == {"voc_balanced", "no_early_exit", "fixed_cap_256"}
 assert all(m["questions"] == 3 and m["attempts"] == 6 for m in report["methods"].values())
 assert len(report["comparisons"]) == 2
+pairs = {}
+for row in rows:
+    key = (row["problem_id"], row["seed"])
+    assert row["think_sha"] and pairs.setdefault(key, row["think_sha"]) == row["think_sha"]
+assert len(pairs) == 6
 print("method | action | answer tokens | generated tokens | final answer")
 for r in rows[:3]:
     print(r["method"], r["action"], r["answer_tokens"], r["generated_tokens"], r["final_answer"], sep=" | ")
@@ -83,7 +88,7 @@ PY
 
 ### Example from the CPU walkthrough
 
-For the first query, the model converted the Cartesian point (0, 3) to polar coordinates. With seed 103303 the first three rows printed the following values.
+For the first query, the model converted the Cartesian point (0, 3) to polar coordinates. On CPU with FP16 and seed 103303, the first three rows printed the following values.
 
 ```text
 method | action | answer tokens | generated tokens | final answer
@@ -99,5 +104,6 @@ Read `stop` as a learned exit, `natural_end` as the model finishing, and `cap` a
 ## Troubleshooting
 
 - **Zero runs to do or an interrupted run.** The runner skips completed method, question and seed combinations. Repeat the same commands with the same `$run` to resume. Start section 3 again for a fresh run or after changing the model, device or weights.
+- **Different thinking samples.** If the runner warns about a mismatch or the `think_sha` check fails, inspect the rows for that question and seed. Matched comparisons require the same thinking prefix for all three methods. Repeat the run in a fresh directory on a deterministic device before interpreting the differences.
 - **Download failure.** With the pinned model cached, you can supply `--dataset-jsonl /path/to/math500.jsonl` to both the question builder and scorer. The file must contain all 500 rows in the pinned order, including the reference answers.
 - **Apple MPS error or insufficient GPU memory.** Use the CPU command above in a fresh run directory.

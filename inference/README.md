@@ -24,7 +24,7 @@ Problem:
 {question}
 ```
 
-Thinking uses at most 64 sampled tokens with temperature 0.6, top-p 0.95 and top-k 20. The answer stage uses greedy decoding. When a final readout is needed the model receives the numerical-answer prompt and has up to 16 tokens to complete the box. The generation count combines all three stages. Time spent by the controller is included in total solve time.
+Thinking uses at most 64 sampled tokens with temperature 0.6, top-p 0.95 and top-k 20. The answer stage uses greedy decoding. When a final readout is needed the model receives the numerical-answer prompt and has up to 16 tokens to complete the box. The generation count combines all three stages. Time spent by the controller is included in total solve time. Both the runner and the standalone controller use FP16 for `--dtype auto` on CPU, MPS and CUDA.
 
 ### Resume a partial comparison
 
@@ -32,4 +32,4 @@ The output key is `(method, problem_id, seed)`. Reuse the same output file only 
 
 ### Other experiments
 
-The runner and controller here match the code used for the [six-method holdout](../results/v68-math500-20261203/README.md): commit 585a68e plus the [confidence patch](../results/v68-math500-20261203/confidence-v68.patch). The [frozen study environment](../evaluation/zhuowei/paper_baselines/REPRODUCE.md) holds the study-specific entry points used for the other archived results. The earlier [fixed-budget harness](../voc_baseline/) has a separate [configuration guide](../configs/README.md) and dependency set.
+The [six-method holdout](../results/v68-math500-20261203/README.md) used commit `585a68e` and the [confidence patch](../results/v68-math500-20261203/confidence-v68.patch). Use the [frozen study environment](../evaluation/zhuowei/paper_baselines/REPRODUCE.md) for the archived experiments. The current runner supports new comparisons and records the thinking-prefix hash for each attempt. The earlier [fixed-budget harness](../voc_baseline/) has a separate [configuration guide](../configs/README.md) and dependency set.

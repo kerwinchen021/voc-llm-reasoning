@@ -1,13 +1,35 @@
-# Value of Computation for Efficient LLM Reasoning
+# The Price of Thought: Learning When LLMs Should Stop Reasoning
 
 **COMS E6998-007 · Columbia University · Fall 2026**  
 Wenhe Ma · Panfeng Jiang · Zhuowei Chen
 
-[Run the demo](docs/DEMO.md) · [Results and failure cases](results/README.md) · [Analysis notebook](evaluation/replication.ipynb) · [Reproduce experiments](evaluation/zhuowei/paper_baselines/REPRODUCE.md)
+[Run the demo](docs/DEMO.md) · [Paper tables and code](docs/PAPER_RESULTS.md) · [Results and failure cases](results/README.md) · [Analysis notebook](evaluation/replication.ipynb) · [Replay the MATH-500 studies](evaluation/zhuowei/paper_baselines/REPRODUCE.md)
 
-**When should a reasoning model stop?** We trained a lightweight controller to decide after each answer token whether frozen Qwen3-0.6B should continue reasoning or return a final answer. We measured how much computation the policy saves, what it costs in accuracy, and whether the model's internal state helps it choose better stopping points than a random schedule with a similar token budget.
+**When is another token worth its cost?** Our Value of Computation (VoC) controller reads the frozen model's hidden states and decides at each answer token whether to stop or continue. It uses 271 learned parameters per operating mode. We also estimate how much accuracy a larger token budget normally buys on each task, so we can compare methods that spend different amounts of compute.
 
 ## What we found
+
+### Development results
+
+We evaluated Qwen3-0.6B on 477 MMLU-Pro and 623 TabMWP questions with four seeds each. All four attempts for a question stayed in the same fold. The [development results](controller/v68/results/dev_qwen3_0.6b_table.md) separate the effect of shortening the thinking stage from the effect of stopping the answer early.
+
+| Method | Accuracy | Mean generated tokens |
+|:--|--:|--:|
+| Original70 reference controller | 39.25% | 725 |
+| Short thinking, full answer | 43.32% | 334 |
+| VoC accuracy-first | 43.11% | 318 |
+| **VoC balanced** | **42.89%** | **286** |
+| VoC token-first | 40.82% | 232 |
+
+Balanced VoC saved **14.34%** of generated tokens at a cost of **0.43 percentage points** of accuracy compared with the same short-thinking pipeline with early exit disabled. The larger **60.6%** saving against Original70 includes the change in generation protocol. Both comparisons use unrounded means.
+
+**Why two actions?** Adding VERIFY and RESTART to the accuracy-first policy raised accuracy from 43.11% to 44.36% and increased mean cost from 318 to 389 tokens. The additional accuracy was in line with what the extra budget could buy. We kept STOP and CONTINUE for online inference. [Five four-action variants and archived code](docs/PAPER_RESULTS.md#four-action-experiments)
+
+### Full benchmarks in the paper
+
+The development-trained policy ranked first by **combined budget-adjusted score** in Table 4. It scored +5.09 on MATH-500 and +0.56 on GSM8K, for a sum of **+5.65**. Each score measures accuracy above a simple budgeting strategy at the same token cost. Methods that used more tokens reached higher raw accuracy. [Benchmark sizes, scoring and available evidence](docs/PAPER_RESULTS.md#full-benchmarks)
+
+### Independent MATH-500 replication
 
 On **123 MATH-500 questions held out for replication**, the token-first policy used **15.26% fewer generated tokens** and saved **1.51 seconds** per attempt relative to the same pipeline with early exit disabled. Accuracy fell by **4.07 percentage points**. At a similar token cost, the learned policy got one more answer right than random stopping across 246 paired attempts.
 
@@ -23,15 +45,16 @@ Each question used the same two seeds across all three policies. Times include c
 
 ## Try it
 
-### Verify the table offline
+### Check the recorded results offline
 
-From the repository root, run the following command with Python 3.11. It uses only the standard library and the committed CSV.
+Run both commands from the repository root with Python 3.11. They use only the standard library.
 
 ```bash
+python3.11 controller/v68/scripts/make_table.py controller/v68/results/dev_qwen3_0.6b.json
 python3.11 scripts/summarize_replication.py
 ```
 
-The script checks the question, seed and method pairs, prints the three rows above and shows where stopping changed correctness. To recompute the paired intervals, open the [executed notebook](evaluation/replication.ipynb). Both paths use the recorded predictions.
+The first command prints the development table from saved summaries. The second checks question, seed and method pairs in the replication CSV and reports which answers changed. The [executed notebook](evaluation/replication.ipynb) recomputes paired intervals.
 
 ### Run the model
 
@@ -41,13 +64,13 @@ Follow the [step-by-step tutorial](docs/DEMO.md) for installation, a one-questio
 
 ![Research design for the four candidate actions and offline training](controller/v68/figures/voc_pipeline_figure1.png)
 
-*The diagram shows the broader research design. The evaluated v68 controller uses STOP and CONTINUE. VERIFY and RESTART were explored separately.*
+*The diagram includes the four actions tested during development. The [online runner](inference/run_math500.py) uses the two-action policy.*
 
 1. **Collect outcomes.** At successive prefixes of a reasoning trace, request a final answer. Compare its correctness and token cost with continuing from that point.
 2. **Learn the stopping rule.** The controller uses projected hidden states, position, recent log probabilities and entropy. A cost weight sets the preference for accuracy or shorter answers.
 3. **Evaluate transfer.** Freeze the weights learned on MMLU-Pro and TabMWP. Apply the controller to MATH-500 with a shared prompt, thinking prefix and answer procedure for the matched comparisons.
 
-The [development table](controller/v68/results/dev_qwen3_0.6b_table.md) reports four seeds over 1,100 MMLU-Pro and TabMWP questions. The [MATH-500 results](results/README.md) cover 373 distinct formal test questions. The two evaluations use different tasks and baselines. The [scope notes](docs/PROPOSAL_ALIGNMENT.md) distinguish the deployed STOP/CONTINUE policy from earlier four-action work.
+The [paper guide](docs/PAPER_RESULTS.md) maps experiments to source files and explains the evaluation protocols. The [scope notes](docs/PROPOSAL_ALIGNMENT.md) trace the changes from the proposal to deployment.
 
 ## Repository guide
 

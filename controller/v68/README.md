@@ -4,7 +4,7 @@ A frozen Qwen3-0.6B model samples a short thinking prefix and writes a solution 
 
 ![From reasoning traces to a trained stopping policy and online inference](figures/voc_pipeline_figure1.png)
 
-*The figure includes the earlier VERIFY and RESTART proposals. The v68 experiments use the two decisions described above.*
+*The figure includes VERIFY and RESTART, which we evaluated in [separate four-action experiments](../../docs/PAPER_RESULTS.md#four-action-experiments). The online v68 controller uses STOP and CONTINUE.*
 
 [Run the demo](../../docs/DEMO.md) · [Development table](results/dev_qwen3_0.6b_table.md) · [Model configuration](model/voc_v68_controller.json) · [Pipeline figure (PDF)](figures/voc_pipeline_figure1.pdf)
 
@@ -17,7 +17,7 @@ cd controller/v68
 python -m pip install -r requirements.txt
 ```
 
-The [requirements](requirements.txt) include PyTorch, Transformers 5.24.0, NumPy, scikit-learn and Safetensors. Inference supports CPU, Apple MPS and CUDA. The original experiments used FP16. CPU inference defaults to FP32.
+The [requirements](requirements.txt) include PyTorch, Transformers 5.24.0, NumPy, scikit-learn and Safetensors. Inference supports CPU, Apple MPS and CUDA. The [precision selector](scripts/voc_controller.py) defaults to FP16 on all three devices. Use `--dtype float32` to request FP32 explicitly.
 
 Generating trajectories and collecting hidden states require an NVIDIA GPU. The team's estimates are at least 16 GB of GPU memory for 0.6B and 40 GB for 8B. Controller fitting and evaluation use the CPU and about 8 GB of RAM.
 
@@ -78,7 +78,7 @@ Problem:
 
 ### Re-create the table
 
-To print the [published table](results/dev_qwen3_0.6b_table.md) from the [saved summary](results/dev_qwen3_0.6b.json), run the following command.
+To print the [development table](results/dev_qwen3_0.6b_table.md) from the [saved summary](results/dev_qwen3_0.6b.json), run the following command.
 
 ```bash
 python scripts/make_table.py results/dev_qwen3_0.6b.json --model Qwen3-0.6B
