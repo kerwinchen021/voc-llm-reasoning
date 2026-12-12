@@ -1,36 +1,27 @@
-# Course project 开发计划
+# Original project plan
 
-目标是先得到能运行、能比较的实验，再逐步完成 proposal 的研究内容。
+The team planned to establish a working baseline before studying how a controller could trade accuracy for computation. The [scope review](PROPOSAL_ALIGNMENT.md) explains how the design evolved. The [results](../results/README.md) document the experiments the team completed.
 
-> 这份计划记录项目早期设想。最终实现范围见[方案与成果对照](PROPOSAL_ALIGNMENT.md)，已完成的实验见[评测结果](../results/README.md)。
+## Team responsibilities
 
-## 三人分工
+| Team member | Planned work |
+|---|---|
+| Wenhe Ma | Model setup, datasets, fixed-budget baseline and action execution |
+| Panfeng Jiang | Paired rollouts, action-value labels and controller training |
+| Zhuowei Chen | Additional baselines, scoring, comparisons and ablations |
 
-- **Wenhe Ma：** 模型、数据、固定预算 baseline 与动作执行。
-- **Panfeng Jiang：** 配对 rollouts、动作价值标签与 VoC Controller。
-- **Zhuowei Chen：** 另外两类 baseline、评分、结果比较与消融。
+The team shared responsibility for integration, the report and the presentation.
 
-每人负责自己的代码和实验，三人共同完成集成、报告和 presentation。
-这是一份建议分工，可以按个人优势互换。
+## 1. Establish the baseline
 
-## 阶段 1：跑通 baseline
+Freeze one model, run a single example, then try three reasoning budgets on a small sample from the GSM8K training split. Check a sample of graded answers by hand. Record accuracy, token counts and elapsed time. See the [fixed-budget guide](BASELINE.md).
 
-固定一个模型，先运行一道题，再跑少量 GSM8K 训练题的三档预算实验。
-抽查答案评分，得到一张包含准确率、token 数和耗时的结果表。
+## 2. Train the controller
 
-## 阶段 2：跑通 Controller
+Start with STOP and CONTINUE. Sample alternative outcomes from a shared reasoning prefix to estimate the value of each action after accounting for its cost. Explore value regression, ranking within a prefix, remaining-budget features and uncertainty calibration. Compare the resulting controller with the fixed-budget baseline.
 
-先实现 STOP / CONTINUE，从同一推理前缀重复采样，构造成本敏感的动作价值标签。
-训练一个简单的 Controller，使用 value regression 和 within-prefix ranking，
-加入剩余预算特征与不确定性校准，再与固定预算 baseline 比较。
+## 3. Compare methods and report limitations
 
-## 阶段 3：完成对照与报告
+The proposal also considered VERIFY, RESTART, confidence-based early exit and budget-matched metacognitive control. Planned evaluation on held-out GSM8K and MATH-500 questions included accuracy, total cost, action-value calibration and regret against an offline oracle. Proposed ablations covered verification, counterfactual supervision and budget awareness.
 
-补上有意义的 VERIFY 检查、RESTART 动作和另外两类 baseline。
-在 held-out GSM8K、MATH-500 上报告准确率与总成本、action-value calibration、
-oracle regret，以及验证、反事实训练、预算感知三项消融。
-
-先做能跑通的简单实现；元认知对照的简化范围和未完成项要在报告中写清楚。
-正式评估前统一模型、评分和成本口径，参数在训练/验证数据上确定。
-
-完整研究范围见[proposal 对齐表](PROPOSAL_ALIGNMENT.md)，快速上手见[README](../README.md)。
+Use a common model, grader and accounting convention within each comparison. Choose settings on training or development data and document any simplifications. The [final project overview](../README.md) identifies the deployed policy and the evidence supporting it.

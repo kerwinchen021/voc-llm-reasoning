@@ -3,7 +3,7 @@
 **COMS E6998-007 · Columbia University · Fall 2026**  
 Wenhe Ma · Panfeng Jiang · Zhuowei Chen
 
-[Run the demo](docs/DEMO.md) · [Results and failure cases](results/README.md) · [Analysis notebook](evaluation/replication.ipynb) · [Reproduce experiments](evaluation/zhuowei/paper_baselines/REPRODUCE.md) · [中文](#中文)
+[Run the demo](docs/DEMO.md) · [Results and failure cases](results/README.md) · [Analysis notebook](evaluation/replication.ipynb) · [Reproduce experiments](evaluation/zhuowei/paper_baselines/REPRODUCE.md)
 
 **When should a reasoning model stop?** We trained a lightweight controller to decide after each answer token whether frozen Qwen3-0.6B should continue reasoning or return a final answer. We measured how much computation the policy saves, what it costs in accuracy, and whether the model's internal state helps it choose better stopping points than a random schedule with a similar token budget.
 
@@ -39,7 +39,9 @@ Follow the [step-by-step tutorial](docs/DEMO.md) for installation, a one-questio
 
 ## How the controller works
 
-![v68 decisions from reasoning traces through controller training to online stopping](controller/v68/figures/voc_pipeline_figure1.png)
+![Research design for the four candidate actions and offline training](controller/v68/figures/voc_pipeline_figure1.png)
+
+*The diagram shows the broader research design. The evaluated v68 controller uses STOP and CONTINUE. VERIFY and RESTART were explored separately.*
 
 1. **Collect outcomes.** At successive prefixes of a reasoning trace, request a final answer. Compare its correctness and token cost with continuing from that point.
 2. **Learn the stopping rule.** The controller uses projected hidden states, position, recent log probabilities and entropy. A cost weight sets the preference for accuracy or shorter answers.
@@ -54,9 +56,3 @@ The [development table](controller/v68/results/dev_qwen3_0.6b_table.md) reports 
 | Inference and integration | [Question preparation and runner](inference/), [fixed-budget harness](voc_baseline/), [integration tests](tests/test_e2e.py) | Wenhe Ma |
 | Controller | [Training and deployment](controller/), [parameters](controller/v68/model/), [development results](controller/v68/results/) | Panfeng Jiang |
 | Baselines and evaluation | [Methods](baselines/), [scoring and protocols](evaluation/), [analysis](results/) | Zhuowei Chen |
-
-## 中文
-
-本项目研究大模型在什么时候应该停止推理。最终的 v68 控制器逐个 token 决定继续生成或提前作答。在 123 道独立复验题上，提前停止平均节省 15.26% 的生成 token 和 1.51 秒，准确率下降 4.07 个百分点。相似成本下，学习式早停比随机早停多答对 1 次，差异的 95% 置信区间包含零。
-
-[运行教程](docs/DEMO.md) · [控制器说明](controller/v68/README.md) · [评测与失败案例](results/README.md) · [复现步骤](evaluation/zhuowei/paper_baselines/REPRODUCE.md)

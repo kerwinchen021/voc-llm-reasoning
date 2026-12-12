@@ -176,7 +176,7 @@ def policies(model, lam, train=True):
 
 
 def rules(B):
-    out = {'v60（不退出）': np.where(B.term, 1.0, 0.0)}
+    out = {'v60-no-early-exit': np.where(B.term, 1.0, 0.0)}
     for c in (32, 64, 96, 128, 160, 192, 256, 320):
         out[f'fixed-cap|{c}'] = ((B.pos >= c) | B.term).astype(float)
     return out
@@ -249,7 +249,7 @@ def main():
                     cells=sum(d_ >= 0.10 and s_ >= 50 for d_, s_ in cl), ncells=len(cl), worst=min(d_ for d_, _ in cl))
     S = {k: summ(v) for k, v in oof.items()}
     S['v60-ref'] = summ(V60)
-    json.dump(dict(summary=S, choice=choice, perrow={k: {'|'.join(map(str, kk)): v for kk, v in d.items()} for k, d in oof.items() if k.startswith('SEL:') or k == 'v60（不退出）'}),
+    json.dump(dict(summary=S, choice=choice, perrow={k: {'|'.join(map(str, kk)): v for kk, v in d.items()} for k, d in oof.items() if k.startswith('SEL:') or k == 'v60-no-early-exit'}),
               open(outp, 'w'), indent=1, default=float)
     for k in sorted(S, key=lambda k: (not k.startswith('SEL:'), S[k]['tok'])):
         s = S[k]

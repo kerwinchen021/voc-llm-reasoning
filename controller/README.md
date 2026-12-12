@@ -1,6 +1,6 @@
 # v68 controller
 
-[Run a worked example](../docs/DEMO.md) · [Model configuration](v68/model/voc_v68_controller.json) · [Development results](v68/results/dev_qwen3_0.6b_table.md) · [中文训练说明](v68/README.md)
+[Run a worked example](../docs/DEMO.md) · [Model configuration](v68/model/voc_v68_controller.json) · [Development results](v68/results/dev_qwen3_0.6b_table.md) · [Training guide](v68/README.md)
 
 The deployed policy decides whether to stop at each answer token. With the [demo environment](../docs/DEMO.md) active, run a single question from the repository root.
 
