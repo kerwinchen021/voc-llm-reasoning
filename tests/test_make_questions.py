@@ -93,7 +93,7 @@ class MakeQuestionsTest(unittest.TestCase):
         self.assertIn("Unknown", str(ctx.exception))
 
     def test_needs_exactly_one_source(self):
-        for args in ((), ("--pick", "1", "--ids", "x")):
+        for args in ((), ("--pick", "1", "--ids", "x"), ("--pick", "-3"), ("--pick", "0")):
             with self.assertRaises(SystemExit):
                 self.run_main(*args)
 

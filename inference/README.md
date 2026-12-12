@@ -11,6 +11,7 @@
 | `voc_accuracy_first`, `voc_balanced`, `voc_token_first` | Use the corresponding v68 parameter set with a 512-token answer limit. |
 | `no_early_exit` | Disable controller decisions and use the same maximum of 512 answer tokens. |
 | `fixed_cap_256` | Disable controller decisions and limit answer generation to 256 tokens. Replace 256 with the desired positive cap. |
+| `confidence_w16_p90` | Disable controller decisions. Stop once the last 16 answer tokens have a geometric-mean probability of at least 0.90, then read out the boxed answer. |
 
 ## Generation and measurement
 
@@ -31,4 +32,4 @@ The output key is `(method, problem_id, seed)`. Reuse the same output file only 
 
 ### Other experiments
 
-The [frozen study environment](../evaluation/zhuowei/paper_baselines/REPRODUCE.md) includes the confidence rule and study-specific entry points used for the archived results. The earlier [fixed-budget harness](../voc_baseline/) has a separate [configuration guide](../configs/README.md) and dependency set.
+The runner and controller here match the code used for the [six-method holdout](../results/v68-math500-20261203/README.md): commit 585a68e plus the [confidence patch](../results/v68-math500-20261203/confidence-v68.patch). The [frozen study environment](../evaluation/zhuowei/paper_baselines/REPRODUCE.md) holds the study-specific entry points used for the other archived results. The earlier [fixed-budget harness](../voc_baseline/) has a separate [configuration guide](../configs/README.md) and dependency set.

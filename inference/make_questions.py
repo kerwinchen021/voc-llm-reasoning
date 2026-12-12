@@ -28,11 +28,18 @@ def reserved_ids():
     return ids
 
 
+def positive(text):
+    value = int(text)
+    if value <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return value
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset-jsonl", help="local copy of the pinned MATH-500 test split (default: download)")
     ap.add_argument("--ids", help="file with one problem_id per line")
-    ap.add_argument("--pick", type=int, help="instead of --ids: take the first N unreserved questions in dataset order")
+    ap.add_argument("--pick", type=positive, help="instead of --ids: take the first N unreserved questions in dataset order")
     ap.add_argument("--ids-out", help="with --pick: also write the chosen IDs here")
     ap.add_argument("--out", required=True)
     ap.add_argument("--allow-reserved", action="store_true", help="allow holdout/archived IDs (do not use for tuning)")

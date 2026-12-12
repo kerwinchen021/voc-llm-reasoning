@@ -22,19 +22,26 @@ Integration changes (integrate-v68-math500 branch; decision rule and features ar
     "no early exit" baseline; with a smaller cap it is the "fixed cap N" baseline (forced exit at token N).
   * solve() also returns cost fields used by evaluation/zhuowei/score_runs.py: generated_tokens, input_tokens
     (every sequence fed to a fresh forward pass), controller_seconds, plus the answer text for auditing.
-  * --device auto picks cuda > mps > cpu; --dtype auto uses float16 (training setting) except float32 on cpu;
+  * --device auto picks cuda > mps > cpu; --dtype auto uses float16 (the training setting) on every device;
     --revision pins the Hugging Face model revision.
   * apply_chat_template output is normalised (transformers 5.x returns a dict, which list() turned into key names).
+  * The exit answer reuses the KV cache (only the nudge is fed) instead of re-feeding the whole sequence; the answer
+    loop no longer runs an unused forward pass after the cap-th token.
+  * On cuda/mps the device is synchronised before the controller timer starts, so controller_seconds excludes the
+    model's pending forward pass.
+  * solve() also returns think_sha (to audit that methods share the same thinking sample), forced_exit (the nudge was
+    used), and for controller runs a per-token trace of p_stop and the policy score.
 
 Usage:
   python voc_controller.py --model Qwen/Qwen3-0.6B --weights ../model --mode balanced --question "What is 17*23?"
   python voc_controller.py --model /path/qwen3-0.6b --weights ../model --jsonl questions.jsonl --out preds.jsonl
     (questions.jsonl: one {"id": ..., "question": ...} per line)
 """
-import argparse, json, math, re, time
+import argparse, hashlib, json, math, time
 from pathlib import Path
 import numpy as np
 import torch
+import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 PROMPT = ("Solve the following mathematics problem. Reason carefully and explain your complete "
@@ -60,15 +67,17 @@ def last_boxed(text):
 
 
 MODES = ("accuracy_first", "balanced", "token_first")
+CONFIDENCE_WINDOW = 16
+CONFIDENCE_LOG_THRESHOLD = math.log(0.90)
 
 
 DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
 
 
-def pick_dtype(dtype, device):
-    """auto = float16 (the training setting) except on CPU, where float32 is used for speed and stability."""
+def pick_dtype(dtype, device=None):
+    """auto = float16, the training setting (also on CPU: same policy scores as float32 and ~2x faster there)."""
     if dtype == "auto":
-        return torch.float32 if device == "cpu" else torch.float16
+        return torch.float16
     return DTYPES[dtype] if isinstance(dtype, str) else dtype
 
 
@@ -105,6 +114,14 @@ class Controller:
             self.eos.add(self.tok.convert_tokens_to_ids("<|im_end|>"))
         self.think_end = self.tok.convert_tokens_to_ids("</think>")
         self.enc = lambda s: self.tok.encode(s, add_special_tokens=False)
+        self.env = dict(torch=torch.__version__, transformers=transformers.__version__)
+
+    def _sync(self):
+        """Wait for queued GPU work, so timers measure what they claim to measure."""
+        if str(self.device).startswith("cuda"):
+            torch.cuda.synchronize()
+        elif str(self.device).startswith("mps"):
+            torch.mps.synchronize()
 
     def set_mode(self, mode):
         self.mode, self.theta = mode, self.thetas[mode]
@@ -131,11 +148,13 @@ class Controller:
         tail = [t / 512, roll(lp, 16), roll(en, 16), roll(lp, 64), roll(en, 64), think_len / 64]
         return np.concatenate(parts + [np.array(tail, np.float32)])
 
-    def _exit_answer(self, seq):
-        ids = torch.tensor([seq + self.enc(NUDGE)], device=self.device)
-        out, past, text, n = [], None, "", 0
+    def _exit_answer(self, past, pending):
+        """Force an answer: feed `pending` (tokens not yet in the KV cache) + NUDGE on top of the cache `past`, then
+        greedily write <= exit_max_tokens tokens up to the matching brace. Returns (answer or None, tokens written)."""
+        ids = torch.tensor([pending + self.enc(NUDGE)], device=self.device)
+        out, text, n = [], "", 0
         with torch.inference_mode():
-            o = self.model(input_ids=ids, use_cache=True)
+            o = self.model(input_ids=ids, past_key_values=past, use_cache=True)
             for _ in range(self.meta["exit_max_tokens"]):
                 x = int(o.logits[0, -1].argmax())
                 if x in self.eos:
@@ -146,16 +165,20 @@ class Controller:
                     break
                 o = self.model(input_ids=torch.tensor([[x]], device=self.device), past_key_values=o.past_key_values, use_cache=True)
         j = brace_cut(text)
-        return (text[:j].strip() if j is not None else None), n, ids.shape[1]
+        return (text[:j].strip() if j is not None else None), n
 
     # ---- one question ---------------------------------------------------------------
-    def solve(self, question, seed=103303, cap=512, controller=True):
+    def solve(self, question, seed=103303, cap=512, controller=True, *, confidence_stop=False):
         """Answer one question. controller=False disables early exit (baseline: greedy CoT up to `cap` tokens).
 
-        generated_tokens = think + answer + exit tokens (same as `tokens`). input_tokens counts every sequence fed to
-        a fresh forward pass: the prompt, the prompt + thinking re-fed for the answer phase, and the full sequence +
-        nudge re-fed for the exit answer. controller_seconds is the time spent on features and the policy.
+        confidence_stop=True with controller=False compares the last 16 emitted greedy answer tokens'
+        geometric mean probability against 0.90 at each position with a full window.
+        generated_tokens = think + answer + exit tokens (same as `tokens`). input_tokens = tokens fed that the model
+        did not generate in this solve: the prompt (thinking stage), the prompt + thinking + suffix re-fed once for the
+        answer stage, and the nudge when a forced exit is used. controller_seconds = features + policy time.
         """
+        if controller and confidence_stop:
+            raise ValueError("Choose one early stopping rule")
         t0 = time.perf_counter()
         prefix = self._prompt_ids(question) + self.enc("<think>\n")
         torch.manual_seed(seed)
@@ -166,45 +189,63 @@ class Controller:
         think = g[0, len(prefix):].tolist()
         ended = bool(think) and think[-1] == self.think_end
         ctx = prefix + think + self.enc("\n\n" if ended else "\n</think>\n\n")
-        ans, lp_prev, ent_prev, p_hist = [], [0.0], [0.0], []
+        ans, lp_prev, ent_prev, p_hist, scores = [], [0.0], [0.0], [], []
         ctrl_s = 0.0
         hidden = bool(controller)
 
-        def finish(answer, action, stop_at, n_exit, exit_input):
+        def finish(answer, action, stop_at, n_exit, forced):
             gen = len(think) + len(ans) + n_exit
+            self._sync()
             return dict(answer=answer, action=action, stop_at=stop_at, tokens=gen, seconds=time.perf_counter() - t0,
-                        generated_tokens=gen, input_tokens=len(prefix) + len(ctx) + exit_input,
-                        think_tokens=len(think), answer_tokens=len(ans), exit_tokens=n_exit,
-                        controller_seconds=ctrl_s, text=self.tok.decode(ans, skip_special_tokens=True))
+                        generated_tokens=gen, input_tokens=len(prefix) + len(ctx) + (len(self.enc(NUDGE)) if forced else 0),
+                        think_tokens=len(think), answer_tokens=len(ans), exit_tokens=n_exit, forced_exit=forced,
+                        controller_seconds=ctrl_s, think_sha=hashlib.sha256(json.dumps(think).encode()).hexdigest()[:16],
+                        p_stop=[round(p, 4) for p in p_hist], policy_score=[round(v, 4) for v in scores],
+                        text=self.tok.decode(ans, skip_special_tokens=True))
 
         with torch.inference_mode():
             o = self.model(input_ids=torch.tensor([ctx], device=self.device), use_cache=True, output_hidden_states=hidden)
+            pending = []                                             # answer tokens not yet fed to the model
             for t in range(cap):
+                if confidence_stop and t >= CONFIDENCE_WINDOW:
+                    # lp_prev[0] is a sentinel. With t >= W the slice contains only emitted answer tokens.
+                    self._sync()
+                    c0 = time.perf_counter()
+                    mean_logp = sum(lp_prev[-CONFIDENCE_WINDOW:]) / CONFIDENCE_WINDOW
+                    stop = mean_logp >= CONFIDENCE_LOG_THRESHOLD
+                    ctrl_s += time.perf_counter() - c0
+                    if stop:
+                        a, n_exit = self._exit_answer(o.past_key_values, [])
+                        return finish(a, "stop", t, n_exit, True)
                 if controller:
+                    self._sync()
                     c0 = time.perf_counter()
                     x = self._features(o.hidden_states, lp_prev, ent_prev, t, len(think))
                     z = (x - self.mean) / self.scale
                     p_hist.append(1 / (1 + math.exp(-(float(z @ self.coef) + self.icpt))))
                     proll = float(np.mean(p_hist[-16:]))
-                    stop = float(np.r_[z, proll, 1.0] @ self.theta) > 0
+                    scores.append(float(np.r_[z, proll, 1.0] @ self.theta))
                     ctrl_s += time.perf_counter() - c0
-                    if stop:                                         # STOP
-                        a, n_exit, n_in = self._exit_answer(ctx + ans)
-                        return finish(a, "stop", t, n_exit, n_in)
+                    if scores[-1] > 0:                               # STOP
+                        a, n_exit = self._exit_answer(o.past_key_values, [])
+                        return finish(a, "stop", t, n_exit, True)
                 logits = o.logits[0, -1].float(); logp = logits.log_softmax(-1)
                 y = int(logits.argmax())                             # CONTINUE (greedy, as in v60)
                 if y in self.eos:
                     break
                 ans.append(y)
                 lp_prev.append(float(logp[y])); ent_prev.append(float(-(logp.exp() * logp).sum()))
+                if len(ans) == cap:                                  # no forward pass whose output is never used
+                    pending = [y]
+                    break
                 o = self.model(input_ids=torch.tensor([[y]], device=self.device), past_key_values=o.past_key_values,
                                use_cache=True, output_hidden_states=hidden)
         action = "cap" if len(ans) >= cap else "natural_end"
         a = last_boxed(self.tok.decode(ans, skip_special_tokens=True))
-        n_exit = n_in = 0
-        if a is None:
-            a, n_exit, n_in = self._exit_answer(ctx + ans)
-        return finish(a, action, len(ans), n_exit, n_in)
+        if a is not None:
+            return finish(a, action, len(ans), 0, False)
+        a, n_exit = self._exit_answer(o.past_key_values, pending)
+        return finish(a, action, len(ans), n_exit, True)
 
 
 def main():
@@ -212,7 +253,7 @@ def main():
     ap.add_argument("--model", default="Qwen/Qwen3-0.6B"); ap.add_argument("--weights", default=str(Path(__file__).resolve().parent.parent / "model"))
     ap.add_argument("--mode", default="balanced", choices=list(MODES))
     ap.add_argument("--device", default="auto", help="auto (cuda > mps > cpu), cuda, mps or cpu")
-    ap.add_argument("--dtype", default="auto", choices=["auto"] + list(DTYPES), help="auto: float16, float32 on cpu")
+    ap.add_argument("--dtype", default="auto", choices=["auto"] + list(DTYPES), help="auto = float16 (training setting)")
     ap.add_argument("--revision", default=None, help="Hugging Face model revision (default: the one in the weights json)")
     ap.add_argument("--cap", type=int, default=512, help="maximum answer (CoT) tokens")
     ap.add_argument("--no-controller", action="store_true", help="disable early exit (baseline)")
