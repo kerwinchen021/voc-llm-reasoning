@@ -10,10 +10,12 @@
 
 ## 0. 环境
 
+以下各节均从仓库根目录的 `controller/v68/` 开始。先进入该目录，再执行对应命令。
+
 ```bash
 pip install -r requirements.txt          # torch、transformers==5.24.0、numpy、scikit-learn
 ```
-- 运行和数据采集要用 NVIDIA GPU（0.6B 需 ≥16 GB 显存；8B 需 ≥40 GB）。
+- 推理可用 CPU、Apple MPS 或 CUDA，详见[运行教程](../../docs/DEMO.md)。从头采集轨迹和状态需要 NVIDIA GPU（0.6B 需 ≥16 GB 显存；8B 需 ≥40 GB）。
 - 训练和评测只用 CPU，内存约 8 GB。
 
 ---
@@ -24,7 +26,7 @@ pip install -r requirements.txt          # torch、transformers==5.24.0、numpy�
 cd scripts
 # 单题
 python voc_controller.py --model Qwen/Qwen3-0.6B --weights ../model --mode balanced \
-    --question "A store sells 3 pens for $2. How much do 12 pens cost?"
+    --question 'A store sells 3 pens for $2. How much do 12 pens cost?'
 
 # 批量：每行 {"id": ..., "question": ...}
 python voc_controller.py --model Qwen/Qwen3-0.6B --weights ../model --mode balanced \
@@ -41,7 +43,7 @@ python voc_controller.py --model Qwen/Qwen3-0.6B --weights ../model --mode balan
 
 每题输出的字段：
 - `answer`：方框里的答案；
-- `action`：`stop`（控制器主动停下）或 `natural_end`（模型自己写完）；
+- `action`：`stop`（控制器主动停下）、`natural_end`（模型自己写完）或 `cap`（达到上限）；
 - `stop_at`：在第几个推理 token 停下；
 - `tokens`：思考 + 推理 + 交卷的总 token 数；
 - `seconds`：耗时。
@@ -100,10 +102,10 @@ python make_table.py OUT.json --model "Qwen3-0.6B"                              
 | ② 每 token 强制交卷 + 采状态 | `python collect_exits.py MODEL rows.jsonl RES_DIR --sub 128` | GPU | `RES_DIR/shard_*.jsonl`、`shard_*.npy`、`pca.pt` |
 | ③ 交叉拟合训练 + 评测 | `PCADIM=64 python train_eval.py RES_DIR REF.json OUT.json` | CPU | `OUT.json`（全部配置的样本外结果） |
 | ④ 导出部署权重 | `PCADIM=64 python export_policy.py RES_DIR OUT.json ../model/voc_v68_controller.npz`，再把 `RES_DIR/pca.pt` 拷到 `../model/` | CPU | `model/` |
-| ⑤ 运行 | 见第 1 节 | GPU | |
+| ⑤ 运行 | 见第 1 节 | CPU / MPS / CUDA | |
 
 说明：
-- **Qwen3-0.6B 不用跑 ①**：`data/rows.jsonl` 就是论文用的 4,400 行（4 个种子），直接从 ② 开始。
+- **Qwen3-0.6B 不用跑 ①**：先按[轨迹下载说明](../README.md)取回 4,400 行轨迹（4 个种子），从 `scripts/` 执行步骤 ② 时把 `rows.jsonl` 换成 `../data/rows.jsonl`。
 - **换模型**：① 和 ② 的 `--dtype` 必须一致。没有思考模式的模型，① 加 `--think 0`。② 会自动读第 L/2 和 3L/4 层。
 - **REF.json**：新模型上 Original70 的逐行结果。还没有的话，先写 `-`，这时以基础轨迹本身作参照。
 - **先冒烟测试**：① 加 `--limit 5`，② 加 `--smoke`。
@@ -136,7 +138,7 @@ README.md
 requirements.txt
 figures/                    Figure 1（PNG / PDF）
 model/                      部署权重：voc_v68_controller.npz + .json（三档 θ、标准化、停止头），pca.pt
-data/rows.jsonl             Qwen3-0.6B 的 4,400 行基础轨迹（token id）
+data/rows.jsonl             Qwen3-0.6B 的 4,400 行基础轨迹（训练时按需下载）
 data/cohort477.jsonl        开发题：MMLU-Pro 477
 data/cohort623.jsonl        开发题：TabMWP 623
 data/original70_5090.json   参照方法在同一批行上的逐行结果

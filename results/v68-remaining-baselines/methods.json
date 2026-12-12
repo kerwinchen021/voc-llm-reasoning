@@ -1,0 +1,110 @@
+{
+  "s1_b320": {
+    "name": "s1 · 320-token thinking budget",
+    "description": "Team budget-forcing upper bound on frozen Qwen3-0.6B. Sample up to 320 native thinking tokens, then generate one greedy boxed readout of up to 24 tokens. The team's development table selected B=320.",
+    "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/eval_external.py",
+    "paper": "https://arxiv.org/abs/2501.19393",
+    "timing_kind": "online_measured",
+    "adaptation": "Team upper-bound intervention transferred to open-ended MATH on Qwen3-0.6B. No s1-32B weights or lower-budget extension.",
+    "dependencies": [
+      "evaluation/zhuowei/paper_baselines/deer.py"
+    ]
+  },
+  "code_stop_default": {
+    "name": "CoDE-Stop · team paper-default setting",
+    "description": "Native thinking up to 1,024 tokens. Inspect hesitation checkpoints using greedy boxed probes of up to 24 tokens. Stop at mean token probability 0.95 on the first checkpoint, 0.90 subsequently, or cumulative degeneration score 9.5 with low-confidence cutoff 0.55.",
+    "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/eval_external.py",
+    "paper": "https://arxiv.org/abs/2604.04930",
+    "timing_kind": "online_measured",
+    "adaptation": "Team stopping rules ported to online open-ended MATH; includes sampled hesitation lookahead, unsuccessful probes and the final readout.",
+    "dependencies": [
+      "evaluation/zhuowei/paper_baselines/deer.py"
+    ]
+  },
+  "thinkbrake": {
+    "name": "ThinkBrake · native 512",
+    "description": "Team native 512 configuration on frozen Qwen3. At a sentence or line end, close thinking when the temperature-scaled logit margin of the best continuation over the closing token is at most 0.1. Sample up to 512 reasoning tokens at T=0.6 and write up to 512 greedy answer tokens.",
+    "source": "https://aclanthology.org/2026.findings-acl.1095/",
+    "timing_kind": "online_measured",
+    "adaptation": "Local native 512-token configuration. ASCII sentence punctuation and final line breaks mark boundaries; the answer stops on a completed MATH box.",
+    "dependencies": [
+      "evaluation/zhuowei/paper_baselines/deer.py",
+      "evaluation/zhuowei/paper_baselines/voting_methods.py"
+    ]
+  },
+  "lynx": {
+    "name": "LYNX · MATH development refit",
+    "description": "At newline boundaries, threshold a logistic probe for correctness of a forced answer. Select the threshold on separate calibration questions with empirical degradation limit 5% among correct full answers. Frozen decision threshold: 0.85.",
+    "source": "https://arxiv.org/abs/2512.05325",
+    "timing_kind": "online_measured",
+    "frozen_artifacts": {
+      "results/v68-remaining-baselines/stream_models.json": "f109d57b1ac9f1e17ade4d9de9d1c59e29fb1bf97e6e5afcc86aaef1fcfcd430",
+      ".cache/v68-eval-src-585a68e/controller/v68/model/pca.pt": "943872f6936e001074bba175e4d60acc9264e4beaec8805c9c67c5ac676efe62"
+    },
+    "adaptation": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens.",
+    "dependencies": [
+      "evaluation/zhuowei/paper_baselines/deer.py",
+      "evaluation/zhuowei/paper_baselines/stream_rules.py"
+    ]
+  },
+  "terminator": {
+    "name": "TERMINATOR · MATH development refit",
+    "description": "Check each answer position. Stop when a logistic probe for prior appearance of the eventual answer in the generated text reaches 0.90. Frozen decision threshold: 0.9.",
+    "source": "https://arxiv.org/abs/2603.12529",
+    "timing_kind": "online_measured",
+    "frozen_artifacts": {
+      "results/v68-remaining-baselines/stream_models.json": "f109d57b1ac9f1e17ade4d9de9d1c59e29fb1bf97e6e5afcc86aaef1fcfcd430",
+      ".cache/v68-eval-src-585a68e/controller/v68/model/pca.pt": "943872f6936e001074bba175e4d60acc9264e4beaec8805c9c67c5ac676efe62"
+    },
+    "adaptation": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens.",
+    "dependencies": [
+      "evaluation/zhuowei/paper_baselines/deer.py",
+      "evaluation/zhuowei/paper_baselines/stream_rules.py"
+    ]
+  },
+  "thought_calibration": {
+    "name": "Thought Calibration · MATH development refit",
+    "description": "Check each position for agreement between a forced boxed answer and the terminal answer. Select the threshold with up to 10% empirical disagreement over development calibration attempts. Frozen decision threshold: 1.01.",
+    "source": "https://aclanthology.org/2025.emnlp-main.722/",
+    "timing_kind": "online_measured",
+    "frozen_artifacts": {
+      "results/v68-remaining-baselines/stream_models.json": "f109d57b1ac9f1e17ade4d9de9d1c59e29fb1bf97e6e5afcc86aaef1fcfcd430",
+      ".cache/v68-eval-src-585a68e/controller/v68/model/pca.pt": "943872f6936e001074bba175e4d60acc9264e4beaec8805c9c67c5ac676efe62"
+    },
+    "adaptation": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens.",
+    "dependencies": [
+      "evaluation/zhuowei/paper_baselines/deer.py",
+      "evaluation/zhuowei/paper_baselines/stream_rules.py"
+    ]
+  },
+  "belt": {
+    "name": "BELT · MATH development refit",
+    "description": "Every 16 answer tokens, compare predicted correctness now and at the end, charging predicted remaining tokens at price 0.20 per 1,024 tokens. Frozen decision threshold: 0.",
+    "source": "https://arxiv.org/abs/2610.30450",
+    "timing_kind": "online_measured",
+    "frozen_artifacts": {
+      "results/v68-remaining-baselines/stream_models.json": "f109d57b1ac9f1e17ade4d9de9d1c59e29fb1bf97e6e5afcc86aaef1fcfcd430",
+      ".cache/v68-eval-src-585a68e/controller/v68/model/pca.pt": "943872f6936e001074bba175e4d60acc9264e4beaec8805c9c67c5ac676efe62"
+    },
+    "adaptation": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens.",
+    "dependencies": [
+      "evaluation/zhuowei/paper_baselines/deer.py",
+      "evaluation/zhuowei/paper_baselines/stream_rules.py"
+    ]
+  },
+  "os_pruner": {
+    "name": "OS-Pruner · MATH development refit",
+    "description": "At newline boundaries, compare forced-answer success with fitted continuation values. Use eight iterations of fitted Q evaluation and price 0.80 per 1,024 tokens. Frozen decision threshold: 0.",
+    "source": "https://arxiv.org/abs/2607.11089",
+    "timing_kind": "online_measured",
+    "frozen_artifacts": {
+      "results/v68-remaining-baselines/stream_models.json": "f109d57b1ac9f1e17ade4d9de9d1c59e29fb1bf97e6e5afcc86aaef1fcfcd430",
+      ".cache/v68-eval-src-585a68e/controller/v68/model/pca.pt": "943872f6936e001074bba175e4d60acc9264e4beaec8805c9c67c5ac676efe62"
+    },
+    "adaptation": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens.",
+    "dependencies": [
+      "evaluation/zhuowei/paper_baselines/deer.py",
+      "evaluation/zhuowei/paper_baselines/stream_rules.py"
+    ]
+  }
+}

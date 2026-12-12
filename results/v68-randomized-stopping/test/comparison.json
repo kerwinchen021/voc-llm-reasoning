@@ -1,0 +1,204 @@
+{
+  "bootstrap": {
+    "draws": 20000,
+    "interval": "percentile",
+    "seed": 20261205,
+    "unit": "question"
+  },
+  "budget_matched": true,
+  "calibration_sha256": "d518e8f827f12034e2cfa92c885779d6bf3ce6a4f596e20e56befcc7cdca7c95",
+  "conclusion": "The two policies met the cost tolerance. The paired accuracy interval includes zero, so the observed difference is inconclusive.",
+  "device": "mps/float16",
+  "learned_stopping_advantage_supported": false,
+  "methods": {
+    "no_early_exit": {
+      "accuracy": 0.455,
+      "attempts": 200,
+      "controller_seconds": 0.0,
+      "correct": 91,
+      "generated_token_sum": 96074,
+      "generated_tokens": 480.37,
+      "input_tokens": 291.7,
+      "mean_stop_depth": null,
+      "median_stop_depth": null,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "no-controller-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|no_early_exit|plan:3bdfba632f50382d2a1dadeaedd42bd32fa088cc8af237984c21382130595391|questions:9d4c114d95637dee5d40d07dcac89de600d6d882dad3067f95e25b36f7a7a6ed|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 100,
+      "realized_stops": 0,
+      "scheduled_stops": 0,
+      "stopped_vs_full": {
+        "both_correct": 0,
+        "both_incorrect": 0,
+        "losses": 0,
+        "pairs": 0,
+        "wins": 0
+      },
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 772.07,
+      "wall_seconds": 12.664924990599975
+    },
+    "random_stop": {
+      "accuracy": 0.375,
+      "attempts": 200,
+      "controller_seconds": 0.0,
+      "correct": 75,
+      "generated_token_sum": 83761,
+      "generated_tokens": 418.805,
+      "input_tokens": 292.42,
+      "mean_stop_depth": 106.925,
+      "median_stop_depth": 62.0,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "no-controller-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|random_stop|plan:3bdfba632f50382d2a1dadeaedd42bd32fa088cc8af237984c21382130595391|questions:9d4c114d95637dee5d40d07dcac89de600d6d882dad3067f95e25b36f7a7a6ed|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 100,
+      "realized_stops": 40,
+      "scheduled_stops": 46,
+      "stopped_vs_full": {
+        "both_correct": 4,
+        "both_incorrect": 20,
+        "losses": 16,
+        "pairs": 40,
+        "wins": 0
+      },
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 711.225,
+      "wall_seconds": 11.148426839166786
+    },
+    "voc_token_first": {
+      "accuracy": 0.405,
+      "attempts": 200,
+      "controller_seconds": 0.33426587647758427,
+      "correct": 81,
+      "generated_token_sum": 80547,
+      "generated_tokens": 402.735,
+      "input_tokens": 292.1,
+      "mean_stop_depth": 118.31818181818181,
+      "median_stop_depth": 64.5,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "v68-token_first-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|voc_token_first|plan:3bdfba632f50382d2a1dadeaedd42bd32fa088cc8af237984c21382130595391|questions:9d4c114d95637dee5d40d07dcac89de600d6d882dad3067f95e25b36f7a7a6ed|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 100,
+      "realized_stops": 44,
+      "scheduled_stops": 0,
+      "stopped_vs_full": {
+        "both_correct": 3,
+        "both_incorrect": 31,
+        "losses": 10,
+        "pairs": 44,
+        "wins": 0
+      },
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 694.835,
+      "wall_seconds": 10.976385961466002
+    }
+  },
+  "paired_contrasts": {
+    "random_stop_vs_no_early_exit": {
+      "accuracy_delta_pp": {
+        "ci95": [
+          -12.5,
+          -4.0
+        ],
+        "estimate": -8.0
+      },
+      "generated_token_delta": {
+        "ci95": [
+          -83.28999999999996,
+          -41.58987500000004
+        ],
+        "estimate": -61.565
+      },
+      "reference_minus_candidate_token_pct": {
+        "ci95": [
+          9.553225763950488,
+          20.78419123159071
+        ],
+        "estimate": 14.700158785114791
+      },
+      "wall_seconds_delta": {
+        "ci95": [
+          -2.154932497794041,
+          -0.9205114629703461
+        ],
+        "estimate": -1.5164981514331886
+      }
+    },
+    "voc_token_first_vs_no_early_exit": {
+      "accuracy_delta_pp": {
+        "ci95": [
+          -8.5,
+          -2.0
+        ],
+        "estimate": -5.0
+      },
+      "generated_token_delta": {
+        "ci95": [
+          -106.08525000000003,
+          -51.79937500000001
+        ],
+        "estimate": -77.63499999999999
+      },
+      "reference_minus_candidate_token_pct": {
+        "ci95": [
+          12.251308165525115,
+          27.846252007068202
+        ],
+        "estimate": 19.276943896110343
+      },
+      "wall_seconds_delta": {
+        "ci95": [
+          -2.5128748125944984,
+          -0.9418464321011562
+        ],
+        "estimate": -1.6885390291339717
+      }
+    },
+    "voc_token_first_vs_random_stop": {
+      "accuracy_delta_pp": {
+        "ci95": [
+          -1.0,
+          7.5
+        ],
+        "estimate": 3.0
+      },
+      "generated_token_delta": {
+        "ci95": [
+          -48.29512499999996,
+          15.260749999999925
+        ],
+        "estimate": -16.069999999999993
+      },
+      "reference_minus_candidate_token_pct": {
+        "ci95": [
+          -3.657179975265748,
+          12.594435080765187
+        ],
+        "estimate": 3.9902168920009418
+      },
+      "wall_seconds_delta": {
+        "ci95": [
+          -1.0938757543928224,
+          0.6962589367167076
+        ],
+        "estimate": -0.1720408777007833
+      }
+    }
+  },
+  "plan_sha256": "3bdfba632f50382d2a1dadeaedd42bd32fa088cc8af237984c21382130595391",
+  "primary_comparison": "voc_token_first_vs_random_stop",
+  "primary_paired_outcomes": {
+    "both_correct": 70,
+    "both_incorrect": 114,
+    "losses": 5,
+    "pairs": 200,
+    "wins": 11
+  },
+  "question_count": 100,
+  "runs_sha256": "3c94925f81f448404031a0b1376659e990b65baa7eb663742db013176feadc30",
+  "seeds": [
+    103303,
+    103307
+  ],
+  "test_ids_sha256": "2ee74475433aad473de931af2805b9945839ce6e3fb13293632443df3f9cebe9"
+}

@@ -1,7 +1,8 @@
 # Course project 开发计划
 
 目标是先得到能运行、能比较的实验，再逐步完成 proposal 的研究内容。
-当前固定预算 baseline 已有代码并通过离线测试，真实模型实验尚未运行。
+
+> 这份计划记录项目早期设想。最终实现范围见[方案与成果对照](PROPOSAL_ALIGNMENT.md)，已完成的实验见[评测结果](../results/README.md)。
 
 ## 三人分工
 

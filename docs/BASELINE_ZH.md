@@ -1,5 +1,7 @@
 # 第一版 baseline：设计与运行
 
+> 这份文档记录早期固定预算框架。最终 v68 版本请使用[演示教程](DEMO.md)和[复现实验指南](../evaluation/zhuowei/paper_baselines/REPRODUCE.md)。
+
 当前实现的是 proposal 中的 **Fixed-budget CoT**。它适合作为第一条
 baseline：先测出固定推理预算下的准确率与成本，之后才能判断 Controller
 是否用同样或更少的资源得到更好的结果。它还不能代替另外两类 baseline。

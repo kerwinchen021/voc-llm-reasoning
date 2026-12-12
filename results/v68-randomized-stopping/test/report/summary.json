@@ -1,0 +1,110 @@
+{
+  "comparisons": [
+    {
+      "baseline": "random_stop",
+      "bootstrap_95_ci": {
+        "accuracy_delta_pp": [
+          3.9999999999999982,
+          12.5
+        ],
+        "generated_token_savings_pct": [
+          -21.056073893137928,
+          -9.556786703601095
+        ],
+        "total_token_savings_pct": [
+          -11.951950300997826,
+          -5.610022160170702
+        ],
+        "wall_time_savings_pct": [
+          -20.34938867714351,
+          -7.729767131469112
+        ]
+      },
+      "candidate": "no_early_exit",
+      "paired_questions": 100,
+      "point": {
+        "accuracy_delta_pp": 8.000000000000002,
+        "generated_token_savings_pct": -14.700158785114791,
+        "total_token_savings_pct": -8.554957995008605,
+        "wall_time_savings_pct": -13.602799509841223
+      }
+    },
+    {
+      "baseline": "random_stop",
+      "bootstrap_95_ci": {
+        "accuracy_delta_pp": [
+          -1.0000000000000009,
+          7.000000000000001
+        ],
+        "generated_token_savings_pct": [
+          -3.686074828425956,
+          11.340567028351423
+        ],
+        "total_token_savings_pct": [
+          -1.980769491939749,
+          6.781214046062378
+        ],
+        "wall_time_savings_pct": [
+          -6.438357538183692,
+          9.321498658080396
+        ]
+      },
+      "candidate": "voc_token_first",
+      "paired_questions": 100,
+      "point": {
+        "accuracy_delta_pp": 3.0000000000000027,
+        "generated_token_savings_pct": 3.8371079619393234,
+        "total_token_savings_pct": 2.3044746739779964,
+        "wall_time_savings_pct": 1.5431852420322523
+      }
+    }
+  ],
+  "dataset_revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+  "grader": "math",
+  "methods": {
+    "no_early_exit": {
+      "accuracy": 0.455,
+      "attempts": 200,
+      "controller_seconds": 0.0,
+      "generated_tokens": 480.37,
+      "input_tokens": 291.7,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "no-controller-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|no_early_exit|plan:3bdfba632f50382d2a1dadeaedd42bd32fa088cc8af237984c21382130595391|questions:9d4c114d95637dee5d40d07dcac89de600d6d882dad3067f95e25b36f7a7a6ed|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 100,
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 772.07,
+      "wall_seconds": 12.664924990599975
+    },
+    "random_stop": {
+      "accuracy": 0.375,
+      "attempts": 200,
+      "controller_seconds": 0.0,
+      "generated_tokens": 418.805,
+      "input_tokens": 292.42,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "no-controller-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|random_stop|plan:3bdfba632f50382d2a1dadeaedd42bd32fa088cc8af237984c21382130595391|questions:9d4c114d95637dee5d40d07dcac89de600d6d882dad3067f95e25b36f7a7a6ed|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 100,
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 711.225,
+      "wall_seconds": 11.148426839166786
+    },
+    "voc_token_first": {
+      "accuracy": 0.405,
+      "attempts": 200,
+      "controller_seconds": 0.33426587647758427,
+      "generated_tokens": 402.735,
+      "input_tokens": 292.1,
+      "model_revision": "local:816d2349460f",
+      "policy_version": "v68-token_first-cap512|weights:f3c929f8f8cf|dtype:float16|code:1e352c568cc7|voc_token_first|plan:3bdfba632f50382d2a1dadeaedd42bd32fa088cc8af237984c21382130595391|questions:9d4c114d95637dee5d40d07dcac89de600d6d882dad3067f95e25b36f7a7a6ed|driver:b38a815ec6adf15216ed2535ed77702f1f9fb1a6dcda496410f3970e6f2ef27d",
+      "questions": 100,
+      "tool_calls": 0,
+      "tool_seconds": 0.0,
+      "total_tokens": 694.835,
+      "wall_seconds": 10.976385961466002
+    }
+  },
+  "runs_sha256": "3c94925f81f448404031a0b1376659e990b65baa7eb663742db013176feadc30",
+  "selected_ids_sha256": "2ee74475433aad473de931af2805b9945839ce6e3fb13293632443df3f9cebe9"
+}

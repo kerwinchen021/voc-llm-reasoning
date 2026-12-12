@@ -1,0 +1,1666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoC evaluation leaderboard</title>
+<style>
+:root{color-scheme:light;--ink:#202839;--muted:#536174;--weak:#657487;--line:#d9dfe4;--paper:#f7f8f5;--white:#fff;--navy:#203651;--controller:#075e79;--baseline:#6a7380;--external:#a34b28;--tint:#eaf4f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1260px;margin:auto;padding:44px clamp(16px,4vw,62px) 54px}
+h1,h2,h3,p,dl,dd{margin:0} h1{font:500 clamp(32px,4.6vw,60px)/1.05 Georgia,serif;letter-spacing:-.045em;color:var(--navy)}
+h2{font:500 clamp(23px,2.5vw,32px)/1.16 Georgia,serif;letter-spacing:-.028em;color:var(--navy)}
+h3{font-size:16px;font-weight:680;color:var(--navy)} label,.fact dt,.overline{font-size:12px;line-height:1.3;font-weight:650;color:var(--muted)}
+header{padding-bottom:22px;border-bottom:2px solid var(--navy)}
+.controls{display:flex;align-items:end;gap:16px;padding:18px 0;flex-wrap:wrap}
+.control{display:grid;gap:6px}.control:first-child{min-width:200px;flex:1.6}.control:not(:first-child){flex:1;min-width:155px}
+select{max-width:100%;width:100%;font:inherit;font-size:14px;font-weight:560;color:var(--ink);background-color:var(--white);border:1px solid #acb8c2;border-radius:6px;padding:9px 30px 9px 10px;min-height:41px}
+:focus-visible{outline:3px solid #c44b1c;outline-offset:3px}
+.cohort{padding:14px 18px;border-left:3px solid var(--controller);background:#eaf0f1;margin:0 0 20px}
+.cohort h2{font:650 17px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:0}
+.cohort p{margin-top:3px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(230px,.85fr);gap:16px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:9px;min-width:0}
+.chart{padding:19px 20px 11px}.chart .subtitle{margin-top:4px;font-size:13px;color:var(--muted)}
+.surface{position:relative;width:100%;margin-top:6px}.plot{display:block;width:100%;height:auto}
+.plot .tick{font-size:11px;fill:#58677b;font-variant-numeric:tabular-nums}.plot .axis-title{font-size:12px;fill:#3e5061;font-weight:600}
+.plot .gridline{stroke:#dce3e7;stroke-width:1}.plot .zero{stroke:#6b7c88;stroke-width:1.3;stroke-dasharray:4 4}
+.plot .point{cursor:pointer;outline:none}.plot .halo{fill:none;stroke:#183247;stroke-width:2;opacity:0}.plot .point.active .halo,.plot .point:focus .halo{opacity:1}
+.plot .hit{fill:transparent}.plot .mark{stroke:white;stroke-width:1.1}
+.plot-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px}
+.axis-choice{display:flex;align-items:center;gap:6px}.axis-choice select{width:auto;min-height:32px;padding:4px 6px;font-size:12px}
+.plot .v68-ring{fill:white;stroke:#075e79;stroke-width:2}.plot .v68-label{pointer-events:none}
+.v68-label line{stroke:#075e79;stroke-width:1.5}.v68-label rect{fill:#075e79;stroke:white;stroke-width:1.5}
+.v68-label text{fill:white;font-size:12px;font-weight:700}.v68-label .value{font-size:11px;font-weight:500}
+.tip{position:absolute;z-index:1;pointer-events:none;width:max-content;max-width:min(250px,90%);background:#223447;color:white;border-radius:4px;padding:6px 9px;font-size:12px;line-height:1.4;box-shadow:0 3px 10px #20365122}
+.tip[hidden]{display:none}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}.legend span,.method-label{display:inline-flex;align-items:center;gap:7px}
+.symbol{width:9px;height:9px;flex:none;display:inline-block;background:var(--baseline)}.symbol.controller{background:var(--controller);border-radius:100%}.symbol.external{background:var(--external);transform:rotate(45deg)}
+.budget-step{fill:none;stroke:#657487;stroke-width:1.6;stroke-dasharray:5 4;pointer-events:none}
+.budget-key-line{width:24px;border-top:2px dashed #657487}.legend [hidden]{display:none}
+.detail{padding:20px;background:#f2f5f6}.detail h3{margin-top:4px;font:500 clamp(19px,2vw,25px)/1.2 Georgia,serif;overflow-wrap:anywhere}.detail .description{font-size:13px;margin:12px 0;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.fact{border-top:1px solid #cdd7da;padding-top:6px;min-width:0}.fact dt{font-size:11px}.fact dd{font-size:17px;line-height:1.4;font-weight:620;font-variant-numeric:tabular-nums}
+.interval{margin-top:10px;font-size:13px;color:var(--muted)}
+.table-panel{margin-top:16px;overflow:hidden}.table-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:19px 20px 13px}.count{font-size:13px;color:var(--muted)}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:11px 11px;border-top:1px solid var(--line);white-space:nowrap}th{background:#f1f3f3;font-size:12px;font-weight:640;color:var(--muted)}th:first-child,td:first-child{text-align:left;padding-left:20px}th:last-child,td:last-child{padding-right:20px}
+tbody tr{cursor:pointer}tbody tr.active{background:var(--tint)}tbody tr:hover{background:#f0f5f5}tbody tr.active td:first-child{box-shadow:inset 3px 0 var(--controller)}
+.method{color:var(--ink);border:0;background:none;font:inherit;text-align:left;font-weight:600;cursor:pointer;padding:0;line-height:1.4}
+.note{margin-top:16px;padding:16px 20px;font-size:14px}.note p+p{margin-top:8px}.source{color:var(--muted);font-size:12px;overflow-wrap:anywhere}a{color:var(--controller);text-underline-offset:3px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.detail .facts{grid-template-columns:repeat(4,minmax(0,1fr))}.detail{padding:16px 20px}.detail .description{margin:6px 0 10px}}
+@media(max-width:570px){main{padding:24px 12px 30px}header{padding-bottom:15px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px 0}.control:first-child{grid-column:1/-1}.control,.control:first-child,.control:not(:first-child){min-width:0}.cohort{padding:10px 12px;margin-bottom:12px}.grid{gap:10px}.chart,.detail,.note{padding:14px 12px}.legend{gap:5px 11px}.detail .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.table-head{padding:14px 12px 9px}th,td{padding:9px}.table-panel{margin-top:10px}th:first-child,td:first-child{padding-left:12px}.note{margin-top:10px}.table-head h2{font-size:22px}}
+.study-archive{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.study-archive summary{width:fit-content;cursor:pointer;color:var(--controller);font-weight:650;padding:4px 0}
+.study-archive nav{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:7px;padding:12px 16px;border:1px solid var(--line);border-radius:6px}
+.study-archive h3{font:650 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);margin:0 0 4px}
+.study-archive a{display:block;line-height:1.5;padding:2px 0}
+.study-archive a[aria-current="page"]{font-weight:700}
+
+.published-models{margin:0 0 16px;overflow:hidden}
+.published-models header{border:0;padding:16px 20px 12px}.published-models header h2{font-size:clamp(21px,2.3vw,28px)}
+.published-models header p{margin-top:5px;color:var(--muted);font-size:13px;max-width:95ch}
+.published-models th,.published-models td{text-align:left;white-space:normal;vertical-align:top;line-height:1.4}
+.published-models th:nth-child(2),.published-models td:nth-child(2){text-align:right;white-space:nowrap}
+.published-models td:nth-child(3){width:36%}.published-models td:last-child{width:25%}
+.published-models td:first-child,.published-models td:nth-child(2){font-weight:620}.published-models tbody tr{cursor:auto}
+.published-models a{overflow-wrap:anywhere}.published-models [role="region"]:focus-visible{outline-offset:-3px}
+#control-counts{font-weight:625;color:var(--navy)}
+@media(max-width:650px){.published-models header{padding:12px}.published-models table{min-width:610px}}
+
+
+.published-models>summary{padding:11px 18px;cursor:pointer;color:var(--controller);font:500 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.published-models .scroll{max-height:min(44vh,26rem);overflow:auto}.published-models thead th{position:sticky;top:0;z-index:1}
+.published-models>summary span{font-weight:680}.published-models[open]>summary{border-bottom:1px solid var(--line)}
+.published-models>summary:focus-visible{outline-offset:-3px}.published-models #published-scope{padding:10px 18px;color:var(--muted);font-size:13px}
+@media(max-width:650px){.published-models>summary,.published-models #published-scope{padding-left:12px;padding-right:12px}}
+
+.zone-intro{margin:9px 0 0;color:#124d3b;font-weight:680;font-size:14px}
+.zone-bg{pointer-events:none}
+.zone-divider{stroke:#526474;stroke-width:1.35;pointer-events:none}
+.zone-letter{font:700 12px system-ui;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.zone-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:13px 0 2px;font-size:12px;line-height:1.4}
+.zone-key div{display:flex;align-items:baseline;gap:7px;border-radius:3px;padding:6px 9px;color:#283c47}
+.zone-key b{flex:none}
+[data-zone="upper-right"]{--zone-bg:#dcf1e7;--zone-ink:#135939}
+[data-zone="upper-left"]{--zone-bg:#e7eef9;--zone-ink:#344e76}
+[data-zone="lower-right"]{--zone-bg:#faf0d9;--zone-ink:#76571c}
+[data-zone="lower-left"]{--zone-bg:#f4e7e7;--zone-ink:#754744}
+.zone-key [data-zone]{background:var(--zone-bg)}
+.zone-key b,.zone-letter{color:var(--zone-ink);fill:var(--zone-ink)}
+.zone-bg{fill:var(--zone-bg)}
+.nearby-options{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:7px 0 1px;font-size:12px;color:var(--muted)}
+.nearby-options[hidden]{display:none}.nearby-options label{display:inline-flex;align-items:center;gap:5px;font-weight:650;color:var(--ink);cursor:pointer}
+.nearby-options input{margin:0;accent-color:var(--controller)}
+
+.board-header{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding-bottom:16px;margin-bottom:16px}
+.view-picker{display:grid;gap:4px;max-width:100%}
+.controls>.control{flex:1;min-width:0}
+.table-panel+.published-models{margin:16px 0}
+@media(max-width:570px){
+  .board-header{gap:10px;margin-bottom:10px}
+  .view-picker{width:100%}
+  .controls>.control:first-child{grid-column:auto}
+  .controls>.control:last-child{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="board-header"><h1>VoC evaluation leaderboard</h1>
+<div class="view-picker"><label for="cohort">Evaluation view</label><select id="cohort" data-default-view="math500-all17">
+<option value="math500-all17">All 17 methods · 50 questions</option>
+<option value="early-papers-cross-model">v68 vs. Full512 · 50 questions</option>
+<option value="fixed100">Fixed-budget test · 100 questions</option>
+<option value="replication123">Random-stop replication · 123 questions</option>
+<option id="archive-choice" value="" disabled hidden>Archived evaluation</option>
+</select></div>
+</header>
+<div class="grid">
+<section class="panel chart" aria-labelledby="chart-title">
+<div class="plot-tools"><h2 id="chart-title">Accuracy vs. generated tokens</h2>
+<label class="axis-choice" for="plot-mode">Axes <select id="plot-mode">
+<option value="absolute">Tokens (log scale)</option><option value="relative">Savings vs. reference</option>
+</select></label></div>
+<p class="zone-intro">Upper right is better on both measures. Move up for higher accuracy and right for fewer generated tokens per attempt.</p>
+<p class="subtitle" id="reference"></p>
+<div id="nearby-options" class="nearby-options" hidden>
+  <label title="External methods within 2 percentage points of v68 accuracy and 20% of its average generated tokens"><input id="show-nearby" type="checkbox">Show all nearby points</label>
+  <span id="nearby-status" aria-live="polite"></span>
+</div>
+<div class="surface"><svg class="plot" id="plot" role="group" aria-label="Scatter plot of accuracy difference against generated token savings"></svg><div class="tip" id="tip" hidden></div></div>
+<div class="zone-key" role="group" aria-label="Four equal areas of the plot, arranged as in the chart">
+<div data-zone="upper-left"><b>B ↖</b><span>Higher accuracy · more tokens</span></div>
+<div data-zone="upper-right"><b>A ↗</b><span>Higher accuracy · fewer tokens</span></div>
+<div data-zone="lower-left"><b>D ↙</b><span>Lower accuracy · more tokens</span></div>
+<div data-zone="lower-right"><b>C ↘</b><span>Lower accuracy · fewer tokens</span></div>
+</div>
+<div class="legend" aria-label="Legend"><div class="legend" id="legend"></div><span id="budget-key" hidden><i class="budget-key-line"></i>Best observed accuracy within each average token budget (all 17 methods)</span></div>
+</section>
+<aside class="panel detail" aria-label="Selected method" aria-live="polite">
+<span class="overline">Selected method</span><h3 id="method-name"></h3><p class="description" id="description"></p><dl class="facts" id="facts"></dl><p class="interval" id="interval"></p><p class="source" id="row-source"></p>
+</aside>
+</div>
+<section class="controls" aria-label="Leaderboard controls">
+<div class="control"><label for="comparator">Comparison reference</label><select id="comparator"></select></div>
+<div class="control"><label for="category">Method category</label><select id="category"></select></div>
+<div class="control"><label for="sort">Table order</label><select id="sort">
+<option value="accuracy">Highest accuracy</option><option value="tokens">Fewest generated tokens</option><option value="seconds">Shortest wall time</option><option value="deltaPP">Largest accuracy gain</option><option value="savingPct">Most tokens saved</option><option value="name">Method name</option>
+</select></div>
+</section>
+<section class="cohort" aria-label="Cohort and hardware"><h2 id="cohort-name"></h2><p id="scope"></p><p id="hardware"></p><p id="control-counts" hidden>v68 token-first 47/100 (47%) &nbsp;·&nbsp; Full 512 49/100 (49%)</p></section>
+<section class="panel table-panel" aria-labelledby="table-title">
+<div class="table-head"><h2 id="table-title">Method results</h2><span class="count" id="count"></span></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable method results">
+<table><thead><tr><th scope="col">Method</th><th scope="col">Accuracy</th><th scope="col">Correct / attempts</th><th scope="col">Tokens / attempt</th><th scope="col">Seconds / attempt</th><th scope="col">Δ accuracy (pp)</th><th scope="col">Tokens saved</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</section>
+<details id="published-models" class="panel published-models">
+<summary id="published-title"><span>20 earlier models</span> · published MATH-500 results</summary>
+<p id="published-scope">The papers report accuracy on the full 500-problem MATH-500 benchmark under the settings listed below. The local Qwen3 controls cover 50 questions with two seeds each. Comparable mean generated-token counts and elapsed times are unavailable for these published rows.</p>
+<div class="scroll" role="region" aria-label="Published model measurements" tabindex="0"><table aria-labelledby="published-title" aria-describedby="published-scope"><thead><tr>
+<th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Evaluation size and recipe</th><th scope="col">Model release</th><th scope="col">Primary source</th>
+</tr></thead><tbody>
+<tr><td>Qwen2.5-0.5B-Instruct</td><td>31.6%</td><td>500 problems · CoT baseline</td><td>2024</td><td><a href="https://arxiv.org/pdf/2502.06703#page=12" target="_blank" rel="noopener noreferrer">Liu et al. (2025), Table 5</a></td></tr>
+<tr><td>Llama-3.2-1B-Instruct</td><td>26%</td><td>500 problems · CoT; an auxiliary Qwen model extracts answers when needed</td><td>2024</td><td><a href="https://arxiv.org/pdf/2502.06703#page=12" target="_blank" rel="noopener noreferrer">Liu et al. (2025), Table 5</a></td></tr>
+<tr><td>Qwen2.5-1.5B-Instruct</td><td>54.4%</td><td>500 problems · CoT baseline</td><td>2024</td><td><a href="https://arxiv.org/pdf/2502.06703#page=12" target="_blank" rel="noopener noreferrer">Liu et al. (2025), Table 5</a></td></tr>
+<tr><td>Llama-3.2-3B-Instruct</td><td>41.4%</td><td>500 problems · CoT baseline</td><td>2024</td><td><a href="https://arxiv.org/pdf/2502.06703#page=12" target="_blank" rel="noopener noreferrer">Liu et al. (2025), Table 5</a></td></tr>
+<tr><td>Qwen2.5-3B-Instruct</td><td>64%</td><td>500 problems · CoT baseline</td><td>2024</td><td><a href="https://arxiv.org/pdf/2502.06703#page=12" target="_blank" rel="noopener noreferrer">Liu et al. (2025), Table 5</a></td></tr>
+<tr><td>Qwen2.5-Math-1.5B-Instruct</td><td>75.4%</td><td>500 problems · released math instruction model</td><td>2024</td><td><a href="https://aclanthology.org/2025.emnlp-main.1067.pdf#page=12" target="_blank" rel="noopener noreferrer">Yang et al. (EMNLP 2025), Table 4</a></td></tr>
+<tr><td>DeepSeekMath-7B-Instruct</td><td>45.6%</td><td>500 problems · released math instruction model</td><td>2024</td><td><a href="https://aclanthology.org/2025.emnlp-main.1067.pdf#page=12" target="_blank" rel="noopener noreferrer">Yang et al. (EMNLP 2025), Table 4</a></td></tr>
+<tr><td>Llama-2-7B-Chat</td><td>2%</td><td>500 problems · zero-shot chain of thought</td><td>2023</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Mistral-7B-Instruct-v0.3</td><td>9.6%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Qwen2-0.5B-Instruct</td><td>7.2%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Qwen2-1.5B-Instruct</td><td>18.6%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Qwen2-7B-Instruct</td><td>45.2%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Gemma-2-2B-it</td><td>19.6%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Gemma-2-9B-it</td><td>46.4%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Phi-3-mini-4k-instruct</td><td>41.6%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Llama-3-8B-Instruct</td><td>26%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>Llama-3.1-8B-Instruct</td><td>46.6%</td><td>500 problems · zero-shot chain of thought</td><td>2024</td><td><a href="https://openreview.net/pdf?id=uw2FhekYtc#page=5" target="_blank" rel="noopener noreferrer">Sim et al. (2025), Table 1</a></td></tr>
+<tr><td>MetaMath-Mistral-7B</td><td>31.8%</td><td>500 problems · one sampled solution per problem (n = 1)</td><td>2023</td><td><a href="https://openreview.net/pdf?id=0er6aOyXUD#page=24" target="_blank" rel="noopener noreferrer">Kim et al., Table 10</a></td></tr>
+<tr><td>WizardMath-7B-V1.1</td><td>33.6%</td><td>500 problems · one sampled solution per problem (n = 1)</td><td>2023</td><td><a href="https://openreview.net/pdf?id=0er6aOyXUD#page=24" target="_blank" rel="noopener noreferrer">Kim et al., Table 10</a></td></tr>
+<tr><td>Mathstral-7B</td><td>51.2%</td><td>500 problems · step-by-step prompting, 4,096-token output limit</td><td>2024</td><td><a href="https://aclanthology.org/2025.emnlp-main.389.pdf#page=4" target="_blank" rel="noopener noreferrer">Sun et al. (EMNLP 2025), Table 1</a></td></tr>
+</tbody></table></div></details>
+<details id="study-archive" class="study-archive">
+<summary>Archived evaluations (7)</summary>
+<nav aria-label="Archived evaluations">
+<div><h3>Earlier MATH-500 comparisons</h3>
+<a href="#math500-online-paper-methods50">4-method comparison · 50 questions</a>
+<a href="#math500-historical-nine50">9-method comparison · 50 questions</a>
+<a href="#original50">6 controller and baseline settings · 50 questions</a></div>
+<div><h3>Random-stopping studies</h3>
+<a href="#random100">Initial test · 100 questions</a>
+<a href="#pooled223">Pooled results · 223 questions</a></div>
+<div><h3>Team runs · MMLU-Pro and TabMWP</h3>
+<a href="#team-5090">RTX 5090</a>
+<a href="#team-4090">RTX 4090</a></div>
+</nav></details>
+<section class="panel note" aria-label="Evidence and source"><p id="note"></p><p id="source" class="source"></p></section>
+<noscript>Enable JavaScript to view the interactive results.</noscript>
+</main>
+<script type="application/json" id="cohorts">[
+  {
+    "id": "math500-all17",
+    "label": "MATH-500 · 17 paired configurations",
+    "shortLabel": "MATH-500 · all 17 methods (50 questions)",
+    "scope": "Retrospective comparison on the original 50 MATH-500 holdout questions. Seeds 103303 and 103307 give 100 matched attempts per configuration. Nine policies reuse previously verified runs.",
+    "hardware": "Qwen3-0.6B · Apple M5 · MPS FP16",
+    "reference": "voc_token_first",
+    "rows": [
+      {
+        "id": "voc_token_first",
+        "name": "v68 · token-first",
+        "category": "Controller",
+        "accuracy": 47.0,
+        "tokens": 395.65,
+        "seconds": 8.387597295851446,
+        "correct": 47,
+        "total": 100,
+        "details": "Frozen v68 token-first head (λ = 0.4). Up to 64 native thinking tokens and 512 answer-stage tokens. Archived measurement. 673.93 input and generated tokens per solve. Missing final answers: 4. Invalid grades including missing answers: 4."
+      },
+      {
+        "id": "no_early_exit",
+        "name": "Full 512 · no early exit",
+        "category": "Baseline",
+        "accuracy": 49.0,
+        "tokens": 461.34,
+        "seconds": 9.507830325835384,
+        "correct": 49,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +2.00 [-2.00, +6.00] · Generated tokens saved (%) -16.60 [-26.47, -8.98] · Input + generated tokens saved (%) -9.66 [-14.95, -5.37] · Wall time saved (%) -13.36 [-23.21, -5.56]",
+        "details": "Same two-stage pipeline with early stopping disabled. Archived measurement. 739.06 input and generated tokens per solve. Missing final answers: 4. Invalid grades including missing answers: 4. Versus v68: 3 newly correct and 1 newly incorrect paired attempts."
+      },
+      {
+        "id": "deer_lam095",
+        "name": "DEER · λ = 0.95",
+        "category": "External method",
+        "accuracy": 52.0,
+        "tokens": 776.34,
+        "seconds": 22.06478659123648,
+        "correct": 52,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +5.00 [-4.00, +14.00] · Generated tokens saved (%) -96.22 [-118.97, -76.37] · Input + generated tokens saved (%) -357.22 [-431.41, -293.37] · Wall time saved (%) -163.06 [-199.60, -131.37]",
+        "source": "https://github.com/iie-ycx/DEER",
+        "details": "Local online DEER adaptation for open-ended MATH-500. Hesitation-triggered trial answers use the λ = 0.95 confidence gate. Up to 1,024 native reasoning tokens. 3,081.31 input and generated tokens per solve. Missing final answers: 1. Invalid grades including missing answers: 1. Versus v68: 13 newly correct and 8 newly incorrect paired attempts."
+      },
+      {
+        "id": "dynasor_i64_k3",
+        "name": "Dynasor-CoT · I = 64, k = 3",
+        "category": "External method",
+        "accuracy": 23.0,
+        "tokens": 313.07,
+        "seconds": 8.772049958743155,
+        "correct": 23,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -24.00 [-35.00, -14.00] · Generated tokens saved (%) +20.87 [+7.24, +33.29] · Input + generated tokens saved (%) -184.54 [-241.45, -132.20] · Wall time saved (%) -4.58 [-26.07, +14.30]",
+        "source": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/d037fd021c9aace128b8ce25001cdb6c-Abstract-Conference.html",
+        "details": "Local online Dynasor-CoT adaptation for open-ended MATH-500. Probe every 64 native tokens and stop on three consecutive matching nonempty answers. Up to 1,024 native reasoning tokens. 1,917.63 input and generated tokens per solve. Missing final answers: 0. Invalid grades including missing answers: 0. Versus v68: 2 newly correct and 26 newly incorrect paired attempts."
+      },
+      {
+        "id": "halt_entropy002",
+        "name": "HALT-CoT · θ = 0.02",
+        "category": "External method",
+        "accuracy": 52.0,
+        "tokens": 831.93,
+        "seconds": 25.18811232873704,
+        "correct": 52,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +5.00 [-4.00, +14.00] · Generated tokens saved (%) -110.27 [-136.91, -87.68] · Input + generated tokens saved (%) -1401.32 [-1682.82, -1157.35] · Wall time saved (%) -200.30 [-249.01, -155.63]",
+        "source": "https://openreview.net/forum?id=CX5c7C1CZa",
+        "details": "Team adaptation on open-ended answers. Stop at a paragraph checkpoint if the probe produces an answer and the entropy of its first answer token is below 0.02 nats. The team chose this threshold on its development split. 10,117.86 input and generated tokens per solve. Missing final answers: 1. Invalid grades including missing answers: 1. Elapsed time includes the shared paragraph observer. Versus v68: 13 newly correct and 8 newly incorrect paired attempts."
+      },
+      {
+        "id": "answer_convergence_k10",
+        "name": "Answer convergence · k = 10",
+        "category": "External method",
+        "accuracy": 45.0,
+        "tokens": 872.23,
+        "seconds": 26.175445583299734,
+        "correct": 45,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -2.00 [-12.00, +8.00] · Generated tokens saved (%) -120.45 [-148.53, -97.48] · Input + generated tokens saved (%) -1317.06 [-1487.79, -1156.79] · Wall time saved (%) -212.07 [-262.52, -167.45]",
+        "source": "https://aclanthology.org/2025.emnlp-main.904/",
+        "details": "Stop on ten consecutive identical nonempty answers from greedy paragraph probes. 9,550.02 input and generated tokens per solve. Missing final answers: 0. Invalid grades including missing answers: 0. Elapsed time includes the shared paragraph observer. Versus v68: 10 newly correct and 12 newly incorrect paired attempts."
+      },
+      {
+        "id": "no_thinking",
+        "name": "NoThinking · one sample",
+        "category": "External method",
+        "accuracy": 45.0,
+        "tokens": 365.12,
+        "seconds": 9.305976548329927,
+        "correct": 45,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -2.00 [-11.00, +8.00] · Generated tokens saved (%) +7.72 [-1.33, +15.78] · Input + generated tokens saved (%) +28.82 [+23.97, +33.01] · Wall time saved (%) -10.95 [-25.81, +1.52]",
+        "source": "https://arxiv.org/abs/2504.09858",
+        "details": "Prefill the close-thinking cue and sample one answer of up to 512 tokens. The prompted cue is charged as input. 479.72 input and generated tokens per solve. Missing final answers: 37. Invalid grades including missing answers: 37. Versus v68: 7 newly correct and 9 newly incorrect paired attempts."
+      },
+      {
+        "id": "sc_native4",
+        "name": "Self-consistency · four samples",
+        "category": "External method",
+        "accuracy": 65.0,
+        "tokens": 5303.14,
+        "seconds": 130.1366269640438,
+        "correct": 65,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +18.00 [+8.00, +29.00] · Generated tokens saved (%) -1240.36 [-1362.19, -1143.74] · Input + generated tokens saved (%) -1368.79 [-1462.06, -1285.41] · Wall time saved (%) -1451.54 [-1664.80, -1268.91]",
+        "source": "https://arxiv.org/abs/2203.11171",
+        "details": "Vote over four native samples in fixed seed order. Each sample has separate thinking and answer stages capped at 1,024 and 512 tokens. 9,898.60 input and generated tokens per solve. Missing final answers: 19. Invalid grades including missing answers: 19. 0 decisions used two samples and 100 used four. The sequential time sum excludes vote replay. Versus v68: 21 newly correct and 3 newly incorrect paired attempts."
+      },
+      {
+        "id": "esc_native_w2",
+        "name": "Early-stopping self-consistency · w = 2",
+        "category": "External method",
+        "accuracy": 65.0,
+        "tokens": 4284.31,
+        "seconds": 104.60641392698045,
+        "correct": 65,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +18.00 [+8.00, +29.00] · Generated tokens saved (%) -982.85 [-1104.49, -880.25] · Input + generated tokens saved (%) -1084.53 [-1187.64, -989.98] · Wall time saved (%) -1147.16 [-1325.27, -994.12]",
+        "source": "https://arxiv.org/abs/2401.10480",
+        "details": "Test disjoint two-sample windows. Stop after two if both answers agree and are nonempty. Otherwise use four. Vote across every consumed sample. 7,982.87 input and generated tokens per solve. Missing final answers: 19. Invalid grades including missing answers: 19. 45 decisions used two samples and 55 used four. The sequential time sum excludes vote replay. Versus v68: 21 newly correct and 3 newly incorrect paired attempts."
+      },
+      {
+        "id": "s1_b320",
+        "name": "s1 · 320-token thinking budget",
+        "category": "External method",
+        "accuracy": 20.0,
+        "tokens": 324.09,
+        "seconds": 7.5358579082833606,
+        "correct": 20,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -27.00 [-39.00, -16.00] · Generated tokens saved (%) +18.09 [+9.21, +25.73] · Input + generated tokens saved (%) -27.80 [-36.67, -20.11] · Wall time saved (%) +10.15 [-3.01, +20.84]",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/eval_external.py",
+        "details": "Team upper-bound intervention transferred to open-ended MATH on Qwen3-0.6B. No s1-32B weights or lower-budget extension. Team budget-forcing upper bound on frozen Qwen3-0.6B. Sample up to 320 native thinking tokens, then generate one greedy boxed readout of up to 24 tokens. The team's development table selected B=320. 861.29 input and generated tokens per solve. Missing final answers: 0. Invalid grades including missing answers: 0. Synchronized online elapsed time. Versus v68: 1 newly correct and 28 newly incorrect paired attempts."
+      },
+      {
+        "id": "code_stop_default",
+        "name": "CoDE-Stop · team paper-default setting",
+        "category": "External method",
+        "accuracy": 52.0,
+        "tokens": 751.49,
+        "seconds": 18.38959696793463,
+        "correct": 52,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +5.00 [-4.00, +14.00] · Generated tokens saved (%) -89.94 [-110.23, -71.20] · Input + generated tokens saved (%) -328.89 [-395.79, -268.39] · Wall time saved (%) -119.25 [-148.18, -93.15]",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/eval_external.py",
+        "details": "Team stopping rules ported to online open-ended MATH; includes sampled hesitation lookahead, unsuccessful probes and the final readout. Native thinking up to 1,024 tokens. Inspect hesitation checkpoints using greedy boxed probes of up to 24 tokens. Stop at mean token probability 0.95 on the first checkpoint, 0.90 subsequently, or cumulative degeneration score 9.5 with low-confidence cutoff 0.55. 2,890.45 input and generated tokens per solve. Missing final answers: 1. Invalid grades including missing answers: 1. Synchronized online elapsed time. Versus v68: 13 newly correct and 8 newly incorrect paired attempts."
+      },
+      {
+        "id": "thinkbrake",
+        "name": "ThinkBrake · native 512",
+        "category": "External method",
+        "accuracy": 47.0,
+        "tokens": 878.55,
+        "seconds": 19.828633457929826,
+        "correct": 47,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +0.00 [-7.00, +7.00] · Generated tokens saved (%) -122.05 [-142.07, -104.74] · Input + generated tokens saved (%) -137.36 [-152.26, -123.85] · Wall time saved (%) -136.40 [-165.06, -112.14]",
+        "source": "https://aclanthology.org/2026.findings-acl.1095/",
+        "details": "Local native 512-token configuration. ASCII sentence punctuation and final line breaks mark boundaries; the answer stops on a completed MATH box. Team native 512 configuration on frozen Qwen3. At a sentence or line end, close thinking when the temperature-scaled logit margin of the best continuation over the closing token is at most 0.1. Sample up to 512 reasoning tokens at T=0.6 and write up to 512 greedy answer tokens. 1,599.63 input and generated tokens per solve. Missing final answers: 38. Invalid grades including missing answers: 38. Synchronized online elapsed time. Versus v68: 6 newly correct and 6 newly incorrect paired attempts."
+      },
+      {
+        "id": "lynx",
+        "name": "LYNX · MATH development refit",
+        "category": "External method",
+        "accuracy": 45.0,
+        "tokens": 443.25,
+        "seconds": 10.598394304537214,
+        "correct": 45,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -2.00 [-9.00, +4.00] · Generated tokens saved (%) -12.03 [-22.44, -3.24] · Input + generated tokens saved (%) -85.50 [-95.60, -76.24] · Wall time saved (%) -26.36 [-40.45, -13.14]",
+        "source": "https://arxiv.org/abs/2512.05325",
+        "details": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens. At newline boundaries, threshold a logistic probe for correctness of a forced answer. Select the threshold on separate calibration questions with empirical degradation limit 5% among correct full answers. Frozen decision threshold: 0.85. The frozen head used 16 development questions for fitting and 8 separate questions for calibration. Its stopping threshold is 0.85. 1,250.13 input and generated tokens per solve. Missing final answers: 4. Invalid grades including missing answers: 4. Synchronized online elapsed time. Recorded 25.33 decision checks per solve and 52/100 threshold-triggered stops. Versus v68: 3 newly correct and 5 newly incorrect paired attempts."
+      },
+      {
+        "id": "terminator",
+        "name": "TERMINATOR · MATH development refit",
+        "category": "External method",
+        "accuracy": 38.0,
+        "tokens": 382.03,
+        "seconds": 9.098450632966124,
+        "correct": 38,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -9.00 [-19.00, +0.00] · Generated tokens saved (%) +3.44 [-6.88, +11.96] · Input + generated tokens saved (%) -63.79 [-73.26, -54.70] · Wall time saved (%) -8.48 [-22.63, +3.76]",
+        "source": "https://arxiv.org/abs/2603.12529",
+        "details": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens. Check each answer position. Stop when a logistic probe for prior appearance of the eventual answer in the generated text reaches 0.90. Frozen decision threshold: 0.9. The frozen head used 16 development questions for fitting and 8 separate questions for calibration. Its stopping threshold is 0.9. 1,103.82 input and generated tokens per solve. Missing final answers: 5. Invalid grades including missing answers: 5. Synchronized online elapsed time. Recorded 314.88 decision checks per solve and 81/100 threshold-triggered stops. Versus v68: 4 newly correct and 13 newly incorrect paired attempts."
+      },
+      {
+        "id": "thought_calibration",
+        "name": "Thought Calibration · MATH development refit",
+        "category": "External method",
+        "accuracy": 49.0,
+        "tokens": 461.34,
+        "seconds": 10.848032396244816,
+        "correct": 49,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +2.00 [-2.00, +6.00] · Generated tokens saved (%) -16.60 [-26.47, -8.98] · Input + generated tokens saved (%) -55.39 [-71.29, -41.08] · Wall time saved (%) -29.33 [-43.07, -16.91]",
+        "source": "https://aclanthology.org/2025.emnlp-main.722/",
+        "details": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens. Check each position for agreement between a forced boxed answer and the terminal answer. Select the threshold with up to 10% empirical disagreement over development calibration attempts. Frozen decision threshold: 1.01. The frozen head used 16 development questions for fitting and 8 separate questions for calibration. Its stopping threshold is 1.01. 1,047.25 input and generated tokens per solve. Missing final answers: 4. Invalid grades including missing answers: 4. Synchronized online elapsed time. Recorded 395.05 decision checks per solve and 0/100 threshold-triggered stops. Versus v68: 3 newly correct and 1 newly incorrect paired attempts."
+      },
+      {
+        "id": "belt",
+        "name": "BELT · MATH development refit",
+        "category": "External method",
+        "accuracy": 24.0,
+        "tokens": 156.62,
+        "seconds": 3.4992700712615625,
+        "correct": 24,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -23.00 [-34.00, -13.00] · Generated tokens saved (%) +60.41 [+52.54, +67.64] · Input + generated tokens saved (%) +4.13 [-2.77, +10.53] · Wall time saved (%) +58.28 [+48.86, +66.31]",
+        "source": "https://arxiv.org/abs/2610.30450",
+        "details": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens. Every 16 answer tokens, compare predicted correctness now and at the end, charging predicted remaining tokens at price 0.20 per 1,024 tokens. Frozen decision threshold: 0. The frozen head used 16 development questions for fitting and 8 separate questions for calibration. Its stopping threshold is 0. 646.13 input and generated tokens per solve. Missing final answers: 4. Invalid grades including missing answers: 4. Synchronized online elapsed time. Recorded 6.50 decision checks per solve and 85/100 threshold-triggered stops. Versus v68: 2 newly correct and 25 newly incorrect paired attempts."
+      },
+      {
+        "id": "os_pruner",
+        "name": "OS-Pruner · MATH development refit",
+        "category": "External method",
+        "accuracy": 40.0,
+        "tokens": 379.18,
+        "seconds": 8.691919930884614,
+        "correct": 40,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -7.00 [-17.00, +2.00] · Generated tokens saved (%) +4.16 [-6.10, +13.20] · Input + generated tokens saved (%) -62.72 [-73.75, -51.76] · Wall time saved (%) -3.63 [-19.69, +10.44]",
+        "source": "https://arxiv.org/abs/2607.11089",
+        "details": "Local refit of the team's v60 answer-stream adaptation on 16 MATH development questions, with 8 separate questions for calibration and two seeds each. Uses Qwen3-0.6B, 64 sampled thinking tokens, up to 512 greedy answer tokens and 134 causal features. A forced answer includes a fresh prefix prefill and up to 16 boxed readout tokens. At newline boundaries, compare forced-answer success with fitted continuation values. Use eight iterations of fitted Q evaluation and price 0.80 per 1,024 tokens. Frozen decision threshold: 0. The frozen head used 16 development questions for fitting and 8 separate questions for calibration. Its stopping threshold is 0. 1,096.59 input and generated tokens per solve. Missing final answers: 5. Invalid grades including missing answers: 5. Synchronized online elapsed time. Recorded 20.28 decision checks per solve and 72/100 threshold-triggered stops. Versus v68: 5 newly correct and 12 newly incorrect paired attempts."
+      }
+    ],
+    "note": "All cost and accuracy intervals compare a method with frozen v68 token-first. The new configurations use synchronized online elapsed time. Historical HALT-CoT and answer-convergence timings include their shared observer. SC and ESC sum the measured times of the samples they consume, excluding vote replay. The local MATH-500 configurations and budgets are specified for each method.",
+    "source": "../../results/v68-remaining-baselines/RESULTS.md",
+    "sourceLabel": "Open the complete MATH-500 report in the project folder"
+  },
+  {
+    "id": "early-papers-cross-model",
+    "status": "complete",
+    "label": "MATH-500 · Qwen3 controls",
+    "shortLabel": "Qwen3 controls · 50 questions",
+    "reference": "voc_token_first",
+    "defaultAxes": "absolute",
+    "scope": "Two measured Qwen3-0.6B controls on the same 50 MATH-500 questions and two seeds (100 attempts per configuration).",
+    "hardware": "Qwen3-0.6B · Apple M5 · MPS FP16",
+    "rows": [
+      {
+        "id": "voc_token_first",
+        "name": "Qwen3-0.6B · v68 · token-first",
+        "category": "Controller",
+        "accuracy": 47.0,
+        "tokens": 395.65,
+        "seconds": 8.387597295851446,
+        "correct": 47,
+        "total": 100,
+        "details": "Frozen v68 token-first head (λ = 0.4). Up to 64 native thinking tokens and 512 answer-stage tokens. Archived measurement. 673.93 input and generated tokens per solve. Missing final answers: 4. Invalid grades including missing answers: 4."
+      },
+      {
+        "id": "no_early_exit",
+        "name": "Qwen3-0.6B · Full 512 · no early exit",
+        "category": "Baseline",
+        "accuracy": 49.0,
+        "tokens": 461.34,
+        "seconds": 9.507830325835384,
+        "correct": 49,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +2.00 [-2.00, +6.00] · Generated tokens saved (%) -16.60 [-26.47, -8.98] · Input + generated tokens saved (%) -9.66 [-14.95, -5.37] · Wall time saved (%) -13.36 [-23.21, -5.56]",
+        "details": "Same two-stage pipeline with early stopping disabled. Archived measurement. 739.06 input and generated tokens per solve. Missing final answers: 4. Invalid grades including missing answers: 4. Versus v68: 3 newly correct and 1 newly incorrect paired attempts."
+      }
+    ],
+    "note": "Frozen v68 and Full 512 share the same Qwen3-0.6B generation pipeline. Matched 50-question scores for the three early prompting recipes and the older checkpoints are unavailable. The nine-method historical comparison uses these same 50 questions.",
+    "source": "../../results/v68-remaining-baselines/RESULTS.md",
+    "sourceLabel": "Open the measured 50-question report"
+  },
+  {
+    "id": "math500-historical-nine50",
+    "label": "MATH-500 · nine paired methods",
+    "shortLabel": "MATH-500 · historical paper methods (50 questions)",
+    "scope": "50 previously evaluated MATH-500 questions · outer seeds 103303 and 103307 · 100 matched attempts per method. SC and ESC use two disjoint four-sample pools per question.",
+    "hardware": "Qwen3-0.6B · Apple M5 · MPS FP16",
+    "reference": "voc_token_first",
+    "rows": [
+      {
+        "id": "voc_token_first",
+        "name": "v68 · token-first",
+        "category": "Controller",
+        "accuracy": 47.0,
+        "seconds": 8.387597295851446,
+        "tokens": 395.65,
+        "correct": 47,
+        "total": 100,
+        "details": "Frozen v68 token-first head (λ = 0.4). Up to 64 native thinking tokens and 512 answer-stage tokens. Archived measurement. 673.93 input and generated tokens per solve. Missing final answers: 4/100. Invalid grades including missing answers: 4/100."
+      },
+      {
+        "id": "no_early_exit",
+        "name": "Full 512 · no early exit",
+        "category": "Baseline",
+        "accuracy": 49.0,
+        "seconds": 9.507830325835384,
+        "tokens": 461.34,
+        "correct": 49,
+        "total": 100,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +2.00 [-2.00, +6.00] · Generated tokens saved (%) -16.60 [-26.47, -8.98] · Input + generated tokens saved (%) -9.66 [-14.95, -5.37] · Wall time saved (%) -13.36 [-23.21, -5.56]",
+        "details": "Same two-stage pipeline with early stopping disabled. Archived measurement. 739.06 input and generated tokens per solve. Missing final answers: 4/100. Invalid grades including missing answers: 4/100."
+      },
+      {
+        "id": "deer_lam095",
+        "name": "DEER · λ = 0.95",
+        "category": "External method",
+        "accuracy": 52.0,
+        "seconds": 22.06478659123648,
+        "tokens": 776.34,
+        "correct": 52,
+        "total": 100,
+        "source": "https://github.com/iie-ycx/DEER",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +5.00 [-4.00, +14.00] · Generated tokens saved (%) -96.22 [-118.97, -76.37] · Input + generated tokens saved (%) -357.22 [-431.41, -293.37] · Wall time saved (%) -163.06 [-199.60, -131.37]",
+        "details": "Local online DEER adaptation for open-ended MATH-500. Hesitation-triggered trial answers use the λ = 0.95 confidence gate. Up to 1,024 native reasoning tokens. 3,081.31 input and generated tokens per solve. Missing final answers: 1/100. Invalid grades including missing answers: 1/100. Mean 2.96 probes and 12.86 generated probe tokens per solve. 52/100 policy-triggered stops."
+      },
+      {
+        "id": "dynasor_i64_k3",
+        "name": "Dynasor-CoT · I = 64, k = 3",
+        "category": "External method",
+        "accuracy": 23.0,
+        "seconds": 8.772049958743155,
+        "tokens": 313.07,
+        "correct": 23,
+        "total": 100,
+        "source": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/d037fd021c9aace128b8ce25001cdb6c-Abstract-Conference.html",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -24.00 [-35.00, -14.00] · Generated tokens saved (%) +20.87 [+7.24, +33.29] · Input + generated tokens saved (%) -184.54 [-241.45, -132.20] · Wall time saved (%) -4.58 [-26.07, +14.30]",
+        "details": "Local online Dynasor-CoT adaptation for open-ended MATH-500. Probe every 64 native tokens and stop on three consecutive matching nonempty answers. Up to 1,024 native reasoning tokens. 1,917.63 input and generated tokens per solve. Missing final answers: 0/100. Invalid grades including missing answers: 0/100. Mean 4.54 probes and 22.51 generated probe tokens per solve. 100/100 policy-triggered stops."
+      },
+      {
+        "id": "halt_entropy002",
+        "name": "HALT-CoT · θ = 0.02",
+        "category": "External method",
+        "accuracy": 52.0,
+        "seconds": 25.18811232873704,
+        "tokens": 831.93,
+        "correct": 52,
+        "total": 100,
+        "source": "https://openreview.net/forum?id=CX5c7C1CZa",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +5.00 [-4.00, +14.00] · Generated tokens saved (%) -110.27 [-136.91, -87.68] · Input + generated tokens saved (%) -1401.32 [-1682.82, -1157.35] · Wall time saved (%) -200.30 [-249.01, -155.63]",
+        "details": "Team adaptation on open-ended answers. Stop at a paragraph checkpoint if the probe produces an answer and the entropy of its first answer token is below 0.02 nats. The team chose this threshold on its development split. 10,117.86 input and generated tokens per solve. Missing final answers: 1/100. Invalid grades including missing answers: 1/100. Mean 14.51 probes and 70.10 generated probe tokens per solve. 48/100 policy-triggered stops. Time from shared native start to this method’s decision includes the joint observer and all consumed probes."
+      },
+      {
+        "id": "answer_convergence_k10",
+        "name": "Answer convergence · k = 10",
+        "category": "External method",
+        "accuracy": 45.0,
+        "seconds": 26.175445583299734,
+        "tokens": 872.23,
+        "correct": 45,
+        "total": 100,
+        "source": "https://aclanthology.org/2025.emnlp-main.904/",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -2.00 [-12.00, +8.00] · Generated tokens saved (%) -120.45 [-148.53, -97.48] · Input + generated tokens saved (%) -1317.06 [-1487.79, -1156.79] · Wall time saved (%) -212.07 [-262.52, -167.45]",
+        "details": "Stop on ten consecutive identical nonempty answers from greedy paragraph probes. 9,550.02 input and generated tokens per solve. Missing final answers: 0/100. Invalid grades including missing answers: 0/100. Mean 14.17 probes and 67.62 generated probe tokens per solve. 43/100 policy-triggered stops. Time from shared native start to this method’s decision includes the joint observer and all consumed probes."
+      },
+      {
+        "id": "no_thinking",
+        "name": "NoThinking · one sample",
+        "category": "External method",
+        "accuracy": 45.0,
+        "seconds": 9.305976548329927,
+        "tokens": 365.12,
+        "correct": 45,
+        "total": 100,
+        "source": "https://arxiv.org/abs/2504.09858",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -2.00 [-11.00, +8.00] · Generated tokens saved (%) +7.72 [-1.33, +15.78] · Input + generated tokens saved (%) +28.82 [+23.97, +33.01] · Wall time saved (%) -10.95 [-25.81, +1.52]",
+        "details": "Prefill the close-thinking cue and sample one answer of up to 512 tokens. The prompted cue is charged as input. 479.72 input and generated tokens per solve. Missing final answers: 37/100. Invalid grades including missing answers: 37/100."
+      },
+      {
+        "id": "sc_native4",
+        "name": "Self-consistency · four samples",
+        "category": "External method",
+        "accuracy": 65.0,
+        "seconds": 130.1366269640438,
+        "tokens": 5303.14,
+        "correct": 65,
+        "total": 100,
+        "source": "https://arxiv.org/abs/2203.11171",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +18.00 [+8.00, +29.00] · Generated tokens saved (%) -1240.36 [-1362.19, -1143.74] · Input + generated tokens saved (%) -1368.79 [-1462.06, -1285.41] · Wall time saved (%) -1451.54 [-1664.80, -1268.91]",
+        "details": "Vote over four native samples in fixed seed order. Each sample has separate thinking and answer stages capped at 1,024 and 512 tokens. 9,898.60 input and generated tokens per solve. Missing final answers: 19/100. Invalid grades including missing answers: 19/100. 0 decisions used two samples and 100 used four. Times are sums of sequentially measured component times, excluding vote replay."
+      },
+      {
+        "id": "esc_native_w2",
+        "name": "Early-stopping self-consistency · w = 2",
+        "category": "External method",
+        "accuracy": 65.0,
+        "seconds": 104.60641392698045,
+        "tokens": 4284.31,
+        "correct": 65,
+        "total": 100,
+        "source": "https://arxiv.org/abs/2401.10480",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +18.00 [+8.00, +29.00] · Generated tokens saved (%) -982.85 [-1104.49, -880.25] · Input + generated tokens saved (%) -1084.53 [-1187.64, -989.98] · Wall time saved (%) -1147.16 [-1325.27, -994.12]",
+        "details": "Test disjoint two-sample windows. Stop after two if both answers agree and are nonempty. Otherwise use four. Vote across every consumed sample. 7,982.87 input and generated tokens per solve. Missing final answers: 19/100. Invalid grades including missing answers: 19/100. 45 decisions used two samples and 55 used four. Times are sums of sequentially measured component times, excluding vote replay."
+      }
+    ],
+    "note": "The 50 previously evaluated questions have two paired outer seeds each. The four older policies reuse their archived measurements. HALT and answer convergence share a synchronized generation clock and charge every probe they consume, including the joint observer time. SC and ESC sum measured sequential times and tokens of their consumed samples and exclude vote replay time. These are full-configuration comparisons with different budgets. Each paired 95% interval uses frozen v68 as its comparator. The new paragraph policies share a 1,024-token native trace and up to 24 greedy tokens per probe. The five added methods sample applicable native and full-answer stages with temperature 0.6, top-p 0.95 and top-k 20. Local full answers end at a completed nonempty free-response box, EOS or the 512-token cap. The two local voting pools use seeds (103303, 103311, 103313, 103317) and (103307, 103319, 103321, 103323). Ties use the first observed prediction. Missing extractions do not vote and count as misses when every consumed sample is missing.",
+    "source": "../../results/v68-historical-baselines/RESULTS.md",
+    "sourceLabel": "Open nine-method report in the project folder"
+  },
+  {
+    "id": "math500-online-paper-methods50",
+    "label": "MATH-500 · online paper methods vs frozen v68",
+    "shortLabel": "MATH-500 · paper methods (50 questions)",
+    "scope": "Retrospective evaluation of the same 50 MATH-500 questions used in the original holdout. The two seeds, 103303 and 103307, give 100 paired attempts per method.",
+    "hardware": "Qwen3-0.6B · Apple M5 · MPS FP16",
+    "reference": "voc_token_first",
+    "rows": [
+      {
+        "id": "voc_token_first",
+        "name": "v68 · token-first",
+        "category": "Controller",
+        "correct": 47,
+        "total": 100,
+        "accuracy": 47.0,
+        "tokens": 395.65,
+        "seconds": 8.387597295851446,
+        "details": "Frozen v68 token-first head (λ = 0.4). Up to 64 native thinking tokens and 512 answer-stage tokens. Archived measurement. Each solve used 673.93 input and generated tokens combined. The stopping rule took 0.297 seconds per solve."
+      },
+      {
+        "id": "no_early_exit",
+        "name": "Full 512 · no early exit",
+        "category": "Baseline",
+        "correct": 49,
+        "total": 100,
+        "accuracy": 49.0,
+        "tokens": 461.34,
+        "seconds": 9.507830325835384,
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +2.00 [-2.00, +6.00] · Generated tokens saved (%) -16.60 [-26.47, -8.98] · Input + generated tokens saved (%) -9.66 [-14.95, -5.37] · Wall time saved (%) -13.36 [-23.21, -5.56]",
+        "details": "Same two-stage pipeline with early stopping disabled. Archived measurement. Each solve used 739.06 input and generated tokens combined. The stopping rule took 0.000 seconds per solve. Compared with frozen v68: 3 newly correct attempts and 1 newly incorrect."
+      },
+      {
+        "id": "deer_lam095",
+        "name": "DEER · λ = 0.95",
+        "category": "External method",
+        "correct": 52,
+        "total": 100,
+        "accuracy": 52.0,
+        "tokens": 776.34,
+        "seconds": 22.06478659123648,
+        "source": "https://github.com/iie-ycx/DEER",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) +5.00 [-4.00, +14.00] · Generated tokens saved (%) -96.22 [-118.97, -76.37] · Input + generated tokens saved (%) -357.22 [-431.41, -293.37] · Wall time saved (%) -163.06 [-199.60, -131.37]",
+        "details": "Local online DEER adaptation for open-ended MATH-500. Hesitation-triggered trial answers use the λ = 0.95 confidence gate. Up to 1,024 native reasoning tokens. Each solve used 3,081.31 input and generated tokens combined. The stopping rule took 0.989 seconds per solve. Stopping-rule time includes intermediate probe generation. Per solve: 763.48 native tokens, 2.96 probes and 12.86 generated probe tokens. Policy-triggered stops: 52/100. Compared with frozen v68: 13 newly correct attempts and 8 newly incorrect."
+      },
+      {
+        "id": "dynasor_i64_k3",
+        "name": "Dynasor-CoT · I = 64, k = 3",
+        "category": "External method",
+        "correct": 23,
+        "total": 100,
+        "accuracy": 23.0,
+        "tokens": 313.07,
+        "seconds": 8.772049958743155,
+        "source": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/d037fd021c9aace128b8ce25001cdb6c-Abstract-Conference.html",
+        "interval": "paired versus frozen v68 token-first (fixed comparator). Accuracy difference (pp) -24.00 [-35.00, -14.00] · Generated tokens saved (%) +20.87 [+7.24, +33.29] · Input + generated tokens saved (%) -184.54 [-241.45, -132.20] · Wall time saved (%) -4.58 [-26.07, +14.30]",
+        "details": "Local online Dynasor-CoT adaptation for open-ended MATH-500. Probe every 64 native tokens and stop on three consecutive matching nonempty answers. Up to 1,024 native reasoning tokens. Each solve used 1,917.63 input and generated tokens combined. The stopping rule took 1.212 seconds per solve. Stopping-rule time includes intermediate probe generation. Per solve: 290.56 native tokens, 4.54 probes and 22.51 generated probe tokens. Policy-triggered stops: 100/100. Compared with frozen v68: 2 newly correct attempts and 26 newly incorrect."
+      }
+    ],
+    "note": "External methods allow up to 1,024 native reasoning tokens and charge all generated trial answers, including unsuccessful probes. Both archived references allow 64 thinking tokens followed by a 512-token answer stage. The comparison measures complete configurations. Wall time includes probe prefills and controller work where used. The reference runs were timed separately on the same stack. The selected method shows paired 95% intervals against frozen v68 for accuracy and costs.",
+    "source": "../../results/v68-paper-baselines/RESULTS.md",
+    "sourceLabel": "Open experiment report in the project folder"
+  },
+  {
+    "id": "pooled223",
+    "label": "MATH-500 · 223 questions · pooled",
+    "shortLabel": "MATH-500 · 223 pooled",
+    "scope": "Qwen3-0.6B · 223 distinct questions × 2 paired seeds · 446 attempts per policy.",
+    "hardware": "Apple M5 · MPS FP16",
+    "reference": "no_early_exit",
+    "note": "Descriptive totals combine the first 100 questions and the independent 123-question replication. The decision to replicate followed the first study. The independent replication provides the primary paired interval.",
+    "source": "../../results/v68-random-stop-replication/test/RESULTS.md#two-cohort-descriptive-summary",
+    "rows": [
+      {
+        "id": "no_early_exit",
+        "name": "Full 512 · no early exit",
+        "category": "Baseline",
+        "accuracy": 45.51569506726457,
+        "tokens": 471.63452914798205,
+        "seconds": 12.319169216825848,
+        "correct": 203,
+        "total": 446,
+        "details": "Early exit disabled. The greedy answer stage can generate up to 512 tokens before final readout."
+      },
+      {
+        "id": "voc_token_first",
+        "name": "v68 · token-first",
+        "category": "Controller",
+        "accuracy": 41.03139013452915,
+        "tokens": 397.71973094170403,
+        "seconds": 10.731729413846281,
+        "correct": 183,
+        "total": 446,
+        "details": "Frozen v68 token-first head (λ = 0.4) makes state-dependent STOP decisions during the 512-token answer stage. Active STOPs occurred on 97 of 446 solves."
+      },
+      {
+        "id": "random_stop",
+        "name": "Random stopping",
+        "category": "Baseline",
+        "accuracy": 39.46188340807175,
+        "tokens": 408.8744394618834,
+        "seconds": 10.650534315016998,
+        "correct": 176,
+        "total": 446,
+        "details": "Development-derived stop depths are assigned before inference, independently of the question and generated state. The answer cap is 512 tokens. Active STOPs occurred on 93 of 446 solves."
+      }
+    ]
+  },
+  {
+    "id": "replication123",
+    "label": "MATH-500 · 123 questions · replication",
+    "shortLabel": "MATH-500 · 123 replication",
+    "scope": "Qwen3-0.6B · 123 fresh questions × 2 paired seeds · 246 attempts per policy.",
+    "hardware": "Apple M5 · MPS FP16",
+    "reference": "no_early_exit",
+    "note": "In the primary comparison, v68 minus random stopping was +0.41 pp (paired 95% CI −3.66 to +4.47). Mean tokens were within the 5% cost tolerance. The interval includes zero.",
+    "source": "../../results/v68-random-stop-replication/test/RESULTS.md",
+    "rows": [
+      {
+        "id": "no_early_exit",
+        "name": "Full 512 · no early exit",
+        "category": "Baseline",
+        "accuracy": 45.52845528455285,
+        "tokens": 464.5325203252033,
+        "seconds": 12.038066961724931,
+        "correct": 112,
+        "total": 246,
+        "details": "Early exit disabled. The greedy answer stage can generate up to 512 tokens before final readout."
+      },
+      {
+        "id": "voc_token_first",
+        "name": "v68 · token-first",
+        "category": "Controller",
+        "accuracy": 41.46341463414634,
+        "tokens": 393.6422764227642,
+        "seconds": 10.532821651553826,
+        "correct": 102,
+        "total": 246,
+        "details": "Frozen v68 token-first head (λ = 0.4) makes state-dependent STOP decisions during the 512-token answer stage. Active STOPs occurred on 53 of 246 solves."
+      },
+      {
+        "id": "random_stop",
+        "name": "Random stopping",
+        "category": "Baseline",
+        "accuracy": 41.05691056910569,
+        "tokens": 400.8008130081301,
+        "seconds": 10.24574364497652,
+        "correct": 101,
+        "total": 246,
+        "details": "Development-derived stop depths are assigned before inference, independently of the question and generated state. The answer cap is 512 tokens. Active STOPs occurred on 53 of 246 solves."
+      }
+    ]
+  },
+  {
+    "id": "random100",
+    "label": "MATH-500 · 100 questions · random stopping",
+    "shortLabel": "MATH-500 · 100 random stopping",
+    "scope": "Qwen3-0.6B · 100 questions × 2 paired seeds · 200 attempts per policy.",
+    "hardware": "Apple M5 · MPS FP16",
+    "reference": "no_early_exit",
+    "note": "In the primary comparison, v68 minus random stopping was +3.00 pp (paired 95% CI −1.00 to +7.50). Mean tokens were within the 5% cost tolerance. This study preceded the independent replication.",
+    "source": "../../results/v68-randomized-stopping/test/RESULTS.md",
+    "rows": [
+      {
+        "id": "no_early_exit",
+        "name": "Full 512 · no early exit",
+        "category": "Baseline",
+        "accuracy": 45.5,
+        "tokens": 480.37,
+        "seconds": 12.664924990599975,
+        "correct": 91,
+        "total": 200,
+        "details": "Early exit disabled. The greedy answer stage can generate up to 512 tokens before final readout."
+      },
+      {
+        "id": "voc_token_first",
+        "name": "v68 · token-first",
+        "category": "Controller",
+        "accuracy": 40.5,
+        "tokens": 402.735,
+        "seconds": 10.976385961466002,
+        "correct": 81,
+        "total": 200,
+        "details": "Frozen v68 token-first head (λ = 0.4) makes state-dependent STOP decisions during the 512-token answer stage. Active STOPs occurred on 44 of 200 solves."
+      },
+      {
+        "id": "random_stop",
+        "name": "Random stopping",
+        "category": "Baseline",
+        "accuracy": 37.5,
+        "tokens": 418.805,
+        "seconds": 11.148426839166786,
+        "correct": 75,
+        "total": 200,
+        "details": "Development-derived stop depths are assigned before inference, independently of the question and generated state. The answer cap is 512 tokens. Active STOPs occurred on 40 of 200 solves."
+      }
+    ]
+  },
+  {
+    "id": "fixed100",
+    "label": "MATH-500 · 100 questions · fixed cap",
+    "shortLabel": "MATH-500 · 100 fixed cap",
+    "scope": "Qwen3-0.6B · 100 fresh questions × 2 paired seeds · 200 attempts per policy.",
+    "hardware": "Apple M5 · MPS FP16",
+    "reference": "fixed_cap_384",
+    "note": "The fixed cap was selected on 24 separate development questions. On the test questions, v68 minus fixed cap was +4.00 pp (paired 95% CI −1.00 to +9.00). Mean tokens were within the 5% cost tolerance.",
+    "source": "../../results/v68-fixed-budget-transfer/test/RESULTS.md",
+    "rows": [
+      {
+        "id": "voc_token_first",
+        "name": "v68 · token-first",
+        "category": "Controller",
+        "accuracy": 42.0,
+        "tokens": 389.755,
+        "seconds": 9.596631179563701,
+        "correct": 84,
+        "total": 200,
+        "details": "Frozen v68 token-first head (λ = 0.4) makes state-dependent STOP decisions during the 512-token answer stage. Active STOPs occurred on 46 of 200 solves."
+      },
+      {
+        "id": "fixed_cap_384",
+        "name": "Fixed cap · 384",
+        "category": "Baseline",
+        "accuracy": 38.0,
+        "tokens": 398.855,
+        "seconds": 9.415934583749623,
+        "correct": 76,
+        "total": 200,
+        "details": "A 384-token answer cap was selected from seven candidates using 24 separate development questions; the cap stays fixed for every test question."
+      }
+    ]
+  },
+  {
+    "id": "original50",
+    "label": "MATH-500 · 50 questions · six policies",
+    "shortLabel": "MATH-500 · 50 six policies",
+    "scope": "Qwen3-0.6B · 50 held-out questions × 2 paired seeds · 100 attempts per policy.",
+    "hardware": "Apple M5 · MPS FP16",
+    "reference": "no_early_exit",
+    "note": "Primary comparison: balanced v68 tied full 512 on accuracy (paired difference 0.00 pp, 95% CI 0.00 to 0.00). Balanced v68 used 1.29% fewer generated tokens and 3.75% more wall time.",
+    "source": "../../results/v68-math500-20261203/holdout/RESULTS.md",
+    "rows": [
+      {
+        "id": "voc_balanced",
+        "name": "v68 · balanced",
+        "category": "Controller",
+        "accuracy": 49.0,
+        "tokens": 455.4,
+        "seconds": 9.864475161628798,
+        "correct": 49,
+        "total": 100,
+        "details": "Frozen balanced head selects whether to stop during the 512-token answer stage. Active STOPs occurred on 2 of 100 solves."
+      },
+      {
+        "id": "no_early_exit",
+        "name": "Full 512 · no early exit",
+        "category": "Baseline",
+        "accuracy": 49.0,
+        "tokens": 461.34,
+        "seconds": 9.507830325835384,
+        "correct": 49,
+        "total": 100,
+        "details": "Early exit disabled. The greedy answer stage can generate up to 512 tokens before final readout."
+      },
+      {
+        "id": "voc_accuracy_first",
+        "name": "v68 · accuracy-first",
+        "category": "Controller",
+        "accuracy": 49.0,
+        "tokens": 461.34,
+        "seconds": 9.980339413322508,
+        "correct": 49,
+        "total": 100,
+        "details": "Frozen accuracy-first head monitors the 512-token answer stage. No active STOP was observed in these 100 solves."
+      },
+      {
+        "id": "voc_token_first",
+        "name": "v68 · token-first",
+        "category": "Controller",
+        "accuracy": 47.0,
+        "tokens": 395.65,
+        "seconds": 8.387597295851446,
+        "correct": 47,
+        "total": 100,
+        "details": "Frozen v68 token-first head (λ = 0.4) makes state-dependent STOP decisions during the 512-token answer stage. Active STOPs occurred on 23 of 100 solves."
+      },
+      {
+        "id": "fixed_cap_256",
+        "name": "Fixed cap · 256",
+        "category": "Baseline",
+        "accuracy": 34.0,
+        "tokens": 309.74,
+        "seconds": 6.143409842480906,
+        "correct": 34,
+        "total": 100,
+        "details": "Fixed limit of 256 answer-stage tokens per solve, followed by the same final-answer readout."
+      },
+      {
+        "id": "confidence_w16_p90",
+        "name": "Confidence early stopping",
+        "category": "Baseline",
+        "accuracy": 7.0,
+        "tokens": 106.85,
+        "seconds": 2.0373250970430674,
+        "correct": 7,
+        "total": 100,
+        "details": "After 16 greedy tokens, stop when the geometric mean probability of the most recent 16 tokens reaches 0.90. Active STOPs occurred on 100 of 100 solves."
+      }
+    ]
+  },
+  {
+    "id": "team-5090",
+    "label": "Team development · RTX 5090",
+    "shortLabel": "Team · RTX 5090",
+    "scope": "MMLU-Pro (477) + TabMWP (623) · 4 inference seeds · Qwen3-0.6B",
+    "hardware": "NVIDIA GeForce RTX 5090",
+    "reference": "original70",
+    "source": "https://jiangpf2022.github.io/research-station/app/assets/voc/replays/leaderboard/index.html",
+    "note": "Panfeng's development runs on RTX 5090. Paper methods are team reproductions or adaptations. Select a row for its configuration. The frozen λ=0.4 row comes from the team's pinned v68 table. Deltas use the same four-seed Original70 reference. Row intervals are paired 95% intervals for the accuracy difference from Original70 where available.",
+    "rows": [
+      {
+        "id": "original70",
+        "name": "Original70 · four seeds",
+        "category": "Baseline",
+        "accuracy": 39.3,
+        "tokens": 725,
+        "deltaPP": 0,
+        "savingPct": 0,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team reference for these four RTX 5090 seeds. The pinned development table gives 39.25% accuracy.",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/7ab85d885d0f7b6b1d67e468a0409eb43c3e3702/results/dev_qwen3_0.6b_table.md"
+      },
+      {
+        "id": "v60-full",
+        "name": "v60 · answer cap 512",
+        "category": "Baseline",
+        "accuracy": 43.3,
+        "tokens": 334,
+        "deltaPP": 4.07,
+        "savingPct": 54.0,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "The v60 answer stream with a 512-token answer cap, before adding v68 token-level stopping."
+      },
+      {
+        "id": "v68-pg",
+        "name": "v68 · PG λ=0.2",
+        "category": "Controller",
+        "accuracy": 42.9,
+        "tokens": 286,
+        "deltaPP": 3.64,
+        "savingPct": 60.6,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Cross-fitted policy-gradient model, greedy action selection and λ=0.2. The local MATH-500 token-first study uses the frozen λ=0.4 policy.",
+        "interval": [
+          1.66,
+          5.41
+        ]
+      },
+      {
+        "id": "v68-lambda04",
+        "name": "v68 · token-first λ=0.4",
+        "category": "Controller",
+        "accuracy": 40.82,
+        "tokens": 232,
+        "deltaPP": 1.57,
+        "savingPct": 68.0,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "The released token-first setting uses λ=0.4. This is the team’s development evaluation for that setting. The MATH-500 views show the frozen-weight evaluation on new questions.",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/7ab85d885d0f7b6b1d67e468a0409eb43c3e3702/results/dev_qwen3_0.6b_table.md"
+      },
+      {
+        "id": "v68-accuracy",
+        "name": "v68 · accuracy-oriented PG",
+        "category": "Controller",
+        "accuracy": 43.2,
+        "tokens": 320,
+        "deltaPP": 3.93,
+        "savingPct": 55.9,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Cross-fitted policy-gradient configuration selected for accuracy on the team development experiments.",
+        "interval": [
+          2.02,
+          5.68
+        ]
+      },
+      {
+        "id": "v68-gate",
+        "name": "v68 · learned gate",
+        "category": "Controller",
+        "accuracy": 41.0,
+        "tokens": 256,
+        "deltaPP": 1.71,
+        "savingPct": 64.7,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Token-level STOP/CONTINUE gate that selects between greedy and sampled actions.",
+        "interval": [
+          -0.2,
+          3.6
+        ]
+      },
+      {
+        "id": "thinkbrake-replay",
+        "name": "ThinkBrake · v60 replay",
+        "category": "External method",
+        "accuracy": 43.3,
+        "tokens": 333,
+        "deltaPP": 4.0,
+        "savingPct": 54.0,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team adaptation to the v60 answer stream. The reported score uses the team's cross-fitted replay on Qwen3-0.6B.",
+        "interval": [
+          2.2,
+          5.73
+        ]
+      },
+      {
+        "id": "lynx",
+        "name": "LYNX · v60 replay",
+        "category": "External method",
+        "accuracy": 43.2,
+        "tokens": 334,
+        "deltaPP": 3.93,
+        "savingPct": 54.0,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team adaptation to the v60 answer stream. The reported score uses the team's cross-fitted replay on Qwen3-0.6B.",
+        "interval": [
+          2.14,
+          5.66
+        ]
+      },
+      {
+        "id": "terminator",
+        "name": "TERMINATOR · v60 replay",
+        "category": "External method",
+        "accuracy": 40.9,
+        "tokens": 318,
+        "deltaPP": 1.68,
+        "savingPct": 56.2,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team adaptation to the v60 answer stream. The reported score uses the team's cross-fitted replay on Qwen3-0.6B.",
+        "interval": [
+          -0.09,
+          3.41
+        ]
+      },
+      {
+        "id": "thought-calibration",
+        "name": "Thought Calibration · v60 replay",
+        "category": "External method",
+        "accuracy": 40.6,
+        "tokens": 330,
+        "deltaPP": 1.34,
+        "savingPct": 54.6,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team adaptation to the v60 answer stream. The reported score uses the team's cross-fitted replay on Qwen3-0.6B.",
+        "interval": [
+          -0.45,
+          3.09
+        ]
+      },
+      {
+        "id": "belt",
+        "name": "BELT · v60 replay",
+        "category": "External method",
+        "accuracy": 39.8,
+        "tokens": 249,
+        "deltaPP": 0.5,
+        "savingPct": 65.7,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team adaptation to the v60 answer stream. The reported score uses the team's cross-fitted replay on Qwen3-0.6B.",
+        "interval": [
+          -1.43,
+          2.36
+        ]
+      },
+      {
+        "id": "os-pruner",
+        "name": "OS-Pruner · v60 replay",
+        "category": "External method",
+        "accuracy": 40.3,
+        "tokens": 242,
+        "deltaPP": 1.09,
+        "savingPct": 66.7,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team adaptation to the v60 answer stream. The reported score uses the team's cross-fitted replay on Qwen3-0.6B.",
+        "interval": [
+          -0.82,
+          3.02
+        ]
+      },
+      {
+        "id": "thinkbrake-512",
+        "name": "ThinkBrake · native 512",
+        "category": "External method",
+        "accuracy": 44.7,
+        "tokens": 747,
+        "deltaPP": 5.43,
+        "savingPct": -3.0,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team end-to-end run using the paper-default threshold of 0.1 and a native thinking cap of 512."
+      },
+      {
+        "id": "thinkbrake-1024",
+        "name": "ThinkBrake · native 1,024",
+        "category": "External method",
+        "accuracy": 49.3,
+        "tokens": 1213,
+        "deltaPP": 10.02,
+        "savingPct": -67.2,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team end-to-end run using the paper-default threshold of 0.1 and a native thinking cap of 1,024."
+      }
+    ]
+  },
+  {
+    "id": "team-4090",
+    "label": "Team development · RTX 4090",
+    "shortLabel": "Team · RTX 4090",
+    "scope": "MMLU-Pro (477) + TabMWP (623) · 4 inference seeds · Qwen3-0.6B",
+    "hardware": "NVIDIA GeForce RTX 4090",
+    "reference": "original70",
+    "source": "https://jiangpf2022.github.io/research-station/app/assets/voc/replays/leaderboard/index.html",
+    "note": "Selected paper settings measured by Panfeng's team on RTX 4090. All displayed deltas use the four-seed Original70 reference (40.3% accuracy, 737 tokens). Row intervals are paired 95% intervals for the accuracy difference from Original70 where available.",
+    "rows": [
+      {
+        "id": "original70",
+        "name": "Original70 · four seeds",
+        "category": "Baseline",
+        "accuracy": 40.3,
+        "tokens": 737,
+        "deltaPP": 0,
+        "savingPct": 0,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Four-seed Original70 reference quoted beside each selected method on the team leaderboard."
+      },
+      {
+        "id": "v60-416",
+        "name": "v60 · answer cap 416",
+        "category": "Baseline",
+        "accuracy": 42.5,
+        "tokens": 321,
+        "deltaPP": 2.23,
+        "savingPct": 56.4,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team v60 configuration using the four-seed Original70 reference."
+      },
+      {
+        "id": "deer",
+        "name": "DEER · paper default",
+        "category": "External method",
+        "accuracy": 45.1,
+        "tokens": 801,
+        "deltaPP": 4.84,
+        "savingPct": -8.6,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team run at the paper-default settings.",
+        "interval": [
+          2.955,
+          6.75
+        ],
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "code-stop",
+        "name": "CoDE-Stop · paper default",
+        "category": "External method",
+        "accuracy": 44.8,
+        "tokens": 734,
+        "deltaPP": 4.52,
+        "savingPct": 0.5,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team run at the paper-default settings.",
+        "interval": [
+          2.545,
+          6.386
+        ],
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "s1",
+        "name": "s1 · budget forcing",
+        "category": "External method",
+        "accuracy": 27.9,
+        "tokens": 325,
+        "deltaPP": -12.41,
+        "savingPct": 56.0,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team implementation of budget forcing with a tuned thinking budget.",
+        "interval": [
+          -14.909,
+          -9.818
+        ],
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "dynasor",
+        "name": "Dynasor-CoT · paper default",
+        "category": "External method",
+        "accuracy": 25.3,
+        "tokens": 264,
+        "deltaPP": -14.95,
+        "savingPct": 64.2,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team run at the paper-default settings.",
+        "interval": [
+          -17.705,
+          -12.182
+        ],
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "dynasor-tuned",
+        "name": "Dynasor-CoT · tuned",
+        "category": "External method",
+        "accuracy": 27.2,
+        "tokens": 316,
+        "deltaPP": -13.14,
+        "savingPct": 57.2,
+        "correct": null,
+        "total": null,
+        "seconds": null,
+        "details": "Team implementation tuned for approximately half the generated tokens of Original70.",
+        "interval": [
+          -15.818,
+          -10.432
+        ],
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "halt_entropy002",
+        "name": "HALT-CoT · θ = 0.02",
+        "category": "External method",
+        "accuracy": 45.27272727272727,
+        "tokens": 841.2709090909091,
+        "deltaPP": 4.977272727272725,
+        "savingPct": -14.084870376734226,
+        "interval": "accuracy difference versus four-seed Original70: [+2.98, +6.91] pp",
+        "seconds": null,
+        "correct": null,
+        "total": null,
+        "details": "Four-seed comparison against Original70 on 477 MMLU-Pro and 623 TabMWP development questions. Pinned EXT_A_SCORES.json, family/config halt_entropy[tuned_no_saving], theta=0.02. The development sweep chose this threshold after no configuration met the token-saving target.",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "answer_convergence_k10",
+        "name": "Answer convergence · k = 10",
+        "category": "External method",
+        "accuracy": 44.5,
+        "tokens": 861.4229545454546,
+        "deltaPP": 4.204545454545455,
+        "savingPct": -16.81769219270819,
+        "interval": "accuracy difference versus four-seed Original70: [+2.25, +6.20] pp",
+        "seconds": null,
+        "correct": null,
+        "total": null,
+        "details": "Four-seed comparison against Original70 on 477 MMLU-Pro and 623 TabMWP development questions. Pinned EXT_A_SCORES.json, family/config es_conv[paper_default], k=10.",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "no_thinking",
+        "name": "NoThinking · one sample",
+        "category": "External method",
+        "accuracy": 30.863636363636367,
+        "tokens": 193.7659090909091,
+        "deltaPP": -9.43181818181818,
+        "savingPct": 73.72337687754558,
+        "interval": "accuracy difference versus four-seed Original70: [-11.27, -7.66] pp",
+        "seconds": null,
+        "correct": null,
+        "total": null,
+        "details": "Four-seed comparison against Original70 on 477 MMLU-Pro and 623 TabMWP development questions. Pinned EXT_A_SCORES.json, family/config nothinking[only].",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "sc_native4",
+        "name": "Self-consistency · four samples",
+        "category": "External method",
+        "accuracy": 53.18181818181819,
+        "tokens": 4838.260909090909,
+        "deltaPP": 12.88636363636364,
+        "savingPct": -556.1172657912621,
+        "interval": "accuracy difference versus four-seed Original70: [+10.48, +15.05] pp",
+        "seconds": null,
+        "correct": null,
+        "total": null,
+        "details": "Four-seed comparison against Original70 on 477 MMLU-Pro and 623 TabMWP development questions. Pinned EXT_A_SCORES.json, family/config native_sc4[only]. One vote per question across four ordered seeds; its outcome and summed cost appear in all four paired slots.",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      },
+      {
+        "id": "esc_native_w2",
+        "name": "Early-stopping self-consistency · w = 2",
+        "category": "External method",
+        "accuracy": 53.18181818181819,
+        "tokens": 3921.4236363636364,
+        "deltaPP": 12.88636363636364,
+        "savingPct": -431.784829847793,
+        "interval": "accuracy difference versus four-seed Original70: [+10.48, +15.05] pp",
+        "seconds": null,
+        "correct": null,
+        "total": null,
+        "details": "Four-seed comparison against Original70 on 477 MMLU-Pro and 623 TabMWP development questions. Pinned EXT_A_SCORES.json, family/config esc_w2[only]. One vote per question across four ordered seeds; its outcome and summed cost appear in all four paired slots.",
+        "source": "https://github.com/kerwinchen021/voc-llm-reasoning/blob/c80920308ffbae6075c45530bca4c86f3504eb36/runs/2026-11-21-mmlupro-485-m5-pro/ext-baselines-a/analysis/EXT_A_SCORES.json"
+      }
+    ]
+  }
+]</script>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const data = JSON.parse($('cohorts').textContent);
+const hasNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+const format = (value, digits = 2) => hasNumber(value) ? value.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits}) : '—';
+const signed = (value, digits=2) => hasNumber(value) ? (value < -0.5 * 10 ** -digits ? '−' : value >= 0.5 * 10 ** -digits ? '+' : '') + format(Math.abs(value), digits) : '—';
+const shape = (category) => category === 'Controller' ? 'controller' : category === 'Baseline' ? 'baseline' : 'external';
+const colors = {controller:'#075e79',baseline:'#6a7380',external:'#a34b28'};
+const svgNS = 'http://www.w3.org/2000/svg';
+let cohort, reference, rows, visible, selected;
+let nearbyIds = new Set();
+function useCompactPlot() {
+  return cohort.id==='math500-all17' && $('category').value==='all';
+}
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+function svg(tag, attrs, text) {
+  const node = document.createElementNS(svgNS,tag);
+  Object.entries(attrs).forEach(([name,value]) => node.setAttribute(name,value));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function option(label,value) { return new Option(label,value); }
+function isTeam() { return cohort.id.startsWith('team-'); }
+function accuracyText(value) { return format(value,isTeam()?1:2)+'%'; }
+function tokensText(value) { return format(value,isTeam()?0:2); }
+function showSource(container, path, label) {
+  container.replaceChildren();
+  if (!path) return;
+  const remote = path.startsWith('https://'), local = path.startsWith('../../results/') && !path.includes(':');
+  if (!remote && !local) { container.textContent='Source · '+path;return; }
+  const link=element('a','',label || (remote?'Open source leaderboard':'Open experiment report'));
+  link.href=local && window.location.protocol==='file:' && !window.location.pathname.endsWith('/evaluation/zhuowei/V68_LEADERBOARD.html') ? 'https://github.com/kerwinchen021/voc-llm-reasoning/blob/codex/zc-independent-eval/'+path.slice(6) : path;link.target='_blank';link.rel='noopener noreferrer';container.append(link);
+}
+function metric(row,key) {
+  if (key === 'deltaPP') return isTeam() && hasNumber(row.deltaPP) ? row.deltaPP : row.accuracy-reference.accuracy;
+  if (key === 'savingPct') return isTeam() && hasNumber(row.savingPct) ? row.savingPct : 100*(1-row.tokens/reference.tokens);
+  return row[key];
+}
+function updateCohort(id) {
+  cohort = data.find(d => d.id === id);
+  const archive=$('study-archive');
+  let activeArchiveLink;
+  for (const link of archive.querySelectorAll('a')) {
+    if (link.hash === '#'+id) {
+      link.setAttribute('aria-current','page');
+      activeArchiveLink=link;
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  }
+  archive.open=Boolean(activeArchiveLink);
+  $('archive-choice').textContent=activeArchiveLink ? 'Archive · '+activeArchiveLink.textContent : 'Archived evaluation';
+  $('cohort').value=activeArchiveLink ? '' : id;
+  rows = cohort.rows;
+  const v68 = rows.find(row=>row.id==='voc_token_first');
+  nearbyIds = new Set(cohort.id==='math500-all17' && v68 ? rows.filter(row=>
+    row.category==='External method' && Math.abs(row.accuracy-v68.accuracy)<=2 &&
+    Math.abs(row.tokens-v68.tokens)<=0.20*v68.tokens
+  ).map(row=>row.id) : []);
+  reference = rows.find(row => row.id === cohort.reference);
+  selected = (rows.find(row => row.category === 'Controller') || reference).id;
+  $('cohort-name').textContent = cohort.label;
+  $('control-counts').hidden = cohort.id !== 'early-papers-cross-model';
+  $('published-models').open = cohort.id === 'early-papers-cross-model';
+  $('scope').textContent = cohort.scope;
+  $('hardware').textContent = cohort.hardware;
+  $('plot-mode').value = cohort.defaultAxes || (cohort.id === 'math500-all17' ? 'absolute' : 'relative');
+  $('note').textContent = cohort.note || '';
+  if (cohort.id === 'early-papers-cross-model') $('note').textContent = cohort.note.replace('Matched 50-question scores', 'Matched local 50-question scores');
+  showSource($('source'),cohort.source,cohort.sourceLabel);
+  const choices=(isTeam()?[reference]:rows).map(row=>option(row.name,row.id));
+  $('comparator').replaceChildren(...choices);
+  $('comparator').value=cohort.reference;
+  $('comparator').disabled=isTeam();
+  const categories = [...new Set(rows.map(row => row.category))];
+  $('category').replaceChildren(option('All methods','all'),...categories.map(c=>option(c,c)));
+  const time = $('sort').querySelector('[value="seconds"]');
+  time.disabled = !rows.some(row=>hasNumber(row.seconds));
+  if (time.disabled && $('sort').value === 'seconds') $('sort').value='accuracy';
+  updateView();
+}
+function updateView() {
+  visible = rows.filter(row => $('category').value === 'all' || row.category === $('category').value);
+  if (!visible.some(row=>row.id===selected)) selected=visible[0].id;
+  const categories = [...new Set(visible.map(row=>row.category))];
+  $('legend').replaceChildren(...categories.map(c=>{
+    const label=element('span'); label.append(element('i','symbol '+shape(c)),document.createTextNode(c)); return label;
+  }));
+  drawTable(); drawPlot(); updateSelection();
+}
+function drawTable() {
+  const key = $('sort').value, ascending = key==='tokens' || key==='seconds';
+  const ordered=[...visible].sort((a,b)=> {
+    if(key==='name') return a.name.localeCompare(b.name);
+    const x=metric(a,key), y=metric(b,key);
+    if(!hasNumber(x)) return hasNumber(y)?1:0;
+    if(!hasNumber(y)) return -1;
+    return (ascending?x-y:y-x) || a.name.localeCompare(b.name);
+  });
+  const body=$('rows'); body.replaceChildren();
+  for(const row of ordered) {
+    const tr=element('tr');tr.dataset.id=row.id;
+    const td=element('td'), button=element('button','method'), label=element('span','method-label');
+    button.type='button'; button.setAttribute('aria-label','Inspect '+row.name);
+    label.append(element('i','symbol '+shape(row.category)),document.createTextNode(row.name));button.append(label);td.append(button);tr.append(td);
+    const counts=hasNumber(row.correct)&&hasNumber(row.total)?format(row.correct,0)+' / '+format(row.total,0):'—';
+    for(const text of [accuracyText(row.accuracy),counts,tokensText(row.tokens),format(row.seconds),signed(metric(row,'deltaPP')),signed(metric(row,'savingPct'))+'%']) tr.append(element('td','',text));
+    tr.addEventListener('click',()=>select(row.id));
+    body.append(tr);
+  }
+  $('count').textContent=String(visible.length)+' of '+rows.length+' methods';
+}
+function scale(values, target) {
+  let min=Math.min(0,...values), max=Math.max(0,...values);
+  const span=(max-min)||2;
+  min-=span*.12; max+=span*.12;
+  const rough=(max-min)/target, power=10**Math.floor(Math.log10(rough)), norm=rough/power;
+  const step=(norm<1.5?1:norm<3?2:norm<7?5:10)*power;
+  const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
+  const ticks=[];for(let i=0;i<=Math.round((hi-lo)/step);i++)ticks.push(lo+i*step);
+  return {lo,hi,ticks};
+}
+function tokenAxis(values) {
+  const low = Math.floor(Math.log2(Math.min(...values)*0.94/1000));
+  const high = Math.ceil(Math.log2(Math.max(...values)*1.06/1000));
+  const ticks = Array.from({length:high-low+1},(_,i)=>1000*2**(low+i));
+  return {lo:ticks[0],hi:ticks[ticks.length-1],ticks};
+}
+function budgetSteps(points, leftEdge) {
+  const ordered=[...points].sort((a,b)=>a.row.tokens-b.row.tokens || b.row.accuracy-a.row.accuracy);
+  let best=-Infinity, path='';
+  for(const {row,cx,cy} of ordered) {
+    if(row.accuracy<=best) continue;
+    path+=path?' H '+cx+' V '+cy:'M '+cx+' '+cy;
+    best=row.accuracy;
+  }
+  return path+' H '+leftEdge;
+}
+function labelV68(plot, point, points, bounds) {
+  const {cx,cy,row} = point;
+  const w = 123, h = 38, dx = 22, dy = 18;
+  const fit = (v, min, max) => Math.min(Math.max(v,min),max);
+  const boxes = [[cx+dx,cy-h-dy],[cx-w-dx,cy-h-dy],[cx+dx,cy+dy],[cx-w-dx,cy+dy],
+                 [cx-w/2,cy-h-45],[cx-w/2,cy+45]].map(([x,y])=>({
+    x:fit(x,bounds.left,bounds.right-w),y:fit(y,bounds.top,bounds.bottom-h)
+  }));
+  function overlap(b) {
+    return points.filter(p=>p.cx>b.x-10 && p.cx<b.x+w+10 && p.cy>b.y-10 && p.cy<b.y+h+10).length;
+  }
+  const b = boxes.reduce((best,next)=>overlap(next)<overlap(best)?next:best);
+  const edgeX = fit(cx,b.x,b.x+w), edgeY = fit(cy,b.y,b.y+h);
+  const g = svg('g',{class:'v68-label','aria-hidden':'true'});
+  g.append(svg('line',{x1:cx,y1:cy,x2:edgeX,y2:edgeY}),
+           svg('rect',{x:b.x,y:b.y,width:w,height:h,rx:5}),
+           svg('text',{x:b.x+9,y:b.y+15},'v68 · ours'),
+           svg('text',{x:b.x+9,y:b.y+30,class:'value'},format(row.accuracy,Number.isInteger(row.accuracy)?0:1)+'% · '+format(row.tokens,0)+' tokens'));
+  plot.append(g);
+}
+function drawPlot() {
+  const plot=$('plot'), width=Math.max(240,Math.floor(plot.parentElement.clientWidth || 560));
+  const absolute=$('plot-mode').value==='absolute';
+  const title=absolute?'Accuracy vs. generated tokens':'Accuracy and token savings';
+  $('chart-title').textContent=title;
+  const axisGuide = absolute
+    ? 'Each tick to the right halves the token count.'
+    : 'Accuracy differences and token savings are measured against '+reference.name+'.';
+  $('reference').textContent='The midpoints of the displayed axes divide the plot into four equal zones. '+axisGuide;
+  const height=width<430?282:300,pad={left:49,right:25,top:14,bottom:47};
+  plot.setAttribute('viewBox','0 0 '+width+' '+height);
+  plot.setAttribute('aria-label',title);
+  plot.replaceChildren(svg('title',{},title),svg('desc',{},'Upper right means higher accuracy and fewer generated tokens. '+$('reference').textContent+' Each point represents a method. Exact values are in the table.'));
+  $('tip').hidden=true;
+  const xScale=absolute?tokenAxis(rows.map(r=>r.tokens)):scale(rows.map(r=>metric(r,'savingPct')),width<430?4:6);
+  const yScale=scale(rows.map(r=>absolute?r.accuracy:metric(r,'deltaPP')),absolute?6:4);
+  if(absolute){
+    yScale.lo=Math.max(0,yScale.lo);yScale.hi=Math.min(100,yScale.hi);
+    yScale.ticks=yScale.ticks.filter(t=>t>=yScale.lo && t<=yScale.hi);
+  }
+  const x=v=>pad.left+(width-pad.left-pad.right)*(absolute?Math.log2(xScale.hi/v)/Math.log2(xScale.hi/xScale.lo):(v-xScale.lo)/(xScale.hi-xScale.lo));
+  const y=v=>height-pad.bottom-(height-pad.bottom-pad.top)*(v-yScale.lo)/(yScale.hi-yScale.lo);
+  const left=pad.left, right=width-pad.right, top=pad.top, bottom=height-pad.bottom;
+  const midX=(left+right)/2, midY=(top+bottom)/2;
+  const zones=[
+    ['upper-right','A',midX,top,right,midY], ['upper-left','B',left,top,midX,midY],
+    ['lower-right','C',midX,midY,right,bottom], ['lower-left','D',left,midY,midX,bottom]
+  ];
+  for (const [id,,x1,y1,x2,y2] of zones) {
+    plot.append(svg('rect',{class:'zone-bg','data-zone':id,x:x1,y:y1,width:x2-x1,height:y2-y1,'aria-hidden':'true'}));
+  }
+  for(const v of xScale.ticks) {
+    const label=absolute?(v>=1000?Number((v/1000).toFixed(2))+'k':String(Number(v.toFixed(2)))):Number(v.toFixed(3))+'%';
+    plot.append(svg('line',{x1:x(v),x2:x(v),y1:pad.top,y2:height-pad.bottom,class:Math.abs(v)<1e-8?'zero':'gridline'}),svg('text',{x:x(v),y:height-pad.bottom+17,'text-anchor':'middle',class:'tick'},label));
+  }
+  for(const v of yScale.ticks) {
+    plot.append(svg('line',{x1:pad.left,x2:width-pad.right,y1:y(v),y2:y(v),class:Math.abs(v)<1e-8?'zero':'gridline'}),svg('text',{x:pad.left-7,y:y(v)+3.8,'text-anchor':'end',class:'tick'},Number(v.toFixed(3))+(absolute?'%':'')));
+  }
+  plot.append(
+    svg('line',{class:'zone-divider',x1:midX,x2:midX,y1:top,y2:bottom,'aria-hidden':'true'}),
+    svg('line',{class:'zone-divider',x1:left,x2:right,y1:midY,y2:midY,'aria-hidden':'true'})
+  );
+  for (const [id,letter,x1,y1,x2,y2] of zones) {
+    if (x2-x1<21 || y2-y1<19) continue;
+    const isRight=id.endsWith('right');
+    plot.append(svg('text',{class:'zone-letter','data-zone':id,x:isRight?x2-6:x1+6,
+      y:id.startsWith('upper')?y1+14:y2-5,'text-anchor':isRight?'end':'start','aria-hidden':'true'},letter));
+  }
+  plot.append(svg('text',{x:(pad.left+width-pad.right)/2,y:height-4,'text-anchor':'middle',class:'axis-title'},absolute?'Generated tokens / attempt (fewer →)':'Generated tokens saved (%)'),
+    svg('text',{x:0,y:0,transform:'translate(13 '+midY+') rotate(-90)','text-anchor':'middle',class:'axis-title'},absolute?'Accuracy (%)':'Accuracy difference (pp)'));
+  const allPoints=visible.map(row=>({row,cx:x(absolute?row.tokens:metric(row,'savingPct')),cy:y(absolute?row.accuracy:metric(row,'deltaPP'))}));
+  const compact=useCompactPlot();
+  $('nearby-options').hidden=!compact;
+  const hiddenPoints=compact && !$('show-nearby').checked ? allPoints.filter(({row})=>
+    nearbyIds.has(row.id) && row.id!==selected && row.id!==reference.id
+  ) : [];
+  const hiddenIds=new Set(hiddenPoints.map(({row})=>row.id));
+  const points=allPoints.filter(({row})=>!hiddenIds.has(row.id));
+  const hiddenNames=hiddenPoints.map(({row})=>row.name.split(' · ')[0]);
+  $('nearby-status').textContent=compact ? (hiddenNames.length
+    ? points.length+' of '+allPoints.length+' points shown · Hidden near v68: '+hiddenNames.join(', ')+'.'
+    : 'All '+allPoints.length+' points shown.') : '';
+  const showBudget=absolute && cohort.id==='math500-all17' && visible.length===rows.length;
+  $('budget-key').hidden=!showBudget;
+  if(showBudget){
+    const line=svg('path',{class:'budget-step',d:budgetSteps(allPoints,pad.left)});
+    line.append(svg('title',{},'Highest observed accuracy among configurations at or below each average generated-token budget.'));
+    plot.append(line);
+  }
+  const featured=points.find(p=>p.row.id==='voc_token_first' || p.row.id==='v68-lambda04');
+  if(featured) labelV68(plot,featured,points,{left:pad.left+2,right:width-pad.right-2,top:pad.top,bottom:height-pad.bottom-2});
+  for(const point of [...points.filter(p=>p!==featured),...(featured?[featured]:[])]) {
+    const {row,cx,cy}=point;
+    const desc=absolute?row.name+' · '+accuracyText(row.accuracy)+' accuracy · '+tokensText(row.tokens)+' generated tokens':
+      row.name+' · '+signed(metric(row,'savingPct'))+'% tokens saved · '+signed(metric(row,'deltaPP'))+' pp accuracy';
+    const g=svg('g',{class:'point',tabindex:'0',role:'button','aria-label':desc,'data-id':row.id,transform:'translate('+cx+' '+cy+')'});
+    const kind=shape(row.category);
+    const mark=kind==='controller'?svg('circle',{r:5.5}):kind==='baseline'?svg('rect',{x:-5,y:-5,width:10,height:10,rx:.7}):svg('path',{d:'M0 -6.5L6.5 0 0 6.5 -6.5 0Z'});
+    mark.setAttribute('fill',colors[kind]);mark.setAttribute('class','mark');
+    g.append(svg('circle',{r:11,class:'hit'}));
+    if(point===featured) g.append(svg('circle',{r:8.5,class:'v68-ring'}));
+    g.append(svg('circle',{r:point===featured?11:8.4,class:'halo'}),mark);
+    const show=()=>{
+      const tip=$('tip');tip.textContent=desc;tip.hidden=false;
+      tip.style.left=Math.max(1,Math.min(width-tip.offsetWidth-1,cx+8))+'px';
+      tip.style.top=(cy>40?cy-tip.offsetHeight-8:cy+12)+'px';
+    };
+    g.addEventListener('pointerenter',show);g.addEventListener('focus',show);
+    g.addEventListener('pointerleave',()=>{$('tip').hidden=true});g.addEventListener('blur',()=>{$('tip').hidden=true});
+    g.addEventListener('click',()=>select(row.id));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(row.id);}if(e.key==='Escape')$('tip').hidden=true;});
+    plot.append(g);
+  }
+  markSelection();
+}
+function markSelection() {
+  $('plot').querySelectorAll('.point').forEach(g=>{
+    const active=g.dataset.id===selected;
+    g.classList.toggle('active',active);g.setAttribute('aria-pressed',String(active));
+  });
+  $('rows').querySelectorAll('tr').forEach(tr=>{
+    const active=tr.dataset.id===selected;
+    tr.classList.toggle('active',active);tr.querySelector('button').setAttribute('aria-pressed',String(active));
+  });
+}
+function select(id) {
+  const redraw=id!==selected && useCompactPlot() && !$('show-nearby').checked &&
+    (nearbyIds.has(id) || nearbyIds.has(selected));
+  const refocus=redraw && document.activeElement?.closest?.('svg')===$('plot');
+  selected=id;
+  if(redraw) {
+    drawPlot();
+    if(refocus) $('plot').querySelector('[data-id="'+id+'"]')?.focus();
+  }
+  updateSelection();
+}
+function updateSelection() {
+  const row=visible.find(r=>r.id===selected); if (!row) return;
+  markSelection();
+  $('method-name').textContent=row.name;
+  showSource($('row-source'),row.source,'Open method source');
+  $('description').textContent=row.details || row.category;
+  const facts=[['Accuracy',accuracyText(row.accuracy)],['Tokens / attempt',tokensText(row.tokens)],['Accuracy difference',signed(metric(row,'deltaPP'))+' pp'],['Tokens saved',signed(metric(row,'savingPct'))+'%']];
+  $('facts').replaceChildren(...facts.map(([label,value])=>{
+    const box=element('div','fact');box.append(element('dt','',label),element('dd','',value));return box;
+  }));
+  let interval=row.interval;
+  if(Array.isArray(interval)) interval=interval.map(v=>signed(v)).join(' to ')+' pp';
+  $('interval').textContent=interval ? '95% interval · '+interval : '';
+}
+function selectLinkedCohort() {
+  const requested=window.location.hash.slice(1);
+  const id=data.some(view=>view.id===requested) ? requested : $('cohort').dataset.defaultView;
+  if (cohort?.id !== id) updateCohort(id);
+}
+window.addEventListener('hashchange',selectLinkedCohort);
+$('cohort').addEventListener('change',()=>{
+  const id=$('cohort').value;
+  if (!id) return;
+  updateCohort(id);
+  if (window.location.hash.slice(1)!==id) window.location.hash=id;
+});
+$('category').addEventListener('change',updateView);
+$('plot-mode').addEventListener('change',drawPlot);
+$('show-nearby').addEventListener('change',drawPlot);
+$('comparator').addEventListener('change',()=>{
+  reference=rows.find(row=>row.id===$('comparator').value);
+  updateView();
+});
+$('sort').addEventListener('change',()=>{drawTable();markSelection()});
+selectLinkedCohort();
+let lastWidth=0;
+if('ResizeObserver' in window) new ResizeObserver(entries=>{
+  const current=Math.round(entries[0].contentRect.width);
+  if(current!==lastWidth){lastWidth=current;drawPlot();}
+}).observe($('plot').parentElement);
+else window.addEventListener('resize',drawPlot);
+})();
+</script>
+</body></html>
