@@ -1,5 +1,9 @@
 # 可直接转发给接手 AI 的指令
 
+> **实例一旦不用立即销毁（2026-12-03）**：没有作业在跑就马上 Destroy，不为下一个任务保留；失败、等待、调试时也先拉回结果再销毁，需要时重租。
+
+> **GPU 租用新规（2026-12-02，优先于下文）**：GPU 用完立即 Destroy 实例，新任务重新租（项目 AI 可自行销毁和租用，已获用户授权）；账户同时最多 1 个实例；三项目每天合计 ≤ $8，租前查并记 `research-station/coordination/vast_ledger.md`。下文「停机、保留实例和磁盘」「固定用 62009981」「销毁或新租需当场同意」均已作废；改账户、充值、调预算仍需用户本人。
+
 > **总调度通知（2026-11-23 13:05 ET）· v60-signal 需要先改成能在 CUDA 上跑** 用户新租了 Panfeng 实例 **62213873**：1 张 RTX 5090、32 GB 显存、磁盘 16 GB；SSH 为 `ssh -i ~/.ssh/panfeng_ra3_ed25519 -p 41551 root@180.189.55.38`，备用 `ssh -p 34707 root@ssh9.vast.ai`；**只有 GPU0**，调度程序已改为 `CUDA_VISIBLE_DEVICES=0`。v60-signal 已两次由调度程序开工，GPU 健康检查约 215 TFLOPS：
 > - 12:59 失败：新镜像没有 transformers。总调度已在 `v60-signal/job/start.sh` 冒烟测试前补装 `transformers==5.24.0`，现已正常。
 > - 13:02 失败：`pkg/study/numeric_checkpoint_development.py` 第 40 行的 `score_letter_batch` 写了 `import mlx.core`。MLX 只能在 Mac 上用，CUDA 实例上没有。
@@ -27,7 +31,7 @@
 > 2. **回报总调度**：在 `/Users/gavin0576/Documents/ChatGPT/New project/research-station/coordination/inbox/` 写一份 `<项目>-<YYYYMMDD-HHMM>-<主题>.md`，格式见同级 `../README.md`（做了什么、改动范围、验收结果、是否采用、是否需要用户决定）。总调度（用户的 Claude 协调对话）读取后向用户汇总。
 > 约束：只改本项目文件，保留冻结原字节、封存哈希和既有结果；不把密钥、令牌、私钥、登录信息、盲评映射或未授权私有数据放进提示词；GPU、GitHub 推送、正式外测与网页发布仍需各自授权；本机没有安装或未登录 `claude` 时停下并回报，不自行安装或登录。
 
-> **研究站与上传权限（2026-11-23T02:45-05:00，用户授权）** 用户不再亲自上传：本项目 AI 可使用这台 Mac 上用户已有的权限，自行把结果发布到私有研究站（流程见根目录 [RESEARCH_STATION_PUBLISH.md](RESEARCH_STATION_PUBLISH.md)），按已登记的仓库与分支推送 GitHub，并按 [VAST_CONNECT.md](VAST_CONNECT.md) 用网页控制台开停机。仍需用户当场同意的只有：明文公开部署（按项目加密的网上副本 https://jiangpf2022.github.io/research-station/ 由用户本人输入密码更新）、删除发布历史或用户文件、销毁或新租实例、改账户与计费、写出凭据。
+> **研究站与上传权限（2026-11-23T02:45-05:00，用户授权）** 用户不再亲自上传：本项目 AI 可使用这台 Mac 上用户已有的权限，自行把结果发布到私有研究站（流程见根目录 [RESEARCH_STATION_PUBLISH.md](RESEARCH_STATION_PUBLISH.md)），按已登记的仓库与分支推送 GitHub，并按 [VAST_CONNECT.md](VAST_CONNECT.md) 用网页控制台开停机。仍需用户当场同意的只有：明文公开部署（按项目加密的网上副本 https://jiangpf2022.github.io/research-station/ 由用户本人输入密码更新）、删除发布历史或用户文件、改账户与计费（销毁和租用实例按 2026-12-02 新规自行处理）、写出凭据。
 
 请接手 VoC（Compute-Optimal Stochastic Metareasoning）。项目根目录为 `/Users/gavin0576/Documents/ChatGPT/LLM Generative AI`。在另一台机器先定位同一份项目和个人 OneDrive 交接包，按运行说明恢复已固定版本。以下进展核对至 2026-11-23 纽约时间。用户要求本轮结束后暂停研究，等待用户明确恢复再安排新实验。后续进展从固定入口 [HANDOFF.md](HANDOFF.md) 读取。
 
@@ -68,5 +72,5 @@ print(current['version'], a['regraded_outputs'], len(a['batch_sha256']), new['pa
 CHECK
 ```
 
-7. 大批 CUDA 作业须用三个项目共同维护的 [Panfeng 队列](http://127.0.0.1:8187/gpu-queue)。核实名为 Panfeng 的授权实例、实际占用及独占租约，只用一张卡。登记项目、状态、实际开始时间、预计时长、进度和释放回执，结束确认 Inactive 并保留实例和磁盘。此前 62009981 的 GPU 读数异常，上次空闲回执不能代表当前可用。
+7. 大批 CUDA 作业须用三个项目共同维护的 [Panfeng 队列](http://127.0.0.1:8187/gpu-queue)。核实名为 Panfeng 的授权实例、实际占用及独占租约，只用一张卡。登记项目、状态、实际开始时间、预计时长、进度和释放回执，结束后立即 Destroy 实例并记账（2026-12-02 新规）。此前 62009981 的 GPU 读数异常，上次空闲回执不能代表当前可用。
 8. 每次实质进展同步更新交接与实验日志。模型、阈值或推理行为更新，在 MODEL_UPDATES 统一记录 Notion、所有者登录的本机研究站、模型和代码的位置、版本、哈希、指标、限制及回退方法。保留历史实验、失败、旧图及审批。研究站只在本机回环提供服务，所有私有页面、接口、静态资产都需要本人登录。

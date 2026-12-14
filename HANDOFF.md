@@ -1,6 +1,10 @@
 # VoC 接手说明
 
-> **Panfeng-Final 合并与课程评分整理（2026-12-13，纽约时间）**：按用户要求，把 `panfeng-jiang` 与 `local-handoff-2026-11-23` 两条分支连同全部历史合并进 `Panfeng-Final`（合并提交 `065f457c`，合并前状态见标签 `archive/Panfeng-Final`）。两条分支只有 `README.md`、`.gitignore` 同名：README 保留 Panfeng-Final 版本，原两份另存为 `README_panfeng-jiang.md`、`README_local-handoff-2026-11-23.md`，`.gitignore` 取并集。随后按课程评分表整理 v68 交付物：英文 README（安装、环境、用法、复现、结果、测试、错误处理、性能、排错）、`Makefile`、`requirements-cpu.txt` / `environment.yml`、`scripts/voc_policy.py`（无 torch 的决策规则，在线与离线共用）、输入校验与清晰报错、`tests/v68`（29 个单元／一致性／集成测试，CPU 约 10 秒）、`scripts/make_synthetic_bank.py`（无 GPU 的端到端演示）、`scripts/plot_results.py` 与 `notebooks/dev_results_analysis.ipynb`、`scripts/benchmark_policy.py`。开发集数字未变（平衡档 42.89%、286 token）。原中文说明移到 `docs/README_zh.md`。本机仓库 `local-handoff-2026-11-23` 上还有 3 个未推送的提交（2026-12-03 文档与 v70 驱动脚本），未并入。**分支整理（同日）：远端只保留 `main`（团队）和 `Panfeng-Final`（Panfeng 全部工作）。`panfeng-jiang`、`local-handoff-2026-11-23` 已并入 Panfeng-Final，`codex/zc-evaluation`、`codex/zc-independent-eval` 已由 kerwinchen021 并入 main，四条分支删除前都留了 `archive/…` 标签。以后本项目推送一律推到 `Panfeng-Final`，下文「GPU 与 GitHub 调度说明」里写的 `local-handoff-2026-11-23` 作废。**
+> **Panfeng-Final 合并与课程评分整理（2026-12-13，纽约时间）**：按用户要求，把 `panfeng-jiang` 与 `local-handoff-2026-11-23` 两条分支连同全部历史合并进 `Panfeng-Final`（合并提交 `065f457c`，合并前状态见标签 `archive/Panfeng-Final`）。两条分支只有 `README.md`、`.gitignore` 同名：README 保留 Panfeng-Final 版本，原两份另存为 `README_panfeng-jiang.md`、`README_local-handoff-2026-11-23.md`，`.gitignore` 取并集。随后按课程评分表整理 v68 交付物：英文 README（安装、环境、用法、复现、结果、测试、错误处理、性能、排错）、`Makefile`、`requirements-cpu.txt` / `environment.yml`、`scripts/voc_policy.py`（无 torch 的决策规则，在线与离线共用）、输入校验与清晰报错、`tests/v68`（29 个单元／一致性／集成测试，CPU 约 10 秒）、`scripts/make_synthetic_bank.py`（无 GPU 的端到端演示）、`scripts/plot_results.py` 与 `notebooks/dev_results_analysis.ipynb`、`scripts/benchmark_policy.py`。开发集数字未变（平衡档 42.89%、286 token）。原中文说明移到 `docs/README_zh.md`。`local-handoff-2026-11-23` 之后推到远端的 3 个 2026-12-03 提交（GPU 租用规则文档与 v70 驱动脚本）也已再合并进来，HANDOFF 顶部两边的新条目都保留。**分支整理（同日）：远端只保留 `main`（团队）和 `Panfeng-Final`（Panfeng 全部工作）。`panfeng-jiang`、`local-handoff-2026-11-23` 已并入 Panfeng-Final，`codex/zc-evaluation`、`codex/zc-independent-eval` 已由 kerwinchen021 并入 main，四条分支删除前都留了 `archive/…` 标签。以后本项目推送一律推到 `Panfeng-Final`，下文「GPU 与 GitHub 调度说明」里写的 `local-handoff-2026-11-23` 作废。**
+
+> **实例一旦不用立即销毁（2026-12-03）**：没有作业在跑就马上 Destroy，不为下一个任务保留；失败、等待、调试时也先拉回结果再销毁，需要时重租。
+
+> **GPU 租用新规（2026-12-02）**：GPU 用完立即 Destroy，新任务重新租；账户同时最多 1 个实例；三项目每天合计 ≤ $8，租前查并记 `research-station/coordination/vast_ledger.md`。细则见 VAST_CONNECT.md 顶部。
 
 > **终端窗口用完即关（2026-12-02）**：控制电脑跑完 Terminal 脚本后，确认结束即关闭该窗口；运行中的调度器等不要关。详见 AGENTS 同名一节。
 
@@ -321,3 +325,10 @@ PYTHONPATH="$D:$R" OPENBLAS_NUM_THREADS=1 .audit-env/bin/python "$R/fit_science_
 - 存档 output/pdf/v85-draft/：compute-optimal-stochastic-reasoning-v85-draft.pdf、v85-draft-source.zip、src/。~/Downloads 访问再次被拒，没有走 Overleaf 菜单下载；改为按 Overleaf zip 的 CRC32 逐一核对 38 个文件（v83 源码 + v84 main.tex 加本次改动 + 从 Overleaf 读取的 framework-figure.tex，全部一致，main.tex 43,160 字节 CRC adb23f56），在 Claude 云端工作区 TeX Live 编译（22 页，无错误）。PDF 与 Overleaf 同源但排版引擎不同，字节不完全一致。
 - 待清理：output/pdf/v85-draft/_to_delete/（v83 遗留 main.bbl 与 zip 临时文件，无删除权限，请手动删除）。
 - 下一步：v68-answer 出报告后评估是否入稿；若要让每日任务直接从 Overleaf 菜单下载，需要在桌面应用里给本任务授予“下载”文件夹权限。
+
+## 2026-12-02 21:40 ET — 每日论文任务：无新评论；新结果均为进行中/诊断，论文未改
+- 评论：Overleaf /threads 接口返回空，未解决评论 0 条，本次处理 0 条。
+- 核对：Overleaf main.tex 与 output/pdf/v85-draft/src/main.tex 完全一致（43,160 字节，SHA-256 03d119d5b113…）。
+- 自 v85 起的新文件：v68-answer/analysis/V68_FULL_SUMMARY.json、V68B_4ACT_SUMMARY.json、V68C_SUMMARY.json、NETWORK_DIAG_20261202.md；v69-verify/analysis/V69_4ACT_SUMMARY.json（ALL_DONE）；v68r-bf16/analysis/PRECISION_CHECK.md；v69b-control、v70-sampled-verify 仍在运行（v70 status 到第 15/4400 行）。v63c/analysis 无新 LAWS*/FRONTIER*/WSTOP*。
+- 未入稿理由：这些是 v60 轨迹上的四动作策略（STOP/VERIFY/RESTART）负面/诊断结果——四动作不胜两动作（两动作 v68 42.89% @286 / 43.18% @320；四动作 42.2–42.9% @406–520），网络诊断显示瓶颈在信息（隐状态 AUC≈0.62，加 4 个独立采样一致性 0.70），精度检查确认 v60 为 float16、强制收尾约 6 pp 损失来自打断正在写的数字。没有成文 V68 报告，修正实验 v70 仍在跑；不改变第 7 节三条定律、Table 2、Figure 4 或现有结论。建议 v70 出报告后再评估是否在 “When to stop thinking” 段补一句负面结果。
+- 未改正文、未编译新版、未生成新版本，最新仍为 v85-draft。
