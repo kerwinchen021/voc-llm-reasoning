@@ -1,0 +1,57 @@
+{
+  "registered_utc": "2026-11-15T20:53:19.625260+00:00",
+  "training_only": true,
+  "validation_used": false,
+  "training_questions": 512,
+  "outer_folds": 6,
+  "inner_folds": 4,
+  "seed": 20261121,
+  "prices": [
+    0,
+    0.005,
+    0.01,
+    0.025,
+    0.05,
+    0.1,
+    0.15,
+    0.3
+  ],
+  "weight_floor": 0.05,
+  "candidates": [
+    {
+      "mode": "numeric",
+      "C": 0.3
+    },
+    {
+      "mode": "hidden",
+      "C": 0.3
+    },
+    {
+      "mode": "hidden",
+      "C": 3.0
+    },
+    {
+      "mode": "rbf",
+      "C": 1.0
+    },
+    {
+      "mode": "rbf",
+      "C": 10.0
+    },
+    {
+      "mode": "text",
+      "C": 3.0
+    }
+  ],
+  "required_accuracy_gain_pp": 0.5,
+  "required_token_saving": 0.05,
+  "training_bank_sha256": "7757d8180f9740c5ed17eba1bdeb5b649d2e46fd8c848821b125e585da343198",
+  "source_sha256": {
+    "scripts/fit_plan_distillation.py": "5f24dc03c5b414cca49bac570c06eb9799769da4efa694ea198ee7c23f5e7ec5",
+    "scripts/repeated_pilot_model.py": "475657d8bccf033fb9f735843b8a8fab7650d908262c1bb7af0a2ec927bc3a42",
+    "scripts/text_signal_model.py": "f44158e53cb22e47c8b688eb22d157b2bf487e1056fc544fc99521679f35e8f6",
+    "voc_baseline/grading.py": "fd64a6872083dbad7a508df8d998f69c852128597133df4062ce22e2b9b4a6ab"
+  },
+  "objective": "Cost-sensitive multiclass plan imitation: labels maximize repeat-mean correctness minus price times complete cost/1024; true ties prefer fewer tokens. Sample weights use the best-versus-second-best utility gap floored at0.05. Candidate and price chosen by inner quality floor and95% cost ceiling.",
+  "interpretation": "Reused training-only development. All repeat labels remain grouped by question; transforms are fitted inside each fold. Bootstrap uncertainty excludes refitting and development search. Passing the0.5pp/5% gate against both controls only permits fresh validation."
+}

@@ -1,0 +1,142 @@
+{
+  "independent": false,
+  "source": "b9a4cd5737937829f42675b28f767b14226b83b233c7399d2d1da6ea10097933",
+  "runner": "65062daeb91dafd7aab0a81fc5ca323a4fcc8219281d9bae5f088a69d19963f0",
+  "forecast_source": "e1e1910c69e34ea1145902208b2718b376c0cf947fd11d7c8f08de70305032a0",
+  "source_mean_gen": 190.546875,
+  "by_seed": {
+    "103303": {
+      "n": 23,
+      "correct": 19,
+      "gen": 4559,
+      "total": 18519,
+      "original": 18,
+      "original_gen": 12445,
+      "original_total": 28135,
+      "fix": 3,
+      "spoil": 2,
+      "native_tokens_match": 23,
+      "matches_replay": 23,
+      "seconds": 27.890601001003233,
+      "original_seconds": 39.88184275000094,
+      "delta_pp": 4.3478260869565215,
+      "paired_95_pp": [
+        -13.043478260869565,
+        21.73913043478261
+      ],
+      "saved_gen_pct": 63.36681398151869,
+      "saved_total_pct": 34.1780700195486,
+      "saved_wall_pct": 30.066919987034513,
+      "training_mean_forecast_wape_pct": 33.23885446369818,
+      "meets_both": true
+    },
+    "103307": {
+      "n": 23,
+      "correct": 18,
+      "gen": 4908,
+      "total": 19222,
+      "original": 18,
+      "original_gen": 10811,
+      "original_total": 23531,
+      "fix": 4,
+      "spoil": 4,
+      "native_tokens_match": 23,
+      "matches_replay": 23,
+      "seconds": 29.764258542993048,
+      "original_seconds": 37.78980820799916,
+      "delta_pp": 0.0,
+      "paired_95_pp": [
+        -26.08695652173913,
+        26.08695652173913
+      ],
+      "saved_gen_pct": 54.6017944685968,
+      "saved_total_pct": 18.312013939059113,
+      "saved_wall_pct": 21.237338969366093,
+      "training_mean_forecast_wape_pct": 30.52509932762836,
+      "meets_both": false
+    }
+  },
+  "hindsight_rescue_up_to_two": {
+    "short": {
+      "min_questions": 1,
+      "number_of_feasible_subsets": 1,
+      "example": [
+        "arc:ARC-Challenge:train:Mercury_402398"
+      ],
+      "by_seed": {
+        "103303": [
+          19,
+          4658,
+          18891
+        ],
+        "103307": [
+          19,
+          5007,
+          19594
+        ]
+      }
+    },
+    "short_repair": {
+      "min_questions": 1,
+      "number_of_feasible_subsets": 2,
+      "example": [
+        "arc:ARC-Challenge:train:MCAS_2007_8_5171"
+      ],
+      "by_seed": {
+        "103303": [
+          19,
+          4756,
+          19600
+        ],
+        "103307": [
+          19,
+          5090,
+          19950
+        ]
+      }
+    },
+    "native_full_q": {
+      "min_questions": 1,
+      "number_of_feasible_subsets": 2,
+      "example": [
+        "arc:ARC-Challenge:train:Mercury_7228550"
+      ],
+      "by_seed": {
+        "103303": [
+          20,
+          4728,
+          19023
+        ],
+        "103307": [
+          19,
+          5177,
+          19661
+        ]
+      }
+    },
+    "original": {
+      "min_questions": 1,
+      "number_of_feasible_subsets": 4,
+      "example": [
+        "arc:ARC-Challenge:train:Mercury_402398"
+      ],
+      "by_seed": {
+        "103303": [
+          19,
+          4911,
+          19302
+        ],
+        "103307": [
+          19,
+          5345,
+          20090
+        ]
+      }
+    }
+  },
+  "rescue_sources": [
+    "15268f8060966d485d5099e7d5c31d5aef8299d18aca5f1b186450dd964f7252",
+    "e3c1a20a30aecf9f28641d0242abb7d9415babe12ea2b6de788d8ae9e450ddd9"
+  ],
+  "scope": "Recompute each bill and grade, same paired-question resamples in both seed summaries. WAPE uses a constant expected generation cost fitted only on 192 MMLU source states before inspecting test outcomes. Timing sums actually measured per-batch wall times; Original70 recorded in earlier sessions. Optional rescue search charges the whole additional solver, or same-state Q tail only when tokens match. Exhaustively tests shared subsets of at most two already exposed questions. Hindsight subset identities cannot serve as a validation rule."
+}

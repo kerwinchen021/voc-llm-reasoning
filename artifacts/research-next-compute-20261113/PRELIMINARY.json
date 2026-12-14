@@ -1,0 +1,124 @@
+{
+  "status": "offline_planning_only",
+  "assumed_accuracy_gain_pp": 5.0,
+  "discordance_scenario": 0.125,
+  "discordance_source": "Exploratorily selected oldDense64 joint0.12 versusFixed512; scenario input, not a known population rate.",
+  "power_assumptions": "IID binary question pairs, fixed discordance and effect, one prespecified primary, exact two-sided McNemar alpha0.05. Actual8-question batching/dependence can require more questions. No power claim for selecting the best frontier or multiple comparisons.",
+  "paired_power_scenarios": [
+    {
+      "questions": 64,
+      "exact_two_sided_mcnemar_power": 0.10776740670520277
+    },
+    {
+      "questions": 128,
+      "exact_two_sided_mcnemar_power": 0.2771260225118998
+    },
+    {
+      "questions": 256,
+      "exact_two_sided_mcnemar_power": 0.5571957543473318
+    },
+    {
+      "questions": 384,
+      "exact_two_sided_mcnemar_power": 0.7671345877389544
+    },
+    {
+      "questions": 512,
+      "exact_two_sided_mcnemar_power": 0.882495674824604
+    },
+    {
+      "questions": 768,
+      "exact_two_sided_mcnemar_power": 0.9740250077319705
+    },
+    {
+      "questions": 1024,
+      "exact_two_sided_mcnemar_power": 0.9950621913912494
+    }
+  ],
+  "normal_approximation_noninferiority": {
+    "margin_pp": 3.0,
+    "one_sided_alpha": 0.05,
+    "power": 0.8,
+    "assumed_true_accuracy_difference_pp": 0.0,
+    "required_iid_pairs_approx": 858.6885044471898,
+    "note": "Optimistic normal approximation under the same scenario; not a validated sample-size guarantee."
+  },
+  "serving_sources": [
+    {
+      "public": "artifacts/dense-stop-20261113",
+      "questions": 64,
+      "all19_batch_seconds": 4588.738134277994,
+      "seconds_per_question_across19": 71.69903334809365
+    }
+  ],
+  "runtime_safety_factor": 1.25,
+  "compute_scenarios": [
+    {
+      "name": "prototype_and_small_confirmation",
+      "new_fitting_questions": 256,
+      "paired_label_requests": 5120,
+      "test_questions": 64,
+      "test_configurations": 19,
+      "test_requests": 1216,
+      "components_seconds": {
+        "new256_question_paired_labels_seconds": 18735.180103062503,
+        "five_controller_models_seconds": 1952.7940896593748,
+        "development_resource_measurement_seconds": 1440.0,
+        "setup_export_seconds": 900.0
+      },
+      "serving_seconds": 5735.9226678474915,
+      "total_gpu_hours": 7.989971350158158,
+      "runtime_guard_usd_per_hour": 1.1,
+      "storage_network_reserve_usd": 0.5,
+      "conservative_planning_usd": 9.288968485173974
+    },
+    {
+      "name": "larger_full19_configuration_confirmation",
+      "new_fitting_questions": 256,
+      "paired_label_requests": 5120,
+      "test_questions": 512,
+      "test_configurations": 19,
+      "test_requests": 9728,
+      "components_seconds": {
+        "new256_question_paired_labels_seconds": 18735.180103062503,
+        "five_controller_models_seconds": 1952.7940896593748,
+        "development_resource_measurement_seconds": 1440.0,
+        "setup_export_seconds": 900.0
+      },
+      "serving_seconds": 45887.38134277993,
+      "total_gpu_hours": 19.14315431541717,
+      "runtime_guard_usd_per_hour": 1.1,
+      "storage_network_reserve_usd": 0.5,
+      "conservative_planning_usd": 21.55746974695889
+    }
+  ],
+  "resource_assumptions": "SingleSingaporeL4/g2-standard-4, same frozen0.6B actor, batch8. Four paired repeats and four mixed resource contexts per new8-question block. Reuse old1024 fitting questions and add256. Runtime only; no performance guarantee, no actual invoice and no newly authorized budget.",
+  "new_gpu_requests": 0,
+  "new_models_selected": false,
+  "current_study_budget_unchanged_usd": 80.0,
+  "input_sha256": {
+    "artifacts/dense-stop-20261113/analysis/EXPLORATORY_CONTRASTS.json": "aa4076cffcaa175d90672e91dc3d139f66006a1940efb461ee3420e078b9b0e9",
+    "artifacts/dense-stop-20261113/run/test/ConfidenceStop70_batch_8/batches.jsonl": "b86f05bb9e579da5354520ea3eb6d0c4268200494f9d3e6239e86529cad3bd93",
+    "artifacts/dense-stop-20261113/run/test/ConfidenceStop80_batch_8/batches.jsonl": "75132249c349a610fb8bd057d3914cdc1e866d2fafb4a86a2ddeb54a226165ac",
+    "artifacts/dense-stop-20261113/run/test/ConfidenceStop90_batch_8/batches.jsonl": "2438b5fa09f335a9fb9e8cc491a0cef140f0f9870249bc5438ef532ea7786746",
+    "artifacts/dense-stop-20261113/run/test/DenseStop_joint_price_0.085_batch_8/batches.jsonl": "a14e2c1cbeb8282f27076b2ea5ca818c096785df1090865455f7d07d2d22072c",
+    "artifacts/dense-stop-20261113/run/test/DenseStop_joint_price_0.12_batch_8/batches.jsonl": "3a84bb501514b1f6c0bcd4bff8973d91efd969e2f3172258fe2a68a06a2aed38",
+    "artifacts/dense-stop-20261113/run/test/DenseStop_joint_price_0.17_batch_8/batches.jsonl": "3b912df23327d67266915bf4669a42d9a7e9e0233f43bf7ec9388f973ac9e55c",
+    "artifacts/dense-stop-20261113/run/test/DenseStop_price_0_batch_8/batches.jsonl": "7395b84e1bbbd2ea7a0a16187f05cd21455fdcfd952f9a8c3c0b53537828fe6e",
+    "artifacts/dense-stop-20261113/run/test/DenseStop_tokens_price_0.04_batch_8/batches.jsonl": "f97517c825041d9b7af5c0f924447d4460424efe47e0fe15a033068e66505130",
+    "artifacts/dense-stop-20261113/run/test/Fixed_0_batch_8/batches.jsonl": "04e77838d9b3230f128f09e0f63bae5e23f055226f0bba293d631e537ae81996",
+    "artifacts/dense-stop-20261113/run/test/Fixed_1024_batch_8/batches.jsonl": "e0f4edde480aa197ad34216d1d63eb07b9ba2c4b56f66d479c7c55049993bb58",
+    "artifacts/dense-stop-20261113/run/test/Fixed_1280_batch_8/batches.jsonl": "e830e127716cc3af7b6bc91ba1d3cbcf2f6ea4b11b74844d21a939f5028bc334",
+    "artifacts/dense-stop-20261113/run/test/Fixed_128_batch_8/batches.jsonl": "9693df95f03e8f3c15d8510ea49d9b6735a49551c6425ddf38e5324791f3d67f",
+    "artifacts/dense-stop-20261113/run/test/Fixed_1536_batch_8/batches.jsonl": "d7bb04f6bcc083972e1d15e7bb47f66d781995cab8e9caa50f0fca366da71c9e",
+    "artifacts/dense-stop-20261113/run/test/Fixed_256_batch_8/batches.jsonl": "0478612cc247f9fe71a75722614bc0867d0af0a19ab08a0d01f17555e5b14703",
+    "artifacts/dense-stop-20261113/run/test/Fixed_384_batch_8/batches.jsonl": "e2764df06d79021d698c297e5223bf88f38b3b432e0198caa4a700487c9d1cd0",
+    "artifacts/dense-stop-20261113/run/test/Fixed_512_batch_8/batches.jsonl": "e6d3027fdc605651e8ae9e422343b148c3c29fc997b1a35f5dd098bfa5abf4ae",
+    "artifacts/dense-stop-20261113/run/test/Fixed_768_batch_8/batches.jsonl": "08a03c71260979e4b7b17b371f2ba5d61a4c60ec6776325988b5afb5cb9f4458",
+    "artifacts/dense-stop-20261113/run/test/MeanGain_price_0.1_batch_8/batches.jsonl": "75623053a97519f5eab045e61d12b774fe44336b51a92474b52a8ed429317fd9",
+    "artifacts/dense-stop-20261113/run/test/PreviousAdvantage_price_0.2_batch_8/batches.jsonl": "fe298cdc4edfd0ed8cf0e5be63c785525e1b189d1f27fa3aad7be86b99ea18e1",
+    "artifacts/dense-stop-20261113/run/training/manifest.json": "1c6615b772ac8220afc89ce20a6443d127b9cb060adfd387c1748b8b3bed474f",
+    "artifacts/repair-long-rescue-20261113/run/round-long/PRIMARY_LOCK.json": "fda650467ceea8e0b683377336d3d5f43f3f44c2850d4c3fb4461b36a39421b0",
+    "artifacts/repair-long-rescue-20261113/run/training-long/resource-batches.jsonl": "4d5e28985709b3ef3b35d39a5be262716fd530635853a5763e564bcdde098aa4"
+  },
+  "source_sha256": "bdba267cd04f04eb93cef87348d497027d4ae0f0b877c507bbe9fa1e220c3de9"
+}

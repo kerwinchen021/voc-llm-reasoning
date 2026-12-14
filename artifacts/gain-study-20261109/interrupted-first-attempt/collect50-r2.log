@@ -1,0 +1,66 @@
+`generation_config` default values have been modified to match model-specific defaults: {'bos_token_id': 151643}. If this is not desired, please set these values explicitly.
+problem_done=gsm8k:train:4862 states=1 rollouts=8
+problem_done=gsm8k:train:3206 states=2 rollouts=14
+problem_done=gsm8k:train:5182 states=3 rollouts=20
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/opt/voc-pilot/gain-study-20261109T074046Z/voc_controller/__main__.py", line 142, in <module>
+    raise SystemExit(main())
+  File "/opt/voc-pilot/gain-study-20261109T074046Z/voc_controller/__main__.py", line 84, in main
+    result = collect(args.config, args.output)
+  File "/opt/voc-pilot/gain-study-20261109T074046Z/voc_controller/pipeline.py", line 143, in collect
+    row = grade(execute(backend, state, action, spec['step_tokens'], config.answer_budget, seed, spec['actions']), problem)
+  File "/opt/voc-pilot/gain-study-20261109T074046Z/voc_controller/actions.py", line 61, in execute
+    final = generate(prefix + suffix, answer_budget, 'answer', False)
+  File "/opt/voc-pilot/gain-study-20261109T074046Z/voc_controller/actions.py", line 30, in generate
+    gen = backend.generate(list(prefix), budget, derived_seed(seed, state.id, phase), reasoning=reasoning)
+  File "/opt/voc-pilot/gain-study-20261109T074046Z/voc_baseline/inference.py", line 139, in generate
+    output = self.model.generate(
+  File "/usr/local/lib/python3.10/dist-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/generation/utils.py", line 2566, in generate
+    result = decoding_method(
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/generation/utils.py", line 2789, in _sample
+    outputs = model_forward(**model_inputs, return_dict=True)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/utils/generic.py", line 918, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 480, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 410, in forward
+    hidden_states = decoder_layer(
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/utils/deprecation.py", line 172, in wrapped_func
+    return func(*args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 260, in forward
+    hidden_states, _ = self.self_attn(
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/utils/deprecation.py", line 172, in wrapped_func
+    return func(*args, **kwargs)
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 216, in forward
+    attn_output, attn_weights = attention_interface(
+  File "/opt/voc-pilot/.venv/lib/python3.10/site-packages/transformers/integrations/sdpa_attention.py", line 85, in sdpa_attention_forward
+    if torch.jit.is_tracing() and isinstance(is_causal, torch.Tensor):
+  File "/usr/local/lib/python3.10/dist-packages/torch/jit/_trace.py", line 1226, in is_tracing
+    def is_tracing():
+KeyboardInterrupt

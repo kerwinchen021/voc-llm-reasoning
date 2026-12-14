@@ -1,0 +1,71 @@
+{
+  "train_questions": 13,
+  "advantage_calibration": {
+    "CONTINUE": 1.0012493903373079,
+    "RESTART": 1.0256749738072095
+  },
+  "train_states": 13,
+  "validation_states": 7,
+  "calibration": {
+    "STOP": {
+      "states": 7,
+      "mae": 0.3484731386256953,
+      "rmse": 0.3942051105113025,
+      "absolute_residual_q90": 0.560801455099043
+    },
+    "CONTINUE": {
+      "states": 7,
+      "mae": 0.404679269815857,
+      "rmse": 0.44447985278719493,
+      "absolute_residual_q90": 0.6964219810936024
+    },
+    "RESTART": {
+      "states": 7,
+      "mae": 0.2556838581071777,
+      "rmse": 0.2881062018643849,
+      "absolute_residual_q90": 0.4648735187081663
+    }
+  },
+  "note": "Validation diagnostics; use independent test problems for final claims",
+  "label_diagnostics": {
+    "states": 20,
+    "questions": 20,
+    "eligible_action_states": {
+      "STOP": 20,
+      "CONTINUE": 20,
+      "VERIFY": 0,
+      "RESTART": 20
+    },
+    "remaining_budgets": [
+      768
+    ],
+    "paired_advantages": {
+      "CONTINUE": {
+        "states": 20,
+        "positive_mean_fraction": 0.2,
+        "mean_advantage": -0.11664306640625,
+        "mean_paired_standard_error": 0.22576904296874994
+      },
+      "RESTART": {
+        "states": 20,
+        "positive_mean_fraction": 0.1,
+        "mean_advantage": -0.15053710937499995,
+        "mean_paired_standard_error": 0.2007177734375
+      }
+    },
+    "warnings": [
+      "A single remaining budget cannot validate budget-awareness benefits"
+    ],
+    "note": "Positive sampled advantage is a noisy label diagnostic, not a policy improvement claim"
+  },
+  "offline_policy": {
+    "validation_states": 7,
+    "mean_empirical_oracle_regret": 0.2069545200892857,
+    "value_rmse": 0.3812108743813046,
+    "empirical_interval_coverage": 1.0,
+    "action_counts": {
+      "STOP": 7
+    },
+    "note": "Calibration-set diagnostics versus a noisy sampled one-step oracle; not independent test results or online accuracy"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "budget_train",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "budget-sweep-fresh20",
+    "backend": "vllm",
+    "purpose": "development",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": true
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "train",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/budget-sweep-20261109T203024Z/examples/cohorts/budget-sweep-20261109/train20.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "budget_sweep_train_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 2,
+    "actions": [
+      "STOP",
+      "CONTINUE"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/budget-sweep-20261109T203024Z/examples/cohorts/budget-sweep-20261109/train20.jsonl",
+    "sha256": "66874811fb6f40cb334376696ce030fe95a7d1f9799175dddd5af1aacc71bbe7",
+    "split": "train",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:train:5574",
+      "gsm8k:train:6117",
+      "gsm8k:train:7445",
+      "gsm8k:train:5942",
+      "gsm8k:train:6760",
+      "gsm8k:train:6481",
+      "gsm8k:train:2409",
+      "gsm8k:train:6062",
+      "gsm8k:train:5864",
+      "gsm8k:train:2956",
+      "gsm8k:train:671",
+      "gsm8k:train:4427",
+      "gsm8k:train:1304",
+      "gsm8k:train:5789",
+      "gsm8k:train:2420",
+      "gsm8k:train:4026",
+      "gsm8k:train:6015",
+      "gsm8k:train:4003",
+      "gsm8k:train:3008",
+      "gsm8k:train:2434"
+    ]
+  },
+  "git_commit": "2421938176a69356693f034d1d9fca89a5baa3c1",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "budget_levels": [
+    0,
+    128,
+    512,
+    1536
+  ],
+  "timing_scope": "training_batch_context",
+  "budget_order": "cyclic by problem index; repeat0 then1",
+  "frozen_controller_sha256": null,
+  "counts": {
+    "states": 20,
+    "rollouts": 160,
+    "checkpoint_errors": 0,
+    "rollout_errors": 0
+  },
+  "wall_s": 741.646249031
+}

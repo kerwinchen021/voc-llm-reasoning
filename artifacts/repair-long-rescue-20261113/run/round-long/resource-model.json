@@ -1,0 +1,178 @@
+{
+  "schema": "restart_risk_v1",
+  "point": {
+    "schema": "batch_tail_cost_v1",
+    "feature_family": "tail",
+    "feature_fields": [
+      "intercept",
+      "mean_generated_tokens_k",
+      "max_generated_tokens_k",
+      "mean_submitted_tokens_k",
+      "max_submitted_tokens_k",
+      "mean_inference_calls",
+      "verify_fraction",
+      "top_two_generated_tokens_k",
+      "generated_std_k",
+      "generated_tail_gap_k",
+      "max_continuation_proxy_k",
+      "mean_continuation_proxy_k",
+      "max_finalization_proxy_k",
+      "mean_finalization_proxy_k",
+      "restart_fraction",
+      "long_continue_fraction",
+      "stop_fraction",
+      "stop_restart_interaction",
+      "short_long_interaction"
+    ],
+    "paired_training": true,
+    "alpha": 1.0,
+    "heads": {
+      "action_wall_seconds": [
+        5.129272058894285,
+        0.0,
+        0.0,
+        5.001409578379871,
+        1.1515946063556377,
+        0.0,
+        0.0,
+        0.0,
+        2.131507435584627,
+        0.10630694195293089,
+        18.869140503966225,
+        0.2498207303713061,
+        0.0,
+        0.0,
+        1.4625925291611812,
+        5.002569454147545,
+        3.6944709049510753,
+        0.0,
+        2.998250398962988
+      ],
+      "action_mean_latency_seconds": [
+        1.6180264957769628,
+        5.772151806380932,
+        0.0,
+        4.227719169049122,
+        0.0,
+        0.0,
+        0.5639024633939939,
+        0.17500662645873583,
+        0.0,
+        0.0,
+        0.3575283436910947,
+        11.693856559981157,
+        0.0,
+        0.0,
+        1.5663498097972386,
+        0.8016378582831496,
+        0.8266499174877613,
+        0.0,
+        0.0
+      ]
+    },
+    "old_componentwise_pruning_valid": false,
+    "scope": "Predicted remaining batch allocation and mean latency. Prefix, feature, planning, queue and persistence overhead must be charged separately. No accuracy or cost guarantee."
+  },
+  "token_tail": {
+    "STOP": {
+      "ratio": 1.5272592478446774,
+      "additive": 88.98898388421375,
+      "samples": 768
+    },
+    "CONTINUE128": {
+      "ratio": 1.2157709487622295,
+      "additive": 72.4928571906413,
+      "samples": 768
+    },
+    "CONTINUE512": {
+      "ratio": 1.3361853584558367,
+      "additive": 191.27638736694655,
+      "samples": 768
+    },
+    "CONTINUE1536": {
+      "ratio": 1.8360152975057076,
+      "additive": 672.0824446398926,
+      "samples": 768
+    },
+    "VERIFY512": {
+      "ratio": 1.5503365303670429,
+      "additive": 266.50502606341524,
+      "samples": 76
+    },
+    "RESTART512": {
+      "ratio": 1.0,
+      "additive": 0.0,
+      "samples": 256
+    }
+  },
+  "residual_margin_seconds": [
+    2.607322013776919,
+    0.1742596057671424
+  ],
+  "tail_quantile": 0.9,
+  "training_diagnostics": {
+    "point_wall_rmse": 7.798136333378781,
+    "inflated_wall_rmse": 8.462899080210157,
+    "upper_wall_coverage_before_margin": 0.771875,
+    "action_token_tail_coverage": {
+      "STOP": 0.91796875,
+      "CONTINUE128": 0.9075520833333334,
+      "CONTINUE512": 0.9036458333333334,
+      "CONTINUE1536": 0.9479166666666666,
+      "VERIFY512": 0.8947368421052632,
+      "RESTART512": 0.92578125
+    },
+    "resource_folds": [
+      {
+        "held_blocks": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28
+        ]
+      },
+      {
+        "held_blocks": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          21,
+          25,
+          29
+        ]
+      },
+      {
+        "held_blocks": [
+          2,
+          6,
+          10,
+          14,
+          18,
+          22,
+          26,
+          30
+        ]
+      },
+      {
+        "held_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19,
+          23,
+          27,
+          31
+        ]
+      }
+    ],
+    "whole_pipeline_nested": false
+  },
+  "scope": "Empirical grouped training calibration, not a coverage or physical-budget guarantee."
+}

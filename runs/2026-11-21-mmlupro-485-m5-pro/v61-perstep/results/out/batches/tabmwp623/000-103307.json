@@ -1,0 +1,2763 @@
+{
+  "binding": {
+    "sha256sums": "41a35adda3473608258217f7de70ea72a3b58a8e738a635e74a9e6a6c1381fc8",
+    "runtime": {
+      "model": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "files": {
+        "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+      },
+      "original_q": "5497fb1bdf98d9e0ddae4dce72768b56462b6892344aab084ec60e2d6e672baa",
+      "plan": "15cc9fa5ca3ce97b514a49010cfd9da844fc0baf8ce13260a0afbf8d85497679",
+      "policy_registration": "e8e4c84d57d121589418de020a643a7b31ef91ffac2053e179c0673a6389ec01",
+      "runner_sha256": "50d073fd0ab03df419958a6d7063d48f9295a67f85d2dfbb5746834701d668fc",
+      "torch_backend_sha256": "7b8702fb46a5a42d980df92a224bac0b5f1f51c62fbf16fde00622218311c3fb",
+      "torch_scorer_sha256": "3c0334834e82a51dd04fb36fccd6cdbe440bc99587d750b1f3d901e1793613dc",
+      "fusion_registration": "9d0b3a571a596a5d53d7134ad4723995bf3f9993350dd7341c06a2b3c78ff491",
+      "weights_sha256": "93fb2bb4285734a31b79c3bfce9169a5a3c2b468a111b11e1ab8393afd737064",
+      "package_sha256": "6e18dddbb51a612b80cea93d38a4da1fd4adbde692b22259ddd0bae1c63b627d"
+    },
+    "q": "5497fb1bdf98d9e0ddae4dce72768b56462b6892344aab084ec60e2d6e672baa",
+    "device": "NVIDIA GeForce RTX 4090",
+    "smoke": false,
+    "plan": {
+      "phase": "v61-collect",
+      "arm": "greedy",
+      "checkpoints": [
+        64,
+        128,
+        256
+      ],
+      "cap": 512,
+      "verify_extra": 64,
+      "verify_cue": "\n\nWait, let me double-check the calculation so far.\n",
+      "restart_salt": 7919,
+      "batch": 16,
+      "probe": 24,
+      "induce": "The final answer is $\\boxed{"
+    },
+    "collect": "5bad5b4b665f5fca0d18a2f3ad20b1969ef085738fa804dfe2d8f6b5a943d27b"
+  },
+  "panel": "tabmwp623",
+  "ids": [
+    "tabmwp:train:25778",
+    "tabmwp:train:34119",
+    "tabmwp:train:32113",
+    "tabmwp:train:35534",
+    "tabmwp:train:11641",
+    "tabmwp:train:4220",
+    "tabmwp:train:1417",
+    "tabmwp:train:35125",
+    "tabmwp:train:38280",
+    "tabmwp:train:7273",
+    "tabmwp:train:35085",
+    "tabmwp:train:18506",
+    "tabmwp:train:21099",
+    "tabmwp:train:20151",
+    "tabmwp:train:4718",
+    "tabmwp:train:34699"
+  ],
+  "seed": 103307,
+  "rows": [
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.33505,
+            5.67675,
+            0.0,
+            0.0,
+            1.09861,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.3196546875,
+            "lp_min": -2.022,
+            "ent_mean": 0.556896875,
+            "lp_tail": -0.3196546875,
+            "ent_tail": 0.556896875
+          },
+          "probe": {
+            "n": 4,
+            "text": "105}",
+            "lp": [
+              -0.3029,
+              -0.0037,
+              -0.0,
+              -0.377
+            ],
+            "ent0": 0.851,
+            "conf": -0.1709,
+            "correct": true
+          },
+          "stop": {
+            "correct": false,
+            "cost": 203,
+            "route": "stop",
+            "accepted": "\\boxed{75}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 274,
+            "route": "stop",
+            "accepted": "\\boxed{105}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.33505,
+            5.92426,
+            3.49651,
+            0.0,
+            1.09861,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.18808046875,
+            "lp_min": -2.022,
+            "ent_mean": 0.33114296875,
+            "lp_tail": -0.05650625,
+            "ent_tail": 0.10538906249999999
+          },
+          "probe": {
+            "n": 4,
+            "text": "105}",
+            "lp": [
+              -0.3308,
+              -0.001,
+              -0.0,
+              -0.1722
+            ],
+            "ent0": 0.834,
+            "conf": -0.126,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 262,
+            "route": "stop",
+            "accepted": "\\boxed{105}",
+            "prefix": 128,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 368,
+            "route": "stop",
+            "accepted": "\\boxed{105}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.33505,
+            6.53669,
+            4.29046,
+            0.0,
+            1.60944,
+            0.69315,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.161257421875,
+            "lp_min": -2.022,
+            "ent_mean": 0.286737109375,
+            "lp_tail": -0.15289687500000002,
+            "ent_tail": 0.343040625
+          },
+          "probe": {
+            "n": 4,
+            "text": "105}",
+            "lp": [
+              -0.314,
+              -0.0014,
+              -0.0,
+              -0.2015
+            ],
+            "ent0": 0.8583,
+            "conf": -0.129225,
+            "correct": true
+          },
+          "stop": {
+            "correct": false,
+            "cost": 399,
+            "route": "stop",
+            "accepted": "\\boxed{75}",
+            "prefix": 256,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 460,
+            "route": "stop",
+            "accepted": "\\boxed{105}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 178,
+        "route": "stop",
+        "accepted": "\\boxed{105}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.34212,
+            5.5835,
+            2.30259,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.1390234375,
+            "lp_min": -1.2686,
+            "ent_mean": 0.2694171875,
+            "lp_tail": -0.1390234375,
+            "ent_tail": 0.2694171875
+          },
+          "probe": {
+            "n": 4,
+            "text": "320}",
+            "lp": [
+              -0.5445,
+              -0.0002,
+              -0.0,
+              -0.0479
+            ],
+            "ent0": 0.9841,
+            "conf": -0.14815,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 152,
+            "route": "stop",
+            "accepted": "\\boxed{320}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 238,
+            "route": "stop",
+            "accepted": "\\boxed{1290}",
+            "prefix": 140,
+            "late": true
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.34212,
+            6.13773,
+            3.13549,
+            0.0,
+            1.94591,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.183271875,
+            "lp_min": -1.8958,
+            "ent_mean": 0.311225,
+            "lp_tail": -0.2275203125,
+            "ent_tail": 0.3530328125
+          },
+          "probe": {
+            "n": 4,
+            "text": "320}",
+            "lp": [
+              -0.705,
+              -0.0002,
+              -0.0,
+              -0.0424
+            ],
+            "ent0": 0.9921,
+            "conf": -0.18689999999999998,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 238,
+            "route": "stop",
+            "accepted": "\\boxed{1290}",
+            "prefix": 128,
+            "late": true
+          },
+          "verify": {
+            "correct": true,
+            "cost": 359,
+            "route": "stop",
+            "accepted": "\\boxed{1290}",
+            "prefix": 204,
+            "late": true
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.34212,
+            6.57368,
+            4.11087,
+            0.0,
+            2.94444,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.09431484375,
+            "lp_min": -1.8958,
+            "ent_mean": 0.162666015625,
+            "lp_tail": -0.000159375,
+            "ent_tail": 0.001390625
+          },
+          "probe": {
+            "n": 5,
+            "text": "1290}",
+            "lp": [
+              -0.6261,
+              -0.1051,
+              -0.0003,
+              -0.0,
+              -0.0669
+            ],
+            "ent0": 0.9168,
+            "conf": -0.15968,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 372,
+            "route": "stop",
+            "accepted": "\\boxed{1290}",
+            "prefix": 256,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 460,
+            "route": "stop",
+            "accepted": "\\boxed{320}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 471,
+        "route": "stop",
+        "accepted": "\\boxed{1290}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.85751,
+            5.56068,
+            1.60944,
+            0.0,
+            1.09861,
+            0.69315,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.21058593750000001,
+            "lp_min": -1.9491,
+            "ent_mean": 0.37399375,
+            "lp_tail": -0.21058593750000001,
+            "ent_tail": 0.37399375
+          },
+          "probe": {
+            "n": 3,
+            "text": "45}",
+            "lp": [
+              -0.7172,
+              -0.0,
+              -0.3349
+            ],
+            "ent0": 1.2236,
+            "conf": -0.35069999999999996,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 242,
+            "route": "stop",
+            "accepted": "\\boxed{30}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 312,
+            "route": "stop",
+            "accepted": "\\boxed{15}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.85751,
+            5.95324,
+            3.2581,
+            0.0,
+            1.60944,
+            0.69315,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.1990421875,
+            "lp_min": -2.6268,
+            "ent_mean": 0.3114,
+            "lp_tail": -0.1874984375,
+            "ent_tail": 0.24880625
+          },
+          "probe": {
+            "n": 3,
+            "text": "45}",
+            "lp": [
+              -0.6931,
+              -0.0,
+              -0.3349
+            ],
+            "ent0": 1.2869,
+            "conf": -0.3426666666666667,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 370,
+            "route": "stop",
+            "accepted": "\\boxed{60}",
+            "prefix": 128,
+            "late": true
+          },
+          "verify": {
+            "correct": true,
+            "cost": 428,
+            "route": "stop",
+            "accepted": "\\boxed{15}",
+            "prefix": 204,
+            "late": true
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.85751,
+            6.58617,
+            4.02535,
+            0.0,
+            1.94591,
+            1.60944,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.29706015625,
+            "lp_min": -2.6386,
+            "ent_mean": 0.487745703125,
+            "lp_tail": -0.3297546875,
+            "ent_tail": 0.5650296875
+          },
+          "probe": {
+            "n": 3,
+            "text": "45}",
+            "lp": [
+              -0.776,
+              -0.0,
+              -0.1931
+            ],
+            "ent0": 1.3188,
+            "conf": -0.32303333333333334,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 502,
+            "route": "stop",
+            "accepted": "\\boxed{60}",
+            "prefix": 256,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 498,
+            "route": "stop",
+            "accepted": "\\boxed{30}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 272,
+        "route": "stop",
+        "accepted": "\\boxed{15}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.33683,
+            5.39363,
+            1.94591,
+            0.0,
+            1.09861,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.3123953125,
+            "lp_min": -2.055,
+            "ent_mean": 0.385584375,
+            "lp_tail": -0.3123953125,
+            "ent_tail": 0.385584375
+          },
+          "probe": {
+            "n": 4,
+            "text": "340}",
+            "lp": [
+              -0.0279,
+              -0.0,
+              -0.0,
+              -0.0424
+            ],
+            "ent0": 0.1378,
+            "conf": -0.017575,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 584,
+            "route": "repair",
+            "accepted": "\\boxed{340}",
+            "prefix": 64,
+            "late": true
+          },
+          "verify": {
+            "correct": true,
+            "cost": 302,
+            "route": "stop",
+            "accepted": "\\boxed{340}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.33683,
+            5.99894,
+            3.2581,
+            0.0,
+            1.60944,
+            0.69315,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.30938125,
+            "lp_min": -2.1656,
+            "ent_mean": 0.40633046875,
+            "lp_tail": -0.3063671875,
+            "ent_tail": 0.4270765625
+          },
+          "probe": {
+            "n": 4,
+            "text": "340}",
+            "lp": [
+              -0.0326,
+              -0.0001,
+              -0.0,
+              -0.0284
+            ],
+            "ent0": 0.1768,
+            "conf": -0.015275,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 284,
+            "route": "stop",
+            "accepted": "\\boxed{340}",
+            "prefix": 128,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 374,
+            "route": "stop",
+            "accepted": "\\boxed{875}",
+            "prefix": 204,
+            "late": true
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.33683,
+            6.66058,
+            4.14313,
+            0.69315,
+            1.94591,
+            1.09861,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.2443578125,
+            "lp_min": -2.1656,
+            "ent_mean": 0.356984375,
+            "lp_tail": -0.1398515625,
+            "ent_tail": 0.257890625
+          },
+          "probe": {
+            "n": 4,
+            "text": "340}",
+            "lp": [
+              -0.0317,
+              -0.1052,
+              -0.0,
+              -0.0437
+            ],
+            "ent0": 0.1809,
+            "conf": -0.04515,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 494,
+            "route": "stop",
+            "accepted": "\\boxed{340}",
+            "prefix": 256,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 852,
+            "route": "repair",
+            "accepted": "\\boxed{340}",
+            "prefix": 332,
+            "late": true
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 224,
+        "route": "stop",
+        "accepted": "\\boxed{340}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.39024,
+            5.47227,
+            2.48491,
+            0.0,
+            1.09861,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.1381109375,
+            "lp_min": -1.1689,
+            "ent_mean": 0.271090625,
+            "lp_tail": -0.1381109375,
+            "ent_tail": 0.271090625
+          },
+          "probe": {
+            "n": 4,
+            "text": "255}",
+            "lp": [
+              -0.7267,
+              -0.0002,
+              -0.0,
+              -0.5829
+            ],
+            "ent0": 0.8579,
+            "conf": -0.32745,
+            "correct": true
+          },
+          "stop": {
+            "correct": false,
+            "cost": 584,
+            "route": "repair",
+            "accepted": "\\boxed{120}",
+            "prefix": 64,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 660,
+            "route": "repair",
+            "accepted": "\\boxed{120}",
+            "prefix": 140,
+            "late": true
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.39024,
+            6.22456,
+            2.83321,
+            0.0,
+            1.60944,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.331790625,
+            "lp_min": -2.4469,
+            "ent_mean": 0.53212421875,
+            "lp_tail": -0.5254703125,
+            "ent_tail": 0.7931578125
+          },
+          "probe": {
+            "n": 4,
+            "text": "120}",
+            "lp": [
+              -0.5472,
+              -0.342,
+              -0.0014,
+              -0.1327
+            ],
+            "ent0": 0.8224,
+            "conf": -0.255825,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 517,
+            "route": "stop",
+            "accepted": "\\boxed{120}",
+            "prefix": 128,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 344,
+            "route": "stop",
+            "accepted": "\\boxed{105}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.39024,
+            6.5582,
+            4.18965,
+            0.0,
+            2.19722,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.167031640625,
+            "lp_min": -2.4469,
+            "ent_mean": 0.2695109375,
+            "lp_tail": -4.84375e-05,
+            "ent_tail": 0.0004390625
+          },
+          "probe": {
+            "n": 4,
+            "text": "120}",
+            "lp": [
+              -0.4286,
+              -0.4641,
+              -0.0011,
+              -0.0959
+            ],
+            "ent0": 0.7967,
+            "conf": -0.247425,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 416,
+            "route": "stop",
+            "accepted": "\\boxed{120}",
+            "prefix": 256,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 852,
+            "route": "repair",
+            "accepted": "\\boxed{255}",
+            "prefix": 332,
+            "late": true
+          }
+        }
+      },
+      "restart": {
+        "correct": false,
+        "cost": 482,
+        "route": "stop",
+        "accepted": "\\boxed{120}",
+        "prefix": 64,
+        "late": true
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.34036,
+            5.42495,
+            2.56495,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.233321875,
+            "lp_min": -1.7312,
+            "ent_mean": 0.333996875,
+            "lp_tail": -0.233321875,
+            "ent_tail": 0.333996875
+          },
+          "probe": {
+            "n": 4,
+            "text": "720}",
+            "lp": [
+              -0.2591,
+              -0.0002,
+              -0.0,
+              -0.0517
+            ],
+            "ent0": 0.6808,
+            "conf": -0.07775,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 176,
+            "route": "stop",
+            "accepted": "\\boxed{720}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 267,
+            "route": "stop",
+            "accepted": "\\boxed{720}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.34036,
+            6.00389,
+            3.21888,
+            0.0,
+            1.79176,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.186425,
+            "lp_min": -1.7312,
+            "ent_mean": 0.30758125000000003,
+            "lp_tail": -0.139528125,
+            "ent_tail": 0.281165625
+          },
+          "probe": {
+            "n": 4,
+            "text": "720}",
+            "lp": [
+              -0.4105,
+              -0.0005,
+              -0.0,
+              -0.0501
+            ],
+            "ent0": 0.8486,
+            "conf": -0.11527499999999999,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 327,
+            "route": "stop",
+            "accepted": "\\boxed{720}",
+            "prefix": 128,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 355,
+            "route": "stop",
+            "accepted": "\\boxed{720}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.34036,
+            6.43294,
+            4.17439,
+            0.0,
+            2.56495,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.09330078125,
+            "lp_min": -1.7312,
+            "ent_mean": 0.154451171875,
+            "lp_tail": -0.0001125,
+            "ent_tail": 0.0008703125
+          },
+          "probe": {
+            "n": 4,
+            "text": "720}",
+            "lp": [
+              -0.3388,
+              -0.0002,
+              -0.0,
+              -0.0583
+            ],
+            "ent0": 0.7879,
+            "conf": -0.099325,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 542,
+            "route": "stop",
+            "accepted": "\\boxed{720}",
+            "prefix": 256,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 427,
+            "route": "stop",
+            "accepted": "\\boxed{720}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": false,
+        "cost": 555,
+        "route": "stop",
+        "accepted": "\\boxed{720}",
+        "prefix": 64,
+        "late": true
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.44413,
+            5.17615,
+            2.77259,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.1270546875,
+            "lp_min": -1.557,
+            "ent_mean": 0.2464578125,
+            "lp_tail": -0.1270546875,
+            "ent_tail": 0.2464578125
+          },
+          "probe": {
+            "n": 4,
+            "text": "525}",
+            "lp": [
+              -0.3416,
+              -0.6187,
+              -0.0,
+              -0.0777
+            ],
+            "ent0": 0.8223,
+            "conf": -0.2595,
+            "correct": true
+          },
+          "stop": {
+            "correct": false,
+            "cost": 203,
+            "route": "stop",
+            "accepted": "\\boxed{270}",
+            "prefix": 64,
+            "late": true
+          },
+          "verify": {
+            "correct": true,
+            "cost": 268,
+            "route": "stop",
+            "accepted": "\\boxed{525}",
+            "prefix": 140,
+            "late": true
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.44413,
+            5.99894,
+            3.21888,
+            0.0,
+            1.79176,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.15218671875,
+            "lp_min": -1.557,
+            "ent_mean": 0.2876671875,
+            "lp_tail": -0.17731875,
+            "ent_tail": 0.3288765625
+          },
+          "probe": {
+            "n": 4,
+            "text": "525}",
+            "lp": [
+              -0.3681,
+              -0.5631,
+              -0.0,
+              -0.1603
+            ],
+            "ent0": 0.8608,
+            "conf": -0.272875,
+            "correct": true
+          },
+          "stop": {
+            "correct": false,
+            "cost": 648,
+            "route": "repair",
+            "accepted": "\\boxed{270}",
+            "prefix": 128,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 468,
+            "route": "stop",
+            "accepted": "\\boxed{270}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.44413,
+            6.43775,
+            4.15888,
+            0.0,
+            2.30259,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.0773828125,
+            "lp_min": -1.557,
+            "ent_mean": 0.147012109375,
+            "lp_tail": -0.0051125,
+            "ent_tail": 0.01229375
+          },
+          "probe": {
+            "n": 4,
+            "text": "525}",
+            "lp": [
+              -0.3006,
+              -0.6632,
+              -0.0,
+              -0.4342
+            ],
+            "ent0": 0.7837,
+            "conf": -0.3495,
+            "correct": true
+          },
+          "stop": {
+            "correct": false,
+            "cost": 775,
+            "route": "repair",
+            "accepted": "\\boxed{270}",
+            "prefix": 256,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 486,
+            "route": "stop",
+            "accepted": "\\boxed{270}",
+            "prefix": 332,
+            "late": true
+          }
+        }
+      },
+      "restart": {
+        "correct": false,
+        "cost": 584,
+        "route": "repair",
+        "accepted": "\\boxed{375}",
+        "prefix": 64,
+        "late": true
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.36819,
+            5.57215,
+            1.38629,
+            0.0,
+            1.09861,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.2510578125,
+            "lp_min": -1.8533,
+            "ent_mean": 0.3520984375,
+            "lp_tail": -0.2510578125,
+            "ent_tail": 0.3520984375
+          },
+          "probe": {
+            "n": 4,
+            "text": "915}",
+            "lp": [
+              -0.4284,
+              -0.1705,
+              -0.0,
+              -0.1877
+            ],
+            "ent0": 0.85,
+            "conf": -0.19665,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 323,
+            "route": "stop",
+            "accepted": "\\boxed{915}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 432,
+            "route": "stop",
+            "accepted": "\\boxed{915}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.36819,
+            5.92693,
+            3.3322,
+            0.0,
+            1.79176,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.16650234375,
+            "lp_min": -1.8998,
+            "ent_mean": 0.23946015625,
+            "lp_tail": -0.081946875,
+            "ent_tail": 0.126821875
+          },
+          "probe": {
+            "n": 4,
+            "text": "915}",
+            "lp": [
+              -0.3295,
+              -0.1482,
+              -0.0,
+              -0.2662
+            ],
+            "ent0": 0.7391,
+            "conf": -0.185975,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 648,
+            "route": "repair",
+            "accepted": "\\boxed{915}",
+            "prefix": 128,
+            "late": true
+          },
+          "verify": {
+            "correct": true,
+            "cost": 596,
+            "route": "stop",
+            "accepted": "\\boxed{915}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.36819,
+            6.32972,
+            4.38203,
+            0.0,
+            2.30259,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.083566015625,
+            "lp_min": -1.8998,
+            "ent_mean": 0.121158984375,
+            "lp_tail": -0.00043281250000000004,
+            "ent_tail": 0.0023
+          },
+          "probe": {
+            "n": 4,
+            "text": "915}",
+            "lp": [
+              -0.3126,
+              -0.186,
+              -0.0,
+              -0.3721
+            ],
+            "ent0": 0.7073,
+            "conf": -0.217675,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 776,
+            "route": "repair",
+            "accepted": "\\boxed{915}",
+            "prefix": 256,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 670,
+            "route": "stop",
+            "accepted": "\\boxed{765}",
+            "prefix": 332,
+            "late": true
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 282,
+        "route": "stop",
+        "accepted": "\\boxed{915}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.4552,
+            5.30827,
+            2.56495,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.174653125,
+            "lp_min": -1.6588,
+            "ent_mean": 0.3368734375,
+            "lp_tail": -0.174653125,
+            "ent_tail": 0.3368734375
+          },
+          "probe": {
+            "n": 4,
+            "text": "630}",
+            "lp": [
+              -0.8527,
+              -0.2016,
+              -0.0,
+              -0.0424
+            ],
+            "ent0": 1.0924,
+            "conf": -0.274175,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 368,
+            "route": "stop",
+            "accepted": "\\boxed{745}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 263,
+            "route": "stop",
+            "accepted": "\\boxed{600}",
+            "prefix": 140,
+            "late": true
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.4552,
+            6.05444,
+            3.17805,
+            0.0,
+            1.94591,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.22206640625,
+            "lp_min": -2.1155,
+            "ent_mean": 0.41375390625,
+            "lp_tail": -0.2694796875,
+            "ent_tail": 0.490634375
+          },
+          "probe": {
+            "n": 4,
+            "text": "915}",
+            "lp": [
+              -0.709,
+              -0.0001,
+              -0.0,
+              -0.0443
+            ],
+            "ent0": 1.0462,
+            "conf": -0.18835,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 362,
+            "route": "stop",
+            "accepted": "\\boxed{630}",
+            "prefix": 128,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 477,
+            "route": "stop",
+            "accepted": "\\boxed{745}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.4552,
+            6.60394,
+            4.15888,
+            0.0,
+            2.56495,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.21396015625,
+            "lp_min": -2.6674,
+            "ent_mean": 0.35865703125,
+            "lp_tail": -0.2056921875,
+            "ent_tail": 0.329271875
+          },
+          "probe": {
+            "n": 4,
+            "text": "630}",
+            "lp": [
+              -0.481,
+              -0.2784,
+              -0.0001,
+              -0.0387
+            ],
+            "ent0": 0.8722,
+            "conf": -0.19954999999999998,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 461,
+            "route": "stop",
+            "accepted": "\\boxed{745}",
+            "prefix": 256,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 444,
+            "route": "stop",
+            "accepted": "\\boxed{745}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 379,
+        "route": "stop",
+        "accepted": "\\boxed{745}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.36819,
+            5.48894,
+            1.79176,
+            0.0,
+            1.60944,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.2047,
+            "lp_min": -1.3195,
+            "ent_mean": 0.4031203125,
+            "lp_tail": -0.2047,
+            "ent_tail": 0.4031203125
+          },
+          "probe": {
+            "n": 4,
+            "text": "720}",
+            "lp": [
+              -0.1452,
+              -0.1156,
+              -0.0,
+              -0.0517
+            ],
+            "ent0": 0.4112,
+            "conf": -0.078125,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 164,
+            "route": "stop",
+            "accepted": "\\boxed{675}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 240,
+            "route": "stop",
+            "accepted": "\\boxed{675}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.36819,
+            5.94803,
+            3.17805,
+            0.0,
+            2.3979,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.1386765625,
+            "lp_min": -1.6877,
+            "ent_mean": 0.272759375,
+            "lp_tail": -0.072653125,
+            "ent_tail": 0.1423984375
+          },
+          "probe": {
+            "n": 4,
+            "text": "720}",
+            "lp": [
+              -0.0962,
+              -0.0786,
+              -0.0,
+              -0.0766
+            ],
+            "ent0": 0.3274,
+            "conf": -0.06285,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 257,
+            "route": "stop",
+            "accepted": "\\boxed{675}",
+            "prefix": 128,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 393,
+            "route": "stop",
+            "accepted": "\\boxed{675}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.36819,
+            6.6896,
+            3.73767,
+            0.0,
+            3.04452,
+            1.09861,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.18512734375,
+            "lp_min": -2.194,
+            "ent_mean": 0.328762890625,
+            "lp_tail": -0.4630703125,
+            "ent_tail": 0.76871875
+          },
+          "probe": {
+            "n": 4,
+            "text": "720}",
+            "lp": [
+              -0.1851,
+              -0.1576,
+              -0.0,
+              -0.0917
+            ],
+            "ent0": 0.4826,
+            "conf": -0.1086,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 444,
+            "route": "stop",
+            "accepted": "\\boxed{675}",
+            "prefix": 256,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 852,
+            "route": "repair",
+            "accepted": "\\boxed{720}",
+            "prefix": 332,
+            "late": true
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 377,
+        "route": "stop",
+        "accepted": "\\boxed{675}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.09131,
+            5.53339,
+            2.30259,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.164784375,
+            "lp_min": -1.9157,
+            "ent_mean": 0.3163453125,
+            "lp_tail": -0.164784375,
+            "ent_tail": 0.3163453125
+          },
+          "probe": {
+            "n": 4,
+            "text": "840}",
+            "lp": [
+              -0.3481,
+              -0.0,
+              -0.0,
+              -0.0326
+            ],
+            "ent0": 0.8186,
+            "conf": -0.09517500000000001,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 277,
+            "route": "stop",
+            "accepted": "\\boxed{555}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 222,
+            "route": "stop",
+            "accepted": "\\boxed{555}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.09131,
+            6.04737,
+            3.13549,
+            0.0,
+            1.94591,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.16609140625,
+            "lp_min": -1.9157,
+            "ent_mean": 0.289846875,
+            "lp_tail": -0.1673984375,
+            "ent_tail": 0.2633484375
+          },
+          "probe": {
+            "n": 4,
+            "text": "840}",
+            "lp": [
+              -0.043,
+              -0.0,
+              -0.0,
+              -0.062
+            ],
+            "ent0": 0.2087,
+            "conf": -0.02625,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 236,
+            "route": "stop",
+            "accepted": "\\boxed{555}",
+            "prefix": 128,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 287,
+            "route": "stop",
+            "accepted": "\\boxed{555}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.09131,
+            6.73459,
+            3.73767,
+            0.0,
+            2.70805,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.20390078125,
+            "lp_min": -2.6146,
+            "ent_mean": 0.3396390625,
+            "lp_tail": -0.321565625,
+            "ent_tail": 0.5301765625
+          },
+          "probe": {
+            "n": 4,
+            "text": "840}",
+            "lp": [
+              -0.0511,
+              -0.0,
+              -0.0,
+              -0.0863
+            ],
+            "ent0": 0.235,
+            "conf": -0.03435,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 359,
+            "route": "stop",
+            "accepted": "\\boxed{555}",
+            "prefix": 256,
+            "late": false
+          },
+          "verify": {
+            "correct": true,
+            "cost": 453,
+            "route": "stop",
+            "accepted": "\\boxed{555}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 308,
+        "route": "stop",
+        "accepted": "\\boxed{555}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.43294,
+            5.61677,
+            1.94591,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.1737171875,
+            "lp_min": -1.8486,
+            "ent_mean": 0.3230203125,
+            "lp_tail": -0.1737171875,
+            "ent_tail": 0.3230203125
+          },
+          "probe": {
+            "n": 5,
+            "text": "1025}",
+            "lp": [
+              -0.0002,
+              -0.0554,
+              -0.4768,
+              -0.0002,
+              -0.0182
+            ],
+            "ent0": 0.0026,
+            "conf": -0.11016,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 347,
+            "route": "stop",
+            "accepted": "\\boxed{1030}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 312,
+            "route": "stop",
+            "accepted": "\\boxed{1025}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.43294,
+            6.1181,
+            3.21888,
+            0.0,
+            1.79176,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.1715421875,
+            "lp_min": -1.8486,
+            "ent_mean": 0.29884375,
+            "lp_tail": -0.1693671875,
+            "ent_tail": 0.2746671875
+          },
+          "probe": {
+            "n": 5,
+            "text": "1030}",
+            "lp": [
+              -0.0001,
+              -0.0061,
+              -0.5977,
+              -0.0,
+              -0.0501
+            ],
+            "ent0": 0.0015,
+            "conf": -0.1308,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 650,
+            "route": "repair",
+            "accepted": "\\boxed{1030}",
+            "prefix": 128,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 726,
+            "route": "repair",
+            "accepted": "\\boxed{1030}",
+            "prefix": 204,
+            "late": true
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.43294,
+            6.61204,
+            4.2485,
+            0.0,
+            2.48491,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.08600703125,
+            "lp_min": -1.8486,
+            "ent_mean": 0.150780078125,
+            "lp_tail": -0.00015625,
+            "ent_tail": 0.0010890625
+          },
+          "probe": {
+            "n": 5,
+            "text": "1030}",
+            "lp": [
+              -0.0001,
+              -0.0053,
+              -0.5433,
+              -0.0,
+              -0.0369
+            ],
+            "ent0": 0.0015,
+            "conf": -0.11712,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 686,
+            "route": "stop",
+            "accepted": "\\boxed{1030}",
+            "prefix": 256,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 780,
+            "route": "stop",
+            "accepted": "\\boxed{1030}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": false,
+        "cost": 586,
+        "route": "repair",
+        "accepted": "\\boxed{1030}",
+        "prefix": 64,
+        "late": true
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.2804,
+            5.61677,
+            2.30259,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.122934375,
+            "lp_min": -1.0318,
+            "ent_mean": 0.28320625,
+            "lp_tail": -0.122934375,
+            "ent_tail": 0.28320625
+          },
+          "probe": {
+            "n": 4,
+            "text": "840}",
+            "lp": [
+              -0.4425,
+              -0.0001,
+              -0.0,
+              -0.0193
+            ],
+            "ent0": 0.714,
+            "conf": -0.11547500000000001,
+            "correct": true
+          },
+          "stop": {
+            "correct": false,
+            "cost": 208,
+            "route": "stop",
+            "accepted": "\\boxed{1060}",
+            "prefix": 64,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 258,
+            "route": "stop",
+            "accepted": "\\boxed{1060}",
+            "prefix": 140,
+            "late": true
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.2804,
+            6.08904,
+            3.29584,
+            0.0,
+            1.09861,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.18302421875,
+            "lp_min": -2.2001,
+            "ent_mean": 0.33864609375,
+            "lp_tail": -0.2431140625,
+            "ent_tail": 0.3940859375
+          },
+          "probe": {
+            "n": 4,
+            "text": "840}",
+            "lp": [
+              -0.6816,
+              -0.0001,
+              -0.0,
+              -0.0171
+            ],
+            "ent0": 1.0185,
+            "conf": -0.1747,
+            "correct": true
+          },
+          "stop": {
+            "correct": true,
+            "cost": 241,
+            "route": "stop",
+            "accepted": "\\boxed{840}",
+            "prefix": 128,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 339,
+            "route": "stop",
+            "accepted": "\\boxed{1060}",
+            "prefix": 204,
+            "late": true
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.2804,
+            6.77992,
+            3.89182,
+            1.09861,
+            1.94591,
+            0.69315,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.246851953125,
+            "lp_min": -2.6821,
+            "ent_mean": 0.41244296875,
+            "lp_tail": -0.410815625,
+            "ent_tail": 0.59341875
+          },
+          "probe": {
+            "n": 5,
+            "text": "1060}",
+            "lp": [
+              -0.3949,
+              -0.158,
+              -0.0004,
+              -0.0,
+              -0.0387
+            ],
+            "ent0": 0.7175,
+            "conf": -0.11839999999999999,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 378,
+            "route": "stop",
+            "accepted": "\\boxed{1060}",
+            "prefix": 256,
+            "late": true
+          },
+          "verify": {
+            "correct": true,
+            "cost": 410,
+            "route": "stop",
+            "accepted": "\\boxed{840}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": false,
+        "cost": 415,
+        "route": "stop",
+        "accepted": "\\boxed{1060}",
+        "prefix": 64,
+        "late": true
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.18621,
+            5.52146,
+            1.60944,
+            0.0,
+            1.09861,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.19174375,
+            "lp_min": -1.7657,
+            "ent_mean": 0.32053750000000003,
+            "lp_tail": -0.19174375,
+            "ent_tail": 0.32053750000000003
+          },
+          "probe": {
+            "n": 4,
+            "text": "795}",
+            "lp": [
+              -0.0008,
+              -0.4936,
+              -0.0,
+              -0.0557
+            ],
+            "ent0": 0.0081,
+            "conf": -0.137525,
+            "correct": false
+          },
+          "stop": {
+            "correct": true,
+            "cost": 366,
+            "route": "stop",
+            "accepted": "\\boxed{765}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 660,
+            "route": "repair",
+            "accepted": "\\boxed{705}",
+            "prefix": 140,
+            "late": true
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.18621,
+            6.06379,
+            2.77259,
+            0.0,
+            1.09861,
+            0.69315,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.31427421875,
+            "lp_min": -2.178,
+            "ent_mean": 0.48293203125,
+            "lp_tail": -0.4368046875,
+            "ent_tail": 0.6453265625
+          },
+          "probe": {
+            "n": 4,
+            "text": "795}",
+            "lp": [
+              -0.0015,
+              -0.471,
+              -0.0,
+              -0.0486
+            ],
+            "ent0": 0.014,
+            "conf": -0.130275,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 317,
+            "route": "stop",
+            "accepted": "\\boxed{735}",
+            "prefix": 128,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 724,
+            "route": "repair",
+            "accepted": "\\boxed{705}",
+            "prefix": 204,
+            "late": true
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.18621,
+            6.6958,
+            3.71357,
+            0.0,
+            2.19722,
+            1.09861,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.30074531250000003,
+            "lp_min": -2.4552,
+            "ent_mean": 0.474477734375,
+            "lp_tail": -0.1782421875,
+            "ent_tail": 0.3125625
+          },
+          "probe": {
+            "n": 4,
+            "text": "795}",
+            "lp": [
+              -0.0008,
+              -0.2946,
+              -0.0,
+              -0.0601
+            ],
+            "ent0": 0.008,
+            "conf": -0.088875,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 566,
+            "route": "stop",
+            "accepted": "\\boxed{735}",
+            "prefix": 256,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 852,
+            "route": "repair",
+            "accepted": "\\boxed{795}",
+            "prefix": 332,
+            "late": true
+          }
+        }
+      },
+      "restart": {
+        "correct": true,
+        "cost": 248,
+        "route": "stop",
+        "accepted": "\\boxed{765}",
+        "prefix": 64,
+        "late": false
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.4892,
+            5.51343,
+            1.60944,
+            0.0,
+            0.0,
+            0.69315,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.1377234375,
+            "lp_min": -1.4354,
+            "ent_mean": 0.27986875,
+            "lp_tail": -0.1377234375,
+            "ent_tail": 0.27986875
+          },
+          "probe": {
+            "n": 4,
+            "text": "210}",
+            "lp": [
+              -0.5672,
+              -0.095,
+              -0.0,
+              -0.1327
+            ],
+            "ent0": 0.9477,
+            "conf": -0.198725,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 583,
+            "route": "repair",
+            "accepted": "\\boxed{75}",
+            "prefix": 64,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 493,
+            "route": "stop",
+            "accepted": "\\boxed{75}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.4892,
+            5.99396,
+            3.09104,
+            0.0,
+            1.09861,
+            1.09861,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.18269375,
+            "lp_min": -1.8455,
+            "ent_mean": 0.33230234375,
+            "lp_tail": -0.2276640625,
+            "ent_tail": 0.3847359375
+          },
+          "probe": {
+            "n": 4,
+            "text": "210}",
+            "lp": [
+              -0.7191,
+              -0.0555,
+              -0.0,
+              -0.1289
+            ],
+            "ent0": 1.037,
+            "conf": -0.225875,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 646,
+            "route": "repair",
+            "accepted": "\\boxed{75}",
+            "prefix": 128,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 724,
+            "route": "repair",
+            "accepted": "\\boxed{210}",
+            "prefix": 204,
+            "late": true
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.4892,
+            6.64118,
+            3.93183,
+            0.0,
+            2.07944,
+            1.38629,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.23354140625,
+            "lp_min": -2.8105,
+            "ent_mean": 0.415740625,
+            "lp_tail": -0.1152953125,
+            "ent_tail": 0.171934375
+          },
+          "probe": {
+            "n": 4,
+            "text": "210}",
+            "lp": [
+              -0.5015,
+              -0.1188,
+              -0.0,
+              -0.1233
+            ],
+            "ent0": 0.9105,
+            "conf": -0.18589999999999998,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 774,
+            "route": "repair",
+            "accepted": "\\boxed{75}",
+            "prefix": 256,
+            "late": true
+          },
+          "verify": {
+            "correct": false,
+            "cost": 532,
+            "route": "stop",
+            "accepted": "\\boxed{90}",
+            "prefix": 332,
+            "late": false
+          }
+        }
+      },
+      "restart": {
+        "correct": false,
+        "cost": 246,
+        "route": "stop",
+        "accepted": "\\boxed{210}",
+        "prefix": 64,
+        "late": true
+      }
+    },
+    {
+      "checkpoints": {
+        "64": {
+          "reasoning": 64,
+          "finish": "length",
+          "features": [
+            6.51323,
+            5.45532,
+            2.30259,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 64,
+            "lp_mean": -0.2020703125,
+            "lp_min": -1.8014,
+            "ent_mean": 0.3020359375,
+            "lp_tail": -0.2020703125,
+            "ent_tail": 0.3020359375
+          },
+          "probe": {
+            "n": 5,
+            "text": "1010}",
+            "lp": [
+              -0.0654,
+              -0.0002,
+              -0.6298,
+              -0.0,
+              -0.0386
+            ],
+            "ent0": 0.2588,
+            "conf": -0.14679999999999999,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 280,
+            "route": "stop",
+            "accepted": "\\boxed{1010}",
+            "prefix": 64,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 389,
+            "route": "stop",
+            "accepted": "\\boxed{1010}",
+            "prefix": 140,
+            "late": false
+          }
+        },
+        "128": {
+          "reasoning": 128,
+          "finish": "length",
+          "features": [
+            6.51323,
+            6.09131,
+            2.94444,
+            0.0,
+            1.94591,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 128,
+            "lp_mean": -0.213365625,
+            "lp_min": -1.8014,
+            "ent_mean": 0.32543125,
+            "lp_tail": -0.2246609375,
+            "ent_tail": 0.3488265625
+          },
+          "probe": {
+            "n": 5,
+            "text": "1010}",
+            "lp": [
+              -0.0643,
+              -0.0001,
+              -0.0863,
+              -0.0,
+              -0.1557
+            ],
+            "ent0": 0.2681,
+            "conf": -0.06128,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 319,
+            "route": "stop",
+            "accepted": "\\boxed{1010}",
+            "prefix": 128,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 393,
+            "route": "stop",
+            "accepted": "\\boxed{1010}",
+            "prefix": 204,
+            "late": false
+          }
+        },
+        "256": {
+          "reasoning": 256,
+          "finish": "length",
+          "features": [
+            6.51323,
+            6.53814,
+            4.07754,
+            0.0,
+            2.48491,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "signals": {
+            "n": 256,
+            "lp_mean": -0.10833203125,
+            "lp_min": -1.8014,
+            "ent_mean": 0.16882890625,
+            "lp_tail": -0.001965625,
+            "ent_tail": 0.007878125
+          },
+          "probe": {
+            "n": 5,
+            "text": "1010}",
+            "lp": [
+              -0.0398,
+              -0.0001,
+              -0.041,
+              -0.0,
+              -0.0825
+            ],
+            "ent0": 0.1949,
+            "conf": -0.03268,
+            "correct": false
+          },
+          "stop": {
+            "correct": false,
+            "cost": 626,
+            "route": "stop",
+            "accepted": "\\boxed{1010}",
+            "prefix": 256,
+            "late": false
+          },
+          "verify": {
+            "correct": false,
+            "cost": 524,
+            "route": "stop",
+            "accepted": "\\boxed{1010}",
+            "prefix": 332,
+            "late": true
+          }
+        }
+      },
+      "restart": {
+        "correct": false,
+        "cost": 416,
+        "route": "stop",
+        "accepted": "\\boxed{1010}",
+        "prefix": 64,
+        "late": false
+      }
+    }
+  ],
+  "seconds": 142.3855597199872,
+  "generated": 31316,
+  "submitted": 86390
+}

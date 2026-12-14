@@ -1,0 +1,32 @@
+{
+  "name": "cost-latency-1p7b-pilot8",
+  "backend": "vllm",
+  "purpose": "development",
+  "model": {
+    "id": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "device": "cuda",
+    "dtype": "float16",
+    "local_files_only": false
+  },
+  "data": {
+    "source": "jsonl",
+    "split": "train",
+    "partition": "all",
+    "limit": null,
+    "seed": 42,
+    "path": "../examples/cohorts/cost-latency-20261109/pilot8.jsonl"
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "reasoning_budgets": [
+    256
+  ],
+  "answer_budget": 4096,
+  "seeds": [
+    42
+  ]
+}

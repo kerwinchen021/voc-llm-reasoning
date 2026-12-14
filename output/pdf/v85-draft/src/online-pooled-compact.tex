@@ -1,0 +1,22 @@
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}\toprule
+Policy & Accuracy (\%) & Full tokens & $\Delta$ accuracy (pp) & Token saving (\%) & Time (s)\\\midrule
+Greedy & 63.89 & 713.87 & 0.00 & 0.00 & 8.868\\
+Legacy conservative & 62.50 & 638.04 & -1.39 & 10.62 & 7.931\\
+Uniform & 64.58 & 944.58 & 0.69 & -32.32 & 11.742\\
+Epsilon-greedy & 65.28 & 776.64 & 1.39 & -8.79 & 9.659\\
+Softmax & 63.89 & 956.15 & 0.00 & -33.94 & 11.903\\
+Top-3 softmax & 63.89 & 964.50 & 0.00 & -35.11 & 12.003\\
+Margin adaptive & 65.28 & 940.56 & 1.39 & -31.76 & 11.718\\
+Reference softmax & 65.28 & 728.37 & 1.39 & -2.03 & 9.046\\
+Entropy-matched fixed T & 65.28 & 914.24 & 1.39 & -28.07 & 11.351\\
+Top-2 softmax & 66.67 & 867.59 & 2.78 & -21.53 & 10.774\\
+Top-4 softmax & 63.89 & 956.15 & 0.00 & -33.94 & 11.903\\
+\bottomrule\end{tabular}
+\caption{Pooled online policy results. Time sums measured prefix, selected-action, eligibility and controller execution components. Negative savings indicate higher cost. All points reuse the same frozen Q predictor.}
+\end{table}
+The primary greedy and reference-Softmax rows submit 620.44 and 624.86
+input tokens per question, respectively. Their comparison includes
+controller and tool costs. The complete per-policy component ledgers and
+dataset-specific breakdowns are in the evidence archive.

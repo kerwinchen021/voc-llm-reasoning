@@ -1,0 +1,31 @@
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}\toprule
+Independent-reference policy & Expected accuracy (\%) & Full tokens & Utility & Empirical max regret\\\midrule
+Greedy & 62.50 & 572.22 & 0.5941 & 0.1132\\
+Legacy conservative & 62.50 & 557.07 & 0.5956 & 0.1117\\
+Uniform & 62.07 & 887.77 & 0.5590 & 0.1483\\
+Epsilon-greedy & 62.33 & 698.44 & 0.5801 & 0.1272\\
+Softmax & 62.39 & 860.73 & 0.5649 & 0.1424\\
+Top-3 softmax & 62.76 & 858.20 & 0.5688 & 0.1385\\
+Margin adaptive & 62.92 & 835.80 & 0.5726 & 0.1347\\
+Reference softmax & 62.54 & 628.31 & 0.5890 & 0.1183\\
+Entropy-matched fixed T & 62.76 & 798.17 & 0.5746 & 0.1326\\
+Top-2 softmax & 63.92 & 786.63 & 0.5874 & 0.1199\\
+Top-4 softmax & 62.39 & 860.73 & 0.5649 & 0.1424\\
+\bottomrule\end{tabular}
+\caption{Expectations on independent counterfactual continuations. Empirical max regret uses a maximum over four-repeat estimates and is optimistically biased in the reference maximum. It is not true decision regret or an online deployment score.}
+\end{table}
+Machine-readable reference summaries additionally retain the realized committed-choice contrast, paired hierarchical-repeat intervals, subgroup counts, per-state rankings and six disjoint split-reference evaluations.
+Single-question subgroup problem-bootstrap intervals are degenerate. Identical observed accuracy outcomes can also yield a zero-width empirical contrast interval; neither case establishes population equivalence or zero uncertainty.
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrr}\toprule
+Supplementary reference control & Expected accuracy (\%) & Full tokens & Utility\\\midrule
+Greedy & 62.50 & 572.22 & 0.5941\\
+Reference Softmax & 62.54 & 628.31 & 0.5890\\
+Training prior only & 62.50 & 638.77 & 0.5876\\
+Always STOP & 62.50 & 535.65 & 0.5977\\
+Deterministic reference mode & 62.50 & 535.65 & 0.5977\\
+Bootstrap Thompson & 62.29 & 639.79 & 0.5854\\
+\bottomrule\end{tabular}
+\caption{Supplementary expectations on the same independent reference. Controls were specified during acquisition before reference outcomes were inspected. Bootstrap Thompson uniformly selects a frozen head and takes its greedy feasible action; it is not a calibrated posterior. No new deployment latency is measured for these controls.}
+\end{table}

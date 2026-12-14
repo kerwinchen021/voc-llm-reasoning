@@ -1,0 +1,42 @@
+% Framework figure (page 1, under the title). v79 draft, 2026-11-29.
+\begin{center}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\small, >={Stealth[length=2.2mm]}, node distance=7mm,
+  base/.style={rounded corners=4pt, align=center, inner sep=5pt, minimum height=12mm, line width=0.6pt},
+  io/.style={base, draw=black!45, fill=black!3},
+  frozen/.style={base, draw=blue!55!black, fill=blue!7},
+  learn/.style={base, draw=orange!70!black, fill=orange!12},
+  sel/.style={base, draw=teal!60!black, fill=teal!8},
+  act/.style={rounded corners=3pt, draw=teal!60!black, fill=white, font=\sffamily\scriptsize\bfseries, inner sep=2.5pt, minimum width=19mm, line width=0.5pt},
+  lab/.style={font=\sffamily\scriptsize, text=black!60, align=center},
+  sub/.style={font=\sffamily\scriptsize, text=black!70},
+  arr/.style={->, line width=0.8pt, black!65},
+  darr/.style={->, line width=0.7pt, black!50, dashed}]
+\node[io] (q) {Question};
+\node[frozen, right=of q] (r) {Frozen reasoner\\[-1pt]\textnormal{\scriptsize\color{black!70} Qwen3-0.6B}};
+\node[io, right=of r] (s) {Reasoning prefix $s$\\[-1pt]{\scriptsize\color{black!70} short, already paid}};
+\node[learn, right=of s, minimum width=38mm] (v) {Value estimator\\[1pt]{\scriptsize\color{black!70} $\widehat Q(s,a)=\mathbb{E}[\,Y\,]-\lambda\cdot\mathrm{cost}(a)$}\\[-1pt]{\scriptsize\color{black!70} five bootstrap heads}};
+\node[sel, right=of v, minimum width=30mm] (sel) {Selector\\[-1pt]{\scriptsize\color{black!70} greedy / stochastic}\\[-1pt]{\scriptsize\color{black!70} bounded cascade}};
+\node[act, right=9mm of sel, yshift=9.6mm] (a1) {STOP};
+\node[act, below=1.2mm of a1] (a2) {CONTINUE};
+\node[act, below=1.2mm of a2] (a3) {VERIFY};
+\node[act, below=1.2mm of a3] (a4) {RESTART};
+\node[io, right=9mm of sel, xshift=27mm] (fin) {Capped final\\[-1pt]answer\\[-1pt]{\scriptsize\color{black!70} + cost ledger}};
+\draw[arr] (q) -- (r); \draw[arr] (r) -- (s); \draw[arr] (s) -- (v); \draw[arr] (v) -- (sel);
+\foreach \a in {a1,a2,a3,a4} {\draw[->, black!45, line width=0.5pt] (sel.east) -- (\a.west); \draw[->, black!45, line width=0.5pt] (\a.east) -- (fin.west);}
+
+\node[learn, below=11mm of s] (pairs) {Paired counterfactual\\[-1pt]continuations\\[-1pt]{\scriptsize\color{black!70} every feasible action, same prefix}};
+\node[learn, below=11mm of v] (fit) {Fit value heads\\[-1pt]{\scriptsize\color{black!70} squared error + pairwise ranking}};
+\node[io, below=11mm of sel] (eval) {Independent continuations\\[-1pt]{\scriptsize\color{black!70} when does sampling beat}\\[-1pt]{\scriptsize\color{black!70} greedy at equal cost?}};
+\draw[darr] (s) -- node[lab, right] {sample} (pairs);
+\draw[arr] (pairs) -- (fit);
+\draw[darr] (fit) -- node[lab, right] {weights} (v);
+\draw[darr] (eval) -- node[lab, right] {choice of selector} (sel);
+\node[lab, anchor=south west, font=\sffamily\scriptsize\bfseries] at ([yshift=2mm]q.north west) {Online, per question};
+\node[lab, anchor=north west, font=\sffamily\scriptsize\bfseries] at ([xshift=-1mm,yshift=-2mm]pairs.south west) {Offline: acquire, fit, evaluate};
+\end{tikzpicture}}
+\captionof{figure}{\textbf{Framework.} A frozen reasoner writes a short prefix. A learned value estimator scores each feasible next computation by expected correctness minus token cost, and a selector chooses STOP, CONTINUE, VERIFY or RESTART before a capped final answer. Values are learned offline from paired counterfactual continuations of the same prefix; independent continuations measure when stochastic selection improves on greedy at matched cost.}
+\label{fig:framework}
+\end{center}

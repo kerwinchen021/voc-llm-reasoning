@@ -1,0 +1,147 @@
+{
+  "captured_utc": "2026-11-15T02:32:10.744382+00:00",
+  "source_url": "https://github.com/farukakgul/LYNX",
+  "source_commit": "e62c6c2f1b9b07bceb86d44cc6c58a416ffb116f",
+  "scope": "Static implementation audit plus isolated quantile helper execution; no model inference",
+  "file_sha256": {
+    "lynx/train_probe.py": "ea142bc9517372a58a553b1a08a965eac6c7f28b350db1300e5599d65a20b617",
+    "lynx/probing_utils.py": "200fd8a2ebe8214be79c0a973f0d44ed8142ff6d116b5864791c74dc78b2d234",
+    "lynx/early_exit_eval.py": "f17291e63458f3a26a98b1a9e8ebfe1350286cbe6627ae60303c235d53517615",
+    "lynx/calibrate_conformal.py": "477a1018641d3f44545785b0ad8f6050262d20ca524fd9cd84cd8e507b153307",
+    "lynx/merge_datasets.py": "bc5e1b7c8fe5a22ea81fc472c6728afc9a594a56fe549ae904962041c4f2335a",
+    "lynx/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lynx/eval_on_deer_rollouts.py": "7ef27a223934f0cf13be0f1bcdaee3eeb6603b2237c2464c5cc256250b1d8834",
+    "lynx/build_global_math_dataset.py": "04561e413cbed2a6db1ce37b26e85df5c09db5f1469856a03a5a64544e36d170",
+    "lynx/utils.py": "922efc8849c088ed8f0aab84229e85f64ff26bed87ce338c8ac9ef959b6f203d",
+    "lynx/build_dataset_vllm_hybrid.py": "eaa690d1d8d75cd7c1f47b99257e5c9e13fd7359d298d252b2de1a380c406233"
+  },
+  "license_file_found": false,
+  "quantile_boundary_examples": [
+    {
+      "n": 3,
+      "delta": 0.05,
+      "rank": 4,
+      "upstream_value": 0.9,
+      "finite_sample_value": "infinity",
+      "same": false
+    },
+    {
+      "n": 9,
+      "delta": 0.1,
+      "rank": 9,
+      "upstream_value": 0.9,
+      "finite_sample_value": 0.9,
+      "same": true
+    },
+    {
+      "n": 10,
+      "delta": 0.1,
+      "rank": 10,
+      "upstream_value": 0.9,
+      "finite_sample_value": 0.9,
+      "same": true
+    },
+    {
+      "n": 0,
+      "delta": 0.05,
+      "rank": 1,
+      "upstream_value": "infinity",
+      "finite_sample_value": "infinity",
+      "same": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "calibration-boundary",
+      "file": "lynx/utils.py",
+      "lines": [
+        339,
+        350
+      ],
+      "finding": "The rank is clipped to n when ceil((n+1)*(1-delta)) exceeds n. The ordinary augmented split-conformal boundary uses infinity in this case. Isolated helper checks reproduce this difference.",
+      "adaptation_requirement": "Report upstream reproduction separately from a corrected-boundary adaptation; do not silently label it unchanged."
+    },
+    {
+      "id": "replay-cost",
+      "file": "lynx/early_exit_eval.py",
+      "lines": [
+        495,
+        552
+      ],
+      "finding": "The evaluator first generates or loads a full baseline trajectory, then runs a full forward pass for states before scanning exit events.",
+      "adaptation_requirement": "Treat reported prefix-exit token cost as replay accounting. A deployment-latency result requires actual online execution and separately measured feature overhead."
+    },
+    {
+      "id": "cue-state-and-prefix",
+      "file": "lynx/utils.py",
+      "lines": [
+        316,
+        360
+      ],
+      "finding": "Features index the final cue token, whereas the forced-exit prefix slices before that token. Prefix text decoding removes special tokens and is tokenized again.",
+      "adaptation_requirement": "For a causal online variant, account for generated-and-discarded cue tokens and preserve or explicitly audit prompt token changes. The cue-state feature is not an exact feature of the shorter intervened prefix."
+    },
+    {
+      "id": "event-detection",
+      "file": "lynx/probing_utils.py",
+      "lines": [
+        211,
+        238
+      ],
+      "finding": "Cue detection scans decoded pieces for substrings hmm, wait, alternatively, without word-boundary matching.",
+      "adaptation_requirement": "Preserve these semantics for reproduction; document any switch to whole-word or token-ID triggers."
+    },
+    {
+      "id": "question-grouping",
+      "file": "lynx/train_probe.py",
+      "lines": [
+        51,
+        83
+      ],
+      "finding": "Internal validation and MLP early stopping split event rows. Multiple events from one question can cross these splits.",
+      "adaptation_requirement": "Use disjoint question groups for our main model-selection evidence; record this as an adaptation. Separate training/calibration data are still required."
+    },
+    {
+      "id": "probe",
+      "file": "lynx/train_probe.py",
+      "lines": [
+        34,
+        83
+      ],
+      "finding": "Default scaler plus weighted MLP uses hidden widths 256 and 64, ReLU/Adam, 500 max iterations and internal early stopping.",
+      "adaptation_requirement": "Pin scikit-learn support for MLP sample_weight and serialize feature scaling, selected layers, and training metadata."
+    },
+    {
+      "id": "synthetic-events",
+      "file": "lynx/build_global_math_dataset.py",
+      "lines": [
+        370,
+        375
+      ],
+      "finding": "Training builder inserts a synthetic event at 70 percent of a completed trajectory when no natural cue exists; the inspected evaluation event loop does not add that fallback.",
+      "adaptation_requirement": "Keep the train/evaluation event distinction visible; do not call synthetic positions online cue triggers."
+    },
+    {
+      "id": "answer-and-input-accounting",
+      "file": "lynx/early_exit_eval.py",
+      "lines": [
+        604,
+        605
+      ],
+      "finding": "Default forced final answer is greedy with a 64-token allowance. Its used_tokens includes forcing-cue input tokens.",
+      "adaptation_requirement": "For matched comparisons, declare answer allowance and sampling changes. Separate generated output, forcing inputs/prefill, feature work, and discarded computation."
+    },
+    {
+      "id": "calibration-scope",
+      "file": "lynx/calibrate_conformal.py",
+      "lines": [
+        38,
+        45
+      ],
+      "finding": "Calibration uses class-conditional nonconformity scores across events.",
+      "adaptation_requirement": "Event-level set coverage is not by itself selected-stop accuracy or simultaneous question-level error control across repeated adaptive visits."
+    }
+  ],
+  "readiness": "Static source and boundary audit complete; data collection, probe training, calibration and GPU evaluation not run.",
+  "redistribution": "No upstream implementation files are vendored. No license file was found among tracked files at the pinned revision."
+}

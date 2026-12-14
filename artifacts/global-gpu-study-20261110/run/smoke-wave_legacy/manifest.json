@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "batch_voc_smoke",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "cost-latency-0p6b-pilot8",
+    "backend": "vllm",
+    "purpose": "development",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": false
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "train",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/global-study-run-20261110T194500Z/examples/cohorts/cost-latency-20261109/pilot8.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "cost_latency_0p6b_pilot8_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 1,
+    "actions": [
+      "STOP",
+      "CONTINUE"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/global-study-run-20261110T194500Z/examples/cohorts/cost-latency-20261109/pilot8.jsonl",
+    "sha256": "23adbd6db49df20e575f2eacf7476d94a3cce2c593f62d2e0806e4f77d7008f0",
+    "split": "train",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:train:6175",
+      "gsm8k:train:4358",
+      "gsm8k:train:5841",
+      "gsm8k:train:2889",
+      "gsm8k:train:2914",
+      "gsm8k:train:1173",
+      "gsm8k:train:612",
+      "gsm8k:train:4283"
+    ]
+  },
+  "git_commit": "e5dbb2127b801567e4c16aab876602b3333c98d4",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "service_mode": "wave_legacy",
+  "configurations": [
+    {
+      "name": "Fixed_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 0
+    },
+    {
+      "name": "Fixed_128_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 128
+    },
+    {
+      "name": "Fixed_1536_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1536
+    },
+    {
+      "name": "Fixed_512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512
+    },
+    {
+      "name": "FullBudgetVoC_lambda_0.1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::FullBudgetVoC_lambda_0.1_batch_8",
+      "family": "secondary",
+      "batch_size": 8,
+      "price": 0.1
+    },
+    {
+      "name": "OriginalVoC_lambda_0.1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::OriginalVoC_lambda_0.1_batch_8",
+      "family": "original",
+      "batch_size": 8,
+      "price": 0.1
+    }
+  ],
+  "counts": {
+    "queries": 48,
+    "batches": 6,
+    "errors": 0
+  },
+  "source_script_sha256": "3481d9db94d65d23b28a6c17b0ed6b83f647407b0d0c7e7855a6e901e653e707",
+  "supporting_source_sha256": {
+    "continuous_backend.py": "482b1bc7a340cdbd44966e0bc16924014b3f4a1f5c709c9d2948f5c04a46ba05",
+    "semantic_features.py": "04b37ef516e6d7616f7ebbedd025bbbb7901075d3435ac5135a1303572621559",
+    "batch_value.py": "e8c92c033d9a574c20fb81a207e99d1240241e9dc495873302c8cc6570fceb86"
+  },
+  "model_sha256": {
+    "original": "3abc524ac4297f8d9fd11d0d8b3af78d03fd08c362f08350bffb2b39133a59fd",
+    "secondary": "9b991d3b64fd57cb102a2003de852d6b6a762276569a0186ed1c728633abc277"
+  },
+  "frozen_feature_model": null,
+  "started_at_utc": "2026-11-10T20:16:10.961328+00:00",
+  "accuracy_used_for_runtime_planning": false,
+  "wall_s": 239.565118487,
+  "current_block": 0,
+  "current_configuration": "FullBudgetVoC_lambda_0.1_batch_8",
+  "finished_at_utc": "2026-11-10T20:20:10.526869+00:00"
+}

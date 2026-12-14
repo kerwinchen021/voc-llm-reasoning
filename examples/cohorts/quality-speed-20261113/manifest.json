@@ -1,0 +1,27 @@
+{
+  "questions": 128,
+  "question_order": "registered consecutive blocks of eight",
+  "cohort_sha256": "a50bbd2dd15a3e641dfcb250bc7505b33c61b8e5576e5be3f197ccdfb152d641",
+  "official_train_parquet_sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d",
+  "head_sha256": "0091057856ccea369e45d9746da29b79e15e9678009eb6e190fc0561d903800b",
+  "seed": 42,
+  "primary": "graph/QualityVoC",
+  "same_backend_control": "graph/Fixed384",
+  "previous_serving_reference": "eager/Fixed384",
+  "profiles": [
+    "eager",
+    "graph"
+  ],
+  "policy_order": "Fixed384 first on even blocks, QualityVoC first on odd blocks",
+  "engine_order": [
+    "eager:first8",
+    "graph:first8",
+    "graph:last8",
+    "eager:last8"
+  ],
+  "warmup_questions": "separate old train timing8",
+  "budget_start": 80.7783081769052,
+  "budget_incremental_cap": 3.0,
+  "cumulative_cap": 91.53672484357186,
+  "acceptance": "Zero previously-correct questions lost. Report every gain, loss, and paired mean/P95 batch and individual response clock."
+}

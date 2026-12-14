@@ -1,0 +1,175 @@
+{
+  "schema": "restart_risk_v1",
+  "point": {
+    "schema": "batch_tail_cost_v1",
+    "feature_family": "tail",
+    "feature_fields": [
+      "intercept",
+      "mean_generated_tokens_k",
+      "max_generated_tokens_k",
+      "mean_submitted_tokens_k",
+      "max_submitted_tokens_k",
+      "mean_inference_calls",
+      "verify_fraction",
+      "top_two_generated_tokens_k",
+      "generated_std_k",
+      "generated_tail_gap_k",
+      "max_continuation_proxy_k",
+      "mean_continuation_proxy_k",
+      "max_finalization_proxy_k",
+      "mean_finalization_proxy_k",
+      "restart_fraction",
+      "long_continue_fraction",
+      "stop_fraction",
+      "stop_restart_interaction",
+      "short_long_interaction"
+    ],
+    "paired_training": true,
+    "alpha": 1.0,
+    "heads": {
+      "action_wall_seconds": [
+        5.555259227094883,
+        0.7986544202598573,
+        1.6805242374527827,
+        4.540021494680593,
+        3.0511901369782883,
+        0.0,
+        0.0,
+        0.37716958179634863,
+        4.447108474643308,
+        0.8818698171929349,
+        8.76509934185063,
+        0.0,
+        2.4377052909549453,
+        1.5383994547828992,
+        0.0,
+        11.1662211910714,
+        3.9499535049038106,
+        0.0,
+        1.352171079216024
+      ],
+      "action_mean_latency_seconds": [
+        1.0435945715736925,
+        4.4043548139903415,
+        0.0,
+        7.065264855944223,
+        0.0,
+        0.0,
+        0.16563565727182036,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        9.415940505982158,
+        0.08862503861417273,
+        0.0,
+        3.2963125171337313,
+        0.0,
+        1.1572087139990128,
+        0.0,
+        0.0
+      ]
+    },
+    "old_componentwise_pruning_valid": false,
+    "scope": "Predicted remaining batch allocation and mean latency. Prefix, feature, planning, queue and persistence overhead must be charged separately. No accuracy or cost guarantee."
+  },
+  "token_tail": {
+    "STOP": {
+      "ratio": 2.337506901965821,
+      "additive": 146.6388018812518,
+      "samples": 256
+    },
+    "CONTINUE128": {
+      "ratio": 1.5504816877604601,
+      "additive": 133.25744945196175,
+      "samples": 256
+    },
+    "CONTINUE512": {
+      "ratio": 1.3501322343568445,
+      "additive": 193.30283377850424,
+      "samples": 256
+    },
+    "CONTINUE1536": {
+      "ratio": 1.6735716052268894,
+      "additive": 725.0535494403904,
+      "samples": 256
+    },
+    "VERIFY512": {
+      "ratio": 1.5769979348409624,
+      "additive": 297.92579821719403,
+      "samples": 76
+    },
+    "RESTART512": {
+      "ratio": 1.1862029926020434,
+      "additive": 119.86112950832921,
+      "samples": 256
+    }
+  },
+  "residual_margin_seconds": [
+    2.7678734572040966,
+    0.4379929914617593
+  ],
+  "tail_quantile": 0.9,
+  "training_diagnostics": {
+    "point_wall_rmse": 9.705593390865921,
+    "inflated_wall_rmse": 10.501748212034242,
+    "upper_wall_coverage_before_margin": 0.834375,
+    "action_token_tail_coverage": {
+      "STOP": 0.9296875,
+      "CONTINUE128": 0.90625,
+      "CONTINUE512": 0.90234375,
+      "CONTINUE1536": 0.8984375,
+      "VERIFY512": 0.8947368421052632,
+      "RESTART512": 0.87109375
+    },
+    "resource_folds": [
+      {
+        "held_blocks": [
+          0,
+          4,
+          8,
+          12
+        ]
+      },
+      {
+        "held_blocks": [
+          1,
+          5,
+          9,
+          13
+        ]
+      },
+      {
+        "held_blocks": [
+          2,
+          6,
+          10,
+          14
+        ]
+      },
+      {
+        "held_blocks": [
+          3,
+          7,
+          11,
+          15
+        ]
+      }
+    ],
+    "whole_pipeline_nested": false
+  },
+  "scope": "Empirical grouped training calibration, not a coverage or physical-budget guarantee.",
+  "value_model_sha256": "c3de4d916d944bc732b03c929e1148a18628655f6833918d6682ba178da0b538",
+  "probability_calibration": {
+    "schema": "action_logit_bias_v1",
+    "ridge": 2.0,
+    "logit_bias": {
+      "STOP": 0.36185110148695504,
+      "CONTINUE128": 0.333203038867652,
+      "CONTINUE512": 0.13484442302627003,
+      "CONTINUE1536": 0.23314062431031196,
+      "VERIFY512": 0.2975668244695013,
+      "RESTART512": 0.2156190073230896
+    }
+  }
+}

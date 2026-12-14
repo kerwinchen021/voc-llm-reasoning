@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoC · 32 题预算分配回放</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;background:#f5f6f3;color:#162d33}body{max-width:1040px;margin:auto;padding:clamp(12px,4vw,36px)}h1{font-size:clamp(1.55rem,4vw,2.25rem);margin:0}h2{font-size:1.15rem;margin:.2em 0 .6em}section,nav{background:white;border:1px solid #d9e1dd;padding:16px 20px;margin:12px 0;border-radius:8px}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}label{display:inline-flex;align-items:center;gap:7px}button,select{font:inherit;color:inherit;padding:5px 10px}input{max-width:100%;accent-color:#18695a}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}td,th{padding:5px;border-bottom:1px solid #dae0de}.bar{display:block;min-width:70px;background:#edf0ee}.bar i{display:block;height:6px;background:#24665f}summary{cursor:pointer;padding:5px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18em;overflow:auto;margin:0 0 12px}.small{font-size:.88rem;color:#526160}.scroll{overflow-x:auto}footer{overflow-wrap:anywhere}
+</style><main>
+<h1>32 道 MathQA 题的算力分配</h1>
+<p>每一步对应一道真实开发题。切换种子可对照同一题的四次策略执行。累计成本图按登记顺序逐题更新，播放间隔与实际耗时分开记录。</p>
+<nav aria-label="回放控制"><button id="play">播放</button><button id="back">上一题</button><button id="next">下一题</button><label>题目<input id="pos" type="range" min="0" max="31" value="0"></label><b id="count"></b><label>种子<select id="seed"><option>103303</option><option>103307</option></select></label></nav>
+<section><h2 id="qid"></h2><p id="question"></p><p id="decision"></p><p id="observed" class="small"></p></section>
+<section><h2>截至当前题的实测结果</h2><div class="scroll"><table><thead><tr><th>策略</th><th>累计答对</th><th>累计生成 token</th><th>累计含输入总量</th></tr></thead><tbody id="agg"></tbody></table></div></section>
+<section><h2>本题的四次执行</h2><div id="details"></div><p class="small">耗时来自当前策略执行的整批 8 题。模型读出、重复输入及丢弃的生成均计入。算术终答另计查询与答案的模型 token 等价量。按题号分配与学习分配使用相同的动作次数，实际 token 费用可不同。</p></section>
+<footer class="small" id="source"></footer></main>
+<script type="application/json" id="dataset">__PAYLOAD__</script><script>
+const data=JSON.parse(document.querySelector('#dataset').textContent);
+const labels={original:'Original70',short:'固定短答',learned:'学习分配',fixed_quota:'题号分配'};
+const actions=['64 推理＋160 终答上限','完整 Original70','算术程序'];
+const el=id=>document.getElementById(id);const fmt=n=>n.toLocaleString('zh-CN');let timer=null;
+function stop(){clearInterval(timer);timer=null;el('play').textContent='播放'}
+function step(n){let i=Number(el('pos').value)+n;el('pos').value=Math.min(31,Math.max(0,i));render();if(i>=31)stop()}
+function render(){
+ const i=Number(el('pos').value),q=data.items[i],ss=q.seeds[el('seed').value],l=ss.learned;
+ el('count').textContent=(i+1)+' / 32';el('qid').textContent=q.id;el('question').textContent=q.question;
+ el('decision').textContent='学习分配选择'+actions[l.code]+'。参考答案为 '+q.answer+'。';
+ el('observed').textContent='两次读出分别选原顺序第 '+l.readChoices.join('、')+' 项，花费 '+l.bill[0]+' 个生成 token、含输入共 '+l.bill[1]+' 个。算术程序'+(l.proposal?'提出 '+l.proposal:'弃答')+'。';
+ const max=Math.max(...Object.values(ss).map(s=>s.cumulative[1]));el('agg').replaceChildren();el('details').replaceChildren();
+ for(const [arm,label] of Object.entries(labels)){
+  const row=ss[arm],tr=document.createElement('tr');for(const text of [label,fmt(row.cumulative[0])+' / '+(i+1),fmt(row.cumulative[1]),fmt(row.cumulative[2])]){const td=document.createElement('td');td.textContent=text;tr.append(td)}
+  const bar=document.createElement('span');bar.className='bar';const fill=document.createElement('i');fill.style.width=(100*row.cumulative[1]/max)+'%';bar.append(fill);tr.children[2].append(bar);el('agg').append(tr);
+  const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');detail.open=arm==='learned';summary.textContent=label+' · '+actions[row.code]+' · '+(row.metrics[0]?'答对':'答错')+' · 生成 '+fmt(row.metrics[1])+' / 总量 '+fmt(row.metrics[2])+' · 本批 '+row.seconds.toFixed(1)+' 秒';pre.textContent=row.text||'该次执行没有终答文本。';detail.append(summary,pre);el('details').append(detail)
+ }
+ el('source').textContent=data.version+' · 分种子核验 SHA-256 '+data.source;
+}
+el('play').onclick=()=>{if(timer){stop();return}if(Number(el('pos').value)===31)el('pos').value=0;render();el('play').textContent='暂停';timer=setInterval(()=>step(1),1700)};
+el('back').onclick=()=>{stop();step(-1)};el('next').onclick=()=>{stop();step(1)};el('pos').oninput=()=>{stop();render()};el('seed').onchange=render;render();
+</script></html>

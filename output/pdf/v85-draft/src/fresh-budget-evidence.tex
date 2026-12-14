@@ -1,0 +1,40 @@
+\section{Fresh-Budget Experiment and Independent Reference}
+\label{app:fresh-budget}
+\paragraph{Protocol.}
+The evaluation uses a frozen Qwen3-0.6B reasoner on 48 new GSM8K questions. We evaluate 24 policy configurations over two actual remaining-token budgets. The 4,000-token controllers use three frozen fits from 24 training questions and 32 calibration questions. Each fit ensembles five linear action-value heads on ten prefix features. The 4,608-token original greedy control uses the original 70 training and 30 calibration questions. The auxiliary cost predictor is an action-specific log-ridge model fit on the same 24 training questions. All evaluations reuse frozen weights.
+
+For each budget and question we generate three prefix seeds. All policies commit before action outcomes. Feasible action forks run sequentially in randomized order. The fixed mixture uses STOP at 4,608 with probability $8/9$ and CONTINUE at 4,000 with probability $1/9$. The table reports its expected deployment costs. Question-cluster bootstrap intervals preserve all seed and fit repeats within each question.
+
+\begin{table}[H]
+\centering\small
+\caption{Observed policy operating points on the fresh budget panel.}
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Accuracy (\%) & Output tokens & Submitted input tokens & Component seconds\\
+\midrule
+Original greedy & 75.00 & 575.47 & 672.10 & 15.897\\
+Same-fit greedy & 75.00 & 666.82 & 753.78 & 17.424\\
+Deterministic mode & 73.38 & 542.33 & 533.49 & 14.138\\
+Reference sampler & 76.62 & 683.27 & 777.47 & 17.903\\
+Fixed STOP at 4608 & 74.31 & 473.84 & 448.67 & 13.013\\
+Fixed mixture & 74.77 & 519.03 & 532.79 & 14.132\\
+Ordinary Softmax & 77.78 & 771.43 & 874.90 & 20.273\\
+Bootstrap Thompson & 76.39 & 697.85 & 805.03 & 18.318\\
+Fixed VERIFY at 4608 & 77.78 & 603.36 & 681.62 & 16.645\\
+Fixed CONTINUE at 4000 & 78.47 & 880.51 & 1205.79 & 23.091\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\paragraph{Independent mechanism.}
+For each of 24 prespecified 4,000-token states, we collect four continuations per feasible action using a seed stream independent of the online outcomes. The sample estimate for relative error correction is 0.1283 and the value sacrificed is 0.1016. Net utility versus greedy is 0.0268 with interval $[-0.0056,0.0659]$. Relative to the deterministic mode the utility difference is -0.0010 with interval $[-0.0304,0.0277]$. Relative to the training prior alone it is -0.0024 with interval $[-0.0132,0.0078]$. The reference sampler uses 35.03 fewer expected full tokens per question than the prior alone, with interval 16.75 to 54.24 fewer tokens.
+
+
+\paragraph{Token forecasts and acquisition.}
+The independent finite-action WAPE is 10.14\%, compared with 15.56\%
+for realized selected actions. The audit verifies 288 online states,
+944 online forks and 312 independent forks. Two sessions on one
+retained RTX 3090 use 742,992 generated tokens, including persisted
+work discarded at the checkpoint boundary. Recorded acquisition wall
+time after model startup is 5.53 hours.

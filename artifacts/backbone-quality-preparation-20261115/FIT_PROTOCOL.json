@@ -1,0 +1,69 @@
+{
+  "registered_utc": "2026-11-15T20:05:53.896943+00:00",
+  "training_questions": 64,
+  "training_only": true,
+  "validation_used": false,
+  "outer_folds": 4,
+  "inner_folds": 3,
+  "seed": 20261120,
+  "candidates": [
+    {
+      "representation": "constant",
+      "estimator": "constant"
+    },
+    {
+      "representation": "numeric",
+      "estimator": "ridge",
+      "alpha": 0.01
+    },
+    {
+      "representation": "numeric",
+      "estimator": "ridge",
+      "alpha": 0.1
+    },
+    {
+      "representation": "last",
+      "estimator": "ridge",
+      "alpha": 1.0
+    },
+    {
+      "representation": "last",
+      "estimator": "ridge",
+      "alpha": 100.0
+    },
+    {
+      "representation": "last",
+      "estimator": "extra_trees",
+      "min_leaf": 8
+    },
+    {
+      "representation": "last",
+      "estimator": "extra_trees",
+      "min_leaf": 16
+    }
+  ],
+  "prices": [
+    0.0,
+    0.005,
+    0.01,
+    0.025,
+    0.05,
+    0.1,
+    0.15,
+    0.3
+  ],
+  "required_accuracy_gain_pp": 0.5,
+  "required_token_saving": 0.05,
+  "selection": "Inner out-of-fold correctness maximized under >= quality-control and best-fixed accuracy and <= 95% of both full-token costs; no feasible candidate falls back to quality-only control. Outer data is only evaluated.",
+  "interpretation": "Small, training-only development; all repeats stay within question folds. Nominal paired bootstrap intervals exclude refitting and search uncertainty. The gate requires >=0.5 percentage point accuracy gain and >=5% full-token savings against both nested best-fixed and quality-only same-information controls. Passing only permits fresh same-backbone validation; it is not a publication or cross-model confirmation.",
+  "source_sha256": {
+    "scripts/fit_backbone_quality.py": "8e54aa478e3e54fce9c02c7efce85186be16043e2e1d28f1fa26528e5892d50f",
+    "scripts/fit_quality_constrained.py": "28b7406906c70ad07932a08b1d1a716593bffb145121bab5004d663c5c80dbf7",
+    "scripts/audit_backbone_development.py": "75d3ad47f4b1be9cae920c039ad34190715c9d3de8c16b20839414c0a5e871f4",
+    "scripts/repeated_pilot_model.py": "475657d8bccf033fb9f735843b8a8fab7650d908262c1bb7af0a2ec927bc3a42",
+    "scripts/paired_flip_stopping.py": "b01683f65cb9b98ed649cec74b4141c03bc9d65809508e1ab243fbd07224dc18",
+    "scripts/audit_compare_study.py": "bac487e79e6551bb7eefe0e5cca3d0286f689b33b9b21067b9ded34d54068335"
+  },
+  "bootstrap_samples": 2000,
+  "acquisition_protocol_sha256": "2695c8ccc78542e7e5a32985538a6de42df6ee63d5d2d6b59cde21178de4fc58"
+}

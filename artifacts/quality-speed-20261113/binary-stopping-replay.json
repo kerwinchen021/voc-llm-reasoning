@@ -1,0 +1,137 @@
+{
+  "scope": "Post-hoc single-checkpoint replay on the original B150 questions using archived GPU outcomes. Two stochastic repeats per question. No new GPU or latency measurement.",
+  "cohort_questions": 150,
+  "repeats_per_question": 2,
+  "checkpoint_tokens": 256,
+  "continuation_tokens": 512,
+  "final_answer_cap": 4096,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "output_token_price_per_1024": 0.1,
+  "confidence_threshold": 0.75,
+  "fitting_questions": 320,
+  "controller_sha256": "3abc524ac4297f8d9fd11d0d8b3af78d03fd08c362f08350bffb2b39133a59fd",
+  "audited_input_sha256": {
+    "manifest.json": "92a6a64fb5df2a329ebd638fb3092bd69213ab26aff12cbcb4e46d10cd2ea650",
+    "states.jsonl": "4043437532d54417670a069ce2092eea76d2b51df553952d9dd0879ff923075e",
+    "rollouts.jsonl": "f22b690e2ed3d737b7d53456561778e43f12e473eb5c263733fd4d27d6dbdb47",
+    "errors.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "measurements": {
+    "always_finalize": {
+      "stopped": 150,
+      "continued": 0,
+      "correct_draws": 189,
+      "accuracy": 0.63,
+      "full_tokens_per_question": 494.9433333333333
+    },
+    "fixed512": {
+      "stopped": 0,
+      "continued": 150,
+      "correct_draws": 213,
+      "accuracy": 0.71,
+      "full_tokens_per_question": 918.4833333333333
+    },
+    "confidence": {
+      "stopped": 44,
+      "continued": 106,
+      "correct_draws": 206,
+      "accuracy": 0.6866666666666666,
+      "full_tokens_per_question": 798.3933333333333
+    },
+    "gain_only": {
+      "stopped": 0,
+      "continued": 150,
+      "correct_draws": 213,
+      "accuracy": 0.71,
+      "full_tokens_per_question": 918.4833333333333
+    },
+    "voc": {
+      "stopped": 11,
+      "continued": 139,
+      "correct_draws": 211,
+      "accuracy": 0.7033333333333334,
+      "full_tokens_per_question": 887.3
+    }
+  },
+  "voc_vs_reference": {
+    "fixed512": {
+      "changed_decisions": 11,
+      "newly_correct_draws": 0,
+      "previously_correct_draws_lost": 2,
+      "accuracy_difference_pp": {
+        "value": -0.6666666666666666,
+        "paired_question_95": [
+          -1.666666666666667,
+          0.0
+        ]
+      },
+      "tokens_saved_percent": {
+        "value": 3.3950897312598705,
+        "paired_question_95": [
+          1.4889116914438039,
+          5.583927188054928
+        ]
+      }
+    },
+    "confidence": {
+      "changed_decisions": 33,
+      "newly_correct_draws": 6,
+      "previously_correct_draws_lost": 1,
+      "accuracy_difference_pp": {
+        "value": 1.6666666666666667,
+        "paired_question_95": [
+          0.0,
+          3.666666666666667
+        ]
+      },
+      "tokens_saved_percent": {
+        "value": -11.135697525864451,
+        "paired_question_95": [
+          -15.443393277248497,
+          -7.393614182757624
+        ]
+      }
+    },
+    "gain_only": {
+      "changed_decisions": 11,
+      "newly_correct_draws": 0,
+      "previously_correct_draws_lost": 2,
+      "accuracy_difference_pp": {
+        "value": -0.6666666666666666,
+        "paired_question_95": [
+          -1.666666666666667,
+          0.0
+        ]
+      },
+      "tokens_saved_percent": {
+        "value": 3.3950897312598705,
+        "paired_question_95": [
+          1.4889116914438039,
+          5.583927188054928
+        ]
+      }
+    }
+  }
+}

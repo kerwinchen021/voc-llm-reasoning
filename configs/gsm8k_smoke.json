@@ -1,0 +1,24 @@
+{
+  "name": "gsm8k-training-smoke",
+  "backend": "hf",
+  "purpose": "development",
+  "model": {
+    "id": "Qwen/Qwen3-0.6B",
+    "revision": "main",
+    "device": "auto",
+    "dtype": "auto",
+    "local_files_only": false
+  },
+  "data": {
+    "source": "gsm8k",
+    "split": "train",
+    "partition": "train",
+    "revision": "main",
+    "limit": 20,
+    "seed": 42
+  },
+  "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 20},
+  "reasoning_budgets": [512, 1024, 2048],
+  "answer_budget": 128,
+  "seeds": [42]
+}

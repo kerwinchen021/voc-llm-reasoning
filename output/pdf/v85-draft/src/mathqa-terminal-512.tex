@@ -1,0 +1,22 @@
+\subsection{Measured Stochastic Selection at the Finalization Cap}
+\label{app:mathqa-stochastic-rescues}
+On the 512 independent MathQA questions, the frozen 768-token policy reaches the terminal rescue stage in 123 seeded prefixes. These prefixes have paid native reasoning and an unresolved numeric option. We retain each observed prefix and generate two new continuations per action and policy. All five arms run in randomized order within the original batches. The two estimated-score policies share the fixed Q, the same fitted accuracy and token differences, and the same cost price. They differ in how they select from VERIFY and RESTART.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Measured terminal actions and equal-time comparisons.}
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Accuracy (\%) & Added s & Added tokens & Matched accuracy (\%) \\
+\midrule
+VERIFY & 66.70 & 0.0582 & 0.47 & 66.70 \\
+RESTART & 65.33 & 0.0947 & 8.15 & 64.54 \\
+Fixed 50/50 & 65.53 & 0.0794 & 4.37 & 64.93 \\
+Greedy, fitted & 65.92 & 0.0873 & 5.34 & 65.04 \\
+Softmax, fitted & 65.33 & 0.0789 & 4.44 & 64.79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We match the terminal component at 0.0582 added seconds per question by mixing measured policy endpoints with the common prefix outcome. The resulting expected softmax-minus-greedy difference is -0.25 accuracy points (95\% paired interval [-0.69, +0.19]). The difference versus fixed half is -0.13 points [-0.40, +0.08]. VERIFY changes accuracy by +1.91 points [+1.17, +2.69] relative to same-score softmax. The intervals retain both seeds and repeats within each paired hardware group.
+

@@ -178,3 +178,12 @@ v70/analyze_v70.py          v70 分析：AUC 与多数投票准确率
 v70/v68_check.jsonl         贪心核对用的 v68 交卷结果（20 行）
 v70/v70_result_qwen3_0.6b.json  我们的 v70 分析结果
 ```
+
+## 合并进来的分支（2026-12-13）
+
+本分支在上面的 v68 交付物之外，合并了与 Panfeng 相关的两条分支的全部历史和文件：
+
+- `panfeng-jiang`：课程项目早期开发记录（Value of Computation，Counterfactual Action-Value Learning）。原 README 见 [README_panfeng-jiang.md](README_panfeng-jiang.md)。
+- `local-handoff-2026-11-23`：VoC 研究交接分支（HANDOFF、AGENTS、实验运行记录、研究站材料）。原 README 见 [README_local-handoff-2026-11-23.md](README_local-handoff-2026-11-23.md)。
+
+两条分支除 `README.md` 和 `.gitignore` 外没有同名文件：本文件保留 Panfeng-Final 的说明，两份 `.gitignore` 取并集。

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "created_utc": "2026-11-15T02:41:36.892152+00:00",
+  "status": "prepared_training_only",
+  "scope": "Prospective CPU-only model development on the 512-question training bank; never replace the frozen signal-scale screen",
+  "training_bank_sha256": "7757d8180f9740c5ed17eba1bdeb5b649d2e46fd8c848821b125e585da343198",
+  "source_model_module_sha256": "099b197e2fe2d9a7f28dcbf360a3ea495d0724eb00474fb6d572dbcf285ba3da",
+  "fixed_price": 0.15,
+  "outer_folds": 6,
+  "inner_folds": 4,
+  "cv_seed": 20261115,
+  "candidates": [
+    {
+      "mode": "constant",
+      "alpha": 0.0
+    },
+    {
+      "mode": "numeric",
+      "alpha": 100.0
+    },
+    {
+      "mode": "full_hidden",
+      "alpha": 1.0
+    },
+    {
+      "mode": "hidden_numeric_rbf",
+      "alpha": 1.0,
+      "gamma": 1.0
+    },
+    {
+      "mode": "hidden_numeric_rbf",
+      "alpha": 10.0,
+      "gamma": 1.0
+    },
+    {
+      "mode": "numeric_forest",
+      "max_depth": 4,
+      "min_samples_leaf": 32
+    },
+    {
+      "mode": "numeric_forest",
+      "max_depth": 6,
+      "min_samples_leaf": 16
+    }
+  ],
+  "training_gate": {
+    "minimum_relative_gain_mse_improvement": 0.05,
+    "minimum_utility_delta_exclusive": 0
+  },
+  "fresh_validation_required": true,
+  "existing_validation_must_not_be_used_for_selection": true,
+  "original_registration_unchanged": true,
+  "gpu_acquisition_authorized_by_this_file": false,
+  "budget_scope": "Any later development remains within separately authorized stage limits; no large matrix expansion without fresh validation support"
+}

@@ -1,0 +1,27 @@
+\subsection{Independent Confirmation on MathQA Validation Questions}
+\label{app:mathqa-validation-replication}
+We reserve 512 distinct numeric-choice questions from the author validation split using the pinned dataset and a deterministic question ordering. The exposure check excludes observed question groups and duplicate bodies. Only earlier collections select the candidate. The arithmetic gate can align a verified template to a subset of the visible quantities while preserving their order. It retains previously accepted exact-program decisions.
+
+When the arithmetic gate abstains, the frozen controller executes its selected original action. If finalization reaches 768 tokens, the candidate can invoke bounded VERIFY. We run full Original70 and the candidate in randomized order per batch with two paired seeds. Each model call pays all generated tokens. We independently regrade 2,048 policy outputs.
+
+\begin{table}[!ht]
+\centering\small
+\caption{New questions with the complete measured policies.}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Accuracy (\%) & Tokens & Seconds \\
+\midrule
+Original70 & 64.26 & 920.99 & 7.080 \\
+Arithmetic only & 67.29 & 669.22 & -- \\
+Full candidate & 66.50 & 523.83 & 3.876 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The full candidate accuracy difference is +2.25 points, with paired 95\% interval [-0.29, +4.88]. Its seed effects are +2.93, +1.56 points. The rule saves 43.12\% of output [39.10, 47.04] and 45.25\% of measured runtime [39.91, 50.14]. We compute the arithmetic-only comparison by retaining the observed Original70 outcomes when the arithmetic gate abstains.
+Another experiment used Metal during part of the measurement period. The paired batches measure elapsed time under this local schedule.
+Measured savings are 40.22\% over 216 earlier questions and 48.53\% over 288 questions after the peer workload reported its exit. These timing partitions contain different questions.
+The candidate includes 11.19 seconds of measured routing. Adding the 2.06-second one-time projection index build gives 45.22\% wall-time saving.
+
+On the fallback paths, WAPE is 32.14\% at the query stage and 23.55\% after the native prefix and Q decision. The latter predicts 747.86 tokens versus 749.17 measured.
+

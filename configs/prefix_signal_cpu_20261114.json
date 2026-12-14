@@ -1,0 +1,19 @@
+{
+  "study": "prefix-signal-cpu-20261114",
+  "scope": "Development diagnosis using existing training and validation branches; no fresh test claims",
+  "checkpoint": 128,
+  "continuation_cap": 384,
+  "train_questions": 320,
+  "validation_questions": 192,
+  "folds": 5,
+  "fold_seed": 20261114,
+  "regularization_C": [0.03, 0.3, 3.0],
+  "text_weights": [0.0, 1.0, 3.0],
+  "text_features": "word TF-IDF, 1-2 grams, min_df=2, max_features=12000, fitted inside each training fold",
+  "selection": "minimum out-of-fold squared error of P(rescue)-P(spoil), ties by candidate name",
+  "threshold": "lowest OOF full tokens among thresholds meeting OOF always-continue accuracy",
+  "validation_reselection": false,
+  "read_test_branches": false,
+  "gpu_required": false,
+  "paid_compute_authorized_by_this_file": false
+}

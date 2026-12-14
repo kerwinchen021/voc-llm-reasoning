@@ -1,0 +1,3370 @@
+{
+  "status": "complete",
+  "training_only": true,
+  "gpu_started": false,
+  "training_questions": 128,
+  "resource_contexts": 608,
+  "grouped_resource_folds": 4,
+  "whole_pipeline_nested_validation": false,
+  "upstream_features": "Frozen LoRA OOF action predictions.",
+  "source_sha256": {
+    "scripts/batch_tail_cost.py": "66c58ca0038244d18727d9274c46b7855bbafabcc08d9519958adf23e783fc8e",
+    "scripts/batch_tail_allocator.py": "f3633cb8d4734d02beef31d266207479e08f8c9ee05c0e5d4f55bc00e6434418",
+    "scripts/develop_batch_tail_cost.py": "d62859844101bfe1b9e2ae750a6616982c13658e202ffe5d1ecc430eb2eedfee"
+  },
+  "input_sha256": {
+    "artifacts/joint-voc-20261111/run/training/resource-batches.jsonl": "949065967566ed68c8cc99c85f3d2a3342c787f398c05d283f463c8962da7b89",
+    "artifacts/joint-voc-20261111/run/training/new-training-items.json": "392666dbade43903919211b05d13e45f13aef8d7d5ec46b52e10e58ba1978068",
+    "artifacts/lora-voc-20261111/run/model/OOF_PREDICTIONS.json": "028bdcbb34bd63ee7cd712068f8c2f3d12a1091723428623739f42e0376d7ae8",
+    "artifacts/lora-voc-20261111/run/model/controller.json": "8048fbe42ee01e6008b538ec9347b9b771d2bba4b2dbdd0647857e122c742f83"
+  },
+  "candidates": {
+    "legacy_absolute": {
+      "feature_family": "legacy",
+      "paired_training": false,
+      "absolute_rmse_seconds": [
+        10.415992348127377,
+        3.0392572454860476
+      ],
+      "difference_rmse_seconds": [
+        11.74537591692228,
+        2.536403638339164
+      ],
+      "wall_saving_sign_accuracy": 0.7775735294117647,
+      "false_wall_saving_fraction_of_nonreference_contexts": 0.1488970588235294,
+      "difference_error_radius_seconds": {
+        "wall": 10.82341745913158,
+        "latency": 1.701908565813394
+      },
+      "folds": [
+        {
+          "held_blocks": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "fitting_blocks": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            9,
+            10,
+            11,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "fitting_blocks": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            14,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            2,
+            6,
+            10,
+            14
+          ],
+          "fitting_blocks": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            3,
+            7,
+            11,
+            15
+          ],
+          "fitting_blocks": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "selection_score": 1.0
+    },
+    "legacy_paired": {
+      "feature_family": "legacy",
+      "paired_training": true,
+      "absolute_rmse_seconds": [
+        10.590975098096719,
+        3.0171298643751707
+      ],
+      "difference_rmse_seconds": [
+        11.644243423983148,
+        2.5364735505165283
+      ],
+      "wall_saving_sign_accuracy": 0.7573529411764706,
+      "false_wall_saving_fraction_of_nonreference_contexts": 0.125,
+      "difference_error_radius_seconds": {
+        "wall": 10.652207910021183,
+        "latency": 1.598762068994187
+      },
+      "folds": [
+        {
+          "held_blocks": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "fitting_blocks": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            9,
+            10,
+            11,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "fitting_blocks": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            14,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            2,
+            6,
+            10,
+            14
+          ],
+          "fitting_blocks": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            3,
+            7,
+            11,
+            15
+          ],
+          "fitting_blocks": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "selection_score": 0.995708577149404
+    },
+    "tail_absolute": {
+      "feature_family": "tail",
+      "paired_training": false,
+      "absolute_rmse_seconds": [
+        9.904799528535502,
+        2.8454713198670967
+      ],
+      "difference_rmse_seconds": [
+        10.015364721283806,
+        2.3724152072110005
+      ],
+      "wall_saving_sign_accuracy": 0.8033088235294118,
+      "false_wall_saving_fraction_of_nonreference_contexts": 0.04779411764705882,
+      "difference_error_radius_seconds": {
+        "wall": 3.8982303162961784,
+        "latency": 0.7198514460544114
+      },
+      "folds": [
+        {
+          "held_blocks": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "fitting_blocks": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            9,
+            10,
+            11,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "fitting_blocks": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            14,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            2,
+            6,
+            10,
+            14
+          ],
+          "fitting_blocks": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            3,
+            7,
+            11,
+            15
+          ],
+          "fitting_blocks": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "selection_score": 0.8940265608911139
+    },
+    "tail_paired": {
+      "feature_family": "tail",
+      "paired_training": true,
+      "absolute_rmse_seconds": [
+        9.890705091007234,
+        2.8432207232930615
+      ],
+      "difference_rmse_seconds": [
+        10.085463867942826,
+        2.287746393905989
+      ],
+      "wall_saving_sign_accuracy": 0.8106617647058824,
+      "false_wall_saving_fraction_of_nonreference_contexts": 0.034926470588235295,
+      "difference_error_radius_seconds": {
+        "wall": 3.610072764223222,
+        "latency": 1.2795506684674223
+      },
+      "folds": [
+        {
+          "held_blocks": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "fitting_blocks": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            9,
+            10,
+            11,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "fitting_blocks": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            14,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            2,
+            6,
+            10,
+            14
+          ],
+          "fitting_blocks": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            15
+          ]
+        },
+        {
+          "held_blocks": [
+            3,
+            7,
+            11,
+            15
+          ],
+          "fitting_blocks": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "selection_score": 0.8803199562025675
+    }
+  },
+  "selected_candidate": "tail_paired",
+  "policy_replay_summary": {
+    "current_budgeted": {
+      "mc_accuracy": 0.732421875,
+      "fixed512_mc_accuracy": 0.76953125,
+      "full_generated_tokens": 749.705078125,
+      "fixed512_full_generated_tokens": 899.58203125,
+      "cpu_planning_seconds": 0.04906157040386461,
+      "fallback_blocks": 0
+    },
+    "new_point_quality_floor": {
+      "mc_accuracy": 0.755859375,
+      "fixed512_mc_accuracy": 0.76953125,
+      "full_generated_tokens": 776.099609375,
+      "fixed512_full_generated_tokens": 899.58203125,
+      "cpu_planning_seconds": 0.010246450663544238,
+      "fallback_blocks": 9
+    },
+    "new_risk_quality_floor": {
+      "mc_accuracy": 0.76953125,
+      "fixed512_mc_accuracy": 0.76953125,
+      "full_generated_tokens": 899.58203125,
+      "fixed512_full_generated_tokens": 899.58203125,
+      "cpu_planning_seconds": 0.009739692701259628,
+      "fallback_blocks": 16
+    }
+  },
+  "policy_replay": [
+    {
+      "block_index": 0,
+      "policy": "current_budgeted",
+      "actions": [
+        "CONTINUE512",
+        "RESTART512",
+        "CONTINUE512",
+        "STOP",
+        "STOP",
+        "CONTINUE512",
+        "RESTART512",
+        "STOP"
+      ],
+      "mc_accuracy": 0.9375,
+      "fixed512_mc_accuracy": 1.0,
+      "full_generated_tokens": 765.90625,
+      "fixed512_full_generated_tokens": 957.15625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 32.22245147155331,
+        "mean_latency_seconds": 20.769744257541586,
+        "gpu_usd_per_query": 0.0007730273516197212
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 76800,
+        "unpruned_available_plans": 468750,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8474224319296926,
+        "predicted_accuracy": 0.8537531123212081,
+        "risk_adjusted_predicted_accuracy": 0.8369176790930984,
+        "predicted_cost_cap_usd_per_query": 0.0008350306685046321,
+        "predicted_mean_latency_cap_seconds": 24.55788332072948,
+        "known_prefix_seconds": 6.9083565189999945,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.034176249988377094,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 0,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "STOP",
+        "RESTART512",
+        "STOP",
+        "STOP",
+        "STOP",
+        "RESTART512",
+        "RESTART512",
+        "STOP"
+      ],
+      "mc_accuracy": 0.84375,
+      "fixed512_mc_accuracy": 1.0,
+      "full_generated_tokens": 636.53125,
+      "fixed512_full_generated_tokens": 957.15625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 28.290825254952676,
+        "mean_latency_seconds": 19.17607422923723,
+        "gpu_usd_per_query": 0.0006787063281413996
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 75,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": false,
+        "predicted_constraints_feasible": true,
+        "fallback_may_exceed_requested_caps": false,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8474224319296926,
+        "predicted_accuracy": 0.8487679193983515,
+        "risk_adjusted_predicted_accuracy": 0.8487679193983515,
+        "predicted_quality_floor": 0.8474224319296926,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8867616822367439,
+          0.29205156814373767
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.706641535327503,
+        "predicted_mean_latency_cap_seconds": 25.143718276688233,
+        "known_prefix_seconds": 6.9083565189999945,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009378750342875719,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.0093987500295043,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 0,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 1.0,
+      "fixed512_mc_accuracy": 1.0,
+      "full_generated_tokens": 957.15625,
+      "fixed512_full_generated_tokens": 957.15625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.456641535327503,
+        "mean_latency_seconds": 25.893718276688233,
+        "gpu_usd_per_query": 0.000730664982646352
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 90,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8474224319296926,
+        "predicted_accuracy": 0.8474224319296926,
+        "risk_adjusted_predicted_accuracy": 0.8474224319296926,
+        "predicted_quality_floor": 0.8474224319296926,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8867616822367439,
+          0.29205156814373767
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.706641535327503,
+        "predicted_mean_latency_cap_seconds": 25.143718276688233,
+        "known_prefix_seconds": 6.9083565189999945,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009135375265032053,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009143749717622995,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 1,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "VERIFY512",
+        "CONTINUE512",
+        "STOP",
+        "STOP",
+        "STOP"
+      ],
+      "mc_accuracy": 0.625,
+      "fixed512_mc_accuracy": 0.625,
+      "full_generated_tokens": 683.09375,
+      "fixed512_full_generated_tokens": 923.28125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.55701680807846,
+        "mean_latency_seconds": 19.159548774130947,
+        "gpu_usd_per_query": 0.0007570633522314049
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 108000,
+        "unpruned_available_plans": 675000,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8579746584093402,
+        "predicted_accuracy": 0.866407132432458,
+        "risk_adjusted_predicted_accuracy": 0.8505597281797973,
+        "predicted_cost_cap_usd_per_query": 0.0008176693316081447,
+        "predicted_mean_latency_cap_seconds": 24.048403526778927,
+        "known_prefix_seconds": 6.734525465000161,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.0429297499358654,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 1,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "STOP",
+        "RESTART512",
+        "STOP",
+        "RESTART512",
+        "RESTART512",
+        "STOP",
+        "CONTINUE128",
+        "STOP"
+      ],
+      "mc_accuracy": 0.6875,
+      "fixed512_mc_accuracy": 0.625,
+      "full_generated_tokens": 648.625,
+      "fixed512_full_generated_tokens": 923.28125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 28.443414193216917,
+        "mean_latency_seconds": 19.912532504296323,
+        "gpu_usd_per_query": 0.0006823669876333383
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 85,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": false,
+        "predicted_constraints_feasible": true,
+        "fallback_may_exceed_requested_caps": false,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8579746584093402,
+        "predicted_accuracy": 0.8605907968670699,
+        "risk_adjusted_predicted_accuracy": 0.8605907968670699,
+        "predicted_quality_floor": 0.8579746584093402,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8327168442188029,
+          0.34174716174246367
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.81527492452087,
+        "predicted_mean_latency_cap_seconds": 25.05456885803556,
+        "known_prefix_seconds": 6.734525465000161,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.011030707973986864,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.011039583012461662,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 1,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.625,
+      "fixed512_mc_accuracy": 0.625,
+      "full_generated_tokens": 923.28125,
+      "fixed512_full_generated_tokens": 923.28125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.56527492452087,
+        "mean_latency_seconds": 25.80456885803556,
+        "gpu_usd_per_query": 0.0007332711338642306
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 88,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8579746584093402,
+        "predicted_accuracy": 0.8579746584093402,
+        "risk_adjusted_predicted_accuracy": 0.8579746584093402,
+        "predicted_quality_floor": 0.8579746584093402,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8327168442188029,
+          0.34174716174246367
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.81527492452087,
+        "predicted_mean_latency_cap_seconds": 25.05456885803556,
+        "known_prefix_seconds": 6.734525465000161,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.00970854191109538,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009715833235532045,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 2,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "STOP",
+        "STOP",
+        "STOP",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.65625,
+      "fixed512_mc_accuracy": 0.65625,
+      "full_generated_tokens": 725.28125,
+      "fixed512_full_generated_tokens": 941.375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.431164260526646,
+        "mean_latency_seconds": 18.90451589475868,
+        "gpu_usd_per_query": 0.0007540441076647878
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 160000,
+        "unpruned_available_plans": 562500,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8135919382110328,
+        "predicted_accuracy": 0.8088597851692317,
+        "risk_adjusted_predicted_accuracy": 0.7954710708777502,
+        "predicted_cost_cap_usd_per_query": 0.0008128571396139928,
+        "predicted_mean_latency_cap_seconds": 23.867963365783694,
+        "known_prefix_seconds": 6.8211288080001395,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.06571624986827374,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 2,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.65625,
+      "fixed512_mc_accuracy": 0.65625,
+      "full_generated_tokens": 941.375,
+      "fixed512_full_generated_tokens": 941.375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 29.427215022523043,
+        "mean_latency_seconds": 25.10196774118237,
+        "gpu_usd_per_query": 0.000705968697462002
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 80,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8135919382110328,
+        "predicted_accuracy": 0.8135919382110328,
+        "risk_adjusted_predicted_accuracy": 0.8135919382110328,
+        "predicted_quality_floor": 0.8135919382110328,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9826663025990703,
+          0.3008148912630748
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 28.677215022523043,
+        "predicted_mean_latency_cap_seconds": 24.35196774118237,
+        "known_prefix_seconds": 6.8211288080001395,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.01109133381396532,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.011103667318820953,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 2,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.65625,
+      "fixed512_mc_accuracy": 0.65625,
+      "full_generated_tokens": 941.375,
+      "fixed512_full_generated_tokens": 941.375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 29.427215022523043,
+        "mean_latency_seconds": 25.10196774118237,
+        "gpu_usd_per_query": 0.000705968697462002
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 87,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8135919382110328,
+        "predicted_accuracy": 0.8135919382110328,
+        "risk_adjusted_predicted_accuracy": 0.8135919382110328,
+        "predicted_quality_floor": 0.8135919382110328,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9826663025990703,
+          0.3008148912630748
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 28.677215022523043,
+        "predicted_mean_latency_cap_seconds": 24.35196774118237,
+        "known_prefix_seconds": 6.8211288080001395,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.010347291827201843,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.010355582926422358,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 3,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "RESTART512",
+        "STOP",
+        "CONTINUE512",
+        "STOP",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.8125,
+      "fixed512_mc_accuracy": 0.875,
+      "full_generated_tokens": 681.65625,
+      "fixed512_full_generated_tokens": 828.4375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.643165665334237,
+        "mean_latency_seconds": 19.105831174946697,
+        "gpu_usd_per_query": 0.0007351397586999234
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 184320,
+        "unpruned_available_plans": 675000,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8931649808128841,
+        "predicted_accuracy": 0.9030593212903297,
+        "risk_adjusted_predicted_accuracy": 0.8896208368169694,
+        "predicted_cost_cap_usd_per_query": 0.0007972418563778219,
+        "predicted_mean_latency_cap_seconds": 22.463593279924098,
+        "known_prefix_seconds": 6.751811974999782,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.17935024993494153,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 3,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "STOP",
+        "STOP",
+        "STOP",
+        "RESTART512",
+        "STOP",
+        "CONTINUE128",
+        "STOP",
+        "STOP"
+      ],
+      "mc_accuracy": 0.8125,
+      "fixed512_mc_accuracy": 0.875,
+      "full_generated_tokens": 499.71875,
+      "fixed512_full_generated_tokens": 828.4375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 26.777017549136318,
+        "mean_latency_seconds": 15.186045267408714,
+        "gpu_usd_per_query": 0.0006423895766762967
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 63,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": false,
+        "predicted_constraints_feasible": true,
+        "fallback_may_exceed_requested_caps": false,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8931649808128841,
+        "predicted_accuracy": 0.8947557595257223,
+        "risk_adjusted_predicted_accuracy": 0.8947557595257223,
+        "predicted_quality_floor": 0.8931649808128841,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9240239632299332,
+          0.3264171823320874
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.865684089337584,
+        "predicted_mean_latency_cap_seconds": 23.523725327011217,
+        "known_prefix_seconds": 6.751811974999782,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.019231624901294708,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.019242667127400637,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 3,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.875,
+      "fixed512_mc_accuracy": 0.875,
+      "full_generated_tokens": 828.4375,
+      "fixed512_full_generated_tokens": 828.4375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.61568408933758,
+        "mean_latency_seconds": 24.273725327011217,
+        "gpu_usd_per_query": 0.0007344804665312384
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 84,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8931649808128841,
+        "predicted_accuracy": 0.8931649808128841,
+        "risk_adjusted_predicted_accuracy": 0.8931649808128841,
+        "predicted_quality_floor": 0.8931649808128841,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9240239632299332,
+          0.3264171823320874
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.865684089337584,
+        "predicted_mean_latency_cap_seconds": 23.523725327011217,
+        "known_prefix_seconds": 6.751811974999782,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.012522624805569649,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.012530750129371881,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 4,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "CONTINUE128",
+        "CONTINUE128",
+        "RESTART512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE128"
+      ],
+      "mc_accuracy": 0.8125,
+      "fixed512_mc_accuracy": 0.84375,
+      "full_generated_tokens": 792.8125,
+      "fixed512_full_generated_tokens": 929.125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 32.30350624450814,
+        "mean_latency_seconds": 20.36447912524047,
+        "gpu_usd_per_query": 0.0007749718826411652
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 57600,
+        "unpruned_available_plans": 390625,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7658910458367979,
+        "predicted_accuracy": 0.7683252074847059,
+        "risk_adjusted_predicted_accuracy": 0.753026825014414,
+        "predicted_cost_cap_usd_per_query": 0.0008349897926778941,
+        "predicted_mean_latency_cap_seconds": 23.952742453219226,
+        "known_prefix_seconds": 6.736209851999774,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.018555750139057636,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 4,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.84375,
+      "fixed512_mc_accuracy": 0.84375,
+      "full_generated_tokens": 929.125,
+      "fixed512_full_generated_tokens": 929.125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.62481058687961,
+        "mean_latency_seconds": 25.298930132125182,
+        "gpu_usd_per_query": 0.0007346994142494375
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 84,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.765891045836798,
+        "predicted_accuracy": 0.765891045836798,
+        "risk_adjusted_predicted_accuracy": 0.765891045836798,
+        "predicted_quality_floor": 0.765891045836798,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8867616822367439,
+          0.29205156814373767
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.87481058687961,
+        "predicted_mean_latency_cap_seconds": 24.548930132125182,
+        "known_prefix_seconds": 6.736209851999774,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.008473582565784454,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.008481083903461695,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 4,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.84375,
+      "fixed512_mc_accuracy": 0.84375,
+      "full_generated_tokens": 929.125,
+      "fixed512_full_generated_tokens": 929.125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.62481058687961,
+        "mean_latency_seconds": 25.298930132125182,
+        "gpu_usd_per_query": 0.0007346994142494375
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 82,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.765891045836798,
+        "predicted_accuracy": 0.765891045836798,
+        "risk_adjusted_predicted_accuracy": 0.765891045836798,
+        "predicted_quality_floor": 0.765891045836798,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8867616822367439,
+          0.29205156814373767
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.87481058687961,
+        "predicted_mean_latency_cap_seconds": 24.548930132125182,
+        "known_prefix_seconds": 6.736209851999774,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.00854495819658041,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.008562665898352861,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 5,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE128",
+        "STOP",
+        "STOP"
+      ],
+      "mc_accuracy": 0.78125,
+      "fixed512_mc_accuracy": 0.78125,
+      "full_generated_tokens": 759.90625,
+      "fixed512_full_generated_tokens": 924.875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 33.02965617383042,
+        "mean_latency_seconds": 20.766176203501647,
+        "gpu_usd_per_query": 0.000792392461495583
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 187500,
+        "unpruned_available_plans": 562500,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.6315991463335829,
+        "predicted_accuracy": 0.606032811170198,
+        "risk_adjusted_predicted_accuracy": 0.5931398570706962,
+        "predicted_cost_cap_usd_per_query": 0.0008525049247001565,
+        "predicted_mean_latency_cap_seconds": 25.35361234013422,
+        "known_prefix_seconds": 6.728832632000376,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.057900041807442904,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 5,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.78125,
+      "fixed512_mc_accuracy": 0.78125,
+      "full_generated_tokens": 924.875,
+      "fixed512_full_generated_tokens": 924.875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.49410203305689,
+        "mean_latency_seconds": 26.64804532315317,
+        "gpu_usd_per_query": 0.0007555540058070459
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 66,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.631599146333583,
+        "predicted_accuracy": 0.631599146333583,
+        "risk_adjusted_predicted_accuracy": 0.631599146333583,
+        "predicted_quality_floor": 0.631599146333583,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8327168442188029,
+          0.34174716174246367
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 30.74410203305689,
+        "predicted_mean_latency_cap_seconds": 25.89804532315317,
+        "known_prefix_seconds": 6.728832632000376,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.008751375135034323,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.008758666925132275,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 5,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.78125,
+      "fixed512_mc_accuracy": 0.78125,
+      "full_generated_tokens": 924.875,
+      "fixed512_full_generated_tokens": 924.875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.49410203305689,
+        "mean_latency_seconds": 26.64804532315317,
+        "gpu_usd_per_query": 0.0007555540058070459
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 70,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.631599146333583,
+        "predicted_accuracy": 0.631599146333583,
+        "risk_adjusted_predicted_accuracy": 0.631599146333583,
+        "predicted_quality_floor": 0.631599146333583,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8327168442188029,
+          0.34174716174246367
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 30.74410203305689,
+        "predicted_mean_latency_cap_seconds": 25.89804532315317,
+        "known_prefix_seconds": 6.728832632000376,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.008591249585151672,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.008597707841545343,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 6,
+      "policy": "current_budgeted",
+      "actions": [
+        "RESTART512",
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "RESTART512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "VERIFY512"
+      ],
+      "mc_accuracy": 0.8125,
+      "fixed512_mc_accuracy": 0.6875,
+      "full_generated_tokens": 984.1875,
+      "fixed512_full_generated_tokens": 1036.625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 33.347858549406084,
+        "mean_latency_seconds": 22.10248516457201,
+        "gpu_usd_per_query": 0.0008000262425531017
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 225000,
+        "unpruned_available_plans": 562500,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.6446927218689145,
+        "predicted_accuracy": 0.6529194617864631,
+        "risk_adjusted_predicted_accuracy": 0.640319695742915,
+        "predicted_cost_cap_usd_per_query": 0.0008585651367429039,
+        "predicted_mean_latency_cap_seconds": 24.79855397743902,
+        "known_prefix_seconds": 6.7154016839995165,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.07513516675680876,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 6,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "RESTART512",
+        "STOP",
+        "RESTART512",
+        "STOP",
+        "RESTART512",
+        "RESTART512",
+        "RESTART512",
+        "RESTART512"
+      ],
+      "mc_accuracy": 0.78125,
+      "fixed512_mc_accuracy": 0.6875,
+      "full_generated_tokens": 1035.09375,
+      "fixed512_full_generated_tokens": 1036.625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 28.443621597975294,
+        "mean_latency_seconds": 23.089103479300952,
+        "gpu_usd_per_query": 0.0006823719633426267
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 82,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": false,
+        "predicted_constraints_feasible": true,
+        "fallback_may_exceed_requested_caps": false,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.6446927218689145,
+        "predicted_accuracy": 0.6471923785288318,
+        "risk_adjusted_predicted_accuracy": 0.6471923785288318,
+        "predicted_quality_floor": 0.6446927218689145,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9826663025990703,
+          0.3008148912630748
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.749636420613463,
+        "predicted_mean_latency_cap_seconds": 24.735496862638094,
+        "known_prefix_seconds": 6.7154016839995165,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009501167107373476,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009510041680186987,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 6,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.6875,
+      "fixed512_mc_accuracy": 0.6875,
+      "full_generated_tokens": 1036.625,
+      "fixed512_full_generated_tokens": 1036.625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.499636420613463,
+        "mean_latency_seconds": 25.485496862638094,
+        "gpu_usd_per_query": 0.0007316964442759906
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 82,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.6446927218689145,
+        "predicted_accuracy": 0.6446927218689145,
+        "risk_adjusted_predicted_accuracy": 0.6446927218689145,
+        "predicted_quality_floor": 0.6446927218689145,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9826663025990703,
+          0.3008148912630748
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.749636420613463,
+        "predicted_mean_latency_cap_seconds": 24.735496862638094,
+        "known_prefix_seconds": 6.7154016839995165,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.0091669587418437,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009174458682537079,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 7,
+      "policy": "current_budgeted",
+      "actions": [
+        "RESTART512",
+        "VERIFY512",
+        "STOP",
+        "CONTINUE512",
+        "STOP",
+        "RESTART512",
+        "STOP",
+        "STOP"
+      ],
+      "mc_accuracy": 0.65625,
+      "fixed512_mc_accuracy": 0.71875,
+      "full_generated_tokens": 709.625,
+      "fixed512_full_generated_tokens": 885.84375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 29.974082324363874,
+        "mean_latency_seconds": 17.884186777465388,
+        "gpu_usd_per_query": 0.0007190882263222641
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 40500,
+        "unpruned_available_plans": 675000,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8670037101135036,
+        "predicted_accuracy": 0.8942764128491376,
+        "risk_adjusted_predicted_accuracy": 0.8716351110869783,
+        "predicted_cost_cap_usd_per_query": 0.0007825533737133779,
+        "predicted_mean_latency_cap_seconds": 22.988770030803963,
+        "known_prefix_seconds": 6.786307147999651,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.015313124749809504,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 7,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "STOP",
+        "STOP",
+        "STOP",
+        "STOP",
+        "STOP",
+        "RESTART512",
+        "STOP",
+        "STOP"
+      ],
+      "mc_accuracy": 0.625,
+      "fixed512_mc_accuracy": 0.71875,
+      "full_generated_tokens": 512.84375,
+      "fixed512_full_generated_tokens": 885.84375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 25.770561427119638,
+        "mean_latency_seconds": 14.704518365428772,
+        "gpu_usd_per_query": 0.0006182443588237424
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 62,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": false,
+        "predicted_constraints_feasible": true,
+        "fallback_may_exceed_requested_caps": false,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8670037101135035,
+        "predicted_accuracy": 0.8681921944273034,
+        "risk_adjusted_predicted_accuracy": 0.8681921944273034,
+        "predicted_quality_floor": 0.8670037101135035,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9240239632299332,
+          0.3264171823320874
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 28.981628609281643,
+        "predicted_mean_latency_cap_seconds": 24.026097522711446,
+        "known_prefix_seconds": 6.786307147999651,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.008561291731894016,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.008568292018026114,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 7,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.71875,
+      "fixed512_mc_accuracy": 0.71875,
+      "full_generated_tokens": 885.84375,
+      "fixed512_full_generated_tokens": 885.84375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 29.731628609281643,
+        "mean_latency_seconds": 24.776097522711446,
+        "gpu_usd_per_query": 0.0007132716808795364
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 89,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8670037101135035,
+        "predicted_accuracy": 0.8670037101135035,
+        "risk_adjusted_predicted_accuracy": 0.8670037101135035,
+        "predicted_quality_floor": 0.8670037101135035,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9240239632299332,
+          0.3264171823320874
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 28.981628609281643,
+        "predicted_mean_latency_cap_seconds": 24.026097522711446,
+        "known_prefix_seconds": 6.786307147999651,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009094083681702614,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009100125171244144,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 8,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "STOP",
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "RESTART512"
+      ],
+      "mc_accuracy": 0.8125,
+      "fixed512_mc_accuracy": 0.84375,
+      "full_generated_tokens": 655.90625,
+      "fixed512_full_generated_tokens": 738.0625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 32.155294299586046,
+        "mean_latency_seconds": 20.337292040761685,
+        "gpu_usd_per_query": 0.0007714162286785025
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 180000,
+        "unpruned_available_plans": 810000,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8451207029404183,
+        "predicted_accuracy": 0.8501004727691048,
+        "risk_adjusted_predicted_accuracy": 0.8366619882957445,
+        "predicted_cost_cap_usd_per_query": 0.0008342479954785389,
+        "predicted_mean_latency_cap_seconds": 24.03792935080398,
+        "known_prefix_seconds": 6.772157571000207,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.044659416656941175,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 8,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.84375,
+      "fixed512_mc_accuracy": 0.84375,
+      "full_generated_tokens": 738.0625,
+      "fixed512_full_generated_tokens": 738.0625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.579022188634312,
+        "mean_latency_seconds": 25.50723337069162,
+        "gpu_usd_per_query": 0.0007336009353127333
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 92,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8451207029404182,
+        "predicted_accuracy": 0.8451207029404182,
+        "risk_adjusted_predicted_accuracy": 0.8451207029404182,
+        "predicted_quality_floor": 0.8451207029404182,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8867616822367439,
+          0.29205156814373767
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.829022188634312,
+        "predicted_mean_latency_cap_seconds": 24.75723337069162,
+        "known_prefix_seconds": 6.772157571000207,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.010207667015492916,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.010221167001873255,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 8,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.84375,
+      "fixed512_mc_accuracy": 0.84375,
+      "full_generated_tokens": 738.0625,
+      "fixed512_full_generated_tokens": 738.0625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.579022188634312,
+        "mean_latency_seconds": 25.50723337069162,
+        "gpu_usd_per_query": 0.0007336009353127333
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 89,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8451207029404182,
+        "predicted_accuracy": 0.8451207029404182,
+        "risk_adjusted_predicted_accuracy": 0.8451207029404182,
+        "predicted_quality_floor": 0.8451207029404182,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8867616822367439,
+          0.29205156814373767
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.829022188634312,
+        "predicted_mean_latency_cap_seconds": 24.75723337069162,
+        "known_prefix_seconds": 6.772157571000207,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.010546874720603228,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.010553959291428328,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 9,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "CONTINUE512",
+        "RESTART512",
+        "RESTART512",
+        "CONTINUE512",
+        "RESTART512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.65625,
+      "fixed512_mc_accuracy": 0.75,
+      "full_generated_tokens": 843.3125,
+      "fixed512_full_generated_tokens": 893.875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 32.00841462893112,
+        "mean_latency_seconds": 21.31062361458532,
+        "gpu_usd_per_query": 0.0007678925364196006
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 120000,
+        "unpruned_available_plans": 562500,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7568592391761004,
+        "predicted_accuracy": 0.7555951758588946,
+        "risk_adjusted_predicted_accuracy": 0.7420571510217764,
+        "predicted_cost_cap_usd_per_query": 0.0008274075773384589,
+        "predicted_mean_latency_cap_seconds": 24.113676355217276,
+        "known_prefix_seconds": 6.742312918999232,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.032859917264431715,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 9,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.75,
+      "fixed512_mc_accuracy": 0.75,
+      "full_generated_tokens": 893.875,
+      "fixed512_full_generated_tokens": 893.875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.49009116234884,
+        "mean_latency_seconds": 26.25641030838045,
+        "gpu_usd_per_query": 0.0007554577836818028
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 82,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7568592391761005,
+        "predicted_accuracy": 0.7568592391761005,
+        "risk_adjusted_predicted_accuracy": 0.7568592391761005,
+        "predicted_quality_floor": 0.7568592391761005,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8327168442188029,
+          0.34174716174246367
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 30.74009116234884,
+        "predicted_mean_latency_cap_seconds": 25.50641030838045,
+        "known_prefix_seconds": 6.742312918999232,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.01020395802333951,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.010211833287030458,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 9,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.75,
+      "fixed512_mc_accuracy": 0.75,
+      "full_generated_tokens": 893.875,
+      "fixed512_full_generated_tokens": 893.875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.49009116234884,
+        "mean_latency_seconds": 26.25641030838045,
+        "gpu_usd_per_query": 0.0007554577836818028
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 85,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7568592391761005,
+        "predicted_accuracy": 0.7568592391761005,
+        "risk_adjusted_predicted_accuracy": 0.7568592391761005,
+        "predicted_quality_floor": 0.7568592391761005,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8327168442188029,
+          0.34174716174246367
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 30.74009116234884,
+        "predicted_mean_latency_cap_seconds": 25.50641030838045,
+        "known_prefix_seconds": 6.742312918999232,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.010303874965757132,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.0103105828166008,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 10,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "CONTINUE512",
+        "STOP",
+        "RESTART512",
+        "CONTINUE512",
+        "STOP",
+        "CONTINUE512",
+        "RESTART512"
+      ],
+      "mc_accuracy": 0.59375,
+      "fixed512_mc_accuracy": 0.59375,
+      "full_generated_tokens": 787.25,
+      "fixed512_full_generated_tokens": 998.46875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 32.34694388524611,
+        "mean_latency_seconds": 19.7222358815613,
+        "gpu_usd_per_query": 0.0007760139661216826
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 144000,
+        "unpruned_available_plans": 675000,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7627540520276166,
+        "predicted_accuracy": 0.7802432006365155,
+        "risk_adjusted_predicted_accuracy": 0.7634077674084059,
+        "predicted_cost_cap_usd_per_query": 0.0008349226643843929,
+        "predicted_mean_latency_cap_seconds": 23.812204422427467,
+        "known_prefix_seconds": 6.775682490999316,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.03809850011020899,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 10,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "STOP",
+        "STOP",
+        "STOP",
+        "RESTART512",
+        "STOP",
+        "STOP",
+        "RESTART512",
+        "RESTART512"
+      ],
+      "mc_accuracy": 0.65625,
+      "fixed512_mc_accuracy": 0.59375,
+      "full_generated_tokens": 666.0,
+      "fixed512_full_generated_tokens": 998.46875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 26.717402813281915,
+        "mean_latency_seconds": 18.788241874679805,
+        "gpu_usd_per_query": 0.0006409593992915709
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 82,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": false,
+        "predicted_constraints_feasible": true,
+        "fallback_may_exceed_requested_caps": false,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7627540520276167,
+        "predicted_accuracy": 0.7640308419539485,
+        "risk_adjusted_predicted_accuracy": 0.7640308419539485,
+        "predicted_quality_floor": 0.7627540520276167,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9826663025990703,
+          0.3008148912630748
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.799462552202126,
+        "predicted_mean_latency_cap_seconds": 24.541512225577197,
+        "known_prefix_seconds": 6.775682490999316,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009790792129933834,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009798625018447638,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 10,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.59375,
+      "fixed512_mc_accuracy": 0.59375,
+      "full_generated_tokens": 998.46875,
+      "fixed512_full_generated_tokens": 998.46875,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.549462552202126,
+        "mean_latency_seconds": 25.291512225577197,
+        "gpu_usd_per_query": 0.0007328917897815131
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 95,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7627540520276167,
+        "predicted_accuracy": 0.7627540520276167,
+        "risk_adjusted_predicted_accuracy": 0.7627540520276167,
+        "predicted_quality_floor": 0.7627540520276167,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9826663025990703,
+          0.3008148912630748
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.799462552202126,
+        "predicted_mean_latency_cap_seconds": 24.541512225577197,
+        "known_prefix_seconds": 6.775682490999316,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.010219249874353409,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.010225874837487936,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 11,
+      "policy": "current_budgeted",
+      "actions": [
+        "CONTINUE512",
+        "STOP",
+        "RESTART512",
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "STOP",
+        "RESTART512"
+      ],
+      "mc_accuracy": 0.59375,
+      "fixed512_mc_accuracy": 0.625,
+      "full_generated_tokens": 696.21875,
+      "fixed512_full_generated_tokens": 822.59375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 32.16819276980159,
+        "mean_latency_seconds": 20.304871383925555,
+        "gpu_usd_per_query": 0.0007717256672784635
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 150000,
+        "unpruned_available_plans": 468750,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7908623955002441,
+        "predicted_accuracy": 0.7945898710109166,
+        "risk_adjusted_predicted_accuracy": 0.777754437782807,
+        "predicted_cost_cap_usd_per_query": 0.0008341875572620437,
+        "predicted_mean_latency_cap_seconds": 24.58523412616555,
+        "known_prefix_seconds": 6.7887474649996875,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.03621025010943413,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 11,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.625,
+      "fixed512_mc_accuracy": 0.625,
+      "full_generated_tokens": 822.59375,
+      "fixed512_full_generated_tokens": 822.59375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.154039242491443,
+        "mean_latency_seconds": 25.41993522739449,
+        "gpu_usd_per_query": 0.000723405452773784
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 88,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7908623955002441,
+        "predicted_accuracy": 0.7908623955002441,
+        "risk_adjusted_predicted_accuracy": 0.7908623955002441,
+        "predicted_quality_floor": 0.7908623955002441,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9240239632299332,
+          0.3264171823320874
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.404039242491443,
+        "predicted_mean_latency_cap_seconds": 24.66993522739449,
+        "known_prefix_seconds": 6.7887474649996875,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009073750115931034,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009082499891519547,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 11,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.625,
+      "fixed512_mc_accuracy": 0.625,
+      "full_generated_tokens": 822.59375,
+      "fixed512_full_generated_tokens": 822.59375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.154039242491443,
+        "mean_latency_seconds": 25.41993522739449,
+        "gpu_usd_per_query": 0.000723405452773784
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 89,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7908623955002441,
+        "predicted_accuracy": 0.7908623955002441,
+        "risk_adjusted_predicted_accuracy": 0.7908623955002441,
+        "predicted_quality_floor": 0.7908623955002441,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9240239632299332,
+          0.3264171823320874
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.404039242491443,
+        "predicted_mean_latency_cap_seconds": 24.66993522739449,
+        "known_prefix_seconds": 6.7887474649996875,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.00920187495648861,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.0092100421898067,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 12,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "STOP",
+        "VERIFY512",
+        "STOP",
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.875,
+      "fixed512_mc_accuracy": 0.96875,
+      "full_generated_tokens": 605.96875,
+      "fixed512_full_generated_tokens": 842.375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.141629964542833,
+        "mean_latency_seconds": 18.222415145671295,
+        "gpu_usd_per_query": 0.0007231077500593708
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 57600,
+        "unpruned_available_plans": 810000,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8930746394767284,
+        "predicted_accuracy": 0.9060116660323494,
+        "risk_adjusted_predicted_accuracy": 0.8901642617796887,
+        "predicted_cost_cap_usd_per_query": 0.0007819018502171805,
+        "predicted_mean_latency_cap_seconds": 23.038962839373983,
+        "known_prefix_seconds": 6.774046708000242,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.01984904194250703,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 12,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "STOP",
+        "STOP",
+        "STOP",
+        "STOP",
+        "STOP",
+        "STOP",
+        "RESTART512",
+        "STOP"
+      ],
+      "mc_accuracy": 0.84375,
+      "fixed512_mc_accuracy": 0.96875,
+      "full_generated_tokens": 497.65625,
+      "fixed512_full_generated_tokens": 842.375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 25.48323714001241,
+        "mean_latency_seconds": 15.46876519655055,
+        "gpu_usd_per_query": 0.0006113513534012777
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 66,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": false,
+        "predicted_constraints_feasible": true,
+        "fallback_may_exceed_requested_caps": false,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8930746394767284,
+        "predicted_accuracy": 0.9034712198031911,
+        "risk_adjusted_predicted_accuracy": 0.9034712198031911,
+        "predicted_quality_floor": 0.8930746394767284,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8867616822367439,
+          0.29205156814373767
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.07705370832818,
+        "predicted_mean_latency_cap_seconds": 24.814514540558847,
+        "known_prefix_seconds": 6.774046708000242,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009179209358990192,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.00918650021776557,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 12,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.96875,
+      "fixed512_mc_accuracy": 0.96875,
+      "full_generated_tokens": 842.375,
+      "fixed512_full_generated_tokens": 842.375,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 29.82705370832818,
+        "mean_latency_seconds": 25.564514540558847,
+        "gpu_usd_per_query": 0.0007155609608140291
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 82,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.8930746394767284,
+        "predicted_accuracy": 0.8930746394767284,
+        "risk_adjusted_predicted_accuracy": 0.8930746394767284,
+        "predicted_quality_floor": 0.8930746394767284,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8867616822367439,
+          0.29205156814373767
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.07705370832818,
+        "predicted_mean_latency_cap_seconds": 24.814514540558847,
+        "known_prefix_seconds": 6.774046708000242,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009791749995201826,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.00979833398014307,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 13,
+      "policy": "current_budgeted",
+      "actions": [
+        "VERIFY512",
+        "CONTINUE512",
+        "STOP",
+        "STOP",
+        "VERIFY512",
+        "RESTART512",
+        "CONTINUE512",
+        "RESTART512"
+      ],
+      "mc_accuracy": 0.5625,
+      "fixed512_mc_accuracy": 0.65625,
+      "full_generated_tokens": 871.625,
+      "fixed512_full_generated_tokens": 922.28125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.891813537515063,
+        "mean_latency_seconds": 20.055120642169495,
+        "gpu_usd_per_query": 0.0007650952373694989
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 240000,
+        "unpruned_available_plans": 810000,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7178729828247755,
+        "predicted_accuracy": 0.7321563791960809,
+        "risk_adjusted_predicted_accuracy": 0.7137507446184832,
+        "predicted_cost_cap_usd_per_query": 0.0008292435382067117,
+        "predicted_mean_latency_cap_seconds": 23.900469786247257,
+        "known_prefix_seconds": 6.777466898998682,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.07833562511950731,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 13,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.65625,
+      "fixed512_mc_accuracy": 0.65625,
+      "full_generated_tokens": 922.28125,
+      "fixed512_full_generated_tokens": 922.28125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.40785447967327,
+        "mean_latency_seconds": 26.00173365322571,
+        "gpu_usd_per_query": 0.0007534848982521882
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 88,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7178729828247754,
+        "predicted_accuracy": 0.7178729828247754,
+        "risk_adjusted_predicted_accuracy": 0.7178729828247754,
+        "predicted_quality_floor": 0.7178729828247754,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8327168442188029,
+          0.34174716174246367
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 30.657854479673272,
+        "predicted_mean_latency_cap_seconds": 25.25173365322571,
+        "known_prefix_seconds": 6.777466898998682,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.011161167174577713,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.01116975024342537,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 13,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.65625,
+      "fixed512_mc_accuracy": 0.65625,
+      "full_generated_tokens": 922.28125,
+      "fixed512_full_generated_tokens": 922.28125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 31.40785447967327,
+        "mean_latency_seconds": 26.00173365322571,
+        "gpu_usd_per_query": 0.0007534848982521882
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 89,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7178729828247754,
+        "predicted_accuracy": 0.7178729828247754,
+        "risk_adjusted_predicted_accuracy": 0.7178729828247754,
+        "predicted_quality_floor": 0.7178729828247754,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.8327168442188029,
+          0.34174716174246367
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 30.657854479673272,
+        "predicted_mean_latency_cap_seconds": 25.25173365322571,
+        "known_prefix_seconds": 6.777466898998682,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.010894916020333767,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.010903249960392714,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 14,
+      "policy": "current_budgeted",
+      "actions": [
+        "STOP",
+        "CONTINUE512",
+        "RESTART512",
+        "CONTINUE512",
+        "STOP",
+        "CONTINUE512",
+        "CONTINUE512",
+        "VERIFY512"
+      ],
+      "mc_accuracy": 0.71875,
+      "fixed512_mc_accuracy": 0.78125,
+      "full_generated_tokens": 867.1875,
+      "fixed512_full_generated_tokens": 943.625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 32.42033882406072,
+        "mean_latency_seconds": 21.24981956673618,
+        "gpu_usd_per_query": 0.0007777747351688248
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 86400,
+        "unpruned_available_plans": 810000,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7387272250129836,
+        "predicted_accuracy": 0.7413690606291258,
+        "risk_adjusted_predicted_accuracy": 0.7288190647674565,
+        "predicted_cost_cap_usd_per_query": 0.0008439833891130072,
+        "predicted_mean_latency_cap_seconds": 24.092504521746744,
+        "known_prefix_seconds": 6.75488033900001,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.025550374761223793,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 14,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.78125,
+      "fixed512_mc_accuracy": 0.78125,
+      "full_generated_tokens": 943.625,
+      "fixed512_full_generated_tokens": 943.625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.006399791599957,
+        "mean_latency_seconds": 24.819055656263806,
+        "gpu_usd_per_query": 0.0007198635331337468
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 84,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7387272250129837,
+        "predicted_accuracy": 0.7387272250129837,
+        "risk_adjusted_predicted_accuracy": 0.7387272250129837,
+        "predicted_quality_floor": 0.7387272250129837,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9826663025990703,
+          0.3008148912630748
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.256399791599957,
+        "predicted_mean_latency_cap_seconds": 24.069055656263806,
+        "known_prefix_seconds": 6.75488033900001,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009429208002984524,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009436416905373335,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 14,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.78125,
+      "fixed512_mc_accuracy": 0.78125,
+      "full_generated_tokens": 943.625,
+      "fixed512_full_generated_tokens": 943.625,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.006399791599957,
+        "mean_latency_seconds": 24.819055656263806,
+        "gpu_usd_per_query": 0.0007198635331337468
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 84,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7387272250129837,
+        "predicted_accuracy": 0.7387272250129837,
+        "risk_adjusted_predicted_accuracy": 0.7387272250129837,
+        "predicted_quality_floor": 0.7387272250129837,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9826663025990703,
+          0.3008148912630748
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.256399791599957,
+        "predicted_mean_latency_cap_seconds": 24.069055656263806,
+        "known_prefix_seconds": 6.75488033900001,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.009404082782566547,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.009410583414137363,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 15,
+      "policy": "current_budgeted",
+      "actions": [
+        "CONTINUE512",
+        "STOP",
+        "STOP",
+        "CONTINUE512",
+        "STOP",
+        "STOP",
+        "CONTINUE512",
+        "STOP"
+      ],
+      "mc_accuracy": 0.8125,
+      "fixed512_mc_accuracy": 0.90625,
+      "full_generated_tokens": 565.34375,
+      "fixed512_full_generated_tokens": 805.3125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 30.49894045021912,
+        "mean_latency_seconds": 17.656288886549135,
+        "gpu_usd_per_query": 0.0007316797477142402
+      },
+      "decision": {
+        "mode": "budgeted",
+        "candidate_plans": 72000,
+        "unpruned_available_plans": 468750,
+        "pruning": "Componentwise predicted probability/risk/token/call/tool dominance; reference retained.",
+        "fallback": false,
+        "fallback_may_exceed_requested_caps": false,
+        "predicted_constraints_feasible": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7855425684322128,
+        "predicted_accuracy": 0.7644137585432498,
+        "risk_adjusted_predicted_accuracy": 0.7476778656788978,
+        "predicted_cost_cap_usd_per_query": 0.000792053318591421,
+        "predicted_mean_latency_cap_seconds": 23.10834602220597,
+        "known_prefix_seconds": 6.784615438000401,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "disabled_actions": [],
+        "constraint_scope": "Only guarded/budgeted enforce predictive cost/time caps. Budgeted has no reference-accuracy floor; utility/token/accuracy modes use unconstrained scores. Actual accuracy and overhead require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.02034541731700301,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 15,
+      "policy": "new_point_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.90625,
+      "fixed512_mc_accuracy": 0.90625,
+      "full_generated_tokens": 805.3125,
+      "fixed512_full_generated_tokens": 805.3125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 29.901495987431534,
+        "mean_latency_seconds": 24.381197553031146,
+        "gpu_usd_per_query": 0.0007173468559038117
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 73,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7855425684322127,
+        "predicted_accuracy": 0.7855425684322127,
+        "risk_adjusted_predicted_accuracy": 0.7855425684322127,
+        "predicted_quality_floor": 0.7855425684322127,
+        "quality_risk": 0.0,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9240239632299332,
+          0.3264171823320874
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.15149598743153,
+        "predicted_mean_latency_cap_seconds": 23.631197553031146,
+        "known_prefix_seconds": 6.784615438000401,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.008723290637135506,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.00873366603627801,
+      "new_mixed_plan_gpu_measurement": false
+    },
+    {
+      "block_index": 15,
+      "policy": "new_risk_quality_floor",
+      "actions": [
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512",
+        "CONTINUE512"
+      ],
+      "mc_accuracy": 0.90625,
+      "fixed512_mc_accuracy": 0.90625,
+      "full_generated_tokens": 805.3125,
+      "fixed512_full_generated_tokens": 805.3125,
+      "predicted_resources_not_new_measurements": {
+        "batch_seconds": 29.901495987431534,
+        "mean_latency_seconds": 24.381197553031146,
+        "gpu_usd_per_query": 0.0007173468559038117
+      },
+      "decision": {
+        "policy": "tail_cost_quality_floor_v1",
+        "search_exact": false,
+        "candidate_plans": 81,
+        "beam_width": 256,
+        "old_dominance_pruning_used": false,
+        "fallback": true,
+        "predicted_constraints_feasible": false,
+        "fallback_may_exceed_requested_caps": true,
+        "reference_actions": [
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512",
+          "CONTINUE512"
+        ],
+        "reference_predicted_accuracy": 0.7855425684322127,
+        "predicted_accuracy": 0.7855425684322127,
+        "risk_adjusted_predicted_accuracy": 0.7855425684322127,
+        "predicted_quality_floor": 0.7855425684322127,
+        "quality_risk": 0.1,
+        "resource_risk": 0.25,
+        "empirical_resource_buffer_seconds": [
+          0.9240239632299332,
+          0.3264171823320874
+        ],
+        "quality_tolerance": 0.0,
+        "predicted_batch_wall_cap_seconds": 29.15149598743153,
+        "predicted_mean_latency_cap_seconds": 23.631197553031146,
+        "known_prefix_seconds": 6.784615438000401,
+        "paid_feature_seconds": 0.5,
+        "controller_reserve_seconds": 0.25,
+        "planning_wall_seconds": 0.008235125336796045,
+        "scope": "Quality/resource constraints hold only in predictions. Bounded search may miss better plans. Actual full paid overhead, accuracy and allocated GPU time require fresh measurement."
+      },
+      "cpu_planning_seconds": 0.008241583127528429,
+      "new_mixed_plan_gpu_measurement": false
+    }
+  ],
+  "new_physical_gpu_saving_measured": false,
+  "scope": "All resource contexts are training data. Grouped head-only folds and candidate selection are development diagnostics, not unbiased whole-pipeline confirmation. Replay uses uniform MC action labels; resources of new mixed plans are predictions only. The current-policy replay retains its published all-training resource calibration; the new-policy replay uses grouped resource heads with inner-fold resource buffers. Their comparison is diagnostic, not a matched independent experiment."
+}

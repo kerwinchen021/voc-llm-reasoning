@@ -1,0 +1,107 @@
+{
+  "created_utc": "2026-11-15T04:29:44.936706+00:00",
+  "source_sha256": {
+    "scripts/extract_trajectory_signal.py": "dae4d10d5ff2bf9b41209c7790376feecb3d3ac850228a96585f704fdcb163da",
+    "scripts/trajectory_signal_model.py": "9cca17b4d0995b2156186fc8ff6b9e8082a84ff21d377802c8ff10e49a38a0ae",
+    "scripts/fit_trajectory_signal.py": "edc32747add4244a543ea1e11c511f6dc9604875f55b3d6db1e8137c0fa1e037",
+    "scripts/backbone_runtime.py": "b41ff7403c2b70626dbe2f3e76865b264af5b40e53d1d469a8c3e8f5fc9ac9a4",
+    "scripts/signal_scale_model.py": "5af0683de851e9acb1abb0960f3b97eed9825a8fb96e81fcfd026a5c7cea0763",
+    "scripts/repeated_pilot_model.py": "475657d8bccf033fb9f735843b8a8fab7650d908262c1bb7af0a2ec927bc3a42"
+  },
+  "prefix_input_sha256": "293c004db918047a893197395e81dc87ccdcc71b4cb448e02379763ec72a6480",
+  "training_bank_sha256": "7757d8180f9740c5ed17eba1bdeb5b649d2e46fd8c848821b125e585da343198",
+  "model_id": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "blocks": [
+    "last",
+    "mean",
+    "half_change",
+    "middle_mean",
+    "layer_change"
+  ],
+  "candidates": [
+    {
+      "representation": "constant",
+      "alpha": 0.0
+    },
+    {
+      "representation": "last",
+      "alpha": 0.1
+    },
+    {
+      "representation": "last",
+      "alpha": 1.0
+    },
+    {
+      "representation": "last",
+      "alpha": 10.0
+    },
+    {
+      "representation": "last",
+      "alpha": 100.0
+    },
+    {
+      "representation": "mean",
+      "alpha": 0.1
+    },
+    {
+      "representation": "mean",
+      "alpha": 1.0
+    },
+    {
+      "representation": "mean",
+      "alpha": 10.0
+    },
+    {
+      "representation": "mean",
+      "alpha": 100.0
+    },
+    {
+      "representation": "last_mean",
+      "alpha": 0.1
+    },
+    {
+      "representation": "last_mean",
+      "alpha": 1.0
+    },
+    {
+      "representation": "last_mean",
+      "alpha": 10.0
+    },
+    {
+      "representation": "last_mean",
+      "alpha": 100.0
+    },
+    {
+      "representation": "trajectory",
+      "alpha": 0.1
+    },
+    {
+      "representation": "trajectory",
+      "alpha": 1.0
+    },
+    {
+      "representation": "trajectory",
+      "alpha": 10.0
+    },
+    {
+      "representation": "trajectory",
+      "alpha": 100.0
+    }
+  ],
+  "fixed_price": 0.15,
+  "outer_folds": 6,
+  "inner_folds": 4,
+  "cv_seed": 20261116,
+  "selection": "Minimum inner-fold gain MSE; exact ties prefer constant. Fold-local centering/scaling; same joint targets and utility as original screen.",
+  "training_gate": "At least 5% nested-CV gain MSE reduction versus constant and positive utility difference; fresh validation is mandatory before expansion.",
+  "validation_used": false,
+  "generated_answers": 0,
+  "interpretation": "Prospectively frozen development hypothesis after negative last-token/text screens: summaries over the already observed reasoning prefix may retain recoverability information. Training uses only the existing 512 audited questions. No confirmation claim.",
+  "compute_limit": {
+    "hard_minutes": 30,
+    "active_rate_usd_per_hour_estimate": 0.20859259259259258,
+    "maximum_active_estimate_usd": 0.10429629629629629,
+    "extra_network_reserve_usd": 0.05
+  }
+}

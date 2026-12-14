@@ -1,0 +1,77 @@
+{
+  "registered_utc": "2026-11-15T19:32:56.362202+00:00",
+  "training_questions": 512,
+  "training_only": true,
+  "validation_used": false,
+  "outer_folds": 6,
+  "inner_folds": 4,
+  "seed": 20261118,
+  "candidates": [
+    {
+      "representation": "constant",
+      "estimator": "constant"
+    },
+    {
+      "representation": "numeric",
+      "estimator": "ridge",
+      "alpha": 0.01
+    },
+    {
+      "representation": "numeric",
+      "estimator": "ridge",
+      "alpha": 0.1
+    },
+    {
+      "representation": "last",
+      "estimator": "ridge",
+      "alpha": 1.0
+    },
+    {
+      "representation": "last",
+      "estimator": "ridge",
+      "alpha": 100.0
+    },
+    {
+      "representation": "trajectory",
+      "estimator": "ridge",
+      "alpha": 1.0
+    },
+    {
+      "representation": "trajectory",
+      "estimator": "ridge",
+      "alpha": 100.0
+    },
+    {
+      "representation": "last",
+      "estimator": "extra_trees",
+      "min_leaf": 16
+    },
+    {
+      "representation": "last",
+      "estimator": "extra_trees",
+      "min_leaf": 32
+    }
+  ],
+  "prices": [
+    0.0,
+    0.005,
+    0.01,
+    0.025,
+    0.05,
+    0.1,
+    0.15,
+    0.3
+  ],
+  "required_accuracy_gain_pp": 0.5,
+  "required_token_saving": 0.05,
+  "selection": "Inner out-of-fold correctness maximized under >= quality-control and best-fixed accuracy and <= 95% of both full-token costs; no feasible candidate falls back to quality-only control. Outer data is only evaluated.",
+  "interpretation": "Exploratory development on reused training data; nominal bootstrap intervals exclude refitting and model-search uncertainty. Passing this operational gate only permits fresh validation, never a positive confirmation claim.",
+  "training_bank_sha256": "7757d8180f9740c5ed17eba1bdeb5b649d2e46fd8c848821b125e585da343198",
+  "features_sha256": "459dc60fefbdccdbb616d18a0f85d80e1edadd5c669e2903486a2749e60bcfd8",
+  "source_sha256": {
+    "scripts/fit_quality_constrained.py": "28b7406906c70ad07932a08b1d1a716593bffb145121bab5004d663c5c80dbf7",
+    "scripts/repeated_pilot_model.py": "475657d8bccf033fb9f735843b8a8fab7650d908262c1bb7af0a2ec927bc3a42",
+    "scripts/signal_scale_design.py": "67f53fec1f43de818c65e3aaa63da4388f327656997fbba5990817b581ec1086",
+    "voc_baseline/grading.py": "fd64a6872083dbad7a508df8d998f69c852128597133df4062ce22e2b9b4a6ab"
+  }
+}

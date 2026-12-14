@@ -1,0 +1,71 @@
+{
+  "created_utc": "2026-11-15T03:37:47.106653+00:00",
+  "source_sha256": {
+    "scripts/text_signal_model.py": "f44158e53cb22e47c8b688eb22d157b2bf487e1056fc544fc99521679f35e8f6",
+    "scripts/fit_text_signal.py": "089d43c272b6972ea412d5b6ee0b6fa4d3780559e5783b1d45e6805693914fb6",
+    "scripts/signal_scale_model.py": "5af0683de851e9acb1abb0960f3b97eed9825a8fb96e81fcfd026a5c7cea0763",
+    "scripts/repeated_pilot_model.py": "475657d8bccf033fb9f735843b8a8fab7650d908262c1bb7af0a2ec927bc3a42"
+  },
+  "training_bank_sha256": "7757d8180f9740c5ed17eba1bdeb5b649d2e46fd8c848821b125e585da343198",
+  "candidates": [
+    {
+      "mode": "constant",
+      "alpha": 0.0
+    },
+    {
+      "mode": "hidden",
+      "alpha": 0.1
+    },
+    {
+      "mode": "hidden",
+      "alpha": 1.0
+    },
+    {
+      "mode": "hidden",
+      "alpha": 10.0
+    },
+    {
+      "mode": "hidden",
+      "alpha": 100.0
+    },
+    {
+      "mode": "word",
+      "alpha": 0.1
+    },
+    {
+      "mode": "word",
+      "alpha": 1.0
+    },
+    {
+      "mode": "word",
+      "alpha": 10.0
+    },
+    {
+      "mode": "word",
+      "alpha": 100.0
+    },
+    {
+      "mode": "character",
+      "alpha": 0.1
+    },
+    {
+      "mode": "character",
+      "alpha": 1.0
+    },
+    {
+      "mode": "character",
+      "alpha": 10.0
+    },
+    {
+      "mode": "character",
+      "alpha": 100.0
+    }
+  ],
+  "fixed_price": 0.15,
+  "outer_folds": 6,
+  "inner_folds": 4,
+  "selection": "Maximum inner-fold utility; exact ties prefer constant. Features and vocabulary fitted in each training fold.",
+  "gate": "Unchanged development screen: outer-CV gain MSE at least 5% lower than constant and utility difference positive. Fresh validation required before broader confirmation.",
+  "validation_used": false,
+  "interpretation": "Training-only development after prior negative screens; this is a new registered diagnostic, not independent confirmation. Direct contrast/cost regression and prefix TF-IDF are evaluated jointly, without attribution to either change alone."
+}

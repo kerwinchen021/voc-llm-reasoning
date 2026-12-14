@@ -1,0 +1,41 @@
+The frozen model revision is \texttt{c1899de}; the full model, dataset, protocol, source and checkpoint hashes are included in the reproduction archive. vLLM 0.11.2, PyTorch 2.9.0, Transformers 4.57.6, float16, an 8,192-token context, eager execution and disabled prefix caching match the saved runtime identity. Decoder temperature is 0.6, top-$p$ is 0.95 and top-$k$ is 20. Policy temperature is a separate parameter.
+
+\begin{table}[h]\centering\small\begin{tabular}{lr}\toprule Setting & Value\\\midrule
+
+Controller fitting questions & 70\\
+
+Original calibration / selection questions & 30\\
+
+Bootstrap heads & 5\\
+
+Fitting epochs & 300\\
+
+Initial learning rate & 0.01\\
+
+Ranking-loss weight & 0.2\\
+
+Full-prefix cap & 256\\
+
+Additional step cap & 512\\
+
+Final-answer cap & 4,096\\
+
+Remaining output cap & 4,608\\
+
+Original token penalty / 1,024 tokens & 0.1\\
+
+\bottomrule\end{tabular}\caption{Original fit and action protocol. No fitting was performed for the present online comparison.}\end{table}
+
+The common fixed Softmax temperature is 0.480327234. Top-$K$ uses $K\in\{2,3,4\}$. Epsilon-greedy uses $\epsilon=0.4$. The entropy-matched fixed temperature is 0.154645425. 
+
+The margin candidate uses $\sigma_Q=0.240163617$, $\alpha=0.120081809$, $T_{\min}=0.004803272$ and $T_{\max}=0.480327234$. The scale is the IQR of 99 feasible predicted Q values across the 30 validation states, divided by 1.34898; it is not a residual calibration statistic. The configuration identifier contains the dimensionless search multiplier 0.5; the actual stored $\alpha$ includes this validation scale. The numerical margin stabilizer is $2.4016e-10$.
+
+The smoothed prior in the action order STOP, CONTINUE, VERIFY, RESTART is $(0.743243, 0.162162, 0.081081, 0.013514)$. Its underlying greedy training counts are $(54,11,5,0)$ with one pseudo-count per action. Feasible-action renormalization is performed at each state.
+
+The online primary protocol and independent-reference protocol were sealed before the remote run. Supplementary prior controls, utility decomposition and descriptive feature-range checks were recorded while acquisition was running and before outcome analysis. They are labeled separately from the frozen online policy comparison.
+
+The independent audit recomputes the exact committed actions and probabilities, generated-token lengths, submitted input lengths, inference-call counts, timing sums, seed namespaces and grades. The MATH grader uses math-verify 0.8.0; the original numeric-v2 grader is preserved for GSM8K. Original scientific source and the later local analysis source are separately hashed.
+
+The original executor's serialized intervention-prefix list is updated in place when continuation tokens are appended. The audit reconstructs the actual first-call input by removing the verified continuation suffix, then checks the saved cost. This trace-format interpretation does not change any generation, grade or cost record. Controller timings follow the fixed policy order; their sub-millisecond differences are not a randomized microbenchmark or a separate speed claim.
+
+\paragraph{Reproduction sequence.} Read the protocol JSONs; execute \texttt{stochastic\_voc.remote\_job} in the frozen GPU environment; retrieve all raw outputs; run \texttt{stochastic\_voc.audit\_online}; run the reference, compute, mechanism and coverage analysis modules; generate figures and report inputs; compile \texttt{main.tex} with \texttt{latexmk -pdf}. Exact commands and environment files accompany the archive. The GPU job itself does not change the frozen selectors.

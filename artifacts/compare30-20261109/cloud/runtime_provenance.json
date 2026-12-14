@@ -1,0 +1,75 @@
+{
+  "gcp-compare30-20261109T024659Z": {
+    "vm": "voc-pilot-search-001",
+    "machine_type": "n1-standard-4",
+    "gpu": "nvidia-tesla-t4",
+    "gpu_count": 1,
+    "scheduling": {
+      "automaticRestart": false,
+      "instanceTerminationAction": "STOP",
+      "maxRunDuration": {
+        "nanos": 0,
+        "seconds": "10800"
+      },
+      "onHostMaintenance": "TERMINATE",
+      "preemptible": true,
+      "provisioningModel": "SPOT"
+    },
+    "start": "2026-11-08T18:47:42.078000-08:00",
+    "stop": "2026-11-08T20:23:42.891000-08:00",
+    "runtime_seconds": 5760.813,
+    "final_status": "TERMINATED",
+    "ssh_exit_code": "0"
+  },
+  "gcp-repeat4-20261109T050039Z": {
+    "vm": "voc-pilot-search-001",
+    "machine_type": "n1-standard-4",
+    "gpu": "nvidia-tesla-t4",
+    "gpu_count": 1,
+    "scheduling": {
+      "automaticRestart": false,
+      "instanceTerminationAction": "STOP",
+      "maxRunDuration": {
+        "nanos": 0,
+        "seconds": "4919"
+      },
+      "onHostMaintenance": "TERMINATE",
+      "preemptible": true,
+      "provisioningModel": "SPOT"
+    },
+    "start": "2026-11-08T21:01:25.234000-08:00",
+    "stop": "2026-11-08T21:54:31.895000-08:00",
+    "runtime_seconds": 3186.661,
+    "final_status": "TERMINATED",
+    "ssh_exit_code": "0"
+  },
+  "primary_canonical_python_sha256": "82001cd512e561e3ca2f076bc2c8fa4391b6aa4248846e733fafc6ca9b45a208",
+  "secondary_python_sha256": "4dd34a77a5f7b4c014e0313e0b32d154341ffa23d16af66ac7aea1d62ba504af",
+  "total_gpu_runtime_seconds": 8947.474,
+  "budget_guard": {
+    "new_budget_usd": 5,
+    "primary_runtime_seconds": 5761,
+    "secondary_max_seconds": 4919,
+    "target_repeats": 4,
+    "run_minutes": 66,
+    "guest_minutes": 76,
+    "cumulative_gpu_seconds_ceiling": 10800,
+    "safety_seconds": 120,
+    "noncompute_reserve_usd": 2,
+    "note": "Time-based envelope at conservative USD1/h; not a real-time invoice cap"
+  },
+  "final_cloud_verification": {
+    "instances": {
+      "voc-pilot-001": "TERMINATED",
+      "voc-pilot-search-001": "TERMINATED"
+    },
+    "routers": [],
+    "http_port_8080_listeners": [],
+    "method": "Observed gcloud instance/routers output and ss port check through Cloud Shell after completion; no new VM run."
+  },
+  "billing_note": "Actual invoiced cost pending delayed billing; runtime guard is not a dollar hard cap. Two 100GB pd-standard boot disks retained and still incur storage cost.",
+  "primary_source_metadata_note": "Raw ac6185... includes AppleDouble ._*.py, audited in uploaded source. Canonical real Python hash matches frozen Git commit. Original raw manifest remains unchanged.",
+  "primary-results_archive_sha256": "677ce81dcc0b8ccafe3301bc14f1b3fd35c514821ab90850d4f945e603c2bb5a",
+  "training-results_archive_sha256": "0905841ec4c07ef14130de05ce69295c9fdb6491ce4b6e296aae577c0cfb2673",
+  "provenance_archive_sha256": "e4953d7212ffe967fa52aad7670dd049efa874b442e1dcf0094cf635b948c969"
+}

@@ -1,0 +1,49 @@
+{
+ "created": "2026-11-23T01:55:00-05:00",
+ "role": "development and author-train only; no independent or sealed items",
+ "purpose": "Record per-token confidence (log-prob, entropy, top-2 logit gap) and option read-outs at answer checkpoints along Original70 trajectories, to learn the value of continuing. Archived signals failed to predict it (anytime-stop-offline/RESULT.json).",
+ "panels": {
+  "mmlupro477": {
+   "cohort": "mmlupro-477-route-confirmation/cohort477.jsonl",
+   "sha256": "3a946001e7c9d22a13a7724462feeecae2a0ce8cc9288bcc219847c86bc3152d"
+  },
+  "tabmwp623": {
+   "cohort": "tabmwp-author-train-development/cohort623.jsonl",
+   "sha256": "cc3704a1849db85b456ab12627b19c1eb6f1b8d374c3ed3d3ca5205d6c4a2872"
+  }
+ },
+ "seeds": [
+  103303,
+  103307
+ ],
+ "checkpoints": [
+  0,
+  32,
+  64,
+  128,
+  192,
+  256,
+  384,
+  512,
+  768
+ ],
+ "gpu": "Panfeng 62009981, GPU1 only (GPU0 flagged faulty 2026-11-23 01:21 ET)",
+ "package": {
+  "path": "panfeng-signal-acquisition.zip",
+  "sha256": "317c3524c162cec16746f767d056f816866ba6b58f553ba9a7807746f964097f",
+  "base": "panfeng-action-training-phase1.zip base/ unchanged"
+ },
+ "code": {
+  "signal_backend.py": "4b49bd2397cd29fbc83212f212d03948fffc8260bda14407d0211b1cac8ac552",
+  "run_signal_acquisition.py": "12ab8ed77ab8f0567c1a8c313d1b2c62c5919bcd86170aa908a8fe252c684c63",
+  "run.sh": "80233de0beb054d6f89441c2efcb87b14a25dba928913f72436fb1935b1eb300"
+ },
+ "fidelity": "signal_backend._generate equals torch_voc_backend._generate line by line after removing the recording lines (0 differing lines); recording consumes no randomness.",
+ "accounting": "Research acquisition. Generation and submitted tokens of Original70 are the archived bill; read-outs are extra prefill charged separately and never counted as deployment cost unless a policy uses them.",
+ "planned_analysis": [
+  "Fit P(correct | stop now) and P(correct | continue) from signals at each checkpoint; group by question; train on one panel, test on the other and on held-out folds within panel.",
+  "Compare against archived-feature baseline (finish status, read-out margin) at equal cost: does the new signal raise the accuracy-cost frontier?",
+  "Only if it does on both panels and both seeds: freeze a policy and register a fresh paired whole-policy run on new development questions."
+ ],
+ "stop_rule": "If the smoke batch fails or GPU1 is not idle, release the lease and do not retry without review."
+}

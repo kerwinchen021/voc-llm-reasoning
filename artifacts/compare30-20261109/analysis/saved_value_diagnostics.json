@@ -1,0 +1,62 @@
+{
+  "stage": "Post-hoc diagnosis; original frozen scoring and saved predictions",
+  "note": "Describe frozen predictions against noisy test outcomes, without choosing again.\n\nPost-hoc diagnosis only. The same two rollouts select and score the sampled\noracle, so its value is optimistic; empirical interval coverage is not a\npopulation calibration guarantee. No model is trained by this command.\n",
+  "models": {
+    "VoC_lambda_0": {
+      "penalty": 0.0,
+      "action_counts": {
+        "STOP": 25,
+        "VERIFY": 1,
+        "CONTINUE": 4
+      },
+      "value_rmse_vs_two_repeat_targets": 0.6128573223761982,
+      "empirical_prediction_interval_coverage": 0.9081632653061225,
+      "mean_optimistic_sampled_oracle_regret": 0.18333333333333332,
+      "within_prefix_pair_order_accuracy": 0.6551724137931034,
+      "non_tied_target_pairs": 29
+    },
+    "VoC_lambda_0.1": {
+      "penalty": 0.1,
+      "action_counts": {
+        "STOP": 26,
+        "VERIFY": 1,
+        "CONTINUE": 3
+      },
+      "value_rmse_vs_two_repeat_targets": 0.6387936863169322,
+      "empirical_prediction_interval_coverage": 0.8979591836734694,
+      "mean_optimistic_sampled_oracle_regret": 0.19935709635416668,
+      "within_prefix_pair_order_accuracy": 0.6228070175438597,
+      "non_tied_target_pairs": 114
+    },
+    "VoC_lambda_0.8": {
+      "penalty": 0.8,
+      "action_counts": {
+        "STOP": 30
+      },
+      "value_rmse_vs_two_repeat_targets": 0.8329490774334345,
+      "empirical_prediction_interval_coverage": 0.8877551020408163,
+      "mean_optimistic_sampled_oracle_regret": 0.14161458333333332,
+      "within_prefix_pair_order_accuracy": 0.6491228070175439,
+      "non_tied_target_pairs": 114
+    },
+    "VoC_r4_lambda_0.1": {
+      "penalty": 0.1,
+      "action_counts": {
+        "STOP": 26,
+        "CONTINUE": 4
+      },
+      "value_rmse_vs_two_repeat_targets": 0.6106221134160155,
+      "empirical_prediction_interval_coverage": 0.8673469387755102,
+      "mean_optimistic_sampled_oracle_regret": 0.18297688802083334,
+      "within_prefix_pair_order_accuracy": 0.6228070175438597,
+      "non_tied_target_pairs": 114
+    }
+  },
+  "training_investment_changed_choices": [
+    {
+      "problem_id": "gsm8k:test:948",
+      "old_action": "VERIFY",
+      "new_action": "CONTINUE"
+    }
+  ]
+}

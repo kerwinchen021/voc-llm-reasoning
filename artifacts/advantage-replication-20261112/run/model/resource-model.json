@@ -1,0 +1,194 @@
+{
+  "schema": "restart_risk_v1",
+  "point": {
+    "schema": "batch_tail_cost_v1",
+    "feature_family": "tail",
+    "feature_fields": [
+      "intercept",
+      "mean_generated_tokens_k",
+      "max_generated_tokens_k",
+      "mean_submitted_tokens_k",
+      "max_submitted_tokens_k",
+      "mean_inference_calls",
+      "verify_fraction",
+      "top_two_generated_tokens_k",
+      "generated_std_k",
+      "generated_tail_gap_k",
+      "max_continuation_proxy_k",
+      "mean_continuation_proxy_k",
+      "max_finalization_proxy_k",
+      "mean_finalization_proxy_k",
+      "restart_fraction",
+      "long_continue_fraction",
+      "stop_fraction",
+      "stop_restart_interaction",
+      "short_long_interaction"
+    ],
+    "paired_training": true,
+    "alpha": 1.0,
+    "heads": {
+      "action_wall_seconds": [
+        8.62063295095175,
+        0.0,
+        0.0,
+        0.0,
+        1.3029676582894216,
+        0.0,
+        0.0,
+        1.2089345920021024,
+        1.813350241746069,
+        0.0,
+        15.581657720273775,
+        3.6493188443110767,
+        3.361693175999581,
+        0.0,
+        0.7519146573684621,
+        6.402379393044704,
+        1.880087630250052,
+        0.0,
+        2.5437010652540284
+      ],
+      "action_mean_latency_seconds": [
+        0.0,
+        8.783964026446927,
+        0.0,
+        5.627136325434843,
+        0.0,
+        0.0,
+        0.0,
+        0.1860084793506403,
+        0.0,
+        0.0,
+        0.0,
+        8.933648371382601,
+        0.5849940274263585,
+        0.0,
+        3.4231128212425053,
+        0.3319998788634984,
+        1.6004862133151438,
+        0.0,
+        0.0
+      ]
+    },
+    "old_componentwise_pruning_valid": false,
+    "scope": "Predicted remaining batch allocation and mean latency. Prefix, feature, planning, queue and persistence overhead must be charged separately. No accuracy or cost guarantee."
+  },
+  "token_tail": {
+    "STOP": {
+      "ratio": 1.4748895136037956,
+      "additive": 77.22110927175629,
+      "samples": 768
+    },
+    "CONTINUE128": {
+      "ratio": 1.2880241783820485,
+      "additive": 84.48792797487818,
+      "samples": 768
+    },
+    "CONTINUE512": {
+      "ratio": 1.2801265224968401,
+      "additive": 162.29517300851285,
+      "samples": 768
+    },
+    "CONTINUE1536": {
+      "ratio": 1.5942893601958277,
+      "additive": 633.4085341491191,
+      "samples": 768
+    },
+    "VERIFY512": {
+      "ratio": 1.4220496585378957,
+      "additive": 225.85694403778064,
+      "samples": 76
+    },
+    "RESTART512": {
+      "ratio": 1.1506920438210533,
+      "additive": 100.91273499605643,
+      "samples": 768
+    }
+  },
+  "residual_margin_seconds": [
+    1.2185896746197606,
+    0.0
+  ],
+  "tail_quantile": 0.9,
+  "training_diagnostics": {
+    "point_wall_rmse": 8.930100729187172,
+    "inflated_wall_rmse": 9.956604030890782,
+    "upper_wall_coverage_before_margin": 0.8607954545454546,
+    "action_token_tail_coverage": {
+      "STOP": 0.92578125,
+      "CONTINUE128": 0.9166666666666666,
+      "CONTINUE512": 0.9114583333333334,
+      "CONTINUE1536": 0.9153645833333334,
+      "VERIFY512": 0.8947368421052632,
+      "RESTART512": 0.90625
+    },
+    "resource_folds": [
+      {
+        "held_blocks": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          44
+        ]
+      },
+      {
+        "held_blocks": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          21,
+          25,
+          29,
+          33,
+          37,
+          41,
+          45
+        ]
+      },
+      {
+        "held_blocks": [
+          2,
+          6,
+          10,
+          14,
+          18,
+          22,
+          26,
+          30,
+          34,
+          38,
+          42,
+          46
+        ]
+      },
+      {
+        "held_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19,
+          23,
+          27,
+          31,
+          35,
+          39,
+          43,
+          47
+        ]
+      }
+    ],
+    "whole_pipeline_nested": false
+  },
+  "scope": "Empirical grouped training calibration, not a coverage or physical-budget guarantee."
+}

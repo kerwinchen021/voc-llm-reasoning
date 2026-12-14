@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoC · 原版终答截断回放</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#243039;background:#f6f7f5}body{max-width:1040px;margin:auto;padding:24px}h1,h2{line-height:1.2}h1{font-size:clamp(1.5rem,4vw,2.1rem)}h2{font-size:1.13rem}nav,.controls,.metrics{display:flex;align-items:end;gap:12px;flex-wrap:wrap}label{display:grid;gap:4px;font-size:.9rem}button,select{font:inherit;padding:6px 9px;border-radius:5px;border:1px solid #81938f;background:#fff;color:#26332e}button{cursor:pointer}button[aria-pressed=true]{background:#204f49;color:#fff}.panel{background:#fff;border:1px solid #d3deda;padding:16px 20px;border-radius:8px;margin:14px 0}.metrics span{display:grid;min-width:115px}.metrics b{font-size:1.18rem;color:#204f49}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.5 ui-monospace,monospace}.barrow{display:grid;grid-template-columns:65px minmax(65px,1fr) 66px;align-items:center;gap:10px;margin:5px 0}.track{height:12px;background:#e9eeeb}.fill{height:100%;background:#70928a}.current .fill{background:#1e5950}.current{font-weight:bold}.note{color:#52605b;font-size:.91rem}input[type=range]{width:min(320px,85vw)}footer{overflow-wrap:anywhere}summary{cursor:pointer}output{font-weight:bold}button:focus-visible,select:focus-visible{outline:3px solid #aa651c;outline-offset:2px}
+</style><main>
+<h1>VoC · 原版终答截断回放</h1>
+<p>47 道作者训练题，两个种子。在同一段 128-token 初始推理后，分别允许模型自然作答 0、32、96 或 160 个 token。每帧显示这个截断位置的实际读出。</p>
+<nav><label>题组<select id="group"><option value="rescue">两种子都由原版救回 · 6 题</option><option value="control">配对稳定对照 · 6 题</option><option value="other">其余训练题 · 35 题</option><option value="all">全部 47 题</option></select></label><label>题目<select id="item"></select></label><label>种子<select id="seed"><option>103303</option><option>103307</option></select></label></nav>
+<section class="panel"><h2>题目与对照</h2><p id="question"></p><p id="reference" class="note"></p><details><summary>查看共同的初始推理</summary><pre id="initial"></pre></details></section>
+<section class="panel"><h2>终答生成进度</h2><div class="controls"><button id="play" type="button">播放</button><label>终答 token 上限<input id="frame" type="range" min="0" max="3" step="1" value="0"></label><output id="position"></output></div>
+<p class="note">播放每 1.6 秒切换一个已测截断位置。模型自然结束时，实际生成数会小于上限。计费包含初始推理、终答和额外选项读出。</p><div class="metrics" id="metrics"></div>
+<h2>截至此处的生成原文</h2><pre id="draft"></pre><h2>本帧提交的答案</h2><pre id="answer"></pre></section>
+<section class="panel"><h2>所选题组在四个截断位置的正确题数</h2><div id="bars"></div><p class="note">每条柱对应当前题组和种子的一次测量。六道救回题按两种策略的历史对错选入。比较总体效果可切换到全部训练题。</p></section><footer class="note" id="version"></footer></main>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+const db=JSON.parse(document.querySelector('#data').textContent);
+const el=id=>document.getElementById(id); let timer;
+const pool=()=>db.items.filter(x=>el('group').value==='all'||x.group===el('group').value);
+function pause(){clearInterval(timer);timer=null;el('play').textContent='播放';el('play').setAttribute('aria-pressed','false')}
+function list(){const select=el('item');select.replaceChildren();for(const q of pool())select.add(new Option(q.id,q.id));draw()}
+function draw(){const items=pool(),q=items.find(x=>x.id===el('item').value),s=el('seed').value,
+  v=q.seeds[s],i=Number(el('frame').value),f=v.frames[i];
+  el('question').textContent=q.question;el('initial').textContent=v.initial;
+  const fmt=r=>(r[0]?'正确':'错误')+'，生成 '+r[1]+'，总量 '+r[2];
+  el('reference').textContent='标准答案 '+q.gold+'。Original70 选择 '+v.action+'，'+fmt(v.original)+'。固定短续写'+fmt(v.fixed)+'。';
+  el('position').textContent=f.cap+' token';el('draft').textContent=f.draft||'尚未生成自然终答。';
+  el('answer').textContent=f.answer;el('metrics').replaceChildren();
+  for(const [name,value] of [['自然生成',f.kept],['生成 token',f.gen],['含输入总 token',f.total],['判分',f.hit?'正确':'错误'],['额外数值读出',f.readout?'已计费':'未调用']]){
+    const cell=document.createElement('span'),b=document.createElement('b');cell.append(document.createTextNode(name),b);b.textContent=value;el('metrics').append(cell)}
+  el('bars').replaceChildren();for(let j=0;j<4;j++){const hits=items.reduce((a,x)=>a+x.seeds[s].frames[j].hit,0);
+    const row=document.createElement('div'),track=document.createElement('div'),fill=document.createElement('div'),lab=document.createElement('span');
+    row.className='barrow'+(j===i?' current':'');lab.textContent=v.frames[j].cap+' token';track.className='track';fill.className='fill';
+    fill.style.width=100*hits/items.length+'%';track.append(fill);row.append(lab,track,document.createTextNode(hits+' / '+items.length));el('bars').append(row)}
+}
+el('group').onchange=()=>{pause();list()};for(const k of ['seed','item','frame'])el(k).oninput=()=>{pause();draw()};
+el('play').onclick=()=>{if(timer){pause();return}if(+el('frame').value===3)el('frame').value=0;draw();el('play').textContent='暂停';el('play').setAttribute('aria-pressed','true');
+  timer=setInterval(()=>{el('frame').value=+el('frame').value+1;draw();if(+el('frame').value===3)pause()},1600)};
+el('version').textContent=db.version+' · 数据回执 SHA-256 '+db.source;list();
+</script></html>

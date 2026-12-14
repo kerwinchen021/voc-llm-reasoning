@@ -1,0 +1,222 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoC 方法与结论（12/7 报告版）：Compute-Optimal Stochastic Reasoning</title>
+<style>
+:root{--ink:#1d2b33;--mut:#5d6c73;--line:#d9dfdc;--bg:#f8f7f3;--a:#1f6f8b;--b:#d0632a;--ok:#2e7d4f;--warn:#b5651d;--bad:#b23b2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang SC",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 22px 70px}h1{font-size:2.05rem;line-height:1.25;margin:.2rem 0 .5rem}
+h2{font-size:1.45rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}h3{font-size:1.12rem;margin:1.2rem 0 .35rem}
+.mut{color:var(--mut);font-size:.92rem}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.claim{border-left:6px solid var(--ok)}.claim.mid{border-left-color:var(--warn)}.claim.no{border-left-color:var(--bad)}
+.tag{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:99px;color:#fff;background:var(--ok);margin-right:6px;vertical-align:2px}
+.tag.mid{background:var(--warn)}.tag.no{background:var(--bad)}.tag.blue{background:var(--a)}
+.big{font-size:1.9rem;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #e6eae8;padding:7px 9px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+img{max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}figure{margin:12px 0}figcaption{color:var(--mut);font-size:.88rem;margin-top:4px}
+code,.eq{font-family:ui-monospace,Menlo,monospace;background:#f1f4f2;border-radius:5px;padding:1px 5px;font-size:.92em}
+.eq{display:block;padding:9px 12px;margin:8px 0;font-size:.98rem;overflow-x:auto}
+nav.toc{columns:2;font-size:.95rem}nav.toc a{color:var(--a);text-decoration:none}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:10px 0}
+.flow .s{flex:1 1 150px;background:#fff;border:1.5px solid var(--a);border-radius:10px;padding:9px 11px;font-size:.9rem}
+.flow .s b{display:block;color:var(--a);font-size:.95rem}.flow .s.l{border-color:var(--b)}.flow .s.l b{color:var(--b)}.flow .s.g{border-color:#888}.flow .s.g b{color:#555}
+.flow .ar{align-self:center;color:var(--mut);font-size:1.3rem}
+ul{margin:.3rem 0 .3rem 1.2rem;padding:0}li{margin:.2rem 0}
+</style><main>
+<p class="mut">LLM Generative AI / VoC · 论文《Compute-Optimal Stochastic Reasoning》· 2026-11-30 整理 · 所有数字可追溯到 runs/2026-11-21-mmlupro-485-m5-pro/ 下的报告文件；“开发”与“独立题”分开标注。</p>
+<h1>VoC 方法与结论：12 月 7 日报告能写什么、12 月 27 日能做到什么</h1>
+<nav class="toc card"><a href="#tldr">0. 一页结论</a><br><a href="#intuition">1. 问题与直觉</a><br><a href="#system">2. 我们的系统长什么样</a><br><a href="#train">3. 每个部件怎么训练</a><br><a href="#random">4. 什么时候该随机、什么时候停</a><br><a href="#r1">5. 结果一：又准又省（右上角那张图）</a><br><a href="#r2">6. 结果二：三条 scaling law</a><br><a href="#r3">7. 结果三：学会挑答案让算力更值</a><br><a href="#neg">8. 试过但没成功的（如实写）</a><br><a href="#dec7">9. 12/7 报告：能写的结论清单</a><br><a href="#dec27">10. 12/27 终稿：最好的样子和还差什么</a><br><a href="#days">11. 这两天做了什么</a></nav>
+
+<h2 id="tldr">0. 一页结论</h2>
+<div class="card claim"><span class="tag">新主模型 · 开发集（嵌套选参）</span><b>VoC-S：学到的价值探针在每道题上决定“作答 / 接着想 / 重采 / 复核”</b><div class="big">1.7B：51.7% 对 43.9%，同为 ≈1k token/题（+7.8 pp）</div>
+同预算下 1.7B 在 6 个预算上全部胜过最好的固定策略（+1.2～+7.8 pp），0.6B 6 个里 5 个胜（−0.7～+4.4 pp）。参数在一半题上选、另一半题上评。学到的探针在 <b>100%</b> 的题上被调用，在 45–99% 的题上决定继续加算力，其余题决定立刻作答。</div>
+<div class="grid">
+<div class="card claim"><span class="tag">已证明 · 开发集</span><b>又准又省</b><div class="big">+2.7～+4.1 pp · 省 54–56% token</div>
+v60 有界级联在 Qwen3-0.6B、1,100 道开发题上比原控制器 Original70 更准、生成 token 少一半以上（5090：8/8 格过线；4090 六种子：11/12）。外部 15 种无训练方法 0 个过线——图上只有我们在右上角。</div>
+<div class="card claim"><span class="tag">已找到 · 开发集</span><b>三条随机推理的 scaling law</b><div class="big">18/18 个设定吻合</div>
+① 全错率 ≈ c·k<sup>−α</sup>（α 0.29–0.44）；② 最优温度随样本数上升（k=1 时多为 0.3，k=8 时全部 ≥ 0.6）；③ 最佳准确率 ≈ a + b·ln(token)（R² ≈ 0.95）。</div>
+<div class="card claim"><span class="tag">新方法 · 开发集</span><b>学会“挑哪个答案”，算力更值钱</b><div class="big">+2.2～+7.7 pp · 斜率 3.6 → 5.1</div>
+读答案末尾的隐状态估计每个样本对不对，用来加权投票和决定何时停止采样：18 个设定全部胜过多数投票；准确率随 token 的增长斜率从每翻倍 +3.4～3.7 变成 +5.1～5.2。1.7B 用约 1,040 token 就到 51.1%。</div>
+</div>
+<div class="card claim mid"><span class="tag mid">要如实写的边界</span>以上全是<b>开发数据</b>（题目在调参时见过）。v60 在一批全新的 TabMWP 题上只过了 1/4 格（省 55–57% token，但准确率持平：84.4% 对 84.6%）。隐状态探针从 MMLU-Pro 迁到 TabMWP 有效，反过来无效。“逐步学习型控制器”和“随机选动作”在 0.6B 上没有超过固定流程——这是诚实的负面发现。</div>
+
+<h2 id="intuition">1. 问题与直觉</h2>
+<div class="card">
+<p><b>问题。</b>推理模型每多想一步都要花 token。同一道题，有时多想 200 token 就能对，有时想 2,000 token 也没用；有时一次就对，有时要采好几次再投票。<b>计算最优（compute-optimal）</b>指：在给定准确率要求下，让“训练成本 + 部署成本”最小；或在给定 token 预算下，让准确率最高。</p>
+<p><b>核心量：计算的价值（Value of Computation, VoC）。</b>在推理进行到状态 <i>s</i> 时，每个可选动作 <i>a</i>（现在作答 / 接着想 / 复核 / 重来 / 再采一个样本）都有一个价值：</p>
+<span class="eq">Q(s, a) = E[ 答对(0/1) ] − λ · 新增 token / 1024 ，λ = 0.1（每多花 1,024 token 要多换来 10 个百分点才划算）</span>
+<p><b>三个直觉，对应论文的三个问题：</b></p>
+<ul>
+<li><b>直觉①（多算一次值多少）：</b>大多数题的“能不能对”在前几次尝试里就决定了，后面每多采一个样本的边际收益会变小——它应该有一个规律，而不是拍脑袋设“采 8 次”。</li>
+<li><b>直觉②（什么时候该随机）：</b>只采一次时，随机只会让答案变差（偏离最可能的路径）；采很多次时，随机让样本更多样，才能覆盖到正确答案。所以“该多随机”应该取决于预算。</li>
+<li><b>直觉③（算力怎么花最划算）：</b>给定 token 预算，有很多花法：想得更长、采更多样本、早点停。所有花法里最好的那条线（前沿）应该随预算有规律地上升；而<b>挑答案的能力</b>决定这条线有多陡。</li>
+</ul>
+</div>
+
+<h2 id="system">2. 我们的系统长什么样</h2>
+<div class="card">
+<p>推理模型（Qwen3-0.6B / 1.7B）<b>全程冻结、一个参数都不改</b>。我们训练的是模型外面的<b>“计算价值”估计器</b>，由它决定每道题下一步把 token 花在哪里。论文第一句话列出的四种动作——<b>作答、接着想、复核、重来</b>——在主模型里全部由学到的价值来选。</p>
+<h3>主模型：VoC-S（随机 VoC 控制器）</h3>
+<div class="flow">
+<div class="s"><b>① 便宜的第一答</b>思考上限 128（或 256），T=0.3，写出答案</div><div class="ar">→</div>
+<div class="s l"><b>② 读价值</b>取答案末尾的隐状态，探针给出 p₁＝“这个答案对的概率”</div><div class="ar">→</div>
+<div class="s l"><b>③ 作答还是加算力</b>p₁ ≥ θ → <span style="font-weight:700;color:var(--b)">STOP</span>，直接作答；否则继续</div><div class="ar">→</div>
+<div class="s"><b>④ 接着想（CONTINUE）</b>思考上限升到 256/512 再答一次（T=0.3）</div><div class="ar">→</div>
+<div class="s"><b>⑤ 重来（RESAMPLE）</b>再采新样本，T=0.6——温度来自定律②：样本多时要散</div><div class="ar">→</div>
+<div class="s l"><b>⑥ 复核（CHECK）</b>每个答案按探针概率累计 Σp；领先第二名 ≥ τ 或已有 M 个答案就停</div></div>
+<p class="mut">θ（第一答多有把握就停）、τ（加权票差多少才停）、M（最多几个答案）和思考上限阶梯，按 token 预算在一半题上选、在另一半题上评，两个方向各做一次（嵌套）。隐状态是模型生成答案时本来就算出来的，探针只是几十维的逻辑回归，部署时不多生成 token。</p>
+<figure><img src="fig_vocs.png" alt="VoC-S 与最好固定策略的同预算对比"><figcaption>同预算下 VoC-S（橙）对最好的固定策略（灰方块：同样在一半题上选、另一半题上评）。虚线是“事后挑最好的固定策略”（偏乐观）；1.7B 在所有预算上都高于这条虚线。数字是同预算差值（百分点）。</figcaption></figure>
+<table><tr><th>每题 token 上限</th><th>1.7B VoC-S</th><th>1.7B 最好固定</th><th>差</th><th>0.6B VoC-S</th><th>0.6B 最好固定</th><th>差</th><th>继续加算力的题（1.7B / 0.6B）</th></tr>
+<tr><td>≤ 600</td><td>45.1% @579</td><td>43.9% @519</td><td>+1.2</td><td>39.7% @587</td><td>39.0% @450</td><td>+0.8</td><td>47% / 45%</td></tr>
+<tr><td>≤ 800</td><td>49.2% @792</td><td>43.9% @647</td><td>+5.3</td><td>41.1% @765</td><td>41.8% @702</td><td>−0.7</td><td>76% / 45%</td></tr>
+<tr><td>≤ 1,000</td><td><b>51.7% @995</b></td><td>43.9% @647</td><td><b>+7.8</b></td><td>43.7% @970</td><td>41.8% @702</td><td>+1.9</td><td>76% / 89%</td></tr>
+<tr><td>≤ 1,500</td><td>54.1% @1,480</td><td>50.1% @1,424</td><td>+4.0</td><td>46.1% @1,400</td><td>44.4% @1,321</td><td>+1.7</td><td>75% / 92%</td></tr>
+<tr><td>≤ 2,000</td><td>55.2% @1,896</td><td>50.5% @1,998</td><td>+4.7</td><td>47.3% @1,763</td><td>44.3% @1,594</td><td>+3.1</td><td>74% / 99%</td></tr>
+<tr><td>≤ 3,000</td><td>57.1% @2,892</td><td>51.0% @2,021</td><td>+6.1</td><td>48.7% @2,549</td><td>44.3% @1,594</td><td>+4.4</td><td>79% / 92%</td></tr>
+</table>
+<p class="mut">“固定策略”包括：任意（思考上限, 温度）的单样本、任意样本数的多数投票、以及“两票一致就停”的固定升级流程。开发数据（1,100 题，MMLU-Pro 数学 + TabMWP，自由作答 \boxed{} 判分）。</p>
+
+<h3>它和 compute-optimal stochastic reasoning 是什么关系</h3>
+<table><tr><th>论文的问题</th><th>我们找到的规律</th><th>在 VoC-S 里变成了哪个部件</th></tr>
+<tr><td>① 再多一个样本值多少？</td><td>全错率 ≈ c·k<sup>−α</sup>，边际收益递减</td><td>不再对每题固定采 8 个：探针看“这道题还差多少把握”，只在值得的题上加样本（θ、τ、M）</td></tr>
+<tr><td>② 什么时候随机、随机多少？</td><td>T* 随样本数上升：k=1 时多为 0.3，k ≥ 4 时 0.6</td><td>第一答和“接着想”用 T=0.3（求稳），之后的重采用 T=0.6（求散）</td></tr>
+<tr><td>③ 算力怎么花最划算？</td><td>前沿 ≈ a + b·ln B；学会挑答案让斜率从每翻倍 +3.4–3.7 变成 +5.1–5.2 pp</td><td>同一个探针既决定“花不花”，又决定“信哪个答案”；VoC-S 就是在这条前沿上可直接部署的策略</td></tr></table>
+
+<h3>和固定策略到底有什么区别</h3>
+<ul><li><b>固定策略</b>对每道题做同样的事（例如“思考 256、采 1 个”、“采 8 个投票”、“两票一致就停”），不看这道题难不难、手上的答案可不可信。</li>
+<li><b>VoC-S</b> 每道题都读学到的价值：<b>有把握的题一次就停，没把握的题才加算力</b>；投票时更信可信的票。同样的平均 token，算力被挪到了真正需要的题上。</li>
+<li>最硬的对比：1.7B 在约 1,000 token/题时 51.7% 对 43.9%（+7.8 pp）；0.6B 在 3,000 token 内 +4.4 pp。参数都在另一半题上选，没有用被评测的题调参。</li></ul>
+
+<h3>训练出来的网络用在了多少题上</h3>
+<table><tr><th>系统</th><th>学到的部件</th><th>被调用的题</th><th>由它决定的动作</th></tr>
+<tr><td>v60 有界级联（旧主线）</td><td>Original70 价值网络 Q̂</td><td>0.1%</td><td>只在前面规则都失败时才用</td></tr>
+<tr><td><b>VoC-S（新主模型）</b></td><td>隐状态价值探针</td><td><b>100%</b></td><td>45–99% 的题由它决定继续加算力，其余由它决定立刻作答；所有多答案的题由它加权投票</td></tr>
+<tr><td><b>每 token 小 Q 网络（v66）</b></td><td>作答头 + 继续头 + 门控</td><td><b>100% 的思考 token</b></td><td>每个 token 决定接着想 / 作答 / 重来；门控决定这一步取最高还是按概率抽</td></tr></table>
+
+<h3>每一步一个小 Q 网络（v66，2026-11-30，0.6B）</h3>
+<p>在每一个思考 token 后都做一次决策：<b>接着想 / 现在作答 / 换一条轨迹重来</b>。状态是这个 token 处的免费隐状态（作答前，0 额外 token）+ token 概率/熵；
+作答头 = 逻辑回归“现在作答会对的概率”，接着想头 = 拟合 Q 迭代学到的“继续的价值”，目标 = 答对 − λ·token。决策本身不计成本，只算生成 token。</p>
+<ul><li><b>取最高（贪心）在每个 token 上会过早停</b>：几百次比较里只要一次估计偶然领先就停（≤300 token 时只有 23%）。</li>
+<li><b>按概率抽</b>（softmax(Q/τ)）把噪声平均掉：≤400 token 时 38.8%。</li>
+<li><b>学到何时取最高、何时抽</b>：再训练一个小门控 w(状态)，每一步以概率 w 取最高、1−w 按概率抽，用期望目标的精确梯度训练；平均约一半步骤取最高。
+≤300 token 33.6%、≤350 token 36.5%、≤400 token 38.5%。</li>
+<li><b>直接训练抽样概率</b>（策略梯度，精确期望）：≤400 token 36.0%（抽样）/ 38.2%（概率 &gt; 0.5 即停）。</li>
+<li>同一批 400 条轨迹、同 token 记账下，最好的规则（固定位置 / 隐状态阈值 / 答案稳定 / 答案置信度）在 ≤300、≤350、≤400 token 时只有 27.5%、27.8%、30.3%：小 Q 网络高 +6 到 +9 pp。
+想到底再作答是 40.3%（约 520 token），每 16 token 取最高的小 Q 网络 40.3% @ 437 token。</li></ul>
+<figure><img src="fig_leaderboard_1130.png" alt="随机推理赛道排行榜"><figcaption>四个赛道：橙/彩色是我们的模型（2026-11-30），灰色是固定策略和按论文规则复现的方法；圈出的是被比较的对照点。</figcaption></figure>
+<h3>低预算备选：v60 有界级联（≈330 token/题）——以及为什么学到的网络只用了 0.1%</h3>
+<div class="flow">
+<div class="s"><b>① 原生思考</b>只想 64 token 就截断，保存状态 s</div><div class="ar">→</div>
+<div class="s"><b>② 强制作答</b>插入 &lt;/think&gt;，最多写 512 token 的答案</div><div class="ar">→</div>
+<div class="s g"><b>③ 合格？</b>合法 \boxed{数字}，或通过有理数算术核验（VERIFY）</div><div class="ar">→</div>
+<div class="s"><b>④ 短修复</b>不合格则追加“Final numerical answer:”，再写 ≤64 token</div><div class="ar">→</div>
+<div class="s l"><b>⑤ RESTART → VoC 控制器</b>换种子想 256 token，学到的价值网络 Q̂ 在 STOP/CONTINUE/VERIFY/RESTART 中选</div><div class="ar">→</div>
+<div class="s g"><b>⑥ 兜底 + 选项晚选择</b>仍不合格就跑完整 Original70；四选一题对选项打分取最高</div></div>
+<p class="mut">实测路径（4090，6,600 次）：86.7% 在第③步直接合格（平均 296 token），12.2% 靠短修复，0.9% 用算术核验，0.1% 走到需要学习型控制器的第⑤⑥步。平均 333 token，Original70 734 token；每题 2.16 秒对 5.57 秒。</p>
+<p><b>坦白说：</b>v60 里“停不停”是<b>规则</b>（答案格式合格就停）决定的，不是学到的价值；86.7% 的题在第③步就停了，所以 Original70 的 Q̂ 只在 0.1% 的题上起作用。v60 的价值在于“又准又省”的低预算点，但它不是我们方法的主体。<b>下一步：</b>把 VoC-S 的探针接到 v60 第③步，用“答案可信度”代替“格式合格”来决定停不停——需要一次 GPU 前向任务提取 v60 答案的隐状态（约半天，需你批准）。</p>
+
+<h3>现在“最好的模型”是哪一个</h3>
+<table><tr><th>预算</th><th>最好的配置</th><th>开发集结果</th></tr>
+<tr><td>≈ 330 token/题（低）</td><td>v60 有界级联（0.6B，单路径，温度 0）</td><td>43.3%（Original70 39.3%，734 token）；四选一格式</td></tr>
+<tr><td>≈ 600–1,000 token</td><td><b>VoC-S</b>（1.7B）</td><td>45.1% @579 → 51.7% @995（最好固定 43.9%）</td></tr>
+<tr><td>≈ 1,500–3,000 token</td><td><b>VoC-S</b>（1.7B）</td><td>54.1% @1,480 → 57.1% @2,892（最好固定 50.1–51.0%）</td></tr>
+<tr><td>≈ 4,500 token（高）</td><td>1.7B · 思考 512 · T=0.6 · 8 样本 · 探针加权投票</td><td>59.3–59.4%（多数投票 51.7%）</td></tr></table>
+<p class="mut">注意：v60 用四选一的“选项晚选择”，VoC-S 是自由作答（\boxed{} 判分），两者在同一批 1,100 题上但格式不同，不能直接相减。</p>
+</div>
+
+<h2 id="train">3. 每个部件怎么训练</h2>
+<div class="card"><table>
+<tr><th>部件</th><th>训练数据</th><th>标签</th><th>模型与损失</th></tr>
+<tr><td>VoC 价值网络 Q̂（Original70；v60 第⑤步，只在 0.1% 的题上用到）</td><td>70 道 GSM8K 训练题 + 30 道校准；每题一个 256 token 推理前缀</td><td><b>反事实续写：</b>同一前缀把每个可行动作各执行 4 次（配对种子），Q = 平均[答对 − 0.1×新增 token/1024]</td><td>5 个自助采样的线性头（10 个前缀特征），平方误差 + 0.2 × 成对 logistic 排序损失；预测取平均</td></tr>
+<tr><td>v60 级联的参数（前缀 64、上限 512）</td><td>开发集网格（前缀 32–128，上限 384–640 共 7 档）</td><td>每格准确率与 token</td><td>不训练参数，按“每格 +0.1 pp 且省 50%”的门槛规则选出</td></tr>
+<tr><td><b>隐状态价值探针（VoC-S 的核心：决定作答/加算力，并给投票加权）</b></td><td>v63 网格：1,100 题 × 18 设定 × 8 样本的末尾隐状态（v64/v64b，只做前向）</td><td>每个样本答案是否正确</td><td>标准化 → PCA（32–48 维，只在训练折上拟合）→ L2 逻辑回归；按题目两折交叉拟合，所有报告数字都是“没见过这道题”的结果；每个模型一个探针（9 个设定合并训练）</td></tr>
+<tr><td>VoC-S 的 θ、τ、M 与思考阶梯</td><td>同上</td><td>每个配置的准确率与 token</td><td>温度读自定律②；θ ∈ {0.3…0.9}、τ ∈ {0.3…2.5}、M ∈ {2…9}，按预算在一半题上选、另一半评（嵌套）</td></tr>
+</table></div>
+
+<h2 id="random">4. 什么时候该随机、什么时候停</h2>
+<div class="card">
+<h3>随机选动作（v60 / Original70）：一个恒等式告诉我们为什么通常不该随机</h3>
+<span class="eq">V(π) − Q<sub>g</sub> = Σ<sub>a</sub> π<sub>a</sub>(e<sub>g</sub> − e<sub>a</sub>) − Σ<sub>a</sub> π<sub>a</sub>(Q̂<sub>g</sub> − Q̂<sub>a</sub>) ＝ 纠正排错的收益 − 偏离预测最优的代价</span>
+<p>第二项永远 ≥ 0。只有当价值网络把动作<b>排错</b>、随机又恰好把概率给了真正更好的动作时，随机才赚。实测：纠错收益 0.0356 &lt; 代价 0.0407，所以 A 层用<b>贪心</b>。</p>
+<h3>随机采样（VoC-S）：样本少时要稳，样本多时要散</h3>
+<p>采 1 个样本时，随机只会把模型推离它最可能的答案；采很多个时，样本太像就会“一起错”，需要温度把它们打散。定律②量化了这一点：k=1 时 6 种设定里 5 种 T*=0.3，k=8 时全部 T* ≥ 0.6；T=1.0 太散，只在最强的 1.7B·思考 512 且 k ≥ 3 时略好（≤ 0.5 pp）。</p>
+<h3>什么时候停</h3>
+<ul><li><b>v60：</b>答案一旦合格（\boxed{} 合法或算术核验通过）就停，不合格才逐级加算力（修复 → 重来 → 兜底）。“有界”保证最坏情况的 token 有上限。</li>
+<li><b>VoC-S（主模型）：</b>第一答的探针概率 p₁ ≥ θ 就停；否则每加一个答案，按探针概率给答案累计分，领先答案比第二名多 τ 就停，最多 M 个。θ、τ 越小越省、越大越准，按预算选。比“两票一致就停”更好，因为它知道哪一票更可信。</li></ul>
+</div>
+
+<h2 id="r1">5. 结果一：又准又省（演示用的“右上角”图）</h2>
+<figure><img src="fig_upper_right.png" alt="accuracy vs token saving"><figcaption>每个点是一种方法，横轴相对 Original70 省下的生成 token，纵轴准确率差。绿色区域是目标（每格 ≥ +0.1 pp 且省 ≥ 50%）。蓝点是 v60 的不同上限与显卡；红点是外部方法（DEER、CoDE-Stop、Dynasor-CoT、答案收敛早停、HALT、s1、NoThinking、自洽投票、ESC），按论文在同一设置下复现、只和同一张显卡上的 Original70 比。英文版可直接放进 presentation。</figcaption></figure>
+<div class="card"><table>
+<tr><th>实验</th><th>准确率 vs Original70</th><th>省生成 token</th><th>状态</th></tr>
+<tr><td>v60 上限 512 · RTX 5090 · 4 种子（开发）</td><td>+4.07 pp（43.3% 对 39.3%）</td><td>54.0%</td><td>8/8 格过线</td></tr>
+<tr><td>v60 上限 512 · RTX 4090 · 6 种子（开发）</td><td>+2.73 pp [+1.09, +4.17]</td><td>54.6%</td><td>11/12 格</td></tr>
+<tr><td>外部最好的“省一半”方法</td><td>−9 到 −15 pp</td><td>56–74%</td><td>0/8</td></tr>
+<tr><td>外部最准的（自洽投票 ×4）</td><td>+12.9 pp</td><td>−556%（多花 6.6 倍）</td><td>0/8</td></tr>
+<tr><td>独立题：ASDiv + AllArith 224 题（论文）</td><td>+2.01 pp</td><td>52.2%</td><td>过线</td></tr>
+<tr><td>独立题：MathQA 816 题（论文）</td><td>+2.02 pp</td><td>38.0%（耗时 −42.5%）</td><td>准但省不到一半</td></tr>
+<tr><td>独立题：TabMWP 新题 test/dev 各 1,600（预登记）</td><td>−1.38 到 +0.94（合计 −0.19 pp）</td><td>54.8–57.3%</td><td>1/4 格</td></tr>
+</table></div>
+
+<h2 id="r2">6. 结果二：三条 scaling law（18 个设定全部完成）</h2>
+<figure><img src="fig_laws_en.png" alt="three laws"><figcaption>英文版三联图：左 定律①（对数坐标里 18 条线都是直线）；中 定律②（最优温度热图）；右 定律③（实线 = 多数投票前沿，点线 = 隐状态选择器前沿，虚线 = 对数拟合）。</figcaption></figure>
+<div class="card"><table>
+<tr><th>定律</th><th>拟合出的带数字结论</th><th>有多稳</th></tr>
+<tr><td>① 再采一个样本值多少</td><td>全错率 1 − pass@k = c·k<sup>−α</sup>，c = 0.56–0.69，α = 0.36–0.44（0.6B）/ 0.29–0.34（1.7B）。样本翻倍，全错率降到原来的 74–82%，多数投票准确率 +2.0～3.8 pp（≈ a + b·ln k，b = 0.029–0.055）。</td><td>18/18 个设定都是对数坐标里的直线；更强的模型 α 更小（每多一个样本帮得更少）。</td></tr>
+<tr><td>② 什么时候、多随机</td><td>T* 随样本数单调上升：k=1 时 5/6 为 0.3，k=8 时 6/6 ≥ 0.6；T=0.6 在 k=8 比 0.3 高 0.1–2.1 pp；T=1.0 仅在 1.7B·思考 512、k ≥ 3 时最优（领先 0.1–0.5 pp），其余比 0.6 低 0.4–3.1 pp。</td><td>方向在 6/6 个（模型, 思考上限）组合一致；幅度小，需要更多模型确认。</td></tr>
+<tr><td>③ 计算最优前沿</td><td>多数投票：A*(B) = 0.086 + 0.0486·ln B（0.6B，R² 0.95）、0.088 + 0.0539·ln B（1.7B，R² 0.96）；token 翻倍 +3.4 / +3.7 pp。同 1,000 token，1.7B 比 0.6B 高 3.8 pp。花算力的顺序：先加思考长度，再“一致即停”地多采样、温度升到 0.6。</td><td>两个模型都很好地落在对数线上；B 范围 340–5,600 token。</td></tr>
+</table></div>
+
+<h2 id="r3">7. 结果三：学会挑答案，让算力更值钱</h2>
+<div class="card">
+<p>采 8 次时，至少一个样本对的题有 68–75%，但多数投票只有 42–52%——<b>剩下的价值卡在“挑答案”</b>，而不是“多采样”。</p>
+<table><tr><th>指标</th><th>0.6B</th><th>1.7B</th></tr>
+<tr><td>判断单个样本对错的 AUC（隐状态 vs 便宜特征）</td><td>0.79–0.85 vs 0.65–0.81</td><td>0.86–0.92 vs 0.69–0.85</td></tr>
+<tr><td>8 样本加权投票比多数投票</td><td>+2.2～+5.3 pp（9/9 设定）</td><td>+4.2～+7.7 pp（9/9），最高 59.4%</td></tr>
+<tr><td>选择器前沿（所有设定 × 样本数 × 阈值的上包络）</td><td>−0.073 + 0.0745·ln B（R² 0.98）</td><td>−0.018 + 0.0736·ln B（R² 0.96）</td></tr>
+<tr><td>token 翻倍带来的提升</td><td>+5.2 pp（投票 +3.4）</td><td>+5.1 pp（投票 +3.7）</td></tr>
+<tr><td>迁移</td><td colspan="2">换温度训练：损失 ≤ 0.5 pp；换思考上限训练：仍 +2.0～+5.5 pp；MMLU-Pro → TabMWP：+1.7～+7.1 pp；TabMWP → MMLU-Pro：无效（±1.8 pp）</td></tr></table>
+<p><b>一句话：</b>学会挑答案不只是把前沿往上挪，而是让它<b>变陡</b>——系统越会判断哪个样本可信，多花的每一份算力就越值。</p>
+</div>
+
+<h2 id="neg">8. 试过但没成功的（如实写进报告）</h2>
+<div class="card claim no"><ul>
+<li><b>逐步学习型控制器（v61）：</b>在 64/128/256 token 三个检查点让价值网络选 STOP/VERIFY/RESTART/CONTINUE，收集 2,712 条完整反事实记录。控制器 42–45%，没超过 v60（43.6%）或固定规则的组合；随训练题数 32→1,024 完全不改善（幂律指数 ≈ 0）。原因：同一题换种子，在 64 处作答对错只有 73.5% 一致——在 0.6B 上“哪道题值得多想”几乎不可预测。</li>
+<li><b>随机选动作：</b>Softmax 相对贪心的净效用在 −0.008 到 +0.013 间摆动，无稳定方向。</li>
+<li><b>隐状态版逐步控制（v62，预登记，0.6B 与 1.7B）：</b>把推理前缀的隐状态加进控制器特征后，逐步控制器仍没有超过固定流程。</li>
+<li><b>便宜特征加权投票：</b>只 +0.6～+2.5 pp，被隐状态探针取代。</li></ul>
+<p class="mut">这些负面结果支持论文的叙事：在小模型上，“每一步算多少”难以学；“采多少样本、多随机、怎么挑”有清楚的规律，而且可以学。</p></div>
+
+<h2 id="dec7">9. 12 月 7 日报告：能写的结论清单</h2>
+<div class="card">
+<table><tr><th>结论</th><th>强度</th><th>证据</th><th>建议的写法</th></tr>
+<tr><td><b>学到的随机 VoC 控制器（VoC-S）在同预算下胜过所有固定策略</b></td><td><span class="tag">强（开发，嵌套）</span><span class="tag mid">待独立题</span></td><td>1.7B 6/6 预算 +1.2～+7.8 pp；0.6B 5/6，−0.7～+4.4 pp；探针 100% 调用</td><td>作为主结果；写明参数在另一半题上选；附 fig_vocs.png</td></tr>
+<tr><td>VoC 有界级联在冻结的 Qwen3-0.6B 上比原控制器更准、省一半以上 token，且是唯一同时做到的方法</td><td><span class="tag">强（开发）</span></td><td>5090 8/8、4090 11/12；外部 15 种 0 过线；右上角图</td><td>“在开发集上”；附独立题 ASDiv+AllArith +2.0 pp/−52%，TabMWP 新题准确率持平</td></tr>
+<tr><td>随机推理遵循三条可拟合的规律（定律①②③）</td><td><span class="tag">强（开发）</span></td><td>2 模型 × 18 设定全部吻合；R² ≈ 0.95</td><td>给出拟合式与适用范围（340–5,600 token，0.6B/1.7B，两个数据集）</td></tr>
+<tr><td>最优随机程度随预算上升</td><td><span class="tag mid">中</span></td><td>方向 6/6 一致，幅度 0.1–2.1 pp</td><td>写成“方向一致的经验规律”，不写成精确公式</td></tr>
+<tr><td>学习型选择器提高准确率并让前沿变陡</td><td><span class="tag">强（开发）</span><span class="tag mid">待独立题</span></td><td>18/18 设定 +2.2～+7.7 pp；斜率 0.049/0.054 → 0.074</td><td>说明交叉拟合与阈值扫描；写明跨数据集不对称</td></tr>
+<tr><td>逐步学习型控制、随机选动作在 0.6B 上无益</td><td><span class="tag no">负面</span></td><td>v61/v62 预登记实验</td><td>作为诊断性贡献（恒等式 + 实测分解）</td></tr></table>
+<p><b>12/7 报告的一句话摘要（建议）：</b>We cast test-time reasoning as compute allocation and show (i) a bounded value-of-computation cascade that is more accurate than its controller while using 54% fewer tokens, (ii) three empirical laws of stochastic reasoning — power-law value of additional samples, a sample-budget-dependent optimal temperature, and a logarithmic compute-optimal frontier — and (iii) that a learned hidden-state selector lifts accuracy by 2–8 points and steepens that frontier from ~3.5 to ~5.1 points per doubling of compute.</p>
+<p><b>建议的 presentation 图：</b>⓪ VoC-S 对固定策略（fig_vocs.png，第 2 节）；① 右上角图（fig_upper_right.png）；② 三定律三联图（fig_laws_en.png）；③ 第 2 节的系统流程图；④ 定律③的两条前沿对比。</p>
+</div>
+
+<h2 id="dec27">10. 12 月 27 日终稿：最好的样子与还差什么</h2>
+<div class="card">
+<p><b>理想终稿的主图：</b>一张统一的“准确率–token”前沿图——Original70、v60、外部方法、多数投票前沿、选择器前沿画在一起，在<b>没见过的新题</b>上、至少<b>三个模型尺寸</b>，配三条定律的拟合式和置信区间。</p>
+<table><tr><th>要补的实验</th><th>为什么</th><th>代价（估计）</th><th>需要你决定</th></tr>
+<tr><td>1. 冻结选择器 + 阈值，在独立新题上预登记验证（两个数据集）</td><td>把“开发集”升级成可报告的主结果</td><td>GPU 采样约 1 天（1.7B，2 档思考 × T=0.6 × 8 样本）</td><td>是否批准</td></tr>
+<tr><td>2. 加 Qwen3-4B 跑同样网格</td><td>三个尺寸才能说“定律随模型规模怎么变”（α、b、T*）</td><td>约 1.5–2 天 GPU</td><td>是否批准</td></tr>
+<tr><td>3. v60 + 选择器：低置信才多采一个样本</td><td>把两层合成一个系统，在 400–1,000 token 段打通</td><td>需要 v60 输出的隐状态，约半天</td><td>可直接做</td></tr>
+<tr><td>4. 训练 + 推理的回本曲线</td><td>论文标题的“compute-optimal”：探针训练成本多少题后回本</td><td>离线计算</td><td>可直接做</td></tr>
+<tr><td>5. 加 GSM8K / MATH-500</td><td>证明不止两个数据集</td><td>约半天</td><td>可选</td></tr></table>
+</div>
+
+<h2 id="days">11. 这两天（11/29–11/30）做了什么</h2>
+<div class="card"><ul>
+<li><b>v63 随机推理网格全部完成</b>（1,100 题 × 2 模型 × 3 思考上限 × 3 温度 × 8 样本；GPU 与另两个项目共用排队）。三条定律按 18 个设定重拟合。</li>
+<li><b>v64 / v64b：</b>为 18 个设定的每个样本读答案末尾隐状态（只做前向，各约 30 分钟），训练置信探针：18/18 胜过多数投票。</li>
+<li><b>泛化测试：</b>跨温度、跨思考上限稳；跨数据集不对称。</li>
+<li><b>每个模型一个合并探针 + 阈值扫描：</b>得到选择器前沿，发现斜率变陡（定律③的选择器版本）。</li>
+<li><b>论文：</b>改名为 Compute-Optimal Stochastic Reasoning，新增第 7 节，v79 → v83（Overleaf 同步，编译无错）；第一页换回框架图；每天 21:37 自动处理 Overleaf 评论并更新结果。</li>
+<li><b>研究站：</b>VoC 首页加大号展示区（最佳结果 / 最佳可视化 / 排行榜 / 图片审核）、最佳可视化页（每条定律一句带数字的结论）、本页。</li></ul></div>
+<p class="mut">数据与脚本：v63c/analysis/LAWS_18settings_20261130.json；v64-hidden/analysis/HIDDEN_PROBE_20261129.md、HPROBE_ALL.json、HPOOL_*.json、HGENERAL_*.json；论文 output/pdf/v83-draft/。</p>
+</main></html>

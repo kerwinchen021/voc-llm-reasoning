@@ -1,0 +1,24 @@
+{
+  "frozen": "3df4c2d7ca3a7ee0fc478c5d812936478b00e9f7aedacccf69988f11e84b040c",
+  "runner": "f047b96637b9e63479d2ee15bab9c6ec0bd8fa91430f993ee0d9b82be46a95cb",
+  "dependencies": {
+    "natural": "8d1389946c0abd524044e4ea9280b1e2066b5a2bd6695ab01a4962bff745e4ee",
+    "baseline": "843358c785f34cd5061dc54a0491f73db669a8921e3f102d40763e6a3741ef47",
+    "measure": "4cfcadb77f6ee217a57e56a7132357401af228f7ed70d8f49c7e952c6a25dbb2",
+    "features": "4cfcadb77f6ee217a57e56a7132357401af228f7ed70d8f49c7e952c6a25dbb2",
+    "propose": "486ea69dfe1b0b1c25ed49c4282a75ac80d7bcc3ffbf2e8f7265f905cf8bfb36"
+  },
+  "original": "5497fb1bdf98d9e0ddae4dce72768b56462b6892344aab084ec60e2d6e672baa",
+  "arms": [
+    "original",
+    "learned",
+    "short",
+    "fixed_quota"
+  ],
+  "batch": 8,
+  "seeds": [
+    103303,
+    103307
+  ],
+  "plan": "Four measured arms with counterbalanced order. Fixed quota independently reruns the paid observations and derives identical quotas, assigns by SHA256(abstention-fixed-order/v1/ + id); eligible programs first. Offline 100000 seed-common random allocations retain each batch's exact quotas and program eligibility; compare those within 2.5% of replayed learned generated and total token counts on BOTH seeds. Report actual separately. Model/index load and disk I/O excluded; observations, CPU program lookup, allocation and generation timed."
+}

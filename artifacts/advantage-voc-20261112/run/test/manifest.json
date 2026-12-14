@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "advantage_evaluation",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "advantage-voc-test64",
+    "backend": "vllm",
+    "purpose": "evaluation",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": true
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "test",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/advantage-61112g/examples/cohorts/advantage-voc-20261112/test64.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "advantage_test64_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 2,
+    "actions": [
+      "STOP",
+      "CONTINUE",
+      "VERIFY",
+      "RESTART"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/advantage-61112g/examples/cohorts/advantage-voc-20261112/test64.jsonl",
+    "sha256": "feb07354e3edf0d552e941ca4327519cdb2d1aea8e9f2af63fbb1fe4b51e83b2",
+    "split": "test",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:test:1161",
+      "gsm8k:test:25",
+      "gsm8k:test:1127",
+      "gsm8k:test:517",
+      "gsm8k:test:547",
+      "gsm8k:test:451",
+      "gsm8k:test:253",
+      "gsm8k:test:371",
+      "gsm8k:test:338",
+      "gsm8k:test:120",
+      "gsm8k:test:1078",
+      "gsm8k:test:958",
+      "gsm8k:test:467",
+      "gsm8k:test:564",
+      "gsm8k:test:931",
+      "gsm8k:test:825",
+      "gsm8k:test:529",
+      "gsm8k:test:776",
+      "gsm8k:test:455",
+      "gsm8k:test:929",
+      "gsm8k:test:567",
+      "gsm8k:test:691",
+      "gsm8k:test:1131",
+      "gsm8k:test:310",
+      "gsm8k:test:722",
+      "gsm8k:test:81",
+      "gsm8k:test:1094",
+      "gsm8k:test:445",
+      "gsm8k:test:1009",
+      "gsm8k:test:508",
+      "gsm8k:test:1023",
+      "gsm8k:test:881",
+      "gsm8k:test:846",
+      "gsm8k:test:487",
+      "gsm8k:test:740",
+      "gsm8k:test:1046",
+      "gsm8k:test:413",
+      "gsm8k:test:737",
+      "gsm8k:test:584",
+      "gsm8k:test:393",
+      "gsm8k:test:712",
+      "gsm8k:test:932",
+      "gsm8k:test:1275",
+      "gsm8k:test:1293",
+      "gsm8k:test:679",
+      "gsm8k:test:302",
+      "gsm8k:test:764",
+      "gsm8k:test:575",
+      "gsm8k:test:773",
+      "gsm8k:test:952",
+      "gsm8k:test:348",
+      "gsm8k:test:849",
+      "gsm8k:test:526",
+      "gsm8k:test:1242",
+      "gsm8k:test:673",
+      "gsm8k:test:769",
+      "gsm8k:test:1294",
+      "gsm8k:test:876",
+      "gsm8k:test:814",
+      "gsm8k:test:200",
+      "gsm8k:test:263",
+      "gsm8k:test:70",
+      "gsm8k:test:701",
+      "gsm8k:test:1139"
+    ]
+  },
+  "git_commit": "97b89fa3d23b6000462aba28e3900e3a9f573460",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "configurations": [
+    {
+      "name": "AdvantageVoC_price_0.025_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0.025_batch_8",
+      "family": "advantage",
+      "batch_size": 8,
+      "price": 0.025
+    },
+    {
+      "name": "AdvantageVoC_price_0.05_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0.05_batch_8",
+      "family": "advantage",
+      "batch_size": 8,
+      "price": 0.05
+    },
+    {
+      "name": "AdvantageVoC_price_0.075_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0.075_batch_8",
+      "family": "advantage",
+      "batch_size": 8,
+      "price": 0.075
+    },
+    {
+      "name": "AdvantageVoC_price_0.15_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0.15_batch_8",
+      "family": "advantage",
+      "batch_size": 8,
+      "price": 0.15
+    },
+    {
+      "name": "AdvantageVoC_price_0.1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0.1_batch_8",
+      "family": "advantage",
+      "batch_size": 8,
+      "price": 0.1
+    },
+    {
+      "name": "AdvantageVoC_price_0.2_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0.2_batch_8",
+      "family": "advantage",
+      "batch_size": 8,
+      "price": 0.2
+    },
+    {
+      "name": "AdvantageVoC_price_0.3_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0.3_batch_8",
+      "family": "advantage",
+      "batch_size": 8,
+      "price": 0.3
+    },
+    {
+      "name": "AdvantageVoC_price_0.4_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0.4_batch_8",
+      "family": "advantage",
+      "batch_size": 8,
+      "price": 0.4
+    },
+    {
+      "name": "AdvantageVoC_price_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::AdvantageVoC_price_0_batch_8",
+      "family": "advantage_accuracy",
+      "batch_size": 8,
+      "price": 0.0
+    },
+    {
+      "name": "ConfidenceStop70_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::ConfidenceStop70_batch_8",
+      "family": "confidence",
+      "batch_size": 8,
+      "threshold": 0.7
+    },
+    {
+      "name": "ConfidenceStop80_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8",
+      "family": "confidence",
+      "batch_size": 8,
+      "threshold": 0.8
+    },
+    {
+      "name": "ConfidenceStop90_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::ConfidenceStop90_batch_8",
+      "family": "confidence",
+      "batch_size": 8,
+      "threshold": 0.9
+    },
+    {
+      "name": "FixedVerify512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::FixedVerify512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512,
+      "action_id": "VERIFY512"
+    },
+    {
+      "name": "Fixed_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 0
+    },
+    {
+      "name": "Fixed_1024_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1024
+    },
+    {
+      "name": "Fixed_128_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 128
+    },
+    {
+      "name": "Fixed_1536_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1536
+    },
+    {
+      "name": "Fixed_512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512
+    },
+    {
+      "name": "MatchedConfidenceStop70_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::MatchedConfidenceStop70_batch_8",
+      "family": "matched_confidence",
+      "batch_size": 8,
+      "threshold": 0.7
+    },
+    {
+      "name": "MatchedConfidenceStop80_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::MatchedConfidenceStop80_batch_8",
+      "family": "matched_confidence",
+      "batch_size": 8,
+      "threshold": 0.8
+    },
+    {
+      "name": "MatchedConfidenceStop90_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::MatchedConfidenceStop90_batch_8",
+      "family": "matched_confidence",
+      "batch_size": 8,
+      "threshold": 0.9
+    },
+    {
+      "name": "PreviousRisk02_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::PreviousRisk02_batch_8",
+      "family": "risk_previous",
+      "batch_size": 8,
+      "price": 0.2,
+      "tail_weight": 0.35
+    }
+  ],
+  "role": "test",
+  "service_mode": "continuous",
+  "source_script_sha256": "f451b8d3181e0472c65caa2acb8075aeec3ec37b5db3c10c4d6b1e210ab63c79",
+  "source_registry_sha256": "65761c30978c34d32789b5a84523676f49a8cdc3eb20a9b670ecc9d10225d356",
+  "feature_models": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "adapter_and_head_sha256": "d7d4a6b5f550a228bee7b101850f60fae959b0cffd69bbc4842cb170d52c6e88"
+  },
+  "model_sha256": {
+    "head": "f48cd8a40da5d37d9ec8980827365da327fb71ee05fdecc5b9f6229d2ac585e5",
+    "cost": "d8d02549c5b00a1aa4f088a6ba6efdd1c976b9cfafa46e19ed47148ae07a5226",
+    "primary": "0c585bbe5a287b2615e08d4aeb83827ad05af45d11c460fe38e1053594b5dba2",
+    "previous": "c3de4d916d944bc732b03c929e1148a18628655f6833918d6682ba178da0b538",
+    "previous_cost": "d27ab951c63bfbba56d386f9d25ef138b92031395a0c7d83c778d0273c19989d"
+  },
+  "upstream_weights_sha256": "d7d4a6b5f550a228bee7b101850f60fae959b0cffd69bbc4842cb170d52c6e88",
+  "evaluated_question_ids": [
+    "gsm8k:test:1161",
+    "gsm8k:test:25",
+    "gsm8k:test:1127",
+    "gsm8k:test:517",
+    "gsm8k:test:547",
+    "gsm8k:test:451",
+    "gsm8k:test:253",
+    "gsm8k:test:371",
+    "gsm8k:test:338",
+    "gsm8k:test:120",
+    "gsm8k:test:1078",
+    "gsm8k:test:958",
+    "gsm8k:test:467",
+    "gsm8k:test:564",
+    "gsm8k:test:931",
+    "gsm8k:test:825",
+    "gsm8k:test:529",
+    "gsm8k:test:776",
+    "gsm8k:test:455",
+    "gsm8k:test:929",
+    "gsm8k:test:567",
+    "gsm8k:test:691",
+    "gsm8k:test:1131",
+    "gsm8k:test:310",
+    "gsm8k:test:722",
+    "gsm8k:test:81",
+    "gsm8k:test:1094",
+    "gsm8k:test:445",
+    "gsm8k:test:1009",
+    "gsm8k:test:508",
+    "gsm8k:test:1023",
+    "gsm8k:test:881",
+    "gsm8k:test:846",
+    "gsm8k:test:487",
+    "gsm8k:test:740",
+    "gsm8k:test:1046",
+    "gsm8k:test:413",
+    "gsm8k:test:737",
+    "gsm8k:test:584",
+    "gsm8k:test:393",
+    "gsm8k:test:712",
+    "gsm8k:test:932",
+    "gsm8k:test:1275",
+    "gsm8k:test:1293",
+    "gsm8k:test:679",
+    "gsm8k:test:302",
+    "gsm8k:test:764",
+    "gsm8k:test:575",
+    "gsm8k:test:773",
+    "gsm8k:test:952",
+    "gsm8k:test:348",
+    "gsm8k:test:849",
+    "gsm8k:test:526",
+    "gsm8k:test:1242",
+    "gsm8k:test:673",
+    "gsm8k:test:769",
+    "gsm8k:test:1294",
+    "gsm8k:test:876",
+    "gsm8k:test:814",
+    "gsm8k:test:200",
+    "gsm8k:test:263",
+    "gsm8k:test:70",
+    "gsm8k:test:701",
+    "gsm8k:test:1139"
+  ],
+  "started_at_utc": "2026-11-12T09:35:34.966804+00:00",
+  "counts": {
+    "queries": 1408,
+    "batches": 176,
+    "errors": 0
+  },
+  "wall_s": 5442.601535775999,
+  "current_block": 7,
+  "current_configuration": "MatchedConfidenceStop70_batch_8",
+  "finished_at_utc": "2026-11-12T11:06:17.569030+00:00"
+}

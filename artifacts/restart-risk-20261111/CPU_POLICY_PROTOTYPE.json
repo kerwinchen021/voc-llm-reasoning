@@ -1,0 +1,74 @@
+{
+  "scope": "Training-only development using old StageA OOF values; not the forthcoming retrained controller or fresh evidence.",
+  "calibration": {
+    "schema": "action_logit_bias_v1",
+    "ridge": 2.0,
+    "logit_bias": {
+      "STOP": -0.06443144320583286,
+      "CONTINUE128": -0.19718407952623668,
+      "CONTINUE512": -0.43684205272322024,
+      "CONTINUE1536": -0.6282017989897604,
+      "VERIFY512": -0.15670183052386633,
+      "RESTART512": -0.1427698937555757
+    }
+  },
+  "selection": {
+    "primary_price": 0.025,
+    "primary_configuration": "Qwen/Qwen3-0.6B::RiskVoC_price_0.025_batch_8",
+    "selection_used_fresh_outcomes": false,
+    "reference_mc_accuracy": 0.7734375,
+    "all_prices": [
+      {
+        "price": 0.0,
+        "mc_accuracy": 0.796875,
+        "predicted_wall_seconds": 46.772454572641315,
+        "predicted_mean_latency_seconds": 28.930218400632928,
+        "reference_batches": 0
+      },
+      {
+        "price": 0.025,
+        "mc_accuracy": 0.77734375,
+        "predicted_wall_seconds": 42.1547377351833,
+        "predicted_mean_latency_seconds": 25.349514034772824,
+        "reference_batches": 0
+      },
+      {
+        "price": 0.05,
+        "mc_accuracy": 0.765625,
+        "predicted_wall_seconds": 36.75168248404195,
+        "predicted_mean_latency_seconds": 22.458046010965745,
+        "reference_batches": 0
+      },
+      {
+        "price": 0.1,
+        "mc_accuracy": 0.74609375,
+        "predicted_wall_seconds": 30.604979327094327,
+        "predicted_mean_latency_seconds": 19.793297165131143,
+        "reference_batches": 0
+      },
+      {
+        "price": 0.2,
+        "mc_accuracy": 0.73828125,
+        "predicted_wall_seconds": 26.362929403297098,
+        "predicted_mean_latency_seconds": 17.14793114692308,
+        "reference_batches": 0
+      },
+      {
+        "price": 0.4,
+        "mc_accuracy": 0.75,
+        "predicted_wall_seconds": 21.89129804918649,
+        "predicted_mean_latency_seconds": 13.765857852369429,
+        "reference_batches": 0
+      },
+      {
+        "price": 0.8,
+        "mc_accuracy": 0.74609375,
+        "predicted_wall_seconds": 21.291826377430173,
+        "predicted_mean_latency_seconds": 12.693120700125771,
+        "reference_batches": 0
+      }
+    ],
+    "selection_rule": "Among six positive prices with training-OOF MC accuracy >= reference, minimum predicted normalized wall+latency; otherwise maximum MC accuracy. Tie by lower price. No fresh outcomes used.",
+    "scope": "Training-OOF MC action replay and predicted mixed-plan resources; not independent savings or physical measurement."
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "restart_risk_evaluation",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "restart-risk-timing8",
+    "backend": "vllm",
+    "purpose": "development",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": true
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "train",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/restart-risk-61111r/examples/cohorts/restart-risk-20261111/timing8.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "restart_risk_timing8_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 2,
+    "actions": [
+      "STOP",
+      "CONTINUE",
+      "VERIFY",
+      "RESTART"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/restart-risk-61111r/examples/cohorts/restart-risk-20261111/timing8.jsonl",
+    "sha256": "7af697112e5e43d5ae90a7192c9a6b86691b8d1fc6fbda43528fa912bafa5a1f",
+    "split": "train",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:train:4269",
+      "gsm8k:train:7412",
+      "gsm8k:train:6395",
+      "gsm8k:train:7098",
+      "gsm8k:train:7267",
+      "gsm8k:train:2717",
+      "gsm8k:train:5390",
+      "gsm8k:train:3389"
+    ]
+  },
+  "git_commit": "edd4a366c5090c91e102405bf4bed5f01294a8fb",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "configurations": [
+    {
+      "name": "ConfidenceStop80_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8",
+      "family": "confidence",
+      "batch_size": 8,
+      "threshold": 0.8
+    },
+    {
+      "name": "FixedVerify512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::FixedVerify512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512,
+      "action_id": "VERIFY512"
+    },
+    {
+      "name": "Fixed_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 0
+    },
+    {
+      "name": "Fixed_1024_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1024
+    },
+    {
+      "name": "Fixed_128_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 128
+    },
+    {
+      "name": "Fixed_1536_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1536
+    },
+    {
+      "name": "Fixed_512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512
+    },
+    {
+      "name": "PriorLoRA_budgeted_1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::PriorLoRA_budgeted_1_batch_8",
+      "family": "lora_old",
+      "batch_size": 8,
+      "mode": "budgeted"
+    },
+    {
+      "name": "RiskVoC_NoTailSelected_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::RiskVoC_NoTailSelected_batch_8",
+      "family": "risk_ablation",
+      "batch_size": 8,
+      "primary_price": true,
+      "tail_weight": 0.0
+    },
+    {
+      "name": "RiskVoC_price_0.025_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::RiskVoC_price_0.025_batch_8",
+      "family": "risk",
+      "batch_size": 8,
+      "price": 0.025,
+      "tail_weight": 0.35
+    },
+    {
+      "name": "RiskVoC_price_0.05_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::RiskVoC_price_0.05_batch_8",
+      "family": "risk",
+      "batch_size": 8,
+      "price": 0.05,
+      "tail_weight": 0.35
+    },
+    {
+      "name": "RiskVoC_price_0.1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::RiskVoC_price_0.1_batch_8",
+      "family": "risk",
+      "batch_size": 8,
+      "price": 0.1,
+      "tail_weight": 0.35
+    },
+    {
+      "name": "RiskVoC_price_0.2_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::RiskVoC_price_0.2_batch_8",
+      "family": "risk",
+      "batch_size": 8,
+      "price": 0.2,
+      "tail_weight": 0.35
+    },
+    {
+      "name": "RiskVoC_price_0.4_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::RiskVoC_price_0.4_batch_8",
+      "family": "risk",
+      "batch_size": 8,
+      "price": 0.4,
+      "tail_weight": 0.35
+    },
+    {
+      "name": "RiskVoC_price_0.8_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::RiskVoC_price_0.8_batch_8",
+      "family": "risk",
+      "batch_size": 8,
+      "price": 0.8,
+      "tail_weight": 0.35
+    },
+    {
+      "name": "RiskVoC_price_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::RiskVoC_price_0_batch_8",
+      "family": "risk_accuracy",
+      "batch_size": 8,
+      "price": 0.0,
+      "tail_weight": 0.35
+    }
+  ],
+  "role": "timing",
+  "service_mode": "continuous",
+  "evaluated_question_ids": [
+    "gsm8k:train:4269",
+    "gsm8k:train:7412",
+    "gsm8k:train:6395",
+    "gsm8k:train:7098",
+    "gsm8k:train:7267",
+    "gsm8k:train:2717",
+    "gsm8k:train:5390",
+    "gsm8k:train:3389"
+  ],
+  "source_script_sha256": "21975b76f537995de0326045f8aa02dd5cf7524ac466e51d13a844b2f9826b08",
+  "source_registry_sha256": "0ac544c49d9c4f1370f7dd004b6d83a1e09b4b702f3c03daff3fb0ed42b2c182",
+  "feature_models": {
+    "lora_old": {
+      "model_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "adapter_and_head_sha256": "907c0750e76fac28c3cad296d5aa8362e7098c565aa90f2206901777ebac38d4"
+    },
+    "new": {
+      "model_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "adapter_and_head_sha256": "d7d4a6b5f550a228bee7b101850f60fae959b0cffd69bbc4842cb170d52c6e88"
+    }
+  },
+  "model_sha256": {
+    "new": "c3de4d916d944bc732b03c929e1148a18628655f6833918d6682ba178da0b538",
+    "cost": "d27ab951c63bfbba56d386f9d25ef138b92031395a0c7d83c778d0273c19989d",
+    "primary": "68379971d40b1fbbde73388931abde07f6ccb7684b07b76256a04e12f9bd0681"
+  },
+  "old_model_sha256": "8048fbe42ee01e6008b538ec9347b9b771d2bba4b2dbdd0647857e122c742f83",
+  "started_at_utc": "2026-11-12T01:16:58.299768+00:00",
+  "counts": {
+    "queries": 128,
+    "batches": 16,
+    "errors": 0
+  },
+  "wall_s": 460.1726731929999,
+  "finished_at_utc": "2026-11-12T01:24:38.473052+00:00"
+}

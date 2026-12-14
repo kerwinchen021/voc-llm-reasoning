@@ -1,0 +1,29 @@
+\section{Completed Five-Budget Results}
+\label{sec:budget-results}
+All five collections contain 128 states and 844 action trajectories; the merged audit verifies identical regenerated prefixes across budgets and zero runtime errors in the retained whole groups. The 45 primary Q configurations and 15 supplementary disjoint-seed configurations pass probability, metric, cost-cap and checkpoint reconstruction. The primary screen admits 23 budget/size/recipe combinations. Only four are stochastic, all reference policies at $B=640,D=24$. The other passing combinations are deterministic modes or fixed controls. This screen compares each recipe against its own fitted greedy controller, which can be weaker than the original checkpoint.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrr}\toprule
+Policy on the same 32 development questions & Accuracy (\%) & Full outputs & Saving (\%)\\\midrule
+Original70 greedy, $B=4608$ &70.3125&608.5938&---\\
+Always STOP, $B=4608$ &71.8750&471.3906&22.5443\\
+Reference-$c2$ mode, $B=4000,D=24$ &72.9167&546.6615&10.1763\\\bottomrule
+\end{tabular}
+\caption{A common original-checkpoint reference. The mode row averages three fitted controllers before problem resampling; it is deterministic within each fit. These are development candidates, not an independently confirmed frontier.}
+\end{table}
+Against its own $B=4000,D=24$ greedy, the mode gains 1.0417 points and saves 19.2058\% outputs, with pointwise accuracy interval $[-3.6458, 5.7292]$ points. Against original70 at $B=4608$, its 2.6042-point gain has interval $[-9.8958, 15.6250]$. STOP at $B=4608$ gains 1.5625 points with interval $[-6.25, 10.9375]$. Intervals are not corrected for candidate screening or multiple comparisons. Across budgets, problems are paired but continuation indices are independently resampled.
+
+\paragraph{Short-cap failure and token prediction.}
+At $D=96$, expected full-token WAPE is 5.16/10.61/9.63/10.47/11.79\% for budgets640/1000/2000/4000/4608. However, $B=640$ leaves only 128 final-answer tokens: STOP reaches 20.3125\% accuracy, while 79.6875\% of answers reach the cap and fail the unchanged parser. Easy cost prediction under a restrictive cap does not establish useful decisions. No invalid answer is discarded or regraded leniently.
+
+\paragraph{Excluded-configuration prediction.}
+The primary grid's mean regret to its observed fixed-Softmax optimum is 0.02327088 for greedy and fitted constant temperature, 0.01633650 for the size/budget nearest-neighbor rule, and 0.00169592 after including training-only OOF advantage RMSE. Recommendations precede excluded-budget scoring. This is a favorable configuration-transfer signal, but all configurations share 32 reused questions and two noisy continuations. It is not an independent predictive law.
+
+The maximum-scale supplement uses nonoverlapping head streams. No $D=96$ recipe passes the same three-fit efficiency gate in both original and supplementary groups. It does not test $D=24/48$ candidates. Its rule grid contains only $D=96$: reliability and size/budget both give regret 0.01830619, fixed-$c$ gives 0.01249773 and greedy0.03669675. Because fitting support changes as well as seeds, these scores are not a controlled seed-only contrast with the primary grid. New bootstrap streams are not new questions or new pretrained models.
+
+\paragraph{Budget-specific mechanism.}
+For reference-$c2$ at $D=96,B=2000$, predicted-value sacrifice is 0.064834 and relative-error correction 0.092967, yielding utility gain 0.028133 with pointwise interval $[-0.011042, 0.074949]$. Its net means at $B=1000, 4000, 4608$ are negative. The sign varies with budget, but no reliable positive regime is isolated. Positive utility alone also does not establish matched-accuracy cost savings. Deterministic modes, fixed actions and global development-fitted mixtures remain in the diagnostic tables.
+
+\paragraph{Physical acquisition and local fitting.}
+The initial run reached its registered deadline after four complete budgets and 92 complete $B=4000$ groups. The separate recovery completed 36 whole groups and passed the merged audit. The selected corpus contains 2,314,690 outputs, 3,345,322 submitted inputs and 7,800 calls. Physical persisted records across both runs contain at least 2,315,067 outputs, 3,345,745 inputs and 7,802 calls. In-flight work lost at interruption can be unrecorded: these are lower bounds, not complete token invoices. Completed-batch wall time sums to 7,494.93 seconds; own-slot time is 7,243.79 plus 574.35 seconds. Quoted-duration estimates total approximately US\$0.59843, separately from later external-interface attempts. Primary fitting/analysis uses 428.61 CPU wall seconds and the supplement 219.17 seconds; diagnostics and rendering add overhead. Acquisition batch time is not deployed-policy latency and cannot supply a break-even result.
+

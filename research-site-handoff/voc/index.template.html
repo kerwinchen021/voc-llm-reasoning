@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>VoC · 研究工作台</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ground: #f3f1e9;
+    --paper: #fdfcf7;
+    --ink: #2b302a;
+    --quiet: #515d51;
+    --line: #d6d9ca;
+    --accent: #315b42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+  header, main, footer { max-width: 1180px; margin: 0 auto; padding-inline: clamp(20px, 5vw, 62px); }
+  header { display: flex; justify-content: space-between; gap: 14px 22px; flex-wrap: wrap; padding-block: 25px; border-bottom: 1px solid var(--line); }
+  header a, .actions a { margin-right: 17px; }
+  a { color: var(--accent); text-underline-offset: 4px; }
+  h1, h2 { font-family: Georgia, "Songti SC", serif; font-weight: 600; letter-spacing: -.02em; }
+  h1 { font-size: clamp(34px, 6vw, 65px); line-height: 1.12; margin: 0 0 20px; max-width: 18ch; }
+  h2 { font-size: clamp(24px, 4vw, 34px); margin: 0 0 13px; }
+  h3 { font-size: 17px; margin: 0 0 8px; line-height: 1.5; overflow-wrap: anywhere; }
+  p { margin: 0 0 12px; }
+  .hero { padding: clamp(30px, 6vw, 75px) 0 34px; display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(17px, 4vw, 44px); align-items: start; }
+  .panel { padding: clamp(17px, 3vw, 28px); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+  .panel p:last-child { margin-bottom: 0; }
+  .stage { color: var(--accent); font-weight: 650; }
+  .muted, time, .date, footer { color: var(--quiet); }
+  .grid { display: grid; gap: 15px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #navigation { margin-top: 20px; }
+  #nav-links { display: flex; gap: 7px 20px; flex-wrap: wrap; margin-top: 10px; }
+  #history { margin-top: 50px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 17px; }
+  label { display: grid; gap: 4px; color: var(--quiet); font-size: 13px; }
+  label.search { flex: 1 0 220px; }
+  input, select, button { min-height: 42px; padding: 8px 10px; border: 1px solid #9aa99a; border-radius: 5px; color: var(--ink); font: inherit; background: var(--paper); }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #7b9d6d; outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(155px, .35fr); gap: 14px; border-top: 1px solid var(--line); padding: 17px 4px; }
+  .row h3 { font-size: 16px; }
+  .row p, .dates p { margin-bottom: 6px; }
+  .date { font-size: 13px; }
+  .meta { color: var(--quiet); font-size: 13px; }
+  .metric { white-space: normal; }
+  #tasks { margin-top: 24px; }
+  .task { padding-block: 12px; border-top: 1px solid var(--line); }
+  .task h3 { margin-bottom: 3px; }
+  .task p { margin: 0 0 4px; }
+  details summary { cursor: pointer; color: var(--accent); }
+  .versions { list-style: none; padding-left: 12px; border-left: 1px solid var(--line); margin: 8px 0; }
+  .versions li { margin: 6px 0; }
+  .versions a { margin-left: 8px; }
+  .figure { display: block; margin-bottom: 13px; max-height: 128px; width: 100%; object-fit: contain; background: white; border: 1px solid var(--line); }
+  #more { margin-top: 10px; }
+  footer { margin-top: 38px; padding-block: 18px 40px; border-top: 1px solid var(--line); }
+  @media (max-width: 760px) { .hero, .grid { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body>
+<header>
+  <strong>LLM Generative AI / VoC</strong>
+  <nav aria-label="页面导航"><a href="#progress">进度</a><a href="#tasks">任务</a><a href="#paper">论文</a><a href="#visualizations">可视化</a><a href="#history">发布与实验历史</a></nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div><h1 id="title">VoC · 研究工作台</h1><div id="progress"></div></div>
+    <article class="panel" id="result"><h2>最新独立核验</h2></article>
+  </section>
+  <div class="grid">
+    <section class="panel" id="paper"><h2>论文</h2></section>
+    <section class="panel" id="visualizations"><h2>可视化</h2></section>
+    <section class="panel" id="flow"><h2>项目流程图</h2></section>
+  </div>
+  <section class="panel" id="tasks" aria-labelledby="task-title"><h2 id="task-title">任务安排</h2></section>
+  <details id="navigation" class="panel"><summary>研究方法、代码、数据及其他 Notion 入口</summary><nav id="nav-links" aria-label="Notion 导航"></nav></details>
+  <section id="history" aria-labelledby="history-title">
+    <h2 id="history-title">发布与实验历史</h2>
+    <div class="controls">
+      <label class="search">关键词<input id="query" type="search" placeholder="标题、模型、数据集、版本"></label>
+      <label>类别<select id="category"><option value="">全部</option></select></label>
+      <label>排序<select id="order"><option value="updated">最后编辑 · 由新到旧</option><option value="first">首次发布或发现 · 由新到旧</option></select></label>
+    </div>
+    <p id="count" class="muted" aria-live="polite"></p>
+    <div id="entries"></div>
+    <button type="button" id="more" hidden>继续显示</button>
+  </section>
+</main>
+<footer id="footer"></footer>
+<noscript>请在启用 JavaScript 的本机浏览器中查看目录。</noscript>
+<script id="catalog-data" type="application/json">__VOC_CATALOG__</script>
+<script>
+"use strict";
+
+const catalog = JSON.parse(document.getElementById("catalog-data").textContent);
+const {home, items, totals} = catalog;
+const byId = new Map(items.map(item => [item.id, item]));
+const categories = {
+  experiment: "实验结果", figure: "图表", paper: "论文", report: "报告", website: "研究网页"
+};
+const statuses = {
+  historical: "历史", current_manuscript: "当前论文",
+  verified_independent: "独立核验", verified_local: "本机核验",
+  development: "开发", review_candidate: "评审图", owner_access: "原站需登录"
+};
+const zones = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: catalog.timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+});
+const permittedHosts = new Set([
+  "app.notion.com", "github.com", "reasoning-figure-review-panfeng.brainytetra65.chatgpt.site"
+]);
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function assetUrl(path) {
+  if (typeof path !== "string" || !path.startsWith("assets/")) return null;
+  const parts = path.split("/");
+  if (parts.some(part => !part || part === "." || part === ".." || /[%\\?#\u0000-\u001f]/.test(part))) return null;
+  return parts.map(encodeURIComponent).join("/");
+}
+
+function sourceUrl(raw) {
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" && !url.username && !url.password &&
+      !url.search && !url.hash && permittedHosts.has(url.hostname) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function addLink(parent, href, label) {
+  if (!href) return;
+  const link = element("a", label);
+  link.href = href;
+  parent.append(link);
+}
+
+function actions(parent, item, offlineLabel = "打开本地文件") {
+  if (!item) return;
+  const links = element("p", null, "actions");
+  addLink(links, assetUrl(item.localPath), offlineLabel);
+  addLink(links, sourceUrl(item.sourceUrl), "查看原始记录");
+  if (links.childElementCount) parent.append(links);
+}
+
+function showDate(instant, day) {
+  if (instant && !Number.isNaN(Date.parse(instant))) return zones.format(new Date(instant));
+  return day || "未知";
+}
+
+function addPreview(parent, item) {
+  const path = assetUrl(item?.previewPath || item?.localPath);
+  if (path && /\.(png|jpg|jpeg|webp|svg)$/i.test(path)) {
+    const img = element("img", null, "figure");
+    img.src = path;
+    img.alt = item.title;
+    parent.append(img);
+  }
+}
+
+function linkCategory(parent, type, label) {
+  const link = element("a", label);
+  link.href = "#history";
+  link.addEventListener("click", () => {
+    category.value = type;
+    query.value = "";
+    reset();
+  });
+  parent.append(link);
+}
+
+const progress = document.getElementById("progress");
+progress.append(element("p", home.progress.stage, "stage"), element("p", home.progress.currentWork),
+  element("p", home.progress.blockers.join(" "), "muted"),
+  element("p", "下一步：" + home.progress.next),
+  element("p", "最后核验 " + showDate(home.progress.lastVerifiedAt), "date"));
+actions(progress, {
+  localPath: byId.get(home.progress.localSummaryId)?.localPath, sourceUrl: home.progress.sourceUrl
+}, "本机复跑日志");
+actions(progress, byId.get(home.progress.latestDevelopmentId), "打开最新开发审计");
+
+const result = document.getElementById("result");
+result.append(element("h3", home.latestVerifiedResult.title),
+  element("p", home.latestVerifiedResult.summary));
+actions(result, byId.get(home.latestVerifiedResult.itemId), "本地审计包");
+
+const paper = document.getElementById("paper");
+paper.append(element("p", home.paper.version, "stage"),
+  element("p", home.paper.state),
+  element("p", "版本日期 " + showDate(null, home.paper.publishedDate), "date"));
+actions(paper, home.paper, "阅读 20 页 PDF");
+
+const visuals = document.getElementById("visualizations");
+const latest = byId.get(home.visualizations.latestItemId);
+addPreview(visuals, latest);
+if (latest) visuals.append(element("p", latest.title));
+actions(visuals, latest, "打开最新图表");
+
+const flow = document.getElementById("flow");
+const chart = byId.get(home.visualizations.projectFlowchartId);
+addPreview(flow, chart);
+if (chart) flow.append(element("p", chart.title));
+actions(flow, chart, "查看流程图");
+
+const tasks = document.getElementById("tasks");
+const taskStatuses = {
+  ready_for_integration: "已交付待接入", waiting: "待恢复", running: "进行中", complete: "已完成"
+};
+for (const task of home.tasks || []) {
+  const row = element("article", null, "task");
+  row.append(element("h3", task.title), element("p", task.summary),
+    element("p", (taskStatuses[task.status] || task.status) + " · 更新 " +
+      showDate(task.updatedAt), "date"));
+  if (task.itemId) actions(row, byId.get(task.itemId));
+  tasks.append(row);
+}
+tasks.hidden = !(home.tasks || []).length;
+
+const nav = document.getElementById("nav-links");
+for (const link of home.navigation) addLink(nav, sourceUrl(link.sourceUrl), link.title);
+addLink(nav, sourceUrl(home.currentNotionHome), "Notion 项目首页");
+
+const category = document.getElementById("category");
+const order = document.getElementById("order");
+const query = document.getElementById("query");
+const entryList = document.getElementById("entries");
+const more = document.getElementById("more");
+const pageSize = 32;
+let maxRows = pageSize;
+for (const [value, name] of Object.entries(categories)) {
+  const option = element("option", name);
+  option.value = value;
+  category.append(option);
+}
+linkCategory(paper, "paper", "查看全部论文版本");
+linkCategory(visuals, "figure", "查看全部图表");
+function orderStamp(item) {
+  const evidence = order.value === "updated" ? item.updatedAt :
+    item.publishedAt || item.publishedDate || item.firstSeenAt || item.firstSeenDate;
+  return evidence ? Date.parse(evidence) : -Infinity;
+}
+
+function appendVersions(parent, versions) {
+  if (!versions.length) return;
+  const details = element("details");
+  details.append(element("summary", versions.length + " 个版本或文件"));
+  const list = element("ul", null, "versions");
+  for (const version of versions) {
+    const label = [version.version, version.title].filter(Boolean).join(" · ");
+    const row = element("li", label);
+    const stamp = version.updatedAt || version.publishedAt;
+    if (stamp) row.append(element("span", " · " + showDate(stamp), "date"));
+    addLink(row, assetUrl(version.localPath), "本地文件");
+    addLink(row, sourceUrl(version.sourceUrl), "来源");
+    list.append(row);
+  }
+  details.append(list);
+  parent.append(details);
+}
+
+function renderItem(item) {
+  const row = element("article", null, "row");
+  row.id = item.id;
+  const content = element("div");
+  content.append(element("h3", item.title));
+  const available = item.localPath ? "有本地文件" :
+    item.sourceUrl ? "原始来源可查" : "仅目录资料";
+  content.append(element("p", [
+    categories[item.kind], statuses[item.status], available
+  ].filter(Boolean).join(" · "), "meta"));
+  if (item.summary) content.append(element("p", item.summary));
+  if (item.resultSummary && item.resultSummary !== item.summary) {
+    content.append(element("p", item.resultSummary, "muted"));
+  }
+  const metrics = item.metrics;
+  if (metrics) {
+    const values = [
+      typeof metrics.questions === "number" && metrics.questions + " 题",
+      metrics.model,
+      typeof metrics.accuracyDeltaPp === "number" && "准确率 " + metrics.accuracyDeltaPp.toFixed(2) + " pp",
+      typeof metrics.generatedSavingPct === "number" && "生成节省 " + metrics.generatedSavingPct.toFixed(2) + "%"
+    ].filter(Boolean);
+    if (values.length) content.append(element("p", values.join(" · "), "meta metric"));
+  }
+  actions(content, item);
+  if (item.alternateSources?.length) {
+    const other = element("details");
+    other.append(element("summary", "其他来源"));
+    const links = element("div", null, "actions");
+    item.alternateSources.forEach((source, index) => addLink(links, sourceUrl(source), "来源 " + (index + 1)));
+    other.append(links);
+    content.append(other);
+  }
+  appendVersions(content, item.versions);
+  const dates = element("div", null, "dates");
+  const hasPublish = item.publishedAt || item.publishedDate;
+  dates.append(element("p", (hasPublish ? "首次发布 " : "首次发现 ") +
+    (hasPublish ? showDate(item.publishedAt, item.publishedDate) :
+       showDate(item.firstSeenAt, item.firstSeenDate)), "date"),
+    element("p", "最后编辑 " + showDate(item.updatedAt), "date"));
+  row.append(content, dates);
+  return row;
+}
+
+function render() {
+  const terms = query.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches = items.filter(item => {
+    if (category.value && category.value !== item.kind) return false;
+    if (!terms.length) return true;
+    const text = [item.title, item.summary, item.resultSummary, item.versionKey,
+      item.paperLabel, item.metrics?.model, item.metrics?.dataset,
+      ...item.versions.flatMap(v => [v.version, v.title])].filter(Boolean).join(" ").toLocaleLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+  matches.sort((a, b) => {
+    const stampA = orderStamp(a);
+    const stampB = orderStamp(b);
+    if (stampA !== stampB) return stampB - stampA;
+    return a.title.localeCompare(b.title, "zh-CN", {numeric: true});
+  });
+  const displayed = matches.slice(0, maxRows);
+  entryList.replaceChildren(...displayed.map(renderItem));
+  document.getElementById("count").textContent = matches.length ?
+    "共 " + matches.length + " 条 · 显示 " + displayed.length + " 条 · 纽约时间" : "没有匹配的条目";
+  more.hidden = maxRows >= matches.length;
+}
+
+function reset() {
+  maxRows = pageSize;
+  render();
+}
+
+query.addEventListener("input", reset);
+category.addEventListener("change", reset);
+order.addEventListener("change", reset);
+more.addEventListener("click", () => { maxRows += pageSize; render(); });
+const footer = document.getElementById("footer");
+footer.append(element("p", "共 " + totals.records + " 条目录记录，" +
+  totals.offlineItems + " 条有本地文件。"));
+footer.append(element("p", "日期优先使用原始发布与编辑证据。发布日未知时显示首次发现时间。"));
+addLink(footer, sourceUrl(home.publishedHistory.sourceUrl), "Notion 完整实验记录");
+render();
+</script>
+</body>
+</html>

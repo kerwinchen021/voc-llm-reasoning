@@ -1,0 +1,85 @@
+{
+  "train_questions": 13,
+  "advantage_calibration": {
+    "CONTINUE": 0.8551202585733123,
+    "VERIFY": 0.28444234155434,
+    "RESTART": 0.9083948086118111
+  },
+  "train_states": 13,
+  "validation_states": 7,
+  "calibration": {
+    "STOP": {
+      "states": 7,
+      "mae": 0.3211262459720926,
+      "rmse": 0.4184465459229894,
+      "absolute_residual_q90": 0.8370460317262904
+    },
+    "CONTINUE": {
+      "states": 7,
+      "mae": 0.3401665713986417,
+      "rmse": 0.39924976790521877,
+      "absolute_residual_q90": 0.7187093759080927
+    },
+    "VERIFY": {
+      "states": 2,
+      "mae": 0.39846686158738504,
+      "rmse": 0.5512107606485628,
+      "absolute_residual_q90": 0.7793309618534339
+    },
+    "RESTART": {
+      "states": 7,
+      "mae": 0.5714395851612323,
+      "rmse": 0.6227559515815754,
+      "absolute_residual_q90": 0.9984191670932422
+    }
+  },
+  "note": "Validation diagnostics; use independent test problems for final claims",
+  "label_diagnostics": {
+    "states": 20,
+    "questions": 20,
+    "eligible_action_states": {
+      "STOP": 20,
+      "CONTINUE": 20,
+      "VERIFY": 5,
+      "RESTART": 20
+    },
+    "remaining_budgets": [
+      4608
+    ],
+    "paired_advantages": {
+      "CONTINUE": {
+        "states": 20,
+        "positive_mean_fraction": 0.2,
+        "mean_advantage": 0.05451660156249999,
+        "mean_paired_standard_error": 0.1528857421875
+      },
+      "VERIFY": {
+        "states": 5,
+        "positive_mean_fraction": 0.2,
+        "mean_advantage": 0.059453124999999996,
+        "mean_paired_standard_error": 0.10244140625
+      },
+      "RESTART": {
+        "states": 20,
+        "positive_mean_fraction": 0.1,
+        "mean_advantage": -0.1012841796875,
+        "mean_paired_standard_error": 0.1515576171875
+      }
+    },
+    "warnings": [
+      "A single remaining budget cannot validate budget-awareness benefits"
+    ],
+    "note": "Positive sampled advantage is a noisy label diagnostic, not a policy improvement claim"
+  },
+  "offline_policy": {
+    "validation_states": 7,
+    "mean_empirical_oracle_regret": 0.0707728794642857,
+    "value_rmse": 0.49624356987148116,
+    "empirical_interval_coverage": 1.0,
+    "action_counts": {
+      "STOP": 6,
+      "CONTINUE": 1
+    },
+    "note": "Calibration-set diagnostics versus a noisy sampled one-step oracle; not independent test results or online accuracy"
+  }
+}

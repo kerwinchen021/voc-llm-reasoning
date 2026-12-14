@@ -1,0 +1,354 @@
+\documentclass{article}
+\usepackage{pifont}\usepackage{microtype,graphicx,booktabs,amsmath,amssymb,amsthm,hyperref,xurl,float,capt-of,tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\makeatletter
+\renewcommand{\Notice@String}{}
+\makeatother
+\hypersetup{pdftitle={Compute-Optimal Stochastic Reasoning},pdfsubject={Computation-action selection and inference cost in language model reasoning},pdfkeywords={metareasoning, value of computation, efficient inference}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Qhat}{\widehat Q}
+\newcommand{\Qref}{\overline Q}
+\icmltitlerunning{\fontsize{8}{9}\selectfont Compute-Optimal Stochastic Reasoning}
+\begin{document}
+\twocolumn[
+\icmltitle{Compute-Optimal Stochastic Reasoning}
+\begin{icmlauthorlist}
+\icmlauthor{Wenhe Ma}{columbia}
+\icmlauthor{Panfeng Jiang}{columbia}
+\icmlauthor{Zhuowei Chen}{columbia}
+\end{icmlauthorlist}
+\icmlaffiliation{columbia}{Columbia University, New York, NY, USA}
+\icmlcorrespondingauthor{Panfeng Jiang}{pj2479@columbia.edu}
+\icmlkeywords{metareasoning, value of computation, uncertainty, test-time compute}
+\vskip 0.2in
+\input{framework-figure.tex}
+\vskip 0.1in]
+\printAffiliationsAndNotice{}
+
+
+\begin{abstract}
+When should a reasoning model stop, continue, verify, or restart? We cast this choice as metareasoning over expected answer quality and computation cost: a frozen Qwen3 reasoner is paired with a five-head value estimator learned from counterfactual continuations of the same reasoning prefix. On 224 held-out ASDiv and AllArith questions, the bounded answer policy uses 52.21\% fewer generated tokens than the original controller with $+2.01$ accuracy points, and 57.61\% fewer at $+0.65$ points on 384 later AllArith questions. On 816 MathQA questions with explicit units, it gains $2.02$ points while cutting generated tokens by 37.96\% and elapsed time by 42.50\%; on numeric MMLU-Pro mathematics it saves 26.18\% of tokens but loses 1.17 points. Sampling the reasoner itself follows three development-set scaling laws on 1{,}100 questions: the all-wrong rate decays as $k^{-\alpha}$ with $\alpha=0.29$--$0.44$, the vote-optimal temperature rises with the number of samples, and the best accuracy grows as $a+b\ln B$, adding 3.4--3.7 points per doubling of tokens; weighting votes by a hidden-state probe of per-sample correctness improves eight-sample accuracy over majority vote by 2.2--7.7 points in all eighteen settings and steepens the compute-optimal frontier to 5.1--5.2 points per doubling. Used as a per-question value of computation---finalize, think longer, or draw a fresh stochastic sample---the probe improves on the best fixed strategy at equal budget by up to 7.8 points for Qwen3-1.7B, with configurations chosen on held-out questions. We also measure when stochastic action selection helps and when controller training is repaid at deployment.
+\end{abstract}
+
+
+\section{Introduction}
+A reasoning model can spend its next computation on finalizing an answer, continuing a derivation, checking it, or restarting with a fresh sample. Which of these is worth its tokens depends on how much it is expected to improve the answer, what it costs, and how reliable that expectation is. Because decoding is stochastic, the same decision also covers how many fresh samples to draw and how random they should be.
+
+We study this decision with a Value-of-Computation (VoC) controller whose value estimate is read from the reasoner itself. After every answer, a probe of the frozen model's hidden state estimates the probability that the answer is correct. The controller finalizes when that value is high; otherwise it buys more computation---longer thinking first, then fresh samples at a temperature set by the sample budget---and combines the answers by probe-weighted voting. The probe is consulted on every question and changes the action on 45--99\% of them. At equal token budgets, with its configuration chosen on held-out questions, the controller improves on the best fixed strategy by up to 7.8 points for Qwen3-1.7B (51.7\% against 43.9\% within about 1{,}000 tokens per question; Section~\ref{sec:laws}). An earlier controller learned from counterfactual continuations of a short prefix (Section~3) remains the fallback of a bounded answer cascade that provides the low-budget operating point.
+
+\paragraph{Contributions.}
+\textbf{Isolating stochastic action selection.}
+We fix the reasoner, action values, and prefixes, then use independent continuations to measure how relative ranking errors affect selector quality. Across two MathQA terminal cohorts, fixed VERIFY exceeds fitted Softmax at matched additional time. We measure whole-path savings on held-out questions.
+
+\textbf{Predicting useful configurations.}
+We test how the available counterfactual evidence, inference budget, and training-side ranking reliability predict the choice of stochasticity. Five actual decoding budgets and excluded fitting streams evaluate the regret of configuration rules against fixed-temperature controls and the observed policy grid.
+
+\textbf{A stochastic VoC controller.}
+A hidden-state value probe decides, for every question, whether to finalize, think longer, or draw another stochastic sample, and weights the final vote (Section~\ref{sec:laws}).
+
+\textbf{Scaling laws of stochastic reasoning.}
+Across two model sizes, three thinking caps and three temperatures, we fit how the value of another sample, the optimal temperature and the compute-optimal accuracy scale with the sample and token budget (Section~\ref{sec:laws}). A hidden-state probe of per-sample correctness indicates that, once several samples are drawn, selecting among them matters more than drawing more.
+
+\textbf{Amortizing training and inference.}
+We account for counterfactual acquisition, controller fitting, and deployment separately. A workload comparison at a specified accuracy floor shows when extra acquisition would be repaid by per-query savings. The observed terminal comparison identifies a setting where the lower-cost fixed action also has higher accuracy.
+
+\section{Related Work}
+\textbf{Budgeting and computation selection.}
+RaM rewards selective reasoning through value of computation, ROI-Reasoning allocates a global token budget, and SelfBudgeter learns a per-query budget with budget-guided reinforcement learning \citep{desabbata2024ram,zhao2026roi,li2026selfbudgeter}. BudgetThinker trains the model to adjust reasoning length from periodic budget signals, and DEER stops when the model assigns high confidence to a trial answer \citep{wen2026budgetthinker,yang2025deer}. MetaCtrl learns sequential interventions for a frozen reasoner, and BOSS schedules generation and adjudication under an input-plus-output token cap \citep{wen2026metactrl,chang2026boss}.
+
+\textbf{Alternatives at a reasoning state.}
+\citet{atri2026expanding} measure the value of restarting from stored reasoning steps and show that tie handling affects learned restart placement. ValueFormation compares stopping, continuing to sample, and acquiring a specialist proposal on a common cost-adjusted scale \citep{li2026valueformation}. Our comparison varies the stochastic selector over the same within-model action set, learned values, and prefix. Independent continuations estimate whether departures from greedy improve realized utility and whether training evidence and execution budget predict where they help.
+
+\textbf{Counterfactual values and uncertainty.}
+SURE-Act trains action rankings on counterfactual outcomes for a frozen tool-using agent \citep{liu2026sureact}. Double Q-learning addresses optimistic maxima through separate selection and evaluation, and Mellowmax and Softmax Bellman backups alter the aggregation used in learning \citep{hasselt2010double,asadi2017alternative,song2019revisiting}. We keep the learned values fixed and use independent continuations to evaluate how sampling changes realized utility. Our budget holdout varies the amount of evidence available to learn those values and predicts which choice rule to deploy.
+
+\textbf{End-to-end scaling.}
+Train-to-Test models how pretraining, model size and the number of inference samples share an end-to-end budget \citep{roberts2026traintotest}. We hold the reasoning model fixed and vary the counterfactual evidence purchased for a separate controller. The corresponding deployment decision compares the setup cost of that controller with what each subsequent computation choice costs at the target accuracy.
+
+\section{VoC System and Frozen-Phase Baselines}
+Figure~\ref{fig:framework} summarizes the system.
+\subsection{Actions, Targets and Costs}
+At an observed reasoning prefix $s$, feasible actions are drawn from
+\begin{equation}
+\mathcal A(s)\subseteq\{\mathrm{STOP},\mathrm{CONTINUE},\mathrm{VERIFY},\mathrm{RESTART}\}.
+\end{equation}
+STOP requests a final answer; it is neither free nor abstention. CONTINUE extends the exact prefix for up to 512 tokens. VERIFY supplies bounded rational-arithmetic feedback when the prefix contains an eligible claim, then continues. RESTART creates a new strategy prompt and continues. Every non-STOP action is followed by the same forced-finalization procedure with an answer cap of 4,096 tokens. A premature end before this finalization counts as an unsuccessful attempt. The discarded prefix remains charged after RESTART.
+
+The saved state is generated at a 256-token reasoning cap and has a remaining output cap of 4,608. The learned target is
+\begin{equation}
+Q^{\mathrm{term}}(s,a)=\E\!\left[Y-0.1\frac{N_{\mathrm{inc}}}{1024}\mid s,a,\mathrm{term}\right],
+\label{eq:q}
+\end{equation}
+where $Y$ is correctness and $N_{\mathrm{inc}}$ counts the action and final-answer output. The downstream policy is fixed finalization, so this is not an optimal recursive action value $Q^*$. Cost is already included in $\Qhat$ and must not be subtracted again at selection.
+
+The prefix is sunk for a decision at $s$ but is included in every deployment score. In addition to full generated tokens, we count submitted input tokens, inference calls, verification, controller evaluation and action sampling. Measured model API time includes prefill and decode. A component time adds model, controller, eligibility and tool time; a separate wall-component sum also includes prompt preparation and other executor overhead. Model initialization, gold grading and bookkeeping outside the instrumented windows are excluded. These are measured on the same GPU and runtime, not FLOP estimates or independently timed production requests. The historical Q target optimizes tokens, so time comparisons are additional evaluation metrics.
+
+\subsection{How the Controller and Selectors Are Obtained}
+In the frozen phase, the Qwen3-0.6B reasoner \citep{qwen2025model} and controller are reused without fitting. The archived controller was trained on 70 GSM8K questions and calibrated on 30 separate questions, with one saved prefix and four paired continuations per eligible action. VERIFY was eligible in 23 of the 100 states. Five problem-bootstrap linear heads use ten standardized causal prefix features: generated reasoning length, remaining budget, question and prefix character counts, digit, equality and newline counts, uncertainty markers, finish status, and verification availability.
+
+Each head minimizes squared utility error plus a pairwise logistic ranking loss. Pair weights decrease for small outcome gaps relative to rollout standard errors. The saved fit uses 300 epochs, initial learning rate 0.01, ranking weight 0.2, and seed 42; the rate decays as $0.01/(1+e/100)$. The original updates clip each action's scalar gradient to $[-10,10]$ and apply non-bias weight decay of 0.001. Original validation residuals calibrate the legacy conservative rule. This experiment preserves all fitted weights and original action eligibility.
+
+The stochastic policies do not receive separate training. Their temperatures, support sizes and other settings were chosen on the archived 30-question validation partition and sealed before the fresh evaluation. This partition also served original calibration, so validation reuse limits independence. The preselected primary alternative is reference-weighted Softmax, chosen for highest validation accuracy among stochastic candidates whose mean full generated-token cost did not exceed greedy. The validation winner without the cost constraint is different; we do not substitute a test winner for the primary alternative.
+
+\subsection{Policy Families}
+Greedy selects $g(s)=\arg\max_a\Qhat(s,a)$, preserving original feasible-action tie ordering. We also keep the original conservative chooser. Uniform and epsilon-greedy provide simple stochastic controls. Ordinary Softmax uses
+\begin{equation}
+\pi_T(a\mid s)\propto\exp(\Qhat(s,a)/T).
+\end{equation}
+Top-$K$ Softmax restricts support to the largest $K$ predictions. Top-4 is decision-equivalent to full Softmax in this at-most-four-action system; it is retained as a redundant control, not independent supporting evidence. Their common decision policy appears once in frontier plots, using ordinary Softmax timing. The margin-adaptive candidate uses
+\begin{equation}
+T(s)=\operatorname{clip}\!\left(\frac{\alpha\sigma_Q}{\Delta_{12}(s)+\epsilon},T_{\min},T_{\max}\right),
+\end{equation}
+where $\sigma_Q$ is a robust scale of predicted Q values on validation states: their pooled interquartile range divided by 1.34898. It is neither a residual-error estimate nor a calibrated posterior standard deviation. A fixed-temperature control matches this candidate's mean validation entropy.
+
+The primary reference-weighted policy is
+\begin{equation}
+\pi^{\mathrm{ref}}_T(a\mid s)\propto\pi_0(a)\exp(\Qhat(s,a)/T).
+\label{eq:ref}
+\end{equation}
+Here $\pi_0$ is the smoothed frequency of greedy actions on original training states, restricted and renormalized to feasible actions. It is not a logged behavior propensity. This prior strongly favors STOP, which motivates a prior-only diagnostic. Fixed Softmax and approximate posterior sampling are established controls, not the intended algorithmic contribution. A bootstrap Thompson control is assessed through supplementary independent-reference expectations and later development comparisons below. The subsequent development phase introduces separately versioned calibration and allocation wrappers; a claim of budget transfer requires additional actual decoding budgets.
+
+\section{When Can Randomness Help?}
+Let $e_a=\Qhat_a-Q_a$ denote prediction error, and let $g$ maximize $\Qhat$. For any distribution $\pi$ over feasible actions,
+\begin{align}
+V(\pi)-Q_g
+&=\sum_a\pi_a(e_g-e_a)\nonumber\\
+&\quad-\sum_a\pi_a(\Qhat_g-\Qhat_a).
+\label{eq:decomp}
+\end{align}
+The second term is nonnegative: deviating from the predicted maximum sacrifices estimated value. Randomization helps only if the relative prediction-error correction exceeds that sacrifice. Positive bias in the selected greedy value alone is insufficient. For example, equal additive optimism for every action leaves the ranking intact and contributes zero correction. With exact values, greedy maximizes expected one-step utility and randomization cannot strictly improve it.
+
+Equation~\ref{eq:decomp} is an elementary identity, not a new theoretical contribution. It motivates a diagnostic: compare both terms against independently sampled action values rather than interpreting a favorable accuracy point as proof of uncertainty handling. A random choice in this one-decision terminal experiment does not learn from the outcome or explore a later reasoning state. Sequential exploration and distribution-shift effects require separate experiments.
+
+For two unbiased Gaussian action-value estimates, every positive Softmax temperature lowers expected true utility relative to greedy. A four-action construction with the same true utility vector and advantage-error RMSE across two estimators yields opposite uniform-policy effects when relative-error covariance changes (Appendix~\ref{app:noise-boundary}). These checks identify which comparisons the subsequent paired experiments measure.
+
+\section{Evaluation Protocol}
+\subsection{Fresh Paired Online Decisions}
+The frozen cohort contains 32 GSM8K \citep{cobbe2021gsm8k} and 16 MATH-500 \citep{h4math500} problems. Three new prefix and continuation seeds (31001, 31003, 31009) yield 144 episodes per policy. At each exact saved state, every selector commits its action before any fork outcome is generated. All feasible actions are then generated with paired seeds; policies choosing the same action share its fresh outcome. Fork execution order is randomized to reduce a systematic timing-order effect.
+
+This design estimates committed one-decision policies with fresh inference while making the comparison paired. It does not imply eleven independently timed service executions. The cost of acquiring unchosen forks is research acquisition, separate from the prefix plus selected-action cost attributed to deployment. Raw token IDs, prompts, choices, probabilities, seeds, grades and timing components are saved. Local audit recomputes hashes, decisions, action masks, token arithmetic and grades.
+
+Questions used to fit the current controller and validation selectors are excluded. The GSM8K subset also excludes the two archived replay cohorts used earlier in this investigation. The wider project has previously used GSM8K, and pretrained-model exposure is not excluded; we do not call these questions globally untouched. Pooled results use the prespecified 2:1 GSM8K/MATH mixture and are accompanied by dataset-specific results.
+
+\subsection{Independent Counterfactual Reference}
+Before collection, a hash rule selects 16 GSM8K and 8 MATH questions. Their exact seed-31001 online prefixes are retained. Four fresh continuation seeds per feasible action are drawn from a disjoint seed namespace. Independence concerns continuation outcomes conditional on the prefix, not an independent prefix or a second untouched question cohort.
+
+These draws estimate $\Qref(s,a)$, selected-value bias, ranking errors and expected frozen-policy values. Reliability subgroups use thresholds fixed from the original validation states: predicted top-two gap, bootstrap-head gap dispersion, and disagreement with the ensemble's greedy action. Head dispersion is an uncalibrated proxy. Each subgroup's count and uncertainty are reported; no boundary is selected on reference outcomes.
+
+The empirical maximum over four-repeat value estimates is optimistic. We therefore label its regret as finite-reference diagnostic regret, and additionally choose an action on two repeats and evaluate it on the other two for all six splits. This estimates the performance of a noisy reference-based selection rule, not an unbiased oracle. Selection stability across those splits describes how fragile the reference ranking is.
+
+Prior-only, always-STOP, deterministic reference-mode and bootstrap Thompson expected-value contrasts and Equation~\ref{eq:decomp} were specified after collection started but before reference outcomes were analyzed. They are supplementary diagnostics, not additional preregistered online runs. They use all-action reference samples and cannot supply the deployment timing of a newly run policy. The deterministic reference mode maximizes the same probabilities as the primary sampler, retaining its Q values, prior and temperature; this separates prior regularization from random action sampling. Bootstrap Thompson uniformly chooses one of the five frozen heads and executes its greedy feasible action. We integrate this head-vote distribution exactly; no new fitting or posterior-calibration claim is involved.
+
+\subsection{Uncertainty and Decision Criteria}
+We use 4,000 paired problem-bootstrap draws, retaining all seed repeats within each sampled question. Reference analyses also include a hierarchical sensitivity interval that resamples paired continuation repeats within a question. Confidence intervals are pointwise, conditional on the seed panel, and not adjusted for all policy or subgroup comparisons. Only the validation-selected reference policy is primary. A nonsignificant accuracy difference does not establish equivalence or noninferiority.
+
+The pilot is too small to resolve an accuracy improvement of 0.1 percentage points. A favorable point-estimate frontier is separated from statistical support. No new temperature or policy is chosen from the evaluation labels. Any method developed after inspecting this pilot requires new development and confirmation data.
+
+\input{budget-methods.generated.tex}
+
+\section{Results}
+\input{results.generated.tex}
+\input{budget-results.generated.tex}
+\input{fresh-budget-main.generated.tex}
+
+\subsection{Matched-Time Terminal Actions}
+At the same additional wall time, fixed VERIFY exceeds fitted Softmax by
+1.91 percentage points (95\% paired interval $[1.17,2.69]$) on the
+512-question MathQA panel and by 1.10 points ($[0.55,1.68]$) on the
+816-question explicit-unit panel. Softmax changes accuracy by $-0.25$
+and $-0.12$ points relative to same-score greedy. Both intervals include
+zero. The policies share the paid prefix, Q and scored action set; time
+matching uses the measured endpoint costs and interpolation with the
+common prefix outcome (Appendix~\ref{app:terminal-compact}).
+
+\subsection{Whole-Path Savings and Transfer}
+\input{mathqa-extension-key.tex}
+A separate 512-question MathQA replication gains 2.25 accuracy points
+and saves 43.12\% of output. The frozen evidence-aware short path saves
+52.21\% of generated output at $+2.01$ accuracy points across 224 ASDiv
+and AllArith questions. On 384 independent AllArith questions it saves
+57.61\%, but only one seed improves. The second seed ties
+(Appendices~\ref{app:evidence-restart} and~\ref{app:scale-confirm}).
+
+Transfer outside those arithmetic cohorts is weaker. On 600 numeric
+MMLU-Pro mathematics questions, the bounded cascade saves 26.18\% of output
+and 42.32\% of wall time, while total tokens rise 5.73\% and accuracy
+falls 1.17 points. A separate 485-question local replay on non-mathematics
+topics also misses the joint target of improving both seeds by at least
+0.10 points and cutting generated output in half
+(Appendices~\ref{app:mmlupro-numeric-transfer}
+and~\ref{app:mmlupro-cross-subject}).
+The fixed short path saves 63.87\% of generated output on 257 questions
+from MathBench~\citep{liu2024mathbench}, with one seed tied and the other
+5.06 points lower.
+These comparisons bound the scope of the savings claim.
+
+\section{Scaling Laws of Stochastic Reasoning}
+\label{sec:laws}
+The preceding sections choose one computation at a time. We now ask how the value of further computation scales when the reasoner itself is sampled. The grid fixes 1{,}100 development questions (477 numeric MMLU-Pro mathematics and 623 TabMWP), two reasoners (Qwen3-0.6B and Qwen3-1.7B), a thinking cap $L\in\{128,256,512\}$ tokens, a sampling temperature $T\in\{0.3,0.6,1.0\}$ and $K=8$ independent samples per question. When the 256-token answer budget ends without a boxed answer, the model is given a forced short answer of at most 24 greedy tokens; all of these tokens are charged. Coverage and majority vote at $k<8$ average 12 random subsets, and adaptive rules average six sample orders. All eighteen settings are complete; all numbers below are development estimates.
+
+\paragraph{Law 1: the value of another sample decays as a power law.}
+Let $1-\mathrm{pass@}k$ be the fraction of questions on which none of $k$ samples is correct. In every complete setting,
+\begin{equation}
+1-\mathrm{pass@}k \;\approx\; c\,k^{-\alpha},
+\label{eq:law1}
+\end{equation}
+with $c=0.56$--$0.69$ and $\alpha=0.36$--$0.44$ for 0.6B and $\alpha=0.29$--$0.34$ for 1.7B (Table~\ref{tab:laws}, Figure~\ref{fig:laws}a). Doubling the number of samples therefore multiplies the all-wrong rate by $2^{-\alpha}$: to 74--78\% of its previous value for 0.6B and to 79--82\% for 1.7B. Majority-vote accuracy follows $a+b\ln k$ with $b=0.029$--$0.055$, i.e.\ 2.0--3.8 accuracy points per doubling. Higher temperature raises $\alpha$ for the smaller model at $L\le256$, and the more reliable 1.7B model gains less from each extra sample. At $k=8$ coverage is 68--75\% while the vote reaches only 42--52\%: most of the remaining value lies in selecting among samples, not in drawing more.
+
+\paragraph{Law 2: the optimal amount of randomness rises with the sample budget.}
+For each model, thinking cap and $k$ we record the temperature $T^\ast$ that maximizes majority-vote accuracy (Table~\ref{tab:laws}). In all six (model, thinking cap) settings $T^\ast$ rises with the number of samples: at $k=1$ it is 0.3 in five of six, and at $k=8$ it is at least 0.6 in all six. Where $T^\ast=0.6$ at $k=8$, it exceeds $T=0.3$ by 0.1--2.1 points. The highest temperature, $T=1.0$, is optimal in 6 of 48 cells, all for 1.7B with $L=512$ and $k\ge3$, and there only by 0.1--0.5 points; elsewhere it trails $T=0.6$ by 0.4--3.1 points at $k=8$. This is the empirical form of $T^\ast=f(D,B,\rho)$ in Section~\ref{sec:laws-cost}: a single sample should be nearly greedy, and diversity becomes worth its per-sample cost only once enough samples are drawn to exploit it.
+
+\paragraph{Law 3: the compute-optimal frontier grows logarithmically.}
+Taking, for each token budget $B$ per question, the best accuracy over all temperatures, thinking caps, sample counts and stopping rules gives
+\begin{equation}
+A^\ast(B)\approx
+\begin{cases}
+0.086+0.0486\,\ln B & \text{(0.6B)},\\
+0.088+0.0539\,\ln B & \text{(1.7B)},
+\end{cases}
+\label{eq:law3}
+\end{equation}
+over $B\approx340$--$5{,}600$ tokens for majority voting and agreement stopping ($R^2=0.95$ and $0.96$; Figure~\ref{fig:laws}b). Each doubling of the per-question budget adds 3.4 points for 0.6B and 3.7 points for 1.7B, and at 1{,}000 tokens the 1.7B frontier is about 3.8 points higher. The frontier is occupied in a consistent order: longer thinking first, then additional samples with an agreement-based stop and a temperature rising to 0.6. 
+
+\paragraph{Selecting among samples.}
+The coverage--vote gap suggests that the remaining value lies in the selector. We read the residual stream at the last token of each sample (layers $L/2$ and $3L/4$; the reasoner computes this state anyway) and fit a logistic probe of per-sample correctness on 32 principal components, cross-fitted over two question folds with the projection estimated on the training fold. The probe reaches AUC 0.79--0.91, against 0.65--0.84 for length, agreement and forced-answer features. Weighting each answer by the probe's summed probability raises eight-sample accuracy over majority voting in all eighteen settings: by 2.2--5.3 points for 0.6B and by 4.2--7.7 points for 1.7B, reaching 59.4\% for 1.7B at $L=512$, $T=0.6$ (majority vote 51.7\%). A probe trained on the other two temperatures loses at most 0.5 points, and one trained at a different thinking cap still gains 2.0--5.5 points. Transfer across datasets is asymmetric: a probe trained on MMLU-Pro questions gains 1.7--7.1 points on TabMWP, whereas one trained on TabMWP is within 1.8 points of majority vote on MMLU-Pro, so the probe's training data must cover the target domain. Used as a stopping rule (stop once the leading answer's summed probability exceeds the runner-up by $\tau$), it moves the frontier up: 1.7B reaches 55.8\% at 2{,}564 tokens, 4.0 points above the eight-sample vote (51.8\% at 4{,}155 tokens) with 38\% fewer tokens; with $L=128$ it reaches 52.7\% at 2{,}021 tokens, above every majority-vote configuration of 1.7B (at most 52.1\%); and 0.6B with $L=512$ reaches 53.0\%. These single operating points use a threshold chosen from four values on the same development questions. To remove that choice, we also fit one probe per model, pooled over its nine settings and cross-fitted by question, and take the upper envelope over all settings, sample counts and thresholds---the same construction as the majority-vote frontier. The selector frontier again follows Law~3, but with a steeper slope:
+\begin{equation}
+A^\ast_{\mathrm{sel}}(B)\approx
+\begin{cases}
+-0.073+0.0745\,\ln B & \text{(0.6B, } R^2=0.98\text{)},\\
+-0.018+0.0736\,\ln B & \text{(1.7B, } R^2=0.96\text{)},
+\end{cases}
+\label{eq:law3sel}
+\end{equation}
+i.e.\ 5.1--5.2 points per doubling of tokens instead of 3.4--3.7. At 2{,}000 tokens the fitted 1.7B frontier rises from 49.8\% to 54.1\%; the 1.7B selector reaches 51.1\% with about 1{,}040 tokens (two weighted samples) and 54.4\% with 1{,}740, above every 1.7B majority-vote configuration (at most 52.1\% at 3{,}718 tokens). A learned selector therefore does not only shift the compute-optimal frontier; it makes additional computation more valuable.
+
+\paragraph{A learned stochastic VoC controller.}
+The same probe can decide how much computation each question receives. For every question the controller draws a cheap first answer (thinking cap 128 or 256, $T=0.3$) and reads its probe value $p_1$. It finalizes if $p_1\ge\theta$; otherwise it continues with a longer-thinking answer ($L=256$ or $512$, $T=0.3$) and then fresh samples at $T=0.6$, one at a time, until the probe-weighted margin of the leading answer reaches $\tau$ or $M$ answers have been drawn. Samples are independent draws and the probe reads only the sampled answer's own hidden state, so this offline simulation matches what the controller would observe online. We choose $(\theta,\tau,M)$ and the thinking-cap ladder on one half of the questions for each token budget and evaluate on the other half, in both directions. Against the best fixed strategy within the same budget (any single sample, any majority vote, or a fixed escalation that stops when two answers agree), the controller gains $+1.2$, $+5.3$, $+7.8$, $+4.0$, $+4.7$ and $+6.1$ points for 1.7B at budgets of 600, 800, 1{,}000, 1{,}500, 2{,}000 and 3{,}000 tokens (e.g.\ 51.7\% against 43.9\% within 1{,}000 tokens), and $+0.8$, $-0.7$, $+1.9$, $+1.7$, $+3.1$ and $+4.4$ points for 0.6B. The probe is evaluated on every question and escalates 45--99\% of them, depending on the budget.
+
+\begin{table}[t]
+\centering
+\caption{Fitted stochastic-reasoning laws on 1{,}100 development questions (all 18 settings). Left: power-law exponent $\alpha$ of $1-\mathrm{pass@}k$ for $T=0.3/0.6/1.0$. Right: vote-optimal temperature $T^\ast$ at $k=1,2,4,8$, and the $k=8$ accuracy difference of $T=0.6$ over $T=0.3$ ($\Delta_{0.6}$) and of $T=1.0$ over $T=0.6$ ($\Delta_{1.0}$), in points.}
+\label{tab:laws}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc|cccc|rr}
+\toprule
+ & \multicolumn{3}{c|}{$\alpha$ at $T$} & \multicolumn{4}{c|}{$T^\ast$ at $k$} & & \\
+Model, $L$ & 0.3 & 0.6 & 1.0 & 1 & 2 & 4 & 8 & $\Delta_{0.6}$ & $\Delta_{1.0}$\\
+\midrule
+0.6B, 128 & .36 & .38 & .41 & .3 & .3 & .6 & .6 & $+0.1$ & $-1.3$\\
+0.6B, 256 & .37 & .43 & .44 & .3 & .3 & .3 & .6 & $+0.4$ & $-1.6$\\
+0.6B, 512 & .39 & .40 & .40 & .6 & .6 & .6 & .6 & $+2.1$ & $-3.1$\\
+1.7B, 128 & .30 & .34 & .33 & .3 & .3 & .3 & .6 & $+0.5$ & $-1.8$\\
+1.7B, 256 & .29 & .32 & .32 & .3 & .3 & .6 & .6 & $+1.4$ & $-0.4$\\
+1.7B, 512 & .30 & .32 & .33 & .3 & .6 & 1.0 & 1.0 & $-0.1$ & $+0.4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[name=a,width=0.42\textwidth,height=5cm,xmin=1,xmax=8,ymin=0.24,ymax=0.7,
+  xtick={1,2,4,8},xticklabels={1,2,4,8},ytick={0.25,0.3,0.4,0.5,0.6},yticklabels={.25,.30,.40,.50,.60},
+  xlabel={samples $k$},ylabel={$1-\mathrm{pass@}k$},title={\footnotesize (a) Law 1},
+  label style={font=\scriptsize},tick label style={font=\scriptsize},legend style={font=\scriptsize,at={(0.98,0.98)},anchor=north east,draw=none,fill=white,fill opacity=0.8,text opacity=1},legend cell align=left]
+\addplot[blue!70!black,mark=*,mark size=1pt] coordinates {(1,0.621) (2,0.492) (3,0.4275) (4,0.3768) (5,0.3512) (6,0.3233) (7,0.307) (8,0.2927)};
+\addplot[blue!40,mark=o,mark size=1pt] coordinates {(1,0.6452) (2,0.5) (3,0.4236) (4,0.3688) (5,0.3298) (6,0.304) (7,0.2816) (8,0.2636)};
+\addplot[orange!80!black,mark=*,mark size=1pt] coordinates {(1,0.5659) (2,0.4595) (3,0.4061) (4,0.3742) (5,0.3495) (6,0.3328) (7,0.3203) (8,0.31)};
+\addplot[orange!50,mark=o,mark size=1pt] coordinates {(1,0.5839) (2,0.4621) (3,0.403) (4,0.3661) (5,0.3422) (6,0.326) (7,0.3124) (8,0.3009)};
+\addplot[blue!70!black,dashed,domain=1:8,samples=2] {0.629*x^(-0.366)};
+\addplot[orange!80!black,dashed,domain=1:8,samples=2] {0.563*x^(-0.291)};
+\legend{0.6B $T{=}0.3$,0.6B $T{=}1.0$,1.7B $T{=}0.3$,1.7B $T{=}1.0$}
+\end{loglogaxis}
+\begin{semilogxaxis}[at={(a.east)},anchor=west,xshift=1.8cm,width=0.42\textwidth,height=5cm,xmin=300,xmax=7000,ymin=34,ymax=61,
+  xtick={500,1000,2000,4000},xticklabels={500,1k,2k,4k},xlabel={tokens per question $B$},ylabel={best accuracy (\%)},title={\footnotesize (b) Law 3},
+  label style={font=\scriptsize},tick label style={font=\scriptsize},legend style={font=\scriptsize,at={(0.02,0.98)},anchor=north west,draw=none,fill=none},legend cell align=left]
+\addplot[blue!70!black,thick,const plot] coordinates {(339,36.08) (342,36.5) (450,37.9) (704,41.76) (1042,42.15) (1373,42.89) (1442,43.9) (2101,46.08) (2135,47.9) (3427,48.44) (5633,48.65) (7000,48.65)};
+\addplot[orange!80!black,thick,const plot] coordinates {(393,40.49) (519,43.41) (776,43.95) (1159,46.16) (1191,46.34) (1517,49.86) (2283,50.27) (2327,50.72) (2345,50.83) (2482,51.69) (3718,52.09) (7000,52.09)};
+\addplot[blue!70!black,dashed,domain=300:7000,samples=20] {100*(0.086+0.0486*ln(x))};
+\addplot[orange!80!black,dashed,domain=300:7000,samples=20] {100*(0.088+0.0539*ln(x))};
+\addplot[orange!80!black,densely dotted,thick,const plot] coordinates {(392,41.09) (519,43.91) (785,48.82) (1037,51.09) (1315,51.36) (1553,51.82) (1573,52.09) (1613,52.55) (1615,53.18) (1736,53.73) (1741,54.36) (2119,55.0) (2557,55.91) (2626,56.45) (3108,56.55) (3144,57.91) (3798,58.91) (4339,59.18) (4655,59.27) (7000,59.27)};
+\addplot[blue!70!black,densely dotted,thick,const plot] coordinates {(338,35.36) (341,36.36) (450,39.09) (679,40.64) (682,41.73) (702,41.82) (900,42.73) (901,43.36) (1218,44.82) (1228,45.91) (1407,47.27) (1798,47.82) (2030,48.64) (2470,49.64) (2472,51.64) (2514,52.55) (2815,52.91) (3832,53.36) (7000,53.36)};
+\addplot[only marks,mark=star,mark size=2.8pt,orange!80!black] coordinates {(2021,52.73) (2551,54.55) (2564,55.82) (3177,56.55) (3745,59.27) (4321,59.45)};
+\addplot[only marks,mark=star,mark size=2.8pt,blue!70!black] coordinates {(1929,46.91) (2464,49.18) (3702,53.0)};
+\addplot[only marks,mark=square,mark size=1.6pt,black] coordinates {(4155,51.78)};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{(a) All-wrong rate versus number of samples, log--log, thinking cap 256; dashed lines are power-law fits ($T=0.3$). (b) Compute-optimal frontier for majority voting and agreement stopping (solid steps) and for the pooled hidden-state selector (dotted steps), with logarithmic fits of the former (dashed), for 0.6B (blue) and 1.7B (orange); stars are hidden-state probe stops (1.7B: 55.8\% at 2{,}564 tokens) and the square is the 1.7B eight-sample vote at $L=256$, $T=0.6$ (51.8\% at 4{,}155).}
+\label{fig:laws}
+\end{figure*}
+
+\section{Deployment Cost and Policy Choice}
+\label{sec:laws-cost}
+A budget-aware controller uses the remaining budget and estimated ranking reliability to choose among feasible actions. The calibration experiments operationalize the relationship $T^*=f(D,B,\rho)$ through counterfactual evidence scale $D$, remaining budget $B$, and training-side reliability $\rho$. Holding out budget settings evaluates whether these inputs help predict competitive configurations.
+
+For a workload of $M$ questions at target accuracy $A_{\mathrm{target}}$, consider
+\begin{align}
+\min_{D,B,\pi}\;&C_{\mathrm{train}}(D)+M C_{\mathrm{infer}}(D,B,\pi)\nonumber\\
+\text{subject to }&A(D,B,\pi)\ge A_{\mathrm{target}}.
+\end{align}
+Training costs include counterfactual generation, controller fitting and calibration. Inference costs include all model calls and action overhead. For two feasible policies, an additional training expense $\Delta C_{\mathrm{train}}>0$ is recovered after $M=\Delta C_{\mathrm{train}}/\Delta C_{\mathrm{infer}}$ questions if it saves $\Delta C_{\mathrm{infer}}>0$ on each query.
+
+On the five-budget development panel, the learned candidate and a fixed mixture each reach 72.92\% observed accuracy at 546.66 and 520.29 output tokens, respectively. The fixed-action costs and the size of the workload determine which saved policy is preferable at that observed accuracy (Appendix~\ref{app:workload-accounting}).
+
+
+
+\input{conclusion.generated.tex}
+
+
+\section*{Impact Statement}
+Computation-aware inference can reduce the resources needed for language model reasoning. The proposed evaluation tracks quality and cost together to quantify the effects of early finalization, verification, and restarts.
+
+\section*{Reproducibility}
+We archive the evaluation cohorts, controller checkpoints, generation seeds, raw outcomes, and analysis code. We verify checkpoint identity and independently recompute budget compliance, action choices, grades, and costs. The complete version history and secondary ablations are available in the accompanying v75 evidence archive.
+
+\section*{AI Disclosure Statement}
+OpenAI Codex assisted with developing hypotheses, designing experimental controls, writing and debugging code, analyzing logged data, checking related work, making figures and tables, and drafting the manuscript. Verification relies on frozen registrations, model and artifact hashes, independent regrading of raw generations, recomputation of cost ledgers, and primary sources for the related-work comparisons. The reasoning models, generation settings, and the role of generated continuations in learning and evaluation are specified in the methods and appendix.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+\clearpage
+\onecolumn
+\appendix
+\raggedbottom
+
+\section{Frozen Configuration and Counterfactual Reference}
+\input{configuration.generated.tex}
+\input{online-pooled-compact.tex}
+
+\subsection{Independent Continuations and Prior Controls}
+\input{reference.generated.tex}
+\paragraph{Historical controller acquisition.}
+The 100-question training and calibration collection contains 1,292
+counterfactual action rollouts and 707,278 generated tokens including
+prefixes. The acquisition wall time is 3,307.69 seconds. Historical
+software fitting and complete validation-search costs are incompletely
+recorded. Reusing the checkpoint avoids new fitting during evaluation.
+
+\input{noise-limits.tex}
+\input{budget-protocol-compact.tex}
+\input{budget-evidence-compact.tex}
+\input{fresh-budget-evidence.tex}
+
+\section{Matched-Time Terminal Controls}
+\label{app:terminal-compact}
+\input{mathqa-terminal-512.tex}
+\input{mathqa-terminal-816.tex}
+
+\section{Whole-Path Inference on Held-Out Cohorts}
+\input{short-path-transfer-compact.tex}
+\input{all-arith-replication-compact.tex}
+\input{mathqa-512-compact.tex}
+\input{mathqa-896-compact.tex}
+\input{mathqa-unit-compact.tex}
+\input{mmlupro-math-compact.tex}
+\input{cross-subject-mmlupro-compact.tex}
+
+\input{workload-compact.tex}
+\end{document}

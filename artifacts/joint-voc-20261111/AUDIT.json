@@ -1,0 +1,818 @@
+{
+  "status": "passed",
+  "training": {
+    "training_questions": 512,
+    "fresh_training_questions": 128,
+    "resource_batches": 608,
+    "grades_reproduced": 4864,
+    "old_feature_forward_calls": 0,
+    "nested_outer_questions": 128,
+    "input_hashes_match": true,
+    "manifest_sha256": "61a80533504c14c7e8b0905633e7e57e4f0384a87cd125d4346c5ef29f86168c"
+  },
+  "timing": {
+    "questions": 8,
+    "configurations": 24,
+    "queries": 192,
+    "grades_reproduced": 192,
+    "maximum_prediction_difference": 4.547473508864641e-13,
+    "maximum_finish_to_resolve_seconds": 0.0009625890015740879,
+    "manifest_sha256": "35289d5ad84e8c9ff3cceaefbb0dba6da0c833f38e8dab36fb87eb3c4533b1a0"
+  },
+  "test": {
+    "questions": 128,
+    "configurations": 24,
+    "queries": 3072,
+    "grades_reproduced": 3072,
+    "maximum_prediction_difference": 6.821210263296962e-13,
+    "maximum_finish_to_resolve_seconds": 0.0011353070003679022,
+    "manifest_sha256": "98bc2d40f58effcdd48dc7a7d51386cc7eb2c014a830c9d283a55a6730461ec8"
+  },
+  "price": {
+    "status": "passed",
+    "currency": "USD",
+    "region": "asia-southeast1",
+    "zone": "asia-southeast1-c",
+    "provisioning_model": "STANDARD",
+    "machine_type": "g2-standard-4",
+    "gpu_type": "nvidia-l4",
+    "gpu_model": "NVIDIA L4",
+    "gpu_count": 1,
+    "vcpus": 4,
+    "ram_gib": 16,
+    "gpu_usd_per_hour": 0.6909216,
+    "cpu_memory_usd_per_hour": 0.181097328,
+    "gpu_cpu_memory_usd_per_hour": 0.872018928,
+    "conservative_hourly_guard_usd": 1.1,
+    "resource_skus": {
+      "gpu": {
+        "sku_id": "0117-733F-6A96",
+        "description": "Nvidia L4 GPU running in Singapore",
+        "effective_time": "2026-11-10T08:00:00Z",
+        "usd_per_unit_hour": 0.6909216,
+        "usage_unit": "h"
+      },
+      "cpu": {
+        "sku_id": "B5E8-8750-8D07",
+        "description": "G2 Instance Core running in Singapore",
+        "effective_time": "2026-11-10T08:00:00Z",
+        "usd_per_unit_hour": 0.03082796,
+        "usage_unit": "h"
+      },
+      "ram": {
+        "sku_id": "1930-29C0-2AFB",
+        "description": "G2 Instance Ram running in Singapore",
+        "effective_time": "2026-11-10T08:00:00Z",
+        "usd_per_unit_hour": 0.003611593,
+        "usage_unit": "GiBy.h"
+      }
+    },
+    "source_url": "https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus",
+    "catalog_retrieved_at_utc": "2026-11-11T07:14:12.842696+00:00",
+    "invoice_claim": false,
+    "coupon_credits_applied": false,
+    "scope": "Public standard single-GPU resource rates before credits/taxes. Serving wall time and full session expenses are distinct."
+  },
+  "checkpoint_pairing": {
+    "scope": "Whole-policy online measurements regenerate each checkpoint. All mismatches and discordant outcomes remain in reported metrics; no retries or exclusions.",
+    "baseline": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+    "primary": "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_1_batch_8",
+    "configurations": {
+      "Qwen/Qwen3-0.6B::BatchVoC_v1_cost_0.1_latency_0.05_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 122,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826",
+          "gsm8k:train:5496",
+          "gsm8k:train:6906"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::FixedAction_RESTART512_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 123,
+        "mismatched_problem_ids": [
+          "gsm8k:train:1171",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::FixedAction_VERIFY512_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 123,
+        "mismatched_problem_ids": [
+          "gsm8k:train:1171",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::Fixed_0_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 121,
+        "mismatched_problem_ids": [
+          "gsm8k:train:4129",
+          "gsm8k:train:1171",
+          "gsm8k:train:1935",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::Fixed_1024_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 118,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2180",
+          "gsm8k:train:4969",
+          "gsm8k:train:2453",
+          "gsm8k:train:1171",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826",
+          "gsm8k:train:5496",
+          "gsm8k:train:6906"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::Fixed_128_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 122,
+        "mismatched_problem_ids": [
+          "gsm8k:train:7024",
+          "gsm8k:train:5804",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::Fixed_1536_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 124,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::Fixed_256_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 122,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826",
+          "gsm8k:train:5496",
+          "gsm8k:train:6906"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::Fixed_384_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 124,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::Fixed_512_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 128,
+        "mismatched_problem_ids": []
+      },
+      "Qwen/Qwen3-0.6B::Fixed_64_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 119,
+        "mismatched_problem_ids": [
+          "gsm8k:train:1171",
+          "gsm8k:train:1935",
+          "gsm8k:train:7024",
+          "gsm8k:train:5804",
+          "gsm8k:train:6587",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::Fixed_768_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 122,
+        "mismatched_problem_ids": [
+          "gsm8k:train:3513",
+          "gsm8k:train:1171",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_accuracy_only_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 123,
+        "mismatched_problem_ids": [
+          "gsm8k:train:3513",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_budget_only_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 123,
+        "mismatched_problem_ids": [
+          "gsm8k:train:1171",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_0.75_latency_1_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 118,
+        "mismatched_problem_ids": [
+          "gsm8k:train:7024",
+          "gsm8k:train:5804",
+          "gsm8k:train:4636",
+          "gsm8k:train:314",
+          "gsm8k:train:7224",
+          "gsm8k:train:2572",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1.25_latency_1_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 121,
+        "mismatched_problem_ids": [
+          "gsm8k:train:1082",
+          "gsm8k:train:3005",
+          "gsm8k:train:6587",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_0.8_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 127,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2277"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_1.25_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 124,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_1_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 123,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826",
+          "gsm8k:train:7065"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_no_restart_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 123,
+        "mismatched_problem_ids": [
+          "gsm8k:train:1171",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_no_verify_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 124,
+        "mismatched_problem_ids": [
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_token_only_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 122,
+        "mismatched_problem_ids": [
+          "gsm8k:train:3513",
+          "gsm8k:train:1171",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::JointVoC_v2_utility_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 118,
+        "mismatched_problem_ids": [
+          "gsm8k:train:1171",
+          "gsm8k:train:314",
+          "gsm8k:train:5682",
+          "gsm8k:train:2572",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826",
+          "gsm8k:train:5496",
+          "gsm8k:train:6906"
+        ]
+      },
+      "Qwen/Qwen3-0.6B::OriginalVoC_lambda_0.1_batch_8": {
+        "questions": 128,
+        "identical_checkpoints": 123,
+        "mismatched_problem_ids": [
+          "gsm8k:train:1171",
+          "gsm8k:train:2277",
+          "gsm8k:train:2604",
+          "gsm8k:train:5379",
+          "gsm8k:train:2826"
+        ]
+      }
+    },
+    "primary_discordant_questions": [],
+    "questions_dropped": 0
+  },
+  "execution_budget": {
+    "status": "passed",
+    "source_commit": "70fe4540d052c5cddf19885a464061105789cc17",
+    "source_bundle_sha256": "7db89d82ee822a1e9729ee9592d73ef0431b3e7b76a9d3db33b8d7a8af7f2e24",
+    "prior_conservative_planning_usd": 41.910252621349656,
+    "project_total_limit_usd": 55,
+    "allowance_reset": false,
+    "independent_provider_guest_deadlines_verified": true
+  },
+  "summary": {
+    "configurations": [
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::BatchVoC_v1_cost_0.1_latency_0.05_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7265625,
+        "full_generated_tokens": 691.9609375,
+        "request_latency_mean_seconds": 18.732107585867283,
+        "request_latency_p50_seconds": 17.50413476649919,
+        "request_latency_p95_seconds": 27.872944938899668,
+        "allocated_gpu_seconds_per_query": 3.2200751340000124,
+        "allocated_vm_seconds_per_query": 3.2200751340000124,
+        "queries_per_vm_second": 0.3105517599391506,
+        "gpu_usd_per_query": 0.0006180054065843065,
+        "gpu_cpu_memory_usd_per_query": 0.0007799906851194854,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::FixedAction_RESTART512_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.75,
+        "full_generated_tokens": 981.2421875,
+        "request_latency_mean_seconds": 26.183791629109294,
+        "request_latency_p50_seconds": 25.667091027498827,
+        "request_latency_p95_seconds": 29.774853075400273,
+        "allocated_gpu_seconds_per_query": 3.7091490306484047,
+        "allocated_vm_seconds_per_query": 3.7091490306484047,
+        "queries_per_vm_second": 0.2696036184410708,
+        "gpu_usd_per_query": 0.0007118697730261236,
+        "gpu_cpu_memory_usd_per_query": 0.0008984578226384059,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::FixedAction_VERIFY512_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.8046875,
+        "full_generated_tokens": 889.515625,
+        "request_latency_mean_seconds": 23.62059943257114,
+        "request_latency_p50_seconds": 24.661804446501264,
+        "request_latency_p95_seconds": 31.226854252401964,
+        "allocated_gpu_seconds_per_query": 3.785652085757903,
+        "allocated_vm_seconds_per_query": 3.785652085757903,
+        "queries_per_vm_second": 0.2641552835143317,
+        "gpu_usd_per_query": 0.0007265524433708854,
+        "gpu_cpu_memory_usd_per_query": 0.0009169889648898807,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.6640625,
+        "full_generated_tokens": 460.65625,
+        "request_latency_mean_seconds": 12.256825057187655,
+        "request_latency_p50_seconds": 11.414104507999582,
+        "request_latency_p95_seconds": 17.580168496400972,
+        "allocated_gpu_seconds_per_query": 2.184147839187517,
+        "allocated_vm_seconds_per_query": 2.184147839187517,
+        "queries_per_vm_second": 0.4578444654973497,
+        "gpu_usd_per_query": 0.00041918747769110614,
+        "gpu_cpu_memory_usd_per_query": 0.0005290606270338375,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7734375,
+        "full_generated_tokens": 1108.390625,
+        "request_latency_mean_seconds": 29.32731303902341,
+        "request_latency_p50_seconds": 27.61598223550027,
+        "request_latency_p95_seconds": 43.28975208164902,
+        "allocated_gpu_seconds_per_query": 5.361135101156265,
+        "allocated_vm_seconds_per_query": 5.361135101156265,
+        "queries_per_vm_second": 0.18652766273029095,
+        "gpu_usd_per_query": 0.00102892334497418,
+        "gpu_cpu_memory_usd_per_query": 0.0012986142454926271,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.6875,
+        "full_generated_tokens": 579.296875,
+        "request_latency_mean_seconds": 15.444722115179815,
+        "request_latency_p50_seconds": 14.903715677000946,
+        "request_latency_p95_seconds": 19.4563711372517,
+        "allocated_gpu_seconds_per_query": 2.6303174470000386,
+        "allocated_vm_seconds_per_query": 2.6303174470000386,
+        "queries_per_vm_second": 0.3801822480174521,
+        "gpu_usd_per_query": 0.0005048175386081061,
+        "gpu_cpu_memory_usd_per_query": 0.0006371351667868529,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.8125,
+        "full_generated_tokens": 1239.3203125,
+        "request_latency_mean_seconds": 32.69030840763307,
+        "request_latency_p50_seconds": 27.602466119500605,
+        "request_latency_p95_seconds": 56.73839705064929,
+        "allocated_gpu_seconds_per_query": 6.726042854070329,
+        "allocated_vm_seconds_per_query": 6.726042854070329,
+        "queries_per_vm_second": 0.1486758294135519,
+        "gpu_usd_per_query": 0.001290880080667455,
+        "gpu_cpu_memory_usd_per_query": 0.0016292324109134634,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_256_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7578125,
+        "full_generated_tokens": 698.9765625,
+        "request_latency_mean_seconds": 18.58971614050023,
+        "request_latency_p50_seconds": 18.144409954002185,
+        "request_latency_p95_seconds": 22.664665344750755,
+        "allocated_gpu_seconds_per_query": 2.9942860735234547,
+        "allocated_vm_seconds_per_query": 2.9942860735234547,
+        "queries_per_vm_second": 0.3339694255810614,
+        "gpu_usd_per_query": 0.0005746713679934841,
+        "gpu_cpu_memory_usd_per_query": 0.0007252983699886811,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_384_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7578125,
+        "full_generated_tokens": 803.6875,
+        "request_latency_mean_seconds": 21.476899406547346,
+        "request_latency_p50_seconds": 21.505532383000173,
+        "request_latency_p95_seconds": 26.782659128049453,
+        "allocated_gpu_seconds_per_query": 3.3615137733828533,
+        "allocated_vm_seconds_per_query": 3.3615137733828533,
+        "queries_per_vm_second": 0.29748502234862234,
+        "gpu_usd_per_query": 0.0006451506874243662,
+        "gpu_cpu_memory_usd_per_query": 0.0008142510103118195,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7734375,
+        "full_generated_tokens": 881.8125,
+        "request_latency_mean_seconds": 23.43090880761713,
+        "request_latency_p50_seconds": 24.42607396550011,
+        "request_latency_p95_seconds": 29.21997880365034,
+        "allocated_gpu_seconds_per_query": 3.7261578659608574,
+        "allocated_vm_seconds_per_query": 3.7261578659608574,
+        "queries_per_vm_second": 0.2683729557287911,
+        "gpu_usd_per_query": 0.0007151341540561837,
+        "gpu_cpu_memory_usd_per_query": 0.0009025778299538764,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_64_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.6875,
+        "full_generated_tokens": 519.34375,
+        "request_latency_mean_seconds": 13.866114027281156,
+        "request_latency_p50_seconds": 13.156805261498448,
+        "request_latency_p95_seconds": 17.239842192600545,
+        "allocated_gpu_seconds_per_query": 2.4477820152578147,
+        "allocated_vm_seconds_per_query": 2.4477820152578147,
+        "queries_per_vm_second": 0.4085331102878759,
+        "gpu_usd_per_query": 0.0004697848517869872,
+        "gpu_cpu_memory_usd_per_query": 0.000592920069145222,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::Fixed_768_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.78125,
+        "full_generated_tokens": 1003.625,
+        "request_latency_mean_seconds": 26.59908765765661,
+        "request_latency_p50_seconds": 27.554392244499468,
+        "request_latency_p95_seconds": 36.68954046875078,
+        "allocated_gpu_seconds_per_query": 4.490416726976548,
+        "allocated_vm_seconds_per_query": 4.490416726976548,
+        "queries_per_vm_second": 0.2226964802603771,
+        "gpu_usd_per_query": 0.0008618127526859444,
+        "gpu_cpu_memory_usd_per_query": 0.0010877023279253772,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_accuracy_only_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.8046875,
+        "full_generated_tokens": 1173.59375,
+        "request_latency_mean_seconds": 31.346003232413892,
+        "request_latency_p50_seconds": 26.569689581001512,
+        "request_latency_p95_seconds": 56.26988647430171,
+        "allocated_gpu_seconds_per_query": 6.419295115765607,
+        "allocated_vm_seconds_per_query": 6.419295115765607,
+        "queries_per_vm_second": 0.15578034378634942,
+        "gpu_usd_per_query": 0.001232008236738044,
+        "gpu_cpu_memory_usd_per_query": 0.0015549296792682112,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_budget_only_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.78125,
+        "full_generated_tokens": 881.0,
+        "request_latency_mean_seconds": 23.760915540289318,
+        "request_latency_p50_seconds": 24.78340957850014,
+        "request_latency_p95_seconds": 29.581850672000837,
+        "allocated_gpu_seconds_per_query": 3.763041584203137,
+        "allocated_vm_seconds_per_query": 3.763041584203137,
+        "queries_per_vm_second": 0.2657424792215684,
+        "gpu_usd_per_query": 0.0007222129756178239,
+        "gpu_cpu_memory_usd_per_query": 0.0009115120800767336,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_0.75_latency_1_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7734375,
+        "full_generated_tokens": 881.6328125,
+        "request_latency_mean_seconds": 23.830513026570458,
+        "request_latency_p50_seconds": 24.6071297590006,
+        "request_latency_p95_seconds": 31.098797887001435,
+        "allocated_gpu_seconds_per_query": 3.80636621171098,
+        "allocated_vm_seconds_per_query": 3.80636621171098,
+        "queries_per_vm_second": 0.2627177587178337,
+        "gpu_usd_per_query": 0.0007305279536614693,
+        "gpu_cpu_memory_usd_per_query": 0.0009220064954198972,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1.25_latency_1_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.765625,
+        "full_generated_tokens": 888.25,
+        "request_latency_mean_seconds": 24.02964308369522,
+        "request_latency_p50_seconds": 24.872955020000518,
+        "request_latency_p95_seconds": 29.668678952298798,
+        "allocated_gpu_seconds_per_query": 3.877143030953107,
+        "allocated_vm_seconds_per_query": 3.877143030953107,
+        "queries_per_vm_second": 0.25792187495186963,
+        "gpu_usd_per_query": 0.0007441116295486029,
+        "gpu_cpu_memory_usd_per_query": 0.0009391505859873331,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_0.8_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.78125,
+        "full_generated_tokens": 881.34375,
+        "request_latency_mean_seconds": 23.828860008922305,
+        "request_latency_p50_seconds": 24.780022411501704,
+        "request_latency_p95_seconds": 29.71341867925057,
+        "allocated_gpu_seconds_per_query": 3.7771324120547263,
+        "allocated_vm_seconds_per_query": 3.7771324120547263,
+        "queries_per_vm_second": 0.264751110341935,
+        "gpu_usd_per_query": 0.0007249173248746419,
+        "gpu_cpu_memory_usd_per_query": 0.0009149252657983379,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_1.25_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7734375,
+        "full_generated_tokens": 880.015625,
+        "request_latency_mean_seconds": 23.78387202517979,
+        "request_latency_p50_seconds": 24.65221834949989,
+        "request_latency_p95_seconds": 29.619699833899173,
+        "allocated_gpu_seconds_per_query": 3.7658113570234377,
+        "allocated_vm_seconds_per_query": 3.7658113570234377,
+        "queries_per_vm_second": 0.2655470243178663,
+        "gpu_usd_per_query": 0.0007227445578035569,
+        "gpu_cpu_memory_usd_per_query": 0.0009121829951671676,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_1_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7734375,
+        "full_generated_tokens": 880.625,
+        "request_latency_mean_seconds": 23.822210305640198,
+        "request_latency_p50_seconds": 24.700236381499053,
+        "request_latency_p95_seconds": 31.088081166598734,
+        "allocated_gpu_seconds_per_query": 3.7753722519687187,
+        "allocated_vm_seconds_per_query": 3.7753722519687187,
+        "queries_per_vm_second": 0.2648745430277866,
+        "gpu_usd_per_query": 0.0007245795102571752,
+        "gpu_cpu_memory_usd_per_query": 0.0009144989066563078,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_no_restart_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.78125,
+        "full_generated_tokens": 880.7734375,
+        "request_latency_mean_seconds": 23.73166312360169,
+        "request_latency_p50_seconds": 24.70384807999835,
+        "request_latency_p95_seconds": 29.593895156450163,
+        "allocated_gpu_seconds_per_query": 3.758270811414093,
+        "allocated_vm_seconds_per_query": 3.758270811414093,
+        "queries_per_vm_second": 0.26607981440904693,
+        "gpu_usd_per_query": 0.0007212973561820899,
+        "gpu_cpu_memory_usd_per_query": 0.0009103564678063909,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_no_verify_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.7734375,
+        "full_generated_tokens": 880.015625,
+        "request_latency_mean_seconds": 23.794592733187272,
+        "request_latency_p50_seconds": 24.674831549498776,
+        "request_latency_p95_seconds": 29.561873415900482,
+        "allocated_gpu_seconds_per_query": 3.772478733859373,
+        "allocated_vm_seconds_per_query": 3.772478733859373,
+        "queries_per_vm_second": 0.2650777036924384,
+        "gpu_usd_per_query": 0.0007240241785455812,
+        "gpu_cpu_memory_usd_per_query": 0.0009137980170563467,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_token_only_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.796875,
+        "full_generated_tokens": 921.53125,
+        "request_latency_mean_seconds": 24.657878195703262,
+        "request_latency_p50_seconds": 24.75843524099946,
+        "request_latency_p95_seconds": 49.675111254798296,
+        "allocated_gpu_seconds_per_query": 5.4083458164531635,
+        "allocated_vm_seconds_per_query": 5.4083458164531635,
+        "queries_per_vm_second": 0.18489941914546582,
+        "gpu_usd_per_query": 0.0010379841513492017,
+        "gpu_cpu_memory_usd_per_query": 0.0013100499780879923,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_utility_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.8046875,
+        "full_generated_tokens": 857.6015625,
+        "request_latency_mean_seconds": 23.11912711867936,
+        "request_latency_p50_seconds": 24.76293335149967,
+        "request_latency_p95_seconds": 32.65979313615007,
+        "allocated_gpu_seconds_per_query": 4.207041151179652,
+        "allocated_vm_seconds_per_query": 4.207041151179652,
+        "queries_per_vm_second": 0.2376967479197584,
+        "gpu_usd_per_query": 0.0008074265565108019,
+        "gpu_cpu_memory_usd_per_query": 0.001019060976306546,
+        "dollar_rates_supplied": true
+      },
+      {
+        "configuration_id": "Qwen/Qwen3-0.6B::OriginalVoC_lambda_0.1_batch_8",
+        "query_count": 128,
+        "batch_count": 16,
+        "accuracy": 0.765625,
+        "full_generated_tokens": 1078.703125,
+        "request_latency_mean_seconds": 28.433819654703626,
+        "request_latency_p50_seconds": 25.251747664000504,
+        "request_latency_p95_seconds": 54.47310819890099,
+        "allocated_gpu_seconds_per_query": 6.143853685648452,
+        "allocated_vm_seconds_per_query": 6.143853685648452,
+        "queries_per_vm_second": 0.16276429276561705,
+        "gpu_usd_per_query": 0.0011791447829594794,
+        "gpu_cpu_memory_usd_per_query": 0.0014882101957633365,
+        "dollar_rates_supplied": true
+      }
+    ],
+    "physical_time_cost_separate": true,
+    "money_accounting": "Sum allocated batch GPU/VM seconds divided by all completed queries, multiplied by separately verified hourly rates.",
+    "latency_accounting": "Observed per-request completion latency; never divided by batch size.",
+    "exclusions": "Model loading, idle time, storage and network are experiment/session costs, reported separately.",
+    "invoice_claim": false,
+    "synthetic_measurements_added_by_aggregator": false,
+    "input_origin_check": "Caller must audit backend metadata, raw hashes and fixture flags before publication.",
+    "price_source_check": "Caller must independently verify currency, region, resource counts, SKU and effective rates."
+  },
+  "raw_files_rewritten": false,
+  "choice_seal_commit": "7a53f00e33d3330c338150d274cd05ea3d901223",
+  "committed_causal_files_sha256": {
+    "artifacts/joint-voc-20261111/run/MODEL_FREEZE.json": "2398842f57a018d83da7ce12d7bb81a51af9e5758e6a294cfe8451ac9077665e",
+    "artifacts/joint-voc-20261111/run/TEST_SIZE_LOCK.json": "b5c2ba20253d4d99970cbd747a28ccaa9daf6b9eeb6550b6c745ebaab80ca53b",
+    "artifacts/joint-voc-20261111/run/completed.json": "9b892dcb9da7a094ae2a2c8d6cfeddfb49dda9f04b782554a18ead9d830ad24b",
+    "artifacts/joint-voc-20261111/run/model/controller.json": "08adc80a27220395bd26b826d84c821178f52de67f14c1e61e0ebe17b521d5c9",
+    "artifacts/joint-voc-20261111/run/model/TRAINING_REPORT.json": "3fb1d4e65df253f9052563ceda6a22b3095a98a7b28eaa7e9566b7b7167f3f72",
+    "artifacts/joint-voc-20261111/run/test/manifest.json": "98bc2d40f58effcdd48dc7a7d51386cc7eb2c014a830c9d283a55a6730461ec8",
+    "artifacts/joint-voc-20261111/run/test/BatchVoC_v1_cost_0.1_latency_0.05_batch_8/features.npy": "a98255540c7e863d12552400df98d5ce005d24b991d0bc7c97a39cd62f8d47c2",
+    "artifacts/joint-voc-20261111/run/test/BatchVoC_v1_cost_0.1_latency_0.05_batch_8/states.jsonl": "3a2c7515776040b53ec9c169cb458a0ead84d16dddb0e0e181eb647b296d1a41",
+    "artifacts/joint-voc-20261111/run/test/FixedAction_RESTART512_batch_8/states.jsonl": "43677d0074528160f0803baf247fe5d77108877b33be8ff27d3dfca09f237810",
+    "artifacts/joint-voc-20261111/run/test/FixedAction_VERIFY512_batch_8/states.jsonl": "24e62b9707810e36ce005eab8e66b68ed2d78b7ca94d697a776b0c4eff879adc",
+    "artifacts/joint-voc-20261111/run/test/Fixed_0_batch_8/states.jsonl": "242cce253c6099c72bd310007c005db414a855011330c95bc3f2a79937e0d585",
+    "artifacts/joint-voc-20261111/run/test/Fixed_1024_batch_8/states.jsonl": "dd1519190810144744deca0f2eb53cb888d0af918e6024b307c16afcdd114545",
+    "artifacts/joint-voc-20261111/run/test/Fixed_128_batch_8/states.jsonl": "e05623c24d422e7e70d5806e67d1f78a9c4f8f3eafbf59ee00c0cec89710c7a7",
+    "artifacts/joint-voc-20261111/run/test/Fixed_1536_batch_8/states.jsonl": "8a791baa1c667fefcf1d93468988d4d5b7389ad376dbc869fc39d944f192171f",
+    "artifacts/joint-voc-20261111/run/test/Fixed_256_batch_8/states.jsonl": "ed9ff88db442594f9b76fe9cea722e713260ef148a1f6ab2f5eb7165c55c521d",
+    "artifacts/joint-voc-20261111/run/test/Fixed_384_batch_8/states.jsonl": "6043f87822e8e09236bd89740291d9edda2e0a881f1c6c4029bc6c848872d3dd",
+    "artifacts/joint-voc-20261111/run/test/Fixed_512_batch_8/states.jsonl": "cc4e66345c48099d468912fc31cca12cc4b0512750fef1265791087bbcce47d8",
+    "artifacts/joint-voc-20261111/run/test/Fixed_64_batch_8/states.jsonl": "3c9336d0b081a66a8e935988e1f44649ead7c0dbf7d8689326d8dac1b8235615",
+    "artifacts/joint-voc-20261111/run/test/Fixed_768_batch_8/states.jsonl": "0277a09111f90cf218a4ce7881b6a9bb7d1d2b6c010c75b4f160bf6ddbdf06b6",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_accuracy_only_batch_8/features.npy": "979444d4f25280db62bd5b3b0e6d2af64656fcca573a36a90ee2a50ffc404e79",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_accuracy_only_batch_8/states.jsonl": "c8e7f36b6ebd83b4c1e8e496d1e1f689c7853b1fdb7903c8cfc07800d325c60f",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_budget_only_batch_8/features.npy": "0478f6476d76936bb3ee067285c196b83e267671ac953824debce0b20ac5ed93",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_budget_only_batch_8/states.jsonl": "f45fb6f3beff1de8d66375be3de8294ad4379a129792c431b567d00aa1823421",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_0.75_latency_1_batch_8/features.npy": "f6f9c6dbb6689bb92bdd5e0ff168b4fe654ced2c82594c4d8b65fc38e5018471",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_0.75_latency_1_batch_8/states.jsonl": "3c5eb9b13b84dcc5d8c15dea0961939f1f8e5207b8848a4258f572ab19268917",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_1.25_latency_1_batch_8/features.npy": "2229aff2b8f23e4d907847f571c3f32be35bd06b162a6dba50593ade4d777ac7",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_1.25_latency_1_batch_8/states.jsonl": "d159d20a46b0dd574be6be3ff35e96d437bab452042162e62cdf19ca16471810",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_1_latency_0.8_batch_8/features.npy": "e3072de5df64b78445190b955a0fda6649e059dbad5f35e3171a348dbdc00ebd",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_1_latency_0.8_batch_8/states.jsonl": "8d9c72a5c45f0aaeba61c050176a6aced946508f24d2b9e448c7c169923a3d7d",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_1_latency_1.25_batch_8/features.npy": "21af991c8e7b31a1c7ccbabb5d00bf2faa5e6da23a47038b5d948dac13d4ac91",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_1_latency_1.25_batch_8/states.jsonl": "3f03032b87736442042ca77648c75437f2703ba728fc063b7e8b876c725b9bfa",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_1_latency_1_batch_8/features.npy": "f03e0a0d7e9552ca77c9b48d5f46cec8593a93e0fa2b3260e9839ce3057f1805",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_guarded_cost_1_latency_1_batch_8/states.jsonl": "4d027729a8385f7fb3a6fff5cbcc351ea64a75afac6a3b1a6c6a5f5be8de13ed",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_no_restart_batch_8/features.npy": "0478f6476d76936bb3ee067285c196b83e267671ac953824debce0b20ac5ed93",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_no_restart_batch_8/states.jsonl": "3d20d6883ebff6314917651c61eb8f475b1df0eaac8bfc19ef14397a3bc556b7",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_no_verify_batch_8/features.npy": "21af991c8e7b31a1c7ccbabb5d00bf2faa5e6da23a47038b5d948dac13d4ac91",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_no_verify_batch_8/states.jsonl": "f69283aaf2ce6b24eaa5daca0dfa1a6326af0dccd8738d03c6d332d992b5cad7",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_token_only_batch_8/features.npy": "9ce3bcd6321dbf0871ec21bbfdf85098ee7b220539b401c1f4608577f849ef91",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_token_only_batch_8/states.jsonl": "ffd455dd994ae502949e7341938655f5d8da8e6736427f75bac6215e72884981",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_utility_batch_8/features.npy": "d3e849e9b63c5ee29e736c197873247051f6c55a727f9e0a197acc6cfafe1c27",
+    "artifacts/joint-voc-20261111/run/test/JointVoC_v2_utility_batch_8/states.jsonl": "e149618f416a274537c2eac369dee80968cffc0c582041484e7df15c78d57be0",
+    "artifacts/joint-voc-20261111/run/test/OriginalVoC_lambda_0.1_batch_8/states.jsonl": "72da96624912589c3d37d44529527a76e72d7f34bc44ff6438782063275f1b07"
+  },
+  "source_sha256": "f341521c940aa8e760dd6f80f35cbf919cd579b09ff51e8532bf1c41728ec091",
+  "primary_configuration": "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_1_batch_8",
+  "primary_baseline": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+  "scope": "Fresh question-held-out train-split confirmation; one serving repeat. Dense empirical envelopes exploratory; no universal superiority claim."
+}

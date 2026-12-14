@@ -1,0 +1,3958 @@
+{
+  "status": "complete",
+  "source_analysis_sha256": "6b7af078edc2a02e9d3ff2afd99ea30b14b2473252760798749ea77badc54d89",
+  "source_sha256": "f5171f7f8ac640889d24e89121d568950e4cfc552774f473926f96b94659932e",
+  "questions": 64,
+  "backbones": 1,
+  "backbone": "Qwen3-0.6B",
+  "configurations": 16,
+  "candidate_ids": [
+    "Qwen/Qwen3-0.6B::RiskVoC_price_0.025_batch_8",
+    "Qwen/Qwen3-0.6B::RiskVoC_price_0.05_batch_8",
+    "Qwen/Qwen3-0.6B::RiskVoC_price_0.1_batch_8",
+    "Qwen/Qwen3-0.6B::RiskVoC_price_0.2_batch_8",
+    "Qwen/Qwen3-0.6B::RiskVoC_price_0.4_batch_8",
+    "Qwen/Qwen3-0.6B::RiskVoC_price_0.8_batch_8"
+  ],
+  "baseline_ids": [
+    "Qwen/Qwen3-0.6B::ConfidenceStop80_batch_8",
+    "Qwen/Qwen3-0.6B::FixedVerify512_batch_8",
+    "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+    "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+    "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+    "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+    "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+    "Qwen/Qwen3-0.6B::PriorLoRA_budgeted_1_batch_8",
+    "Qwen/Qwen3-0.6B::RiskVoC_NoTailSelected_batch_8",
+    "Qwen/Qwen3-0.6B::RiskVoC_price_0_batch_8"
+  ],
+  "equal_accuracy": [
+    {
+      "target_reference": "60%",
+      "target_accuracy": 0.6,
+      "metric": "full_generated_tokens",
+      "candidate_resource": 476.984375,
+      "baseline_resource": 479.53125,
+      "saving_percent": 0.5311176278918195,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          0.0,
+          1.6778753774361777
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "60%",
+      "target_accuracy": 0.6,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": 0.000471209820584452,
+      "baseline_resource": 0.0004687217532314953,
+      "saving_percent": -0.5308196890379646,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          -1.856647708918091,
+          25.11992732447095
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "60%",
+      "target_accuracy": 0.6,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": 12.198272694187413,
+      "baseline_resource": 12.016494849124985,
+      "saving_percent": -1.5127360128287748,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          -2.3734761978652803,
+          -0.49465494840097995
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "70%",
+      "target_accuracy": 0.7,
+      "metric": "full_generated_tokens",
+      "candidate_resource": 476.984375,
+      "baseline_resource": 479.53125,
+      "saving_percent": 0.5311176278918195,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.9997,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "70%",
+      "target_accuracy": 0.7,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": 0.000471209820584452,
+      "baseline_resource": 0.0004687217532314953,
+      "saving_percent": -0.5308196890379646,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.9997,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "70%",
+      "target_accuracy": 0.7,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": 12.198272694187413,
+      "baseline_resource": 12.016494849124985,
+      "saving_percent": -1.5127360128287748,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.9997,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "75%",
+      "target_accuracy": 0.75,
+      "metric": "full_generated_tokens",
+      "candidate_resource": 476.984375,
+      "baseline_resource": 479.53125,
+      "saving_percent": 0.5311176278918195,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.9861,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "75%",
+      "target_accuracy": 0.75,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": 0.000471209820584452,
+      "baseline_resource": 0.0004687217532314953,
+      "saving_percent": -0.5308196890379646,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.9861,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "75%",
+      "target_accuracy": 0.75,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": 12.198272694187413,
+      "baseline_resource": 12.016494849124985,
+      "saving_percent": -1.5127360128287748,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.9861,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "80%",
+      "target_accuracy": 0.8,
+      "metric": "full_generated_tokens",
+      "candidate_resource": 491.2406250000002,
+      "baseline_resource": 492.1343750000002,
+      "saving_percent": 0.1816069036022938,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.7085,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "80%",
+      "target_accuracy": 0.8,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": 0.00047398425509880747,
+      "baseline_resource": 0.0004846521159956597,
+      "saving_percent": 2.2011377944644694,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.7085,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "80%",
+      "target_accuracy": 0.8,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": 12.568335746309328,
+      "baseline_resource": 12.360600934284372,
+      "saving_percent": -1.6806206520976419,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.7085,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "target_accuracy": 0.796875,
+      "metric": "full_generated_tokens",
+      "candidate_resource": 476.984375,
+      "baseline_resource": 479.53125,
+      "saving_percent": 0.5311176278918195,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          0.0,
+          1.6778753774361777
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "target_accuracy": 0.796875,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": 0.00047120982058445194,
+      "baseline_resource": 0.0004687217532314953,
+      "saving_percent": -0.5308196890379424,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          -1.9460164742420405,
+          24.83933996216434
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "target_accuracy": 0.796875,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": 12.198272694187413,
+      "baseline_resource": 12.016494849124985,
+      "saving_percent": -1.5127360128287748,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          -2.3734327376887965,
+          -0.49465494840097995
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "target_accuracy": 0.765625,
+      "metric": "full_generated_tokens",
+      "candidate_resource": 476.984375,
+      "baseline_resource": 479.53125,
+      "saving_percent": 0.5311176278918195,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          0.0,
+          6.65236051502146
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "target_accuracy": 0.765625,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": 0.000471209820584452,
+      "baseline_resource": 0.0004687217532314953,
+      "saving_percent": -0.5308196890379646,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          -1.893423245368832,
+          25.14784727437086
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "target_accuracy": 0.765625,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": 12.198272694187413,
+      "baseline_resource": 12.016494849124985,
+      "saving_percent": -1.5127360128287748,
+      "saving_percent_interval": {
+        "bootstrap_95": [
+          -2.358437858587554,
+          5.66353697073727
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "target_accuracy": 0.828125,
+      "metric": "full_generated_tokens",
+      "candidate_resource": null,
+      "baseline_resource": 605.5625,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.6105,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "target_accuracy": 0.828125,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": null,
+      "baseline_resource": 0.0006280253808731368,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.6105,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "target_accuracy": 0.828125,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": null,
+      "baseline_resource": 15.457555700718814,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.6105,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+      "target_accuracy": 0.84375,
+      "metric": "full_generated_tokens",
+      "candidate_resource": null,
+      "baseline_resource": 1092.8125,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.4451,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+      "target_accuracy": 0.84375,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": null,
+      "baseline_resource": 0.0009804890143269094,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.4451,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+      "target_accuracy": 0.84375,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": null,
+      "baseline_resource": 27.37774722262507,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.4451,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "target_accuracy": 0.84375,
+      "metric": "full_generated_tokens",
+      "candidate_resource": null,
+      "baseline_resource": 1092.8125,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.4451,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "target_accuracy": 0.84375,
+      "metric": "gpu_usd_per_query",
+      "candidate_resource": null,
+      "baseline_resource": 0.0009804890143269094,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.4451,
+        "total_draws": 10000
+      }
+    },
+    {
+      "target_reference": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "target_accuracy": 0.84375,
+      "metric": "request_latency_mean_seconds",
+      "candidate_resource": null,
+      "baseline_resource": 27.37774722262507,
+      "saving_percent": null,
+      "saving_percent_interval": {
+        "bootstrap_95": null,
+        "feasible_resample_fraction": 0.4451,
+        "total_draws": 10000
+      }
+    }
+  ],
+  "equal_token_budget": [
+    {
+      "cap_reference": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "generated_tokens_cap": 479.53125,
+      "candidate_accuracy": 0.7974332803594915,
+      "baseline_accuracy": 0.796875,
+      "advantage_pp": 0.05582803594914587,
+      "advantage_pp_interval": {
+        "bootstrap_95": [
+          0.0,
+          0.2816301142646527
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "cap_reference": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "generated_tokens_cap": 615.03125,
+      "candidate_accuracy": 0.8125,
+      "baseline_accuracy": 0.8284286412904054,
+      "advantage_pp": -1.5928641290405388,
+      "advantage_pp_interval": {
+        "bootstrap_95": [
+          -2.8573834250027685,
+          2.743440422583998
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "cap_reference": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "generated_tokens_cap": 874.53125,
+      "candidate_accuracy": 0.8125,
+      "baseline_accuracy": 0.8367502164571575,
+      "advantage_pp": -2.4250216457157525,
+      "advantage_pp_interval": {
+        "bootstrap_95": [
+          -4.974653490759751,
+          1.5625
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "cap_reference": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+      "generated_tokens_cap": 1092.8125,
+      "candidate_accuracy": 0.8125,
+      "baseline_accuracy": 0.84375,
+      "advantage_pp": -3.125,
+      "advantage_pp_interval": {
+        "bootstrap_95": [
+          -9.375,
+          1.5625
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "cap_reference": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "generated_tokens_cap": 1210.0,
+      "candidate_accuracy": 0.8125,
+      "baseline_accuracy": 0.84375,
+      "advantage_pp": -3.125,
+      "advantage_pp_interval": {
+        "bootstrap_95": [
+          -9.375,
+          1.5625
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    }
+  ],
+  "all_measured_equal_accuracy_pairs": [
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.025_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::RiskVoC_price_0_batch_8",
+      "accuracy": 0.8125,
+      "correct_per64": 52,
+      "full_generated_tokens_saving_percent": 13.489668649596231,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          4.849249265366917,
+          22.994744303942483
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": 9.13689036644284,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          0.9197876129462101,
+          21.196628250458684
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 13.361380801463818,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          4.714853216379067,
+          22.678214272766017
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -4.6875,
+          4.6875
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.05_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::FixedVerify512_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": 8.979628791308281,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          -11.8401010170296,
+          28.600796841741406
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": -21.54288135906164,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          -56.038009859386,
+          12.054733968956427
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 8.31700321093808,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          -12.282719453269165,
+          27.690977416651773
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -4.6875,
+          4.6875
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.05_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": -63.7862495927012,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          -93.45794392523365,
+          -34.224073571408105
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": -73.64160514457494,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          -166.97942705875417,
+          -20.688512953859952
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": -65.72444540457174,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          -94.98625170663544,
+          -35.70222223042479
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -6.25,
+          6.25
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.05_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::RiskVoC_NoTailSelected_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": 5.160279994717076,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          -2.7033643421696896,
+          15.085358776135612
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": 11.003353603612299,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          -4.2335911333439995,
+          29.955973054816866
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 4.7051941624085,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          -2.912178191150483,
+          14.258327052742754
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          0.0,
+          0.0
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.1_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::RiskVoC_price_0_batch_8",
+      "accuracy": 0.8125,
+      "correct_per64": 52,
+      "full_generated_tokens_saving_percent": 44.457855562261116,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          38.80764558877788,
+          51.16293518169898
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": 50.55066023410579,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          39.72228539563181,
+          60.713830074579235
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 43.70773079623188,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          38.2565875113761,
+          50.24395272575277
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -6.25,
+          6.25
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.2_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::RiskVoC_price_0_batch_8",
+      "accuracy": 0.8125,
+      "correct_per64": 52,
+      "full_generated_tokens_saving_percent": 49.58042359973561,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          43.08382979924895,
+          55.748500352838825
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": 56.47303646751265,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          44.10771894861804,
+          66.71027316722508
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 48.72384308038682,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          42.44872560124185,
+          54.72621043617322
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -6.25,
+          6.25
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.4_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::FixedVerify512_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": 44.72249886826618,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          37.90608520365004,
+          49.15215599628247
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": 29.632040200155284,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          -6.266360687121961,
+          49.20641062247991
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 43.84056119667471,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          37.89392336808581,
+          47.83790910471454
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -4.6875,
+          4.6875
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.4_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": 0.5311176278918195,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          0.0,
+          1.6778753774361777
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": -0.5308196890379646,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          -1.8602786986294806,
+          0.6574052015731802
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": -1.5127360128287748,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          -2.383872044874582,
+          -0.49465494840097995
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          0.0,
+          0.0
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.4_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::RiskVoC_NoTailSelected_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": 42.40297352880135,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          32.49978145847833,
+          49.74092750819075
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": 48.4748726875965,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          26.110681161587056,
+          64.8110941557407
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 41.62818620530234,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          31.571444005596838,
+          48.80874782639923
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -6.25,
+          6.25
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.8_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::FixedVerify512_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": 44.42734268899955,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          37.66546965216166,
+          48.85776131952271
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": 29.22280257497495,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          -6.273845565001821,
+          48.984442737274094
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 43.51881441113519,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          37.76788277946429,
+          47.44929120276814
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -4.6875,
+          4.6875
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.8_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": 0.0,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          0.0,
+          0.0
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": -1.11547489325301,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          -2.132494734085875,
+          -0.2762468045216737
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": -2.0943193975529795,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          -2.695931717017097,
+          -1.387691742267241
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          0.0,
+          0.0
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    },
+    {
+      "candidate": "Qwen/Qwen3-0.6B::RiskVoC_price_0.8_batch_8",
+      "baseline": "Qwen/Qwen3-0.6B::RiskVoC_NoTailSelected_batch_8",
+      "accuracy": 0.796875,
+      "correct_per64": 51,
+      "full_generated_tokens_saving_percent": 42.09543216165733,
+      "full_generated_tokens_interval": {
+        "bootstrap_95": [
+          31.80316586373021,
+          49.74054505712987
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "gpu_usd_per_query_saving_percent": 48.175218970216896,
+      "gpu_usd_per_query_interval": {
+        "bootstrap_95": [
+          26.07875337880341,
+          64.56086189679348
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "request_latency_mean_seconds_saving_percent": 41.293764354679375,
+      "request_latency_mean_seconds_interval": {
+        "bootstrap_95": [
+          30.920301960676323,
+          48.56545707312309
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      },
+      "accuracy_difference_interval_pp": {
+        "bootstrap_95": [
+          -6.25,
+          6.25
+        ],
+        "feasible_resample_fraction": 1.0,
+        "total_draws": 10000
+      }
+    }
+  ],
+  "token_accuracy_fits": {
+    "Fixed budget sweep": {
+      "configuration_ids": [
+        "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+        "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+        "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+        "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+        "Qwen/Qwen3-0.6B::Fixed_1536_batch_8"
+      ],
+      "metric": "full_generated_tokens",
+      "grid": [
+        479.53125,
+        482.33082506868874,
+        485.14674447482224,
+        487.9791036390833,
+        490.8279985392366,
+        493.6935257133779,
+        496.57578226320715,
+        499.4748658573181,
+        502.3908747345099,
+        505.32390770711294,
+        508.2740641643393,
+        511.2414440756494,
+        514.226147994142,
+        517.2282770599586,
+        520.247933003712,
+        523.2852181499337,
+        526.3402354205407,
+        529.4130883383249,
+        532.5038810304583,
+        535.6127182320232,
+        538.7397052895608,
+        541.8849481646424,
+        545.0485534374573,
+        548.2306283104264,
+        551.4312806118338,
+        554.6506187994829,
+        557.8887519643682,
+        561.1457898343745,
+        564.421842777994,
+        567.7170218080665,
+        571.0314385855428,
+        574.3652054232654,
+        577.7184352897764,
+        581.0912418131446,
+        584.4837392848184,
+        587.8960426634948,
+        591.3282675790172,
+        594.7805303362929,
+        598.2529479192368,
+        601.745637994731,
+        605.2587189166154,
+        608.7923097296964,
+        612.3465301737839,
+        615.9215006877446,
+        619.5173424135859,
+        623.1341772005607,
+        626.772127609295,
+        630.4313169159441,
+        634.111869116366,
+        637.8139089303259,
+        641.5375618057204,
+        645.2829539228322,
+        649.0502121986011,
+        652.8394642909277,
+        656.6508386029976,
+        660.4844642876358,
+        664.3404712516783,
+        668.2189901603776,
+        672.1201524418288,
+        676.0440902914258,
+        679.9909366763369,
+        683.9608253400131,
+        687.95389080672,
+        691.9702683860951,
+        696.0100941777357,
+        700.0735050758071,
+        704.1606387736838,
+        708.2716337686138,
+        712.4066293664151,
+        716.5657656861919,
+        720.749183665085,
+        724.9570250630474,
+        729.1894324676472,
+        733.4465492989024,
+        737.728519814136,
+        742.0354891128677,
+        746.3676031417291,
+        750.7250086994121,
+        755.1078534416393,
+        759.5162858861702,
+        763.950455417832,
+        768.4105122935858,
+        772.8966076476125,
+        777.4088934964378,
+        781.9475227440818,
+        786.5126491872435,
+        791.1044275205077,
+        795.7230133415899,
+        800.3685631566085,
+        805.041234385387,
+        809.7411853667921,
+        814.4685753640937,
+        819.2235645703652,
+        824.0063141139105,
+        828.8169860637273,
+        833.6557434349933,
+        838.5227501945943,
+        843.4181712666785,
+        848.3421725382482,
+        853.2949208647764,
+        858.2765840758641,
+        863.2873309809257,
+        868.327331374913,
+        873.3967560440632,
+        878.4957767716899,
+        883.6245663440035,
+        888.7832985559653,
+        893.97214821718,
+        899.1912911578144,
+        904.4409042345588,
+        909.7211653366186,
+        915.0322533917455,
+        920.3743483722952,
+        925.7476313013304,
+        931.152284258753,
+        936.5884903874736,
+        942.0564338996217,
+        947.5563000827816,
+        953.088275306275,
+        958.6525470274751,
+        964.2493037981616,
+        969.8787352709049,
+        975.5410322054968,
+        981.2363864754116,
+        986.964991074313,
+        992.7270401225876,
+        998.5227288739267,
+        1004.3522537219407,
+        1010.2158122068182,
+        1016.1136030220144,
+        1022.0458260209871,
+        1028.0126822239686,
+        1034.014373824776,
+        1040.0511041976679,
+        1046.1230779042287,
+        1052.2305007003044,
+        1058.3735795429745,
+        1064.552522597567,
+        1070.7675392447075,
+        1077.0188400874176,
+        1083.3066369582514,
+        1089.6311429264715,
+        1095.992572305274,
+        1102.3911406590448,
+        1108.827064810666,
+        1115.3005628488677,
+        1121.8118541356116,
+        1128.361159313528,
+        1134.9487003133922,
+        1141.574700361643,
+        1148.239383987952,
+        1154.9429770328252,
+        1161.6857066552604,
+        1168.4678013404427,
+        1175.2894909074905,
+        1182.151006517238,
+        1189.0525806800715,
+        1195.9944472638074,
+        1202.9768415016167,
+        1210.0
+      ],
+      "fitted_accuracy": [
+        0.7998934990586476,
+        0.800037233325872,
+        0.8001809003567197,
+        0.8003245001393452,
+        0.8004680326619611,
+        0.8006114979128384,
+        0.8007548958803059,
+        0.8008982265527514,
+        0.8010414899186203,
+        0.8011846859664161,
+        0.8013278146847007,
+        0.8014708760620937,
+        0.801613870087273,
+        0.8017567967489745,
+        0.8018996560359922,
+        0.8020424479371777,
+        0.8021851724414408,
+        0.8023278295377491,
+        0.8024704192151282,
+        0.8026129414626616,
+        0.8027553962694903,
+        0.8028977836248132,
+        0.8030401035178877,
+        0.8031823559380274,
+        0.8033245408746053,
+        0.8034666583170506,
+        0.8036087082548512,
+        0.8037506906775523,
+        0.8038926055747565,
+        0.8040344529361242,
+        0.8041762327513731,
+        0.8043179450102785,
+        0.8044595897026736,
+        0.8046011668184481,
+        0.8047426763475501,
+        0.8048841182799845,
+        0.8050254926058138,
+        0.8051667993151577,
+        0.8053080383981929,
+        0.8054492098451542,
+        0.8055903136463329,
+        0.8057313497920778,
+        0.8058723182727948,
+        0.8060132190789469,
+        0.8061540522010544,
+        0.8062948176296946,
+        0.8064355153555015,
+        0.8065761453691668,
+        0.8067167076614385,
+        0.8068572022231222,
+        0.80699762904508,
+        0.8071379881182309,
+        0.8072782794335511,
+        0.8074185029820733,
+        0.8075586587548872,
+        0.807698746743139,
+        0.8078387669380321,
+        0.8079787193308263,
+        0.8081186039128381,
+        0.8082584206754407,
+        0.8083981696100639,
+        0.8085378507081942,
+        0.8086774639613742,
+        0.8088170093612037,
+        0.8089564868993385,
+        0.8090958965674911,
+        0.8092352383574304,
+        0.8093745122609813,
+        0.8095137182700258,
+        0.8096528563765018,
+        0.809791926572403,
+        0.8099309288497802,
+        0.8100698632007403,
+        0.8102087296174457,
+        0.8103475280921161,
+        0.8104862586170261,
+        0.8106249211845071,
+        0.8107635157869468,
+        0.8109020424167883,
+        0.8110405010665312,
+        0.8111788917287305,
+        0.8113172143959978,
+        0.811455469061,
+        0.8115936557164604,
+        0.8117317743551578,
+        0.8118698249699267,
+        0.8120078075536575,
+        0.8121457220992968,
+        0.8122835685998462,
+        0.8124213470483631,
+        0.8125590574379609,
+        0.8126966997618079,
+        0.8128342740131289,
+        0.8129717801852034,
+        0.8131092182713668,
+        0.8132465882650101,
+        0.8133838901595791,
+        0.8135211239485756,
+        0.8136582896255564,
+        0.813795387184134,
+        0.8139324166179757,
+        0.8140693779208042,
+        0.8142062710863979,
+        0.8143430961085893,
+        0.8144798529812673,
+        0.8146165416983752,
+        0.8147531622539111,
+        0.8148897146419292,
+        0.8150261988565373,
+        0.8151626148918992,
+        0.8152989627422335,
+        0.8154352424018133,
+        0.8155714538649668,
+        0.815707597126077,
+        0.8158436721795816,
+        0.8159796790199733,
+        0.8161156176417993,
+        0.8162514880396613,
+        0.8163872902082161,
+        0.8165230241421747,
+        0.8166586898363031,
+        0.8167942872854214,
+        0.8169298164844042,
+        0.8170652774281811,
+        0.8172006701117353,
+        0.8173359945301053,
+        0.8174712506783832,
+        0.8176064385517159,
+        0.817741558145304,
+        0.8178766094544033,
+        0.8180115924743228,
+        0.8181465072004261,
+        0.818281353628131,
+        0.8184161317529094,
+        0.8185508415702871,
+        0.818685483075844,
+        0.8188200562652138,
+        0.8189545611340845,
+        0.8190889976781975,
+        0.819223365893349,
+        0.8193576657753876,
+        0.8194918973202171,
+        0.819626060523794,
+        0.8197601553821295,
+        0.8198941818912874,
+        0.820028140047386,
+        0.8201620298465966,
+        0.8202958512851446,
+        0.8204296043593087,
+        0.8205632890654206,
+        0.8206969053998665,
+        0.8208304533590851,
+        0.8209639329395688,
+        0.8210973441378633,
+        0.8212306869505676,
+        0.821363961374334,
+        0.821497167405868,
+        0.8216303050419281,
+        0.8217633742793264,
+        0.8218963751149275
+      ],
+      "selected": {
+        "ridge": 10.0,
+        "leave_configuration_out_mse": 0.0011331038815472047
+      },
+      "selection_grid": [
+        {
+          "ridge": 0.1,
+          "leave_configuration_out_mse": 0.003620541190694858
+        },
+        {
+          "ridge": 1.0,
+          "leave_configuration_out_mse": 0.002789086949013302
+        },
+        {
+          "ridge": 10.0,
+          "leave_configuration_out_mse": 0.0011331038815472047
+        },
+        {
+          "ridge": 100.0,
+          "leave_configuration_out_mse": 0.0013066993612266087
+        }
+      ],
+      "constant_leave_configuration_out_mse": 0.001434326171875,
+      "improves_over_constant_cv": true,
+      "uncertainty": [
+        {
+          "feasible_fraction": 0.559,
+          "conditional_percentile_band": [
+            0.7635209011965661,
+            0.8721482801101152
+          ]
+        },
+        {
+          "feasible_fraction": 0.604,
+          "conditional_percentile_band": [
+            0.7625625191529258,
+            0.8719261218578811
+          ]
+        },
+        {
+          "feasible_fraction": 0.652,
+          "conditional_percentile_band": [
+            0.7620282303474273,
+            0.8719130816677778
+          ]
+        },
+        {
+          "feasible_fraction": 0.686,
+          "conditional_percentile_band": [
+            0.7568849142397323,
+            0.8718737052374375
+          ]
+        },
+        {
+          "feasible_fraction": 0.705,
+          "conditional_percentile_band": [
+            0.7506708289241013,
+            0.8717844573632386
+          ]
+        },
+        {
+          "feasible_fraction": 0.715,
+          "conditional_percentile_band": [
+            0.7460720452775015,
+            0.8717135074027745
+          ]
+        },
+        {
+          "feasible_fraction": 0.72,
+          "conditional_percentile_band": [
+            0.7425730368413458,
+            0.8716527587102205
+          ]
+        },
+        {
+          "feasible_fraction": 0.729,
+          "conditional_percentile_band": [
+            0.7359233526314789,
+            0.8715427484455531
+          ]
+        },
+        {
+          "feasible_fraction": 0.737,
+          "conditional_percentile_band": [
+            0.7365340852454705,
+            0.8715103312338309
+          ]
+        },
+        {
+          "feasible_fraction": 0.756,
+          "conditional_percentile_band": [
+            0.7372016835408429,
+            0.8715058868667859
+          ]
+        },
+        {
+          "feasible_fraction": 0.787,
+          "conditional_percentile_band": [
+            0.7375324718981731,
+            0.871467533215708
+          ]
+        },
+        {
+          "feasible_fraction": 0.825,
+          "conditional_percentile_band": [
+            0.7411673436219828,
+            0.8712619735200087
+          ]
+        },
+        {
+          "feasible_fraction": 0.86,
+          "conditional_percentile_band": [
+            0.7440447956834045,
+            0.8700778795471138
+          ]
+        },
+        {
+          "feasible_fraction": 0.891,
+          "conditional_percentile_band": [
+            0.7387865576301267,
+            0.8689515891016891
+          ]
+        },
+        {
+          "feasible_fraction": 0.914,
+          "conditional_percentile_band": [
+            0.7361228863971379,
+            0.868969102557469
+          ]
+        },
+        {
+          "feasible_fraction": 0.925,
+          "conditional_percentile_band": [
+            0.7331885401279618,
+            0.868953936265771
+          ]
+        },
+        {
+          "feasible_fraction": 0.925,
+          "conditional_percentile_band": [
+            0.7335914776257833,
+            0.8690249986460346
+          ]
+        },
+        {
+          "feasible_fraction": 0.926,
+          "conditional_percentile_band": [
+            0.7337115511184571,
+            0.8690824202654596
+          ]
+        },
+        {
+          "feasible_fraction": 0.927,
+          "conditional_percentile_band": [
+            0.7341446796419958,
+            0.8691428063618799
+          ]
+        },
+        {
+          "feasible_fraction": 0.934,
+          "conditional_percentile_band": [
+            0.7346009276146853,
+            0.869149278428285
+          ]
+        },
+        {
+          "feasible_fraction": 0.939,
+          "conditional_percentile_band": [
+            0.735044697536998,
+            0.869216304636519
+          ]
+        },
+        {
+          "feasible_fraction": 0.951,
+          "conditional_percentile_band": [
+            0.7355108956794161,
+            0.8692814254301551
+          ]
+        },
+        {
+          "feasible_fraction": 0.962,
+          "conditional_percentile_band": [
+            0.735968843587301,
+            0.8694161311902231
+          ]
+        },
+        {
+          "feasible_fraction": 0.979,
+          "conditional_percentile_band": [
+            0.7360542348887845,
+            0.8695581078366642
+          ]
+        },
+        {
+          "feasible_fraction": 0.983,
+          "conditional_percentile_band": [
+            0.7319207519946589,
+            0.8696177556998157
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7319144646100503,
+            0.869676359208978
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7321493998380698,
+            0.8697402204335692
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7324593359430185,
+            0.8698222090638086
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7326762577736817,
+            0.8699674591456903
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7329131581563111,
+            0.870221163512973
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7331128505177703,
+            0.870547991911194
+          ]
+        },
+        {
+          "feasible_fraction": 0.997,
+          "conditional_percentile_band": [
+            0.7333129448541321,
+            0.8707294024188033
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.7334985309280423,
+            0.8707183716496147
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.7336994743944923,
+            0.8707094239792347
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.7339008156139707,
+            0.8707016940380714
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7339203519668297,
+            0.8707099416769556
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.734122998496956,
+            0.8707877845058155
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7343260162990817,
+            0.8708964229822885
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7345294046487,
+            0.8710041488379187
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7347269631342439,
+            0.8711109638864113
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7349372900825489,
+            0.8712168699262004
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7351383860706625,
+            0.871320681529533
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7353466489631038,
+            0.8714247900240547
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7355518791137302,
+            0.8715279947211462
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7357574754235024,
+            0.8716291552836118
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7359634371541485,
+            0.8717305724456716
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7361697635654311,
+            0.8718310908874234
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.736376453915149,
+            0.8719307123019138
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7365835074591367,
+            0.8720294383671238
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7367909234512651,
+            0.8721272707459947
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7369981352636039,
+            0.8722242110864535
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.737083776274252,
+            0.872320261021438
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.737288341493731,
+            0.8724154221689219
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7374932294504661,
+            0.8725096961319406
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7376984396429738,
+            0.8726030844986149
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7379039715662415,
+            0.8726955888421765
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.738063041806235,
+            0.8727872107209923
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7381224636534977,
+            0.8728779516785883
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7381848965442502,
+            0.8729678132436742
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7382503390992649,
+            0.8730567969301674
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.738318789871393,
+            0.8731449042372162
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7383930623807543,
+            0.873232136649224
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7384760833298505,
+            0.8733184956358724
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7385620068408216,
+            0.8734039826521448
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7385247330460765,
+            0.8734885991383486
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.738450181246026,
+            0.8735723465201395
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7383778283605587,
+            0.8736552262085425
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7383076757365227,
+            0.8737372395999758
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7382397246827747,
+            0.8738183880762723
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7382191945131471,
+            0.8738986730047019
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7381475537077343,
+            0.8739780957379936
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7380851172771725,
+            0.874056657614357
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7380212993805567,
+            0.8741343599575043
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.737959630001311,
+            0.8742112040766707
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7379001101234912,
+            0.874287191266637
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7378427406965457,
+            0.8743623228077487
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7377875226353338,
+            0.8744365999659388
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7379754690092908,
+            0.8745100239927466
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7383458997112234,
+            0.8745825961253395
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7387145966886112,
+            0.8746543175865319
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390815637807594,
+            0.8747251895848062
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7394560682114791,
+            0.8747952133143316
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7398215746389347,
+            0.8748643899549852
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7396958403710044,
+            0.874933347697345
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7395744548573977,
+            0.8750008220911245
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7396969859209828,
+            0.8750674529286141
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7399332353701661,
+            0.8751388348598991
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7398571323470032,
+            0.8752224458382977
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7397841805646579,
+            0.8752881504258888
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7397143817628342,
+            0.8754022236901027
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7396477376055579,
+            0.8755439393275544
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7395842496812198,
+            0.8756870692847726
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7395239195026185,
+            0.8758293612448467
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7394667485070002,
+            0.8760527537851945
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7394233851833653,
+            0.8762824186560574
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.739386921943803,
+            0.8764216476842622
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7393401058326692,
+            0.8765600448966847
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7392964183728346,
+            0.8766976123870487
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7392558605847204,
+            0.8768343522366063
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7392184334154352,
+            0.876970266514164
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7391841377388012,
+            0.8771053572761093
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7391529743553754,
+            0.8772396265664374
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.739124943992473,
+            0.8773730764167768
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7391000473041844,
+            0.8774626607937122
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390782848713948,
+            0.8775101406126115
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390596572017979,
+            0.8775997414147894
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390441647299103,
+            0.877674456520924
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390318078170831,
+            0.8777231224200064
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390225867515111,
+            0.8777716136346062
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390165017482412,
+            0.8778182197412147
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390135529491768,
+            0.8778638687679968
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390137404230837,
+            0.8779093243011605
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390170641655894,
+            0.8779545864974252
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390235240991857,
+            0.8779996555116379
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390331200732242,
+            0.878081429160841
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390458518639136,
+            0.8781077348164176
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390617191743137,
+            0.8781343294336607
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7390807216343267,
+            0.8781818083706211
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7391028588006885,
+            0.8782392802469104
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7391281301569557,
+            0.8783561082655688
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7391565351134922,
+            0.8784716575105591
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7391880730074544,
+            0.8785859309207456
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7392227431027723,
+            0.8786989314016806
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7392605445901304,
+            0.8788106618256798
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7393014765869469,
+            0.8789211250318939
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7393455381373497,
+            0.8790297776574866
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7393927282121511,
+            0.8791344430548325
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7394430457088215,
+            0.8792378289063709
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7394964894514594,
+            0.8793399379168678
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7395530581907614,
+            0.8794004769825476
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7396127506039896,
+            0.8794034075409071
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7396755652949363,
+            0.8794010587583361
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7397415007938888,
+            0.8793976403603322
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7398105555575903,
+            0.8793931522682709
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7398827279692016,
+            0.8794083662597413
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.7400581949556917,
+            0.8795353701082301
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.7402876802994209,
+            0.8796616971690372
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.7405176316870973,
+            0.8797873490334136
+          ]
+        },
+        {
+          "feasible_fraction": 0.996,
+          "conditional_percentile_band": [
+            0.7407274112654084,
+            0.8794294688096629
+          ]
+        },
+        {
+          "feasible_fraction": 0.995,
+          "conditional_percentile_band": [
+            0.7409163507863178,
+            0.8794547647957153
+          ]
+        },
+        {
+          "feasible_fraction": 0.993,
+          "conditional_percentile_band": [
+            0.7411048796941239,
+            0.8795024054897146
+          ]
+        },
+        {
+          "feasible_fraction": 0.988,
+          "conditional_percentile_band": [
+            0.741292856681904,
+            0.8792080062677369
+          ]
+        },
+        {
+          "feasible_fraction": 0.984,
+          "conditional_percentile_band": [
+            0.7415940363794177,
+            0.8788506446207744
+          ]
+        },
+        {
+          "feasible_fraction": 0.981,
+          "conditional_percentile_band": [
+            0.7418375542472633,
+            0.8778917963635006
+          ]
+        },
+        {
+          "feasible_fraction": 0.971,
+          "conditional_percentile_band": [
+            0.7420056068355202,
+            0.8775386124857066
+          ]
+        },
+        {
+          "feasible_fraction": 0.951,
+          "conditional_percentile_band": [
+            0.7421316863808279,
+            0.8757980084158966
+          ]
+        },
+        {
+          "feasible_fraction": 0.937,
+          "conditional_percentile_band": [
+            0.7423057301921989,
+            0.8700737031321033
+          ]
+        },
+        {
+          "feasible_fraction": 0.913,
+          "conditional_percentile_band": [
+            0.7424368440057993,
+            0.8689863567496801
+          ]
+        },
+        {
+          "feasible_fraction": 0.889,
+          "conditional_percentile_band": [
+            0.7425872467556934,
+            0.8668533250815703
+          ]
+        },
+        {
+          "feasible_fraction": 0.865,
+          "conditional_percentile_band": [
+            0.7428593001229187,
+            0.866015222402279
+          ]
+        },
+        {
+          "feasible_fraction": 0.836,
+          "conditional_percentile_band": [
+            0.7431326780574156,
+            0.8650418070421898
+          ]
+        },
+        {
+          "feasible_fraction": 0.807,
+          "conditional_percentile_band": [
+            0.7432303704282966,
+            0.8636122528624312
+          ]
+        },
+        {
+          "feasible_fraction": 0.767,
+          "conditional_percentile_band": [
+            0.7419813927085275,
+            0.8569859108523948
+          ]
+        },
+        {
+          "feasible_fraction": 0.733,
+          "conditional_percentile_band": [
+            0.7418436666662909,
+            0.856914998749558
+          ]
+        },
+        {
+          "feasible_fraction": 0.696,
+          "conditional_percentile_band": [
+            0.741977738757525,
+            0.8563403188611028
+          ]
+        },
+        {
+          "feasible_fraction": 0.653,
+          "conditional_percentile_band": [
+            0.7417241596178448,
+            0.8512050597966665
+          ]
+        },
+        {
+          "feasible_fraction": 0.614,
+          "conditional_percentile_band": [
+            0.7417526640785477,
+            0.8476363036710299
+          ]
+        },
+        {
+          "feasible_fraction": 0.57,
+          "conditional_percentile_band": [
+            0.7412066333370755,
+            0.8459386290414137
+          ]
+        },
+        {
+          "feasible_fraction": 0.513,
+          "conditional_percentile_band": [
+            0.740692127535933,
+            0.8444723902505769
+          ]
+        },
+        {
+          "feasible_fraction": 0.481,
+          "conditional_percentile_band": [
+            0.7407180751308714,
+            0.8425833787416568
+          ]
+        }
+      ],
+      "band_scope": "Exploratory paired-block percentile bands, conditional on in-range draws; not a confidence guarantee after ridge selection.",
+      "range": [
+        479.53125,
+        1210.0
+      ],
+      "forced_monotonicity_or_u_shape": false,
+      "model": "Ridge quadratic in log measured resource with bounded logistic response; fixed controlled policy slice only."
+    },
+    "Risk-aware price sweep": {
+      "configuration_ids": [
+        "Qwen/Qwen3-0.6B::RiskVoC_price_0.025_batch_8",
+        "Qwen/Qwen3-0.6B::RiskVoC_price_0.05_batch_8",
+        "Qwen/Qwen3-0.6B::RiskVoC_price_0.1_batch_8",
+        "Qwen/Qwen3-0.6B::RiskVoC_price_0.2_batch_8",
+        "Qwen/Qwen3-0.6B::RiskVoC_price_0.4_batch_8",
+        "Qwen/Qwen3-0.6B::RiskVoC_price_0.8_batch_8"
+      ],
+      "metric": "full_generated_tokens",
+      "grid": [
+        476.984375,
+        479.02614724939855,
+        481.0766594788403,
+        483.13594910055434,
+        485.20405368691655,
+        487.2810109711329,
+        489.36685884793127,
+        491.46163537425053,
+        493.56537876993553,
+        495.6781274184345,
+        497.7999198674996,
+        499.9307948298887,
+        502.0707911840742,
+        504.2199479749507,
+        506.3783044145478,
+        508.5458998827456,
+        510.7227739279929,
+        512.9089662680298,
+        515.1045167906099,
+        517.3094655542312,
+        519.5238527888652,
+        521.7477188966909,
+        523.9811044528326,
+        526.2240502060997,
+        528.4765970797309,
+        530.7387861721388,
+        533.0106587576627,
+        535.2922562873199,
+        537.583620389562,
+        539.8847928710351,
+        542.1958157173425,
+        544.5167310938089,
+        546.8475813462528,
+        549.1884090017572,
+        551.539256769446,
+        553.9001675412627,
+        556.2711843927539,
+        558.652350583855,
+        561.0437095596776,
+        563.4453049513056,
+        565.857180576589,
+        568.2793804409434,
+        570.7119487381539,
+        573.1549298511804,
+        575.6083683529687,
+        578.072309007261,
+        580.5467967694162,
+        583.0318767872283,
+        585.5275944017495,
+        588.0339951481191,
+        590.5511247563933,
+        593.0790291523784,
+        595.6177544584717,
+        598.1673469945007,
+        600.7278532785687,
+        603.299320027904,
+        605.8817941597117,
+        608.475322792031,
+        611.0799532445917,
+        613.6957330396816,
+        616.3227099030112,
+        618.960931764585,
+        621.6104467595758,
+        624.2713032292039,
+        626.9435497216164,
+        629.6272349927765,
+        632.3224080073512,
+        635.0291179396049,
+        637.7474141742964,
+        640.4773463075801,
+        643.2189641479121,
+        645.9723177169553,
+        648.737457250497,
+        651.5144331993621,
+        654.3032962303348,
+        657.1040972270825,
+        659.9168872910849,
+        662.7417177425662,
+        665.5786401214293,
+        668.4277061882001,
+        671.2889679249691,
+        674.1624775363408,
+        677.0482874503857,
+        679.9464503195971,
+        682.8570190218528,
+        685.7800466613763,
+        688.7155865697108,
+        691.6636923066887,
+        694.6244176614099,
+        697.5978166532233,
+        700.5839435327126,
+        703.582852782684,
+        706.5945991191638,
+        709.6192374923945,
+        712.6568230878374,
+        715.7074113271804,
+        718.7710578693486,
+        721.8478186115186,
+        724.9377496901413,
+        728.0409074819637,
+        731.1573486050585,
+        734.2871299198566,
+        737.430308530185,
+        740.5869417843094,
+        743.7570872759771,
+        746.9408028454727,
+        750.1381465806702,
+        753.3491768180941,
+        756.5739521439828,
+        759.8125313953585,
+        763.0649736611008,
+        766.3313382830222,
+        769.6116848569551,
+        772.9060732338361,
+        776.2145635207987,
+        779.5372160822707,
+        782.8740915410741,
+        786.2252507795336,
+        789.5907549405831,
+        792.9706654288865,
+        796.3650439119549,
+        799.7739523212723,
+        803.1974528534258,
+        806.635607971241,
+        810.0884804049186,
+        813.5561331531837,
+        817.0386294844319,
+        820.5360329378846,
+        824.0484073247483,
+        827.5758167293786,
+        831.1183255104511,
+        834.6759983021308,
+        838.2489000152578,
+        841.8370958385278,
+        845.440651239682,
+        849.059631966702,
+        852.6941040490099,
+        856.3441337986701,
+        860.0097878116037,
+        863.6911329688007,
+        867.3882364375409,
+        871.1011656726189,
+        874.8299884175759,
+        878.5747727059357,
+        882.3355868624428,
+        886.112499504314,
+        889.9055795424874,
+        893.7148961828801,
+        897.5405189276511,
+        901.382517576469,
+        905.2409622277872,
+        909.1159232801185,
+        913.0074714333252,
+        916.9156776899057,
+        920.8406133562905,
+        924.7823500441433,
+        928.7409596716678,
+        932.7165144649205,
+        936.7090869591248,
+        940.71875
+      ],
+      "fitted_accuracy": [
+        0.7999469758203447,
+        0.7999497741569583,
+        0.7999525707524923,
+        0.7999553656070005,
+        0.7999581587205371,
+        0.7999609500931555,
+        0.7999637397249096,
+        0.7999665276158534,
+        0.7999693137660402,
+        0.799972098175524,
+        0.7999748808443581,
+        0.7999776617725964,
+        0.7999804409602923,
+        0.7999832184074995,
+        0.7999859941142713,
+        0.7999887680806612,
+        0.7999915403067229,
+        0.7999943107925095,
+        0.7999970795380746,
+        0.7999998465434713,
+        0.8000026118087532,
+        0.8000053753339734,
+        0.8000081371191852,
+        0.8000108971644417,
+        0.8000136554697961,
+        0.8000164120353016,
+        0.8000191668610114,
+        0.8000219199469784,
+        0.8000246712932556,
+        0.8000274208998961,
+        0.8000301687669531,
+        0.8000329148944793,
+        0.8000356592825276,
+        0.8000384019311509,
+        0.8000411428404023,
+        0.8000438820103342,
+        0.8000466194409994,
+        0.8000493551324511,
+        0.8000520890847417,
+        0.8000548212979238,
+        0.8000575517720501,
+        0.8000602805071735,
+        0.8000630075033461,
+        0.8000657327606208,
+        0.8000684562790499,
+        0.8000711780586861,
+        0.8000738980995816,
+        0.8000766164017891,
+        0.8000793329653608,
+        0.800082047790349,
+        0.8000847608768061,
+        0.8000874722247844,
+        0.8000901818343361,
+        0.8000928897055134,
+        0.8000955958383686,
+        0.8000983002329537,
+        0.800101002889321,
+        0.8001037038075225,
+        0.80010640298761,
+        0.8001091004296359,
+        0.8001117961336521,
+        0.8001144900997103,
+        0.8001171823278628,
+        0.800119872818161,
+        0.8001225615706573,
+        0.800125248585403,
+        0.8001279338624504,
+        0.8001306174018509,
+        0.8001332992036563,
+        0.8001359792679182,
+        0.8001386575946886,
+        0.8001413341840187,
+        0.8001440090359604,
+        0.8001466821505648,
+        0.8001493535278841,
+        0.8001520231679693,
+        0.8001546910708719,
+        0.8001573572366436,
+        0.8001600216653355,
+        0.800162684356999,
+        0.8001653453116855,
+        0.8001680045294464,
+        0.8001706620103326,
+        0.8001733177543957,
+        0.8001759717616866,
+        0.8001786240322569,
+        0.8001812745661573,
+        0.8001839233634389,
+        0.8001865704241529,
+        0.8001892157483503,
+        0.8001918593360823,
+        0.8001945011873995,
+        0.800197141302353,
+        0.8001997796809937,
+        0.8002024163233724,
+        0.80020505122954,
+        0.8002076843995471,
+        0.8002103158334449,
+        0.8002129455312837,
+        0.8002155734931145,
+        0.8002181997189876,
+        0.800220824208954,
+        0.800223446963064,
+        0.8002260679813684,
+        0.8002286872639175,
+        0.800231304810762,
+        0.8002339206219524,
+        0.8002365346975389,
+        0.800239147037572,
+        0.8002417576421021,
+        0.8002443665111797,
+        0.8002469736448546,
+        0.8002495790431777,
+        0.8002521827061988,
+        0.8002547846339682,
+        0.800257384826536,
+        0.8002599832839524,
+        0.8002625800062678,
+        0.8002651749935317,
+        0.8002677682457946,
+        0.8002703597631062,
+        0.8002729495455165,
+        0.8002755375930758,
+        0.8002781239058335,
+        0.8002807084838398,
+        0.8002832913271444,
+        0.8002858724357971,
+        0.8002884518098476,
+        0.8002910294493459,
+        0.8002936053543416,
+        0.8002961795248842,
+        0.8002987519610235,
+        0.8003013226628091,
+        0.8003038916302904,
+        0.8003064588635171,
+        0.8003090243625388,
+        0.8003115881274048,
+        0.8003141501581645,
+        0.8003167104548674,
+        0.800319269017563,
+        0.8003218258463004,
+        0.800324380941129,
+        0.8003269343020981,
+        0.800329485929257,
+        0.8003320358226549,
+        0.8003345839823408,
+        0.8003371304083641,
+        0.8003396751007735,
+        0.8003422180596186,
+        0.800344759284948,
+        0.800347298776811,
+        0.8003498365352564,
+        0.8003523725603333,
+        0.8003549068520903,
+        0.8003574394105768,
+        0.8003599702358412,
+        0.8003624993279326,
+        0.8003650266868994,
+        0.8003675523127908,
+        0.8003700762056551
+      ],
+      "selected": {
+        "ridge": 100.0,
+        "leave_configuration_out_mse": 0.00011783775538339931
+      },
+      "selection_grid": [
+        {
+          "ridge": 0.1,
+          "leave_configuration_out_mse": 0.0006260365342629363
+        },
+        {
+          "ridge": 1.0,
+          "leave_configuration_out_mse": 0.0004360528099912046
+        },
+        {
+          "ridge": 10.0,
+          "leave_configuration_out_mse": 0.00018747023010971198
+        },
+        {
+          "ridge": 100.0,
+          "leave_configuration_out_mse": 0.00011783775538339931
+        }
+      ],
+      "constant_leave_configuration_out_mse": 8.789062500000042e-05,
+      "improves_over_constant_cv": false,
+      "uncertainty": [
+        {
+          "feasible_fraction": 0.554,
+          "conditional_percentile_band": [
+            0.745946531238464,
+            0.8710346655138593
+          ]
+        },
+        {
+          "feasible_fraction": 0.605,
+          "conditional_percentile_band": [
+            0.7486409309822651,
+            0.8705648941612919
+          ]
+        },
+        {
+          "feasible_fraction": 0.642,
+          "conditional_percentile_band": [
+            0.7498222403417615,
+            0.8701750838293358
+          ]
+        },
+        {
+          "feasible_fraction": 0.67,
+          "conditional_percentile_band": [
+            0.7452356960297365,
+            0.8695766793919306
+          ]
+        },
+        {
+          "feasible_fraction": 0.696,
+          "conditional_percentile_band": [
+            0.741977622701454,
+            0.8693333092222856
+          ]
+        },
+        {
+          "feasible_fraction": 0.706,
+          "conditional_percentile_band": [
+            0.737177967775732,
+            0.8693277853863675
+          ]
+        },
+        {
+          "feasible_fraction": 0.712,
+          "conditional_percentile_band": [
+            0.7333962278223548,
+            0.8693249724552248
+          ]
+        },
+        {
+          "feasible_fraction": 0.719,
+          "conditional_percentile_band": [
+            0.727797074460087,
+            0.8693183624641401
+          ]
+        },
+        {
+          "feasible_fraction": 0.721,
+          "conditional_percentile_band": [
+            0.7254806557165188,
+            0.8693191959787885
+          ]
+        },
+        {
+          "feasible_fraction": 0.724,
+          "conditional_percentile_band": [
+            0.7229555986972008,
+            0.8692133624666273
+          ]
+        },
+        {
+          "feasible_fraction": 0.727,
+          "conditional_percentile_band": [
+            0.7227862125361777,
+            0.8691079689510808
+          ]
+        },
+        {
+          "feasible_fraction": 0.732,
+          "conditional_percentile_band": [
+            0.7228354675406801,
+            0.8689296245753286
+          ]
+        },
+        {
+          "feasible_fraction": 0.736,
+          "conditional_percentile_band": [
+            0.7228819978657692,
+            0.8687885065970495
+          ]
+        },
+        {
+          "feasible_fraction": 0.756,
+          "conditional_percentile_band": [
+            0.7230190737591241,
+            0.868062271278034
+          ]
+        },
+        {
+          "feasible_fraction": 0.786,
+          "conditional_percentile_band": [
+            0.7234465219458602,
+            0.8678861661762719
+          ]
+        },
+        {
+          "feasible_fraction": 0.822,
+          "conditional_percentile_band": [
+            0.7245616258186571,
+            0.8677345980236892
+          ]
+        },
+        {
+          "feasible_fraction": 0.843,
+          "conditional_percentile_band": [
+            0.7253925514606643,
+            0.8675854132181101
+          ]
+        },
+        {
+          "feasible_fraction": 0.877,
+          "conditional_percentile_band": [
+            0.7258106450139051,
+            0.8673811158168697
+          ]
+        },
+        {
+          "feasible_fraction": 0.897,
+          "conditional_percentile_band": [
+            0.7267136415768579,
+            0.8669601111040147
+          ]
+        },
+        {
+          "feasible_fraction": 0.916,
+          "conditional_percentile_band": [
+            0.725891384709565,
+            0.8665039546082706
+          ]
+        },
+        {
+          "feasible_fraction": 0.922,
+          "conditional_percentile_band": [
+            0.7256135910559603,
+            0.8663815981885996
+          ]
+        },
+        {
+          "feasible_fraction": 0.925,
+          "conditional_percentile_band": [
+            0.7256645901976806,
+            0.8663693318899861
+          ]
+        },
+        {
+          "feasible_fraction": 0.925,
+          "conditional_percentile_band": [
+            0.7256875909800675,
+            0.8663703724100292
+          ]
+        },
+        {
+          "feasible_fraction": 0.925,
+          "conditional_percentile_band": [
+            0.7257103590940593,
+            0.86637183485218
+          ]
+        },
+        {
+          "feasible_fraction": 0.926,
+          "conditional_percentile_band": [
+            0.725611620947469,
+            0.8663700249904245
+          ]
+        },
+        {
+          "feasible_fraction": 0.927,
+          "conditional_percentile_band": [
+            0.7256401550807159,
+            0.8663689993673547
+          ]
+        },
+        {
+          "feasible_fraction": 0.927,
+          "conditional_percentile_band": [
+            0.7256661658960106,
+            0.8663721145917728
+          ]
+        },
+        {
+          "feasible_fraction": 0.935,
+          "conditional_percentile_band": [
+            0.7257056477032325,
+            0.8663507683158606
+          ]
+        },
+        {
+          "feasible_fraction": 0.938,
+          "conditional_percentile_band": [
+            0.725734465615732,
+            0.8663478378426839
+          ]
+        },
+        {
+          "feasible_fraction": 0.945,
+          "conditional_percentile_band": [
+            0.7257676965265063,
+            0.8663361793106286
+          ]
+        },
+        {
+          "feasible_fraction": 0.96,
+          "conditional_percentile_band": [
+            0.7258085526675988,
+            0.8663091354805955
+          ]
+        },
+        {
+          "feasible_fraction": 0.972,
+          "conditional_percentile_band": [
+            0.7259803192039224,
+            0.8662134713412593
+          ]
+        },
+        {
+          "feasible_fraction": 0.98,
+          "conditional_percentile_band": [
+            0.72611666494073,
+            0.8661440786565737
+          ]
+        },
+        {
+          "feasible_fraction": 0.987,
+          "conditional_percentile_band": [
+            0.7240635906737315,
+            0.8660800030996373
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7234978477050855,
+            0.8660542290013932
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7235107854389198,
+            0.8660598805165887
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7235251451170026,
+            0.8660656409773285
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7235392579976401,
+            0.8660715103028302
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7235531241040971,
+            0.8660774884079563
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7235667434592347,
+            0.8660800301422119
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7235801160855082,
+            0.8660821940045108
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7235932420049681,
+            0.8660843310195655
+          ]
+        },
+        {
+          "feasible_fraction": 0.992,
+          "conditional_percentile_band": [
+            0.7236186642916788,
+            0.8660597194370899
+          ]
+        },
+        {
+          "feasible_fraction": 0.997,
+          "conditional_percentile_band": [
+            0.7236603644203368,
+            0.8659935029264835
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.7236760776015034,
+            0.8659801657795552
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.7236855998896939,
+            0.8659802662924471
+          ]
+        },
+        {
+          "feasible_fraction": 0.998,
+          "conditional_percentile_band": [
+            0.723694875673596,
+            0.8659802299552105
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7235286695592258,
+            0.8659654903018601
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7235492604049867,
+            0.8659648979066792
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7235696064158743,
+            0.865964154901724
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7235897076251976,
+            0.8659632612790078
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.723609564065869,
+            0.8659622170298428
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7236291757704043,
+            0.8659610221448404
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7236485427709229,
+            0.8659596766139109
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7236676650991478,
+            0.8659581804262636
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7236865427864048,
+            0.8659565335704066
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.723708317974952,
+            0.8659371342594372
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7237268445805805,
+            0.865934780147798
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7237451256298325,
+            0.8659322616118345
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7237631611527594,
+            0.8659295786394507
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7237809511790118,
+            0.8659267312179015
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.72379849573784,
+            0.86592371933379
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238052800088001,
+            0.8659279828144599
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238095811857832,
+            0.8659325823218073
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238136370824613,
+            0.8659370970692273
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238174477054634,
+            0.8659415270613715
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238210130610144,
+            0.8659458723026543
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238243331549352,
+            0.8659501327972537
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.723827407992642,
+            0.8659543085491115
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238302375791474,
+            0.8659583995619324
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238328219190594,
+            0.865962405839185
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238351610165817,
+            0.8659663273841014
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238372548755146,
+            0.8659701641996774
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238391034992531,
+            0.8659739162886722
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238407068907882,
+            0.8659775836536087
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238420650527073,
+            0.8659811662967738
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238431779871929,
+            0.8659846642202178
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238440456960233,
+            0.865988077425755
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238446681805728,
+            0.8659914059149635
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238450454418113,
+            0.8659946496891849
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238451774803043,
+            0.8659978087495251
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238522490086908,
+            0.8660008830968537
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238600230191433,
+            0.8660038727318043
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238675900999378,
+            0.8660067776547743
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.72387495026153,
+            0.8660095978659254
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238821035140887,
+            0.866012333365183
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238890498674955,
+            0.8660149841522371
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7238957893313441,
+            0.8660175502265411
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7239023219149414,
+            0.8660200315873133
+          ]
+        },
+        {
+          "feasible_fraction": 1.0,
+          "conditional_percentile_band": [
+            0.7239086476273069,
+            0.8660224282335355
+          ]
+        },
+        {
+          "feasible_fraction": 0.999,
+          "conditional_percentile_band": [
+            0.7239126150027626,
+            0.8660570426108225
+          ]
+        },
+        {
+          "feasible_fraction": 0.997,
+          "conditional_percentile_band": [
+            0.7239135547745574,
+            0.866124486693
+          ]
+        },
+        {
+          "feasible_fraction": 0.997,
+          "conditional_percentile_band": [
+            0.7239185876175689,
+            0.8661271631778499
+          ]
+        },
+        {
+          "feasible_fraction": 0.996,
+          "conditional_percentile_band": [
+            0.7239205868082149,
+            0.8661630151089368
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239188739797832,
+            0.8662329785189177
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239225958220673,
+            0.8662364763370806
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239261047767549,
+            0.8662399591042529
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239294008485089,
+            0.8662434268041552
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239324840416863,
+            0.8662468794199091
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239353543603385,
+            0.8662759331011161
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239380118082105,
+            0.866323476860403
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239404563887414,
+            0.8663716042713763
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239426881050646,
+            0.8664203147610676
+          ]
+        },
+        {
+          "feasible_fraction": 0.994,
+          "conditional_percentile_band": [
+            0.7239447069600072,
+            0.8664696077497115
+          ]
+        },
+        {
+          "feasible_fraction": 0.99,
+          "conditional_percentile_band": [
+            0.7239250455811024,
+            0.8666380930749615
+          ]
+        },
+        {
+          "feasible_fraction": 0.988,
+          "conditional_percentile_band": [
+            0.7239144814077589,
+            0.866741926130703
+          ]
+        },
+        {
+          "feasible_fraction": 0.987,
+          "conditional_percentile_band": [
+            0.7239085895733424,
+            0.8668146657643818
+          ]
+        },
+        {
+          "feasible_fraction": 0.987,
+          "conditional_percentile_band": [
+            0.7239080818894861,
+            0.8668592756587641
+          ]
+        },
+        {
+          "feasible_fraction": 0.986,
+          "conditional_percentile_band": [
+            0.7239010322186057,
+            0.8669300813365922
+          ]
+        },
+        {
+          "feasible_fraction": 0.986,
+          "conditional_percentile_band": [
+            0.7238998432672379,
+            0.8669747453755475
+          ]
+        },
+        {
+          "feasible_fraction": 0.986,
+          "conditional_percentile_band": [
+            0.7238984333298182,
+            0.8670199362385376
+          ]
+        },
+        {
+          "feasible_fraction": 0.986,
+          "conditional_percentile_band": [
+            0.7238968024036405,
+            0.8670656534116187
+          ]
+        },
+        {
+          "feasible_fraction": 0.985,
+          "conditional_percentile_band": [
+            0.723887657020452,
+            0.8671334636616439
+          ]
+        },
+        {
+          "feasible_fraction": 0.983,
+          "conditional_percentile_band": [
+            0.7238702609609661,
+            0.8672171699400191
+          ]
+        },
+        {
+          "feasible_fraction": 0.981,
+          "conditional_percentile_band": [
+            0.7238516571886562,
+            0.867300858375593
+          ]
+        },
+        {
+          "feasible_fraction": 0.98,
+          "conditional_percentile_band": [
+            0.7238398723225996,
+            0.8673622419621322
+          ]
+        },
+        {
+          "feasible_fraction": 0.978,
+          "conditional_percentile_band": [
+            0.7238190832289474,
+            0.8674394370357678
+          ]
+        },
+        {
+          "feasible_fraction": 0.974,
+          "conditional_percentile_band": [
+            0.7237800077148261,
+            0.8675455762717278
+          ]
+        },
+        {
+          "feasible_fraction": 0.974,
+          "conditional_percentile_band": [
+            0.7237738237391553,
+            0.8675822895404617
+          ]
+        },
+        {
+          "feasible_fraction": 0.972,
+          "conditional_percentile_band": [
+            0.7237493410825713,
+            0.867647872088636
+          ]
+        },
+        {
+          "feasible_fraction": 0.964,
+          "conditional_percentile_band": [
+            0.7236679034748033,
+            0.8677881975287878
+          ]
+        },
+        {
+          "feasible_fraction": 0.963,
+          "conditional_percentile_band": [
+            0.7236489451949963,
+            0.8678272190848881
+          ]
+        },
+        {
+          "feasible_fraction": 0.962,
+          "conditional_percentile_band": [
+            0.7236292342212641,
+            0.8678644037895185
+          ]
+        },
+        {
+          "feasible_fraction": 0.962,
+          "conditional_percentile_band": [
+            0.7236188164813067,
+            0.8678899475756574
+          ]
+        },
+        {
+          "feasible_fraction": 0.961,
+          "conditional_percentile_band": [
+            0.7235978475013163,
+            0.8679245250438721
+          ]
+        },
+        {
+          "feasible_fraction": 0.957,
+          "conditional_percentile_band": [
+            0.7234577125735864,
+            0.8679897656921227
+          ]
+        },
+        {
+          "feasible_fraction": 0.952,
+          "conditional_percentile_band": [
+            0.7232906317799283,
+            0.8680615170372049
+          ]
+        },
+        {
+          "feasible_fraction": 0.941,
+          "conditional_percentile_band": [
+            0.7229434645598283,
+            0.8681841199921627
+          ]
+        },
+        {
+          "feasible_fraction": 0.931,
+          "conditional_percentile_band": [
+            0.7226401530842962,
+            0.8682884633814789
+          ]
+        },
+        {
+          "feasible_fraction": 0.922,
+          "conditional_percentile_band": [
+            0.7223789259453116,
+            0.8683756356794295
+          ]
+        },
+        {
+          "feasible_fraction": 0.913,
+          "conditional_percentile_band": [
+            0.7223237744436904,
+            0.8681431843050595
+          ]
+        },
+        {
+          "feasible_fraction": 0.906,
+          "conditional_percentile_band": [
+            0.7222980814443059,
+            0.8682179189175342
+          ]
+        },
+        {
+          "feasible_fraction": 0.896,
+          "conditional_percentile_band": [
+            0.7228050004300215,
+            0.8683067041474711
+          ]
+        },
+        {
+          "feasible_fraction": 0.892,
+          "conditional_percentile_band": [
+            0.7226989081677393,
+            0.8683478877822389
+          ]
+        },
+        {
+          "feasible_fraction": 0.887,
+          "conditional_percentile_band": [
+            0.7225711940429501,
+            0.8683910817879262
+          ]
+        },
+        {
+          "feasible_fraction": 0.88,
+          "conditional_percentile_band": [
+            0.7224173722374656,
+            0.868444253480207
+          ]
+        },
+        {
+          "feasible_fraction": 0.87,
+          "conditional_percentile_band": [
+            0.7223609685805792,
+            0.8685579467210132
+          ]
+        },
+        {
+          "feasible_fraction": 0.859,
+          "conditional_percentile_band": [
+            0.7222901877241165,
+            0.8686999639544126
+          ]
+        },
+        {
+          "feasible_fraction": 0.846,
+          "conditional_percentile_band": [
+            0.7221963092179488,
+            0.8684415600420532
+          ]
+        },
+        {
+          "feasible_fraction": 0.829,
+          "conditional_percentile_band": [
+            0.7221023734192464,
+            0.868602420207854
+          ]
+        },
+        {
+          "feasible_fraction": 0.807,
+          "conditional_percentile_band": [
+            0.7220091808902361,
+            0.8688328014176313
+          ]
+        },
+        {
+          "feasible_fraction": 0.792,
+          "conditional_percentile_band": [
+            0.7214296668638844,
+            0.8689220129403769
+          ]
+        },
+        {
+          "feasible_fraction": 0.781,
+          "conditional_percentile_band": [
+            0.7207484867021248,
+            0.8689898406369526
+          ]
+        },
+        {
+          "feasible_fraction": 0.777,
+          "conditional_percentile_band": [
+            0.7220571563408115,
+            0.8690354125281349
+          ]
+        },
+        {
+          "feasible_fraction": 0.771,
+          "conditional_percentile_band": [
+            0.7220387562886242,
+            0.8691134205268671
+          ]
+        },
+        {
+          "feasible_fraction": 0.766,
+          "conditional_percentile_band": [
+            0.7220259013071783,
+            0.8687670371700342
+          ]
+        },
+        {
+          "feasible_fraction": 0.751,
+          "conditional_percentile_band": [
+            0.7213874100993858,
+            0.8686166069039472
+          ]
+        },
+        {
+          "feasible_fraction": 0.734,
+          "conditional_percentile_band": [
+            0.7203219075331674,
+            0.8687074642111838
+          ]
+        },
+        {
+          "feasible_fraction": 0.709,
+          "conditional_percentile_band": [
+            0.7194415653434876,
+            0.868954657463196
+          ]
+        },
+        {
+          "feasible_fraction": 0.69,
+          "conditional_percentile_band": [
+            0.7193576786024796,
+            0.8687081374786535
+          ]
+        },
+        {
+          "feasible_fraction": 0.667,
+          "conditional_percentile_band": [
+            0.7187602897516503,
+            0.8689752343043451
+          ]
+        },
+        {
+          "feasible_fraction": 0.648,
+          "conditional_percentile_band": [
+            0.7193827543645178,
+            0.8693661632754016
+          ]
+        },
+        {
+          "feasible_fraction": 0.63,
+          "conditional_percentile_band": [
+            0.7189135248968067,
+            0.8695175736581447
+          ]
+        },
+        {
+          "feasible_fraction": 0.616,
+          "conditional_percentile_band": [
+            0.7183288241742125,
+            0.8692592705724749
+          ]
+        },
+        {
+          "feasible_fraction": 0.603,
+          "conditional_percentile_band": [
+            0.722041499341394,
+            0.8688255759751192
+          ]
+        },
+        {
+          "feasible_fraction": 0.595,
+          "conditional_percentile_band": [
+            0.7220671209432611,
+            0.8689768272582967
+          ]
+        },
+        {
+          "feasible_fraction": 0.585,
+          "conditional_percentile_band": [
+            0.722055440098324,
+            0.8691745404618241
+          ]
+        },
+        {
+          "feasible_fraction": 0.573,
+          "conditional_percentile_band": [
+            0.7220473635858451,
+            0.8693783662786237
+          ]
+        },
+        {
+          "feasible_fraction": 0.542,
+          "conditional_percentile_band": [
+            0.7208394890747312,
+            0.8695546224033727
+          ]
+        },
+        {
+          "feasible_fraction": 0.517,
+          "conditional_percentile_band": [
+            0.719525950653205,
+            0.8695453500266241
+          ]
+        }
+      ],
+      "band_scope": "Exploratory paired-block percentile bands, conditional on in-range draws; not a confidence guarantee after ridge selection.",
+      "range": [
+        476.984375,
+        940.71875
+      ],
+      "forced_monotonicity_or_u_shape": false,
+      "model": "Ridge quadratic in log measured resource with bounded logistic response; fixed controlled policy slice only."
+    }
+  },
+  "scope": "Full generated tokens = checkpoint + action continuation + final answer. Input/tool/controller costs remain in measured GPU dollars and latency. Eight common blocks,10000 paired draws. Empirical mixtures and descriptive fits, not a universal scaling law or population equivalence. Named-baseline targets/caps move together within every draw; no fresh outcomes selected policy parameters."
+}

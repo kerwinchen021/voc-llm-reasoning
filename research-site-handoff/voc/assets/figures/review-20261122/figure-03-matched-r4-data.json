@@ -1,0 +1,84 @@
+{
+  "model": "Qwen3-0.6B",
+  "questions": 96,
+  "repeats": 2,
+  "points": [
+    {
+      "label": "Frozen VoC",
+      "correct": 148,
+      "accuracy_pct": 77.08333333333334,
+      "output_tokens": 535.3020833333334
+    },
+    {
+      "label": "Gain-only control",
+      "correct": 149,
+      "accuracy_pct": 77.60416666666666,
+      "output_tokens": 591.71875
+    },
+    {
+      "label": "DEER control",
+      "correct": 146,
+      "accuracy_pct": 76.04166666666666,
+      "output_tokens": 562.234375
+    },
+    {
+      "label": "Fixed 384",
+      "correct": 148,
+      "accuracy_pct": 77.08333333333334,
+      "output_tokens": 603.9947916666667
+    }
+  ],
+  "source": "https://app.notion.com/p/419dffaee8d881f9b5f3d9b5a49482a8",
+  "source_digests": {
+    "artifacts/repeated-pilot-20261114/run-20261114-rtx3090/analysis/RESULTS.json": "587b0e2c629a785a8a5c97eba9ae2ab0ca663c29afea6bd2df06ffafbd6cc978",
+    "artifacts/repeated-pilot-20261114/run-20261114-rtx3090/analysis/pilot-audit/AUDIT.json": "4b498d2c93c33bf65836a37cb81cd0080611d480395f1585f129cbbb73cf7d4c"
+  },
+  "frozen_settings": {
+    "pilot": {
+      "voc": "voc/numeric/0.15",
+      "baseline": "gain/numeric/-0.04"
+    },
+    "deer": "deer-matched-384-0.95"
+  },
+  "voc_vs_fixed384": {
+    "mean": [
+      0.0,
+      -68.69270833333333
+    ],
+    "ci95": [
+      [
+        -0.03125,
+        0.03125
+      ],
+      [
+        -103.009765625,
+        -21.028776041666706
+      ]
+    ]
+  },
+  "voc_vs_deer": {
+    "difference": {
+      "mean": [
+        0.010416666666666666,
+        -26.932291666666668
+      ],
+      "ci95": [
+        [
+          -0.041666666666666664,
+          0.0625
+        ],
+        [
+          -79.04192708333333,
+          31.91328124999999
+        ]
+      ]
+    },
+    "token_saving": 0.04790225013663851,
+    "token_saving_ci95": [
+      -0.055956982613590514,
+      0.13811493519188817
+    ]
+  },
+  "measured_scope": "Archived real action trajectories and frozen settings. No new generation, no synthetic operating points. Complete generated tokens, including discarded work when applicable. Input submissions are not included. The paired accuracy intervals cross zero.",
+  "figure_archive": "The original parameter-response contour remains in the version history; its coordinates are hyperparameters. This chart uses operating results in accuracy\u2013output-cost coordinates."
+}

@@ -1,0 +1,196 @@
+{
+  "questions": 20,
+  "states": 20,
+  "rollouts": 130,
+  "counts": {
+    "states": 20,
+    "rollouts": 130,
+    "checkpoint_errors": 0,
+    "rollout_errors": 0
+  },
+  "verification_protocol": 2,
+  "same_questions_as_first_pilot": true,
+  "source_commit": "b593857",
+  "source_sha256": "702c02694301d39694afc5ea7439dbc611365c412d980ed7031581e2dc80e603",
+  "answer_budget": 4096,
+  "answer_tokens": {
+    "mean": 212.53846153846155,
+    "median": 197.5,
+    "max": 406
+  },
+  "statuses": {
+    "ok": 130
+  },
+  "answer_finish_reasons": {
+    "eos": 130
+  },
+  "prefix_generated_tokens": 5120,
+  "rollout_generated_tokens": 69458,
+  "total_generated_tokens": 74578,
+  "collection_wall_s": 3378.275763921,
+  "collection_tokens_per_second": 22.075758526426792,
+  "by_action": {
+    "STOP": {
+      "attempts": 40,
+      "correct": 30,
+      "accuracy": 0.75,
+      "invalid_answers": 0,
+      "mean_incremental_generated_tokens": 196
+    },
+    "CONTINUE": {
+      "attempts": 40,
+      "correct": 34,
+      "accuracy": 0.85,
+      "invalid_answers": 0,
+      "mean_incremental_generated_tokens": 661.75
+    },
+    "VERIFY": {
+      "attempts": 10,
+      "correct": 9,
+      "accuracy": 0.9,
+      "invalid_answers": 0,
+      "mean_incremental_generated_tokens": 630.2
+    },
+    "RESTART": {
+      "attempts": 40,
+      "correct": 28,
+      "accuracy": 0.7,
+      "invalid_answers": 0,
+      "mean_incremental_generated_tokens": 721.15
+    }
+  },
+  "verify_matched_subset": {
+    "questions": 5,
+    "by_action": {
+      "STOP": {
+        "attempts": 10,
+        "correct": 8,
+        "accuracy": 0.8,
+        "invalid_answers": 0,
+        "mean_incremental_generated_tokens": 215
+      },
+      "CONTINUE": {
+        "attempts": 10,
+        "correct": 9,
+        "accuracy": 0.9,
+        "invalid_answers": 0,
+        "mean_incremental_generated_tokens": 655.8
+      },
+      "VERIFY": {
+        "attempts": 10,
+        "correct": 9,
+        "accuracy": 0.9,
+        "invalid_answers": 0,
+        "mean_incremental_generated_tokens": 630.2
+      },
+      "RESTART": {
+        "attempts": 10,
+        "correct": 7,
+        "accuracy": 0.7,
+        "invalid_answers": 0,
+        "mean_incremental_generated_tokens": 765.8
+      }
+    }
+  },
+  "parser_coverage_same_new_prefixes": {
+    "legacy": 0,
+    "enhanced": 5
+  },
+  "verification_claims": [
+    {
+      "problem_id": "gsm8k:train:4833",
+      "claim": "25 + 8 = 33",
+      "valid": true,
+      "computed_left": "33",
+      "claimed_right": "33",
+      "parser_version": 2
+    },
+    {
+      "problem_id": "gsm8k:train:1258",
+      "claim": "300 + 150 = 450",
+      "valid": true,
+      "computed_left": "450",
+      "claimed_right": "450",
+      "parser_version": 2
+    },
+    {
+      "problem_id": "gsm8k:train:3341",
+      "claim": "5000 + 2500 = 7500",
+      "valid": true,
+      "computed_left": "7500",
+      "claimed_right": "7500",
+      "parser_version": 2
+    },
+    {
+      "problem_id": "gsm8k:train:1770",
+      "claim": "450 * 3 = 1350",
+      "valid": true,
+      "computed_left": "1350",
+      "claimed_right": "1350",
+      "parser_version": 2
+    },
+    {
+      "problem_id": "gsm8k:train:5862",
+      "claim": "150 / 15 = 10",
+      "valid": true,
+      "computed_left": "10",
+      "claimed_right": "10",
+      "parser_version": 2
+    }
+  ],
+  "base_weights_trained": false,
+  "controller_trained": true,
+  "independent_online_evaluation_completed": false,
+  "billing": {
+    "actual_charges_verified": false,
+    "cumulative_planning_estimate_usd_less_than": 3,
+    "estimate_is_not_invoice": true,
+    "cleanup": "Both VMs TERMINATED; temporary router/NAT and export server removed; two 100GB boot disks retained"
+  },
+  "paired_accuracy_differences": {
+    "CONTINUE_minus_STOP": {
+      "questions": 20,
+      "accuracy_difference": 0.1,
+      "paired_question_bootstrap_ci95": [
+        -0.025,
+        0.25
+      ],
+      "per_question_differences": [
+        0,
+        0,
+        0,
+        0,
+        0.5,
+        0.0,
+        0.5,
+        1,
+        -0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.5
+      ],
+      "note": "Development-set, question-cluster percentile bootstrap; small samples, exploratory only"
+    },
+    "VERIFY_minus_CONTINUE": {
+      "questions": 5,
+      "accuracy_difference": 0.0,
+      "paired_question_bootstrap_ci95": null,
+      "per_question_differences": [
+        0,
+        0,
+        0.0,
+        0,
+        0
+      ],
+      "note": "All five question-level differences are zero; bootstrap degenerates and cannot establish a zero population effect. No informative interval reported."
+    }
+  }
+}

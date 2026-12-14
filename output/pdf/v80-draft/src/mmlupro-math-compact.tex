@@ -1,0 +1,43 @@
+\subsection{Transfer to numeric MMLU-Pro mathematics}
+\label{app:mmlupro-numeric-transfer}
+We reserve 600 questions from the MMLU-Pro mathematics test split \citep{wang2024mmlupro}.
+We retain the displayed numeric options in their original order and request the scalar
+value. Of these adapted questions, 586 retain all ten options. We screen each prompt
+against 46,159 earlier prompts using masked word-trigram Jaccard similarity at 0.85,
+and remove near matches between admitted questions. We report the accuracy on this
+numeric subset. Both arms reuse the same Qwen3-0.6B model and Original70 Q. The tested
+cascade applies bounded VERIFY and conditional RESTART after the finalization cap.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Policy & Accuracy (\%) & Generated tokens & Seconds \\
+\midrule
+Original70 & 43.83 & 1038.76 & 6.971 \\
+640-token cascade & 42.67 & 766.77 & 4.021 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The accuracy difference is -1.17 percentage points
+with 95\% interval [-2.67, +0.33]. The two seed effects are -1.67, -0.67
+points. Generated-token savings of 26.18\% and elapsed-time
+savings of 42.32\% include every executed intervention.
+Submitted plus generated token use rises by 5.73\%.
+The two policies share exact native prefix tokens in 1,200 of 1,200 states. The late VERIFY route has 337 states and 14 fewer correct answers than Original70 within those paired states.
+
+
+We transfer both cost forecasters from the two earlier MathQA cohorts.
+Initial query WAPE is 28.23\%, and the forecast conditioned on the
+native prefix and Q action gives 22.74\%. Their paired error
+change has a 95\% interval of [-6.87, -4.13] points. The after-Q
+reservation covers 86.33\% of questions.
+The measured decoding policy is held fixed during the forecast comparison.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=.83\linewidth]{figures/mmlupro-numeric-v75.pdf}
+\caption{Paired accuracy and cost on the adapted MMLU-Pro mathematics questions.
+The forecast models use only earlier MathQA data for fitting.}
+\end{figure}

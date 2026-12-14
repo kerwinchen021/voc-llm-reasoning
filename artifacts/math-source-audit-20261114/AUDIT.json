@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "captured_utc": "2026-11-15T02:27:03.297383+00:00",
+  "status": "source_audit_only",
+  "performance_measured": false,
+  "sampled_cohort_frozen": false,
+  "provenance": {
+    "author_repository": "https://github.com/hendrycks/math",
+    "author_linked_mirror": "https://huggingface.co/datasets/qwedsacf/competition_math",
+    "split_mirror": "https://huggingface.co/datasets/SevenAIGmbH/MATH-lighteval",
+    "split_caveat": "Split membership comes from the split mirror. Equality to the author-linked union does not independently certify original split membership."
+  },
+  "files": [
+    {
+      "repo": "SevenAIGmbH/MATH-lighteval",
+      "revision": "0530c78699ea5e8eb5530600900e1f328b48acad",
+      "path": "data/train-00000-of-00001.parquet",
+      "url": "https://huggingface.co/datasets/SevenAIGmbH/MATH-lighteval/resolve/0530c78699ea5e8eb5530600900e1f328b48acad/data/train-00000-of-00001.parquet",
+      "local": "train.parquet",
+      "bytes": 2992151,
+      "sha256": "eca6e667f4305dd5e5ba09b4fd55e7f3174a0fbe361cdfd4c44758b593a76933"
+    },
+    {
+      "repo": "SevenAIGmbH/MATH-lighteval",
+      "revision": "0530c78699ea5e8eb5530600900e1f328b48acad",
+      "path": "data/test-00000-of-00001.parquet",
+      "url": "https://huggingface.co/datasets/SevenAIGmbH/MATH-lighteval/resolve/0530c78699ea5e8eb5530600900e1f328b48acad/data/test-00000-of-00001.parquet",
+      "local": "test.parquet",
+      "bytes": 1855870,
+      "sha256": "7dca8d6e41af88ecf82f2b5f36eb5530e083aaaa86ee325f62bd5c31535178c6"
+    },
+    {
+      "repo": "qwedsacf/competition_math",
+      "revision": "e839825f9ec5c6cfa585c654a59610969ec13993",
+      "path": "data/train-00000-of-00001-7320a6f3aba8ebd2.parquet",
+      "url": "https://huggingface.co/datasets/qwedsacf/competition_math/resolve/e839825f9ec5c6cfa585c654a59610969ec13993/data/train-00000-of-00001-7320a6f3aba8ebd2.parquet",
+      "local": "author-linked.parquet",
+      "bytes": 4848345,
+      "sha256": "2325458edc03d786939ee9e1e5795efb9e2480247b6e1ed2c51f41bea7369c6a"
+    },
+    {
+      "repo": "HuggingFaceH4/MATH-500",
+      "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+      "path": "test.jsonl",
+      "url": "https://huggingface.co/datasets/HuggingFaceH4/MATH-500/resolve/6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be/test.jsonl",
+      "local": "math500.jsonl",
+      "bytes": 446564,
+      "sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132"
+    }
+  ],
+  "normalization": "Collapse whitespace only; no semantic deduplication",
+  "row_counts": {
+    "train": 7500,
+    "test": 5000,
+    "author-linked": 12500,
+    "math500": 500
+  },
+  "unique_questions": {
+    "train": 7499,
+    "test": 5000,
+    "author-linked": 12498,
+    "math500": 500
+  },
+  "mirror_question_union_equal": true,
+  "full_record_multiset_discrepancies": 0,
+  "duplicate_groups": {
+    "train": [
+      {
+        "question_sha256": "c5056007477fb16b7e629ec24b041027dccef1eda92e1f72d05f68862f2a3c85",
+        "indices": [
+          925,
+          959
+        ]
+      }
+    ],
+    "test": [],
+    "author-linked": [
+      {
+        "question_sha256": "c5056007477fb16b7e629ec24b041027dccef1eda92e1f72d05f68862f2a3c85",
+        "indices": [
+          925,
+          959
+        ]
+      },
+      {
+        "question_sha256": "98fc77ec11ec6bfcb3015fd0e62a2ed7a802f390913bc3a2511c9648ee0c6cef",
+        "indices": [
+          2948,
+          12156
+        ]
+      }
+    ],
+    "math500": []
+  },
+  "cross_partition_duplicates": [
+    {
+      "question_sha256": "98fc77ec11ec6bfcb3015fd0e62a2ed7a802f390913bc3a2511c9648ee0c6cef",
+      "train_indices": [
+        2948
+      ],
+      "test_indices": [
+        4656
+      ]
+    }
+  ],
+  "math500_entirely_in_test": true,
+  "math500_train_overlap": 0,
+  "missing_boxed_answers": {
+    "train": [
+      888,
+      1011,
+      5341,
+      5343
+    ],
+    "test": [],
+    "author-linked": [
+      888,
+      1011,
+      5341,
+      5343
+    ],
+    "math500": []
+  },
+  "math500_answer_string_mismatches": [],
+  "prospective_candidate_counts": {
+    "train": 7498,
+    "test_without_math500": 4499
+  },
+  "candidate_inventory_sha256": {
+    "train": "c1f3acbf0c5a7e7e2a9c82f43b620ef085b8ac2c591cf1de661ac10c72404112",
+    "test_without_math500": "ae2fa5a63ba2d9489a46104eb105b17897975da4c2b7372c09bc183d89d908eb"
+  },
+  "required_before_execution": [
+    "Remove cross-partition duplicates and deduplicate within each role",
+    "Exclude all prior project exposures by normalized problem content, including MATH-500",
+    "Pin the grader and audit unresolved gold answers before freezing the cohort",
+    "Freeze role sizes, seed streams, models, stopping baselines, and analysis",
+    "Keep validation and evaluation labels out of the acquisition source package",
+    "Pass the currently registered signal-development gate before expanding GPU work"
+  ],
+  "interpretation": "Candidate counts are source capacity, not numbers of acquired or scored questions. No model accuracy or generalization result is implied."
+}

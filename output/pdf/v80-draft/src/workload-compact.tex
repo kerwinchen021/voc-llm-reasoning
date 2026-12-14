@@ -1,0 +1,35 @@
+\section{Workload Accounting with Fixed-Action Comparators}
+\label{app:workload-accounting}
+On the five-budget development panel, we reconstruct 3,465 saved policy arrays from the audited state-action records. All original accuracy and complete output-token values agree. Submitted inputs, model calls, and verifier calls are charged for each selected action. A prefix is charged once per deployment and once per acquired question. Setup for a single fitted checkpoint includes the nested training subset and the validation questions used for calibration. Each B4000/D24 fit attributes 218,971 generated tokens, 301,665 submitted inputs, 692 model calls, and 38 verifier calls to those 56 questions. Its local fitting and auxiliary analysis took about 3.3 CPU wall seconds. The physical five-budget acquisition, including recovery, uses at least 2,315,067 outputs and 3,345,745 submitted inputs. We retain the research acquisition, attributable setup, and deployment ledgers separately.
+
+\begin{table}[H]
+\centering
+\caption{Development panel with 32 reused questions and two draws per eligible action. The fixed mixture uses these results to match the deterministic candidate's three-fit mean accuracy.}
+\label{tab:workload-cost}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Comparison & Accuracy & Outputs & Inputs\\
+\midrule
+Original greedy & 70.31\% & 608.59 & 718.39\\
+B4608 STOP & 71.88\% & 471.39 & 461.69\\
+B4000/D24 mode & 72.92\% & 546.66 & 613.28\\
+Matched fixed mixture & 72.92\% & 520.29 & 548.69\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the B4000/D24 candidate's mean accuracy, the lowest-cost global mixture of fixed actions uses B4608 STOP with probability $8/9$ and B4000 CONTINUE with probability $1/9$. It uses 26.37 fewer outputs and 64.59 fewer submitted inputs per question than the three-fit candidate mean. To compare executable individual checkpoints, we repeat the matching calculation at each fit's own observed accuracy. The differences in outputs for seeds 42, 43 and 44 are $+4.07$, $-24.51$ and $+99.55$. One fit has a positive per-question saving and an attributed output-token crossing near 8,934 questions (Figure~\ref{fig:fixed-workload}). The crossing excludes software fitting costs, evaluates empirical accuracy, and uses output-token units. Measured hardware time and independently supported accuracy remain necessary for a deployment claim.
+
+
+The fixed-mixture comparison depends on the available action menu and
+on the observed accuracy. The corresponding fresh online comparison
+reuses measured STOP and CONTINUE endpoints with weights fixed before
+generation. Appendix~\ref{app:fresh-budget} reports its expected accuracy
+and complete execution costs.
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.70\textwidth]{figures/fixed_action_workload.pdf}
+\caption{The fixed-action comparator changes the output-token workload projection. Left: the deterministic mode of the frozen B4000/D24 reference-c2 policy is compared with the cheapest fixed mixture at the same empirical accuracy. Right: setup outputs are attributed once per fitted checkpoint and spread over the indicated number of questions. All estimates use the same reused development panel. The illustrated crossing conditions on observed accuracy and omits time and software fit costs.}
+\label{fig:fixed-workload}
+\end{figure}

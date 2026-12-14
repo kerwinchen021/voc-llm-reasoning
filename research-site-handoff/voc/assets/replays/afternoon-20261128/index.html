@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VoC 下午进展：两个方向与 scaling law 状态（11-28）</title><style>
+*{box-sizing:border-box}body{max-width:74rem;margin:2rem auto;padding:0 1.2rem 4rem;background:#faf9f6;color:#203341;font:15px/1.65 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+h1{font-size:1.75rem;line-height:1.25;margin:.2rem 0 .4rem}h2{font-size:1.25rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid #dfe4e1}h3{font-size:1.02rem;margin:1.2rem 0 .3rem}
+.muted{color:#5b6b72;font-size:.88rem}.card{background:#fff;border:1px solid #d5dcd8;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem;margin:1rem 0}.tile{background:#fff;border:1px solid #d5dcd8;border-radius:10px;padding:.9rem 1rem}
+.tile .k{font-size:.8rem;color:#5b6b72}.tile .v{font-size:1.3rem;font-weight:650;margin:.15rem 0}.ok{color:#1a7f4b}.no{color:#b3261e}.wait{color:#b07b0e}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin:.6rem 0}th,td{border-bottom:1px solid #e4e8e6;padding:6px 8px;text-align:left;vertical-align:top}th{color:#5b6b72;font-weight:600;background:#f4f6f5}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.eq{background:#f4f6f8;border-radius:6px;padding:.5rem .8rem;margin:.5rem 0;font-size:1.02rem}
+.callout{border-left:4px solid #2f6fb3;background:#f2f6fb;padding:.6rem .9rem;border-radius:0 8px 8px 0;margin:.8rem 0}.warn{border-left-color:#c0392b;background:#fcf1f0}
+</style>
+<h1>VoC 下午进展（2026-11-28）：两个方向与三条 scaling law 的状态</h1>
+<p class="muted">Compute-Optimal Stochastic Reasoning · Qwen3-0.6B / 1.7B · 数据来自 v61/v62/v63 运行目录，16:40 ET 生成。</p>
+
+<div class="tiles">
+<div class="tile"><div class="k">方向 1 · 当前最好的省 token 模型</div><div class="v ok">v60：43.6% / 334 tok</div><div class="muted">同面板 Original70 40.6% / 732 tok；开发集过线，独立验收 1/4 格</div></div>
+<div class="tile"><div class="k">方向 2 · 定律 ①（再采一个样本的价值）</div><div class="v ok">已拟合（0.6B）</div><div class="muted">覆盖率 1−pass@k ∝ k^−0.29（T=0.3）/ k^−0.31（T=0.6）</div></div>
+<div class="tile"><div class="k">定律 ②（最优随机程度 T*）</div><div class="v wait">数据采集中</div><div class="muted">T=1.0 与 1.7B 的样本还在跑</div></div>
+<div class="tile"><div class="k">定律 ③（计算最优 T×L×K 与回本点）</div><div class="v wait">数据采集中</div><div class="muted">思考长度 128/512 与 1.7B 待 v63c</div></div>
+</div>
+
+<h2>方向 1：更好的模型——高准确率下省更多 token</h2>
+<div class="card">
+<p>门槛（每格）：准确率比 Original70 高 ≥ 0.10 pp，且生成 token 省 ≥ 50%。在开发面板上 Original70 约 40.6% / 732 tok，所以每题预算约 ≤ 366 tok。</p>
+<table><tr><th>做法</th><th>准确率</th><th>token/题</th><th>结论</th></tr>
+<tr><td>v60（64 token 思考 + 有界作答级联）</td><td class="n">43.6%</td><td class="n">334</td><td class="ok">开发集过线；独立验收 TabMWP 1/4 格（省 55–57%，准确率持平）</td></tr>
+<tr><td>逐步控制器（前缀特征 / 隐藏状态）</td><td class="n">43.2 / 43.4%</td><td class="n">396 / 424</td><td class="no">不超过 v60（预登记，0/4）</td></tr>
+<tr><td>多样本投票（8 个）</td><td class="n">43.5%</td><td class="n">3,566</td><td class="no">准确率涨但 token 远超预算</td></tr></table>
+<div class="callout"><b>发现的最大浪费：</b>token 主要花在<b>作答阶段</b>而不是思考阶段（v60 的 334 tok 里思考只有 64）。在 v63 里 33% 的样本把 256 tok 作答预算写完都没给出 \boxed{}。所以方向 1 的下一步是"压缩作答"：答案预算用尽时补一个 ≤ 24 tok 的强制作答（v63c 已实现），并测它作为单样本策略在 ≤ 366 tok 内能否高于 v60。</div>
+</div>
+
+<h2>方向 2：论文的三条 scaling law</h2>
+<div class="card">
+<h3>定律 ①：下一步计算（再采一个随机样本）的价值</h3>
+<p>0.6B、思考 ≤256、1,100 题 × 8 样本，每个 k 对 20 个随机子集取平均：</p>
+<table><tr><th>k</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><td>多数投票（T=0.3）</td><td class="n">31.4%</td><td class="n">35.1</td><td class="n">38.2</td><td class="n">40.3</td><td class="n">41.3</td><td class="n">42.1</td><td class="n">42.7</td><td class="n">43.2</td></tr>
+<tr><td>pass@k（T=0.3）</td><td class="n">31.4%</td><td class="n">42.2</td><td class="n">48.4</td><td class="n">53.0</td><td class="n">55.9</td><td class="n">58.5</td><td class="n">60.4</td><td class="n">62.0</td></tr>
+<tr><td>多数投票（T=0.6，278 题）</td><td class="n">31.3%</td><td class="n">35.7</td><td class="n">38.8</td><td class="n">40.9</td><td class="n">42.0</td><td class="n">42.6</td><td class="n">43.3</td><td class="n">43.7</td></tr>
+<tr><td>pass@k（T=0.6）</td><td class="n">31.3%</td><td class="n">43.2</td><td class="n">49.3</td><td class="n">53.8</td><td class="n">57.2</td><td class="n">59.7</td><td class="n">61.9</td><td class="n">63.7</td></tr></table>
+<div class="eq">覆盖率：1 − pass@k ≈ 0.70 · k<sup>−0.29</sup>（T=0.3），0.70 · k<sup>−0.31</sup>（T=0.6）　·　投票：acc(k) ≈ 0.31 + 0.057 ln k</div>
+<p>含义：随机性越高，覆盖率随样本数增长越快（指数 0.29→0.31），但投票只能兑现其中约一半；"选对答案"是瓶颈。改进的选择规则：投票 + 带推理打分破平，k=2/4/8 时 36.9/41.8/44.8%（普通投票 34.4/40.0/43.5%）。自适应"3 票一致即停"用 78% 的 token 得到 8 次投票 98% 的准确率。</p>
+<h3>定律 ②：何时值得随机、随机多少（T* 随预算 / 模型）</h3>
+<p>逐步动作版本（v61/v62）已测完：T* 规则方向对但收益 ≤ 0.006 utility，ρ≈0.27 不随训练量变化。新的采样版本需要 T ∈ {0.3, 0.6, 1.0} × 两个模型：0.6B 的 T=0.3 完成、T=0.6 进行中（278/1,100 题）、T=1.0 与 1.7B 在 v63/v63c 中。拟合目标：给定 token 预算 B 时最优 T*(B, 模型)。</p>
+<h3>定律 ③：计算最优点与回本</h3>
+<p>需要思考长度 L ∈ {128, 256, 512} × T × K × 两个模型的完整网格，在每个预算下选最优 (T, L, K, 停止规则)，并比较 0.6B 多采样 vs 1.7B 少采样。只有 L=256、0.6B 的数据已到。</p>
+</div>
+
+<h2>补充（19:45）：v62 1.7B 预登记结果与跨模型规律</h2>
+<div class="card"><table><tr><th></th><th>0.6B 前缀</th><th>0.6B 隐藏</th><th>1.7B 前缀</th><th>1.7B 隐藏</th></tr>
+<tr><td>固定 STOP@64（零训练）</td><td class="n">43.5% / 334</td><td class="n">同左</td><td class="n">60.3% / 533</td><td class="n">同左</td></tr>
+<tr><td>逐步控制器（B=3, D=1024）</td><td class="n">43.2% / 396</td><td class="n">43.4% / 424</td><td class="n">59.5% / 558</td><td class="n">59.3% / 569</td></tr>
+<tr><td>可靠度 ρ（越小越可靠）</td><td class="n">0.275</td><td class="n">0.281</td><td class="n"><b>0.240</b></td><td class="n"><b>0.243</b></td></tr>
+<tr><td>"停下会不会答对" AUC</td><td class="n">—</td><td class="n">0.667</td><td class="n">—</td><td class="n"><b>0.748</b></td></tr>
+<tr><td>纠偏收益 / 偏离代价</td><td class="n">0.050 / 0.048</td><td class="n">0.072 / 0.066</td><td class="n">0.019 / 0.018</td><td class="n">0.022 / 0.022</td></tr>
+<tr><td>T* 规则 / greedy 遗憾</td><td class="n">0.0005 / 0.0023</td><td class="n">0.0007 / 0.0059</td><td class="n">0.0005 / 0.0005</td><td class="n">0.0013 / 0.0005</td></tr></table>
+<p><b>跨模型规律（定律 ② 的方向）：</b>模型越可靠（ρ 越小），随机偏离的收益和代价都越小，最优温度向 greedy 收缩（0.6B 常见 T*=0.5，1.7B 多为 0.02–0.1）——"排序误差越大，越值得随机"。两点只能给出方向，拟合定律需要第三个模型（如 Qwen3-4B）。H1（隐藏状态让逐步控制器超过固定策略）在两个模型上都不支持；H2（ρ 随模型变化）支持。</p></div>
+<h2>GPU 与时间表</h2>
+<div class="card"><ul>
+<li>v62 1.7B：已完成并分析（见上）。</li>
+<li>v63b（旧采样器）已撤回；18:15 起按用户要求 LLM Steering 优先，v63c 夜里在 LLM 包 23/24 之后续跑（含 0.6B/L256 的剩余温度）。</li>
+<li>v63c（新采样器：按 token 判停、批量可回升、强制作答）：剩余 5 组已排队，与 v63b 并行；预计明天完成网格，届时三条定律全部拟合并更新本页。</li></ul></div>

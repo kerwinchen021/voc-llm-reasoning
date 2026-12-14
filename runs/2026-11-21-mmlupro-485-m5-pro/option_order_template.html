@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数值选项换序实验</title><style>
+*{box-sizing:border-box}body{max-width:65rem;margin:2.5rem auto;padding:0 1rem;font:16px/1.55 system-ui;background:#faf9f6;color:#21343b}h1,h2{line-height:1.2}h2{font-size:1.16rem}select,button,input{font:inherit}button{padding:.3rem .7rem}label{margin-right:1rem}section{background:white;border:1px solid #c4d0ce;padding:1rem;margin:.8rem 0}ol{padding-left:1.6rem}li{padding:.25rem .3rem}li.chosen{font-weight:700;color:#035a53}.track{display:inline-block;width:min(12rem,25vw);height:.65rem;margin:0 .6rem;background:#e7eeee}.bar{display:block;height:100%;background:#1e756e}#question{white-space:pre-wrap}output{font-variant-numeric:tabular-nums}input[type=range]{width:min(16rem,55vw);vertical-align:middle}
+</style><main><h1>换一个选项顺序，答案会变吗？</h1><p>160 道从作者训练分割中另行留出的 MathQA 题。逐题播放两次字母作答，再看对各个数值分别打分的结果。</p>
+<label>题目 <select id="item"></select></label><label>权重 <select id="mode"><option value="base">各方法的原底模</option><option value="adapted">各方法独立训练的 LoRA</option></select></label>
+<section><h2>原题</h2><div id="question" lang="en"></div></section>
+<button id="play" type="button">播放</button> <label>步骤 <input id="step" type="range" min="0" max="2" value="0"></label><output id="number"></output>
+<section aria-live="polite"><h2 id="heading"></h2><ol id="options"></ol><p id="score"></p><p id="cost"></p></section>
+<p>第三步的条形显示五个数值之间的相对分数。对每个候选计算 Yes 与 No 的 logit 差，再在五个候选之间做 softmax。前两步来自同一对真实换序请求，第三步来自另一项独立实测。两个方法的输入分别计费。</p></main>
+<script type="application/json" id="data">@@DATA@@</script><script>
+const cases=JSON.parse(document.querySelector('#data').textContent);
+const el=id=>document.getElementById(id);
+cases.forEach((r,i)=>el('item').add(new Option('MathQA '+r.id,i)));
+let timer;
+function halt(){clearInterval(timer);timer=null;el('play').textContent='播放'}
+function draw(){const r=cases[+el('item').value],m=r.models[el('mode').value],s=+el('step').value;
+el('question').textContent=r.question;el('number').textContent=(s+1)+' / 3';el('heading').textContent=['字母作答 · 第一次排序','字母作答 · 第二次排序','逐个数值复核'][s];const list=el('options');list.replaceChildren();list.type=s===2?'1':'A';
+const choice=s===2?m.choice:m.choices[s];for(const i of s===2?r.menu.map((_,i)=>i):r.orders[s]){const li=document.createElement('li');li.textContent=r.menu[i];if(s===2){const t=document.createElement('span'),b=document.createElement('span');t.className='track';b.className='bar';b.style.width=(100*m.probabilities[i])+'%';t.append(b);li.append(t,document.createTextNode((100*m.probabilities[i]).toFixed(1)+'%'))}if(i===choice){li.className='chosen';li.append(document.createTextNode(' · 模型选择'))}list.append(li)}
+el('score').textContent='选中 '+r.menu[choice]+'，作者答案 '+r.menu[r.gold]+'。';el('cost').textContent=s===2?'本题五次核验合计提交 '+m.verifier_input+' 个输入 token，另计五个判断 token。':'本题两次排序合计提交 '+m.letters_input+' 个输入 token，另计两个字母 token。'}
+for(const id of ['item','mode','step'])el(id).addEventListener('input',()=>{halt();draw()});
+el('play').onclick=()=>{if(timer){halt();return}if(+el('step').value===2)el('step').value=0;draw();el('play').textContent='暂停';timer=setInterval(()=>{el('step').value=+el('step').value+1;draw();if(+el('step').value===2)halt()},1600)};draw();
+</script></html>

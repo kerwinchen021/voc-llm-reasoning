@@ -1,0 +1,152 @@
+{
+  "status": "training_diagnostic_complete",
+  "source_sha256": "1982e4791824b886e35e749eabcf3996139bff614bcadda28b4a570bc53b4419",
+  "questions": 128,
+  "paired_repeats": 4,
+  "source_input_sha256": {
+    "artifacts/dense-stop-20261113/run/training/new-training-items.json": "62fd5e4c710556a963f53e3f6ef12c000e4f4b1beaf21f6ff7e06001f5f56dbf",
+    "artifacts/dense-stop-20261113/run/training/resource-batches.jsonl": "41fccd66698866142415bb8a880ee9778303fd56c75c2bd51548c184fd468ccb"
+  },
+  "per_action": {
+    "CONTINUE128": {
+      "eligible_prefixes": 128,
+      "paired_corrections": 59,
+      "paired_harms": 25,
+      "mean_gain": 0.06640625,
+      "observed_between_prefix_gain_variance": 0.05362635334645669,
+      "mean_estimated_mc_variance_of_gain_mean": 0.03548177083333333,
+      "estimated_between_prefix_signal_variance": 0.018144582513123363,
+      "estimated_noise_ratio": 0.6616480260013382,
+      "oof_gain_mse": 0.05596753042451462,
+      "oof_gain_spearman": 0.120484958852733
+    },
+    "CONTINUE512": {
+      "eligible_prefixes": 128,
+      "paired_corrections": 70,
+      "paired_harms": 16,
+      "mean_gain": 0.10546875,
+      "observed_between_prefix_gain_variance": 0.056702140748031496,
+      "mean_estimated_mc_variance_of_gain_mean": 0.03352864583333333,
+      "estimated_between_prefix_signal_variance": 0.023173494914698167,
+      "estimated_noise_ratio": 0.5913118162914744,
+      "oof_gain_mse": 0.05799762662466633,
+      "oof_gain_spearman": 0.18942189165814563
+    }
+  },
+  "fixed512_four_repeat_mc_accuracy": 0.787109375,
+  "same_sample_best_action_accuracy": 0.814453125,
+  "two_repeats_select_other_two_score": [
+    {
+      "selector_repeats": [
+        0,
+        1
+      ],
+      "evaluation_repeats": [
+        2,
+        3
+      ],
+      "accuracy": 0.74609375,
+      "fixed512_accuracy": 0.79296875,
+      "accuracy_difference_pp": -4.6875,
+      "action_counts": {
+        "STOP": 100,
+        "CONTINUE128": 19,
+        "CONTINUE512": 9
+      }
+    },
+    {
+      "selector_repeats": [
+        0,
+        2
+      ],
+      "evaluation_repeats": [
+        1,
+        3
+      ],
+      "accuracy": 0.71875,
+      "fixed512_accuracy": 0.78125,
+      "accuracy_difference_pp": -6.25,
+      "action_counts": {
+        "STOP": 97,
+        "CONTINUE128": 20,
+        "CONTINUE512": 11
+      }
+    },
+    {
+      "selector_repeats": [
+        0,
+        3
+      ],
+      "evaluation_repeats": [
+        1,
+        2
+      ],
+      "accuracy": 0.734375,
+      "fixed512_accuracy": 0.79296875,
+      "accuracy_difference_pp": -5.859375,
+      "action_counts": {
+        "STOP": 102,
+        "CONTINUE128": 19,
+        "CONTINUE512": 7
+      }
+    },
+    {
+      "selector_repeats": [
+        1,
+        2
+      ],
+      "evaluation_repeats": [
+        0,
+        3
+      ],
+      "accuracy": 0.73046875,
+      "fixed512_accuracy": 0.78125,
+      "accuracy_difference_pp": -5.078125,
+      "action_counts": {
+        "STOP": 93,
+        "CONTINUE128": 24,
+        "CONTINUE512": 11
+      }
+    },
+    {
+      "selector_repeats": [
+        1,
+        3
+      ],
+      "evaluation_repeats": [
+        0,
+        2
+      ],
+      "accuracy": 0.7578125,
+      "fixed512_accuracy": 0.79296875,
+      "accuracy_difference_pp": -3.515625,
+      "action_counts": {
+        "STOP": 93,
+        "CONTINUE128": 24,
+        "CONTINUE512": 11
+      }
+    },
+    {
+      "selector_repeats": [
+        2,
+        3
+      ],
+      "evaluation_repeats": [
+        0,
+        1
+      ],
+      "accuracy": 0.75,
+      "fixed512_accuracy": 0.78125,
+      "accuracy_difference_pp": -3.125,
+      "action_counts": {
+        "STOP": 96,
+        "CONTINUE128": 23,
+        "CONTINUE512": 9
+      }
+    }
+  ],
+  "split_selector_mean_accuracy": 0.7395833333333334,
+  "test_outcomes_read": false,
+  "controller_or_price_changed": false,
+  "scope": "Training-only opportunity/noise diagnostics. Same-sample best actions have selection optimism; split selectors still need paid counterfactual outcomes and are not deployable policies. Six correlated split results are not six independent experiments. Estimated variance subtraction can be negative and is not a certified irreducible noise floor."
+}

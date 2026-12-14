@@ -1,0 +1,62 @@
+% Page-1 teaser: one decision of the VoC controller (values in the middle panel are illustrative).
+\definecolor{tz-blue}{HTML}{2F6DB5}\definecolor{tz-lblue}{HTML}{DCE8F6}\definecolor{tz-ink}{HTML}{1F2937}
+\definecolor{tz-mute}{HTML}{6B7280}\definecolor{tz-card}{HTML}{F5F7FA}\definecolor{tz-line}{HTML}{D1D5DB}
+\definecolor{tz-think}{HTML}{C9D3E0}\definecolor{tz-green}{HTML}{1E8E5A}\definecolor{tz-orange}{HTML}{E08A2E}
+\begin{center}
+\begin{tikzpicture}[font=\sffamily, >={Stealth[length=2.2mm]}, x=1cm, y=1cm,
+  head/.style={font=\sffamily\bfseries\scriptsize, text=tz-mute, anchor=west},
+  card/.style={fill=tz-card, draw=tz-line, line width=0.4pt, rounded corners=5pt}]
+% ===== A: state ==========================================================
+\node[head] at (0,3.55) {\textcolor{tz-blue}{\large\textbf{1}}\enspace OBSERVED REASONING STATE};
+\fill[card] (0,0.15) rectangle (5.0,3.2);
+\node[anchor=north west, text width=4.6cm, font=\sffamily\footnotesize, text=tz-ink, align=left] at (0.2,3.0)
+  {\textbf{Q.}\;Softball runs from 1:40 to 2:30\,P.M. When does it end?};
+\node[anchor=north west, text width=4.6cm, font=\sffamily\scriptsize\itshape, text=tz-mute, align=left] at (0.2,1.85)
+  {``The class starts at 1:40\,P.M.\ and ends at 2:30\,P.M., so \ldots''};
+\fill[tz-orange] (0.2,0.45) rectangle (1.05,0.63);
+\node[anchor=west, font=\sffamily\scriptsize, text=tz-mute] at (1.12,0.54) {64-token prefix};
+% ===== B: values =========================================================
+\draw[->, tz-mute, line width=0.7pt] (5.15,1.68) -- (5.75,1.68);
+\node[head] at (5.9,3.55) {\textcolor{tz-blue}{\large\textbf{2}}\enspace VALUE OF THE NEXT COMPUTATION};
+\fill[card] (5.9,0.15) rectangle (11.1,3.2);
+\foreach \n/\v/\i in {STOP/0.71/0, VERIFY/0.62/1, CONTINUE/0.58/2, RESTART/0.31/3}{
+  \pgfmathsetmacro{\yy}{2.75-0.55*\i}
+  \ifnum\i=0
+    \fill[tz-blue, rounded corners=2pt] (6.1,\yy-0.19) rectangle (7.65,\yy+0.19);
+    \node[font=\sffamily\bfseries\scriptsize, text=white] at (6.875,\yy) {\n};
+    \fill[tz-blue, rounded corners=1.5pt] (7.8,\yy-0.13) rectangle ++(3.6*\v,0.26);
+    \node[anchor=west, font=\sffamily\bfseries\scriptsize, text=tz-blue] at (7.85+3.6*\v,\yy) {\v};
+  \else
+    \draw[tz-line, fill=white, rounded corners=2pt] (6.1,\yy-0.19) rectangle (7.65,\yy+0.19);
+    \node[font=\sffamily\scriptsize, text=tz-ink] at (6.875,\yy) {\n};
+    \fill[tz-lblue, rounded corners=1.5pt] (7.8,\yy-0.13) rectangle ++(3.6*\v,0.26);
+    \node[anchor=west, font=\sffamily\scriptsize, text=tz-mute] at (7.85+3.6*\v,\yy) {\v};
+  \fi
+}
+\node[anchor=west, font=\scriptsize, text=tz-mute] at (6.1,0.42)
+  {$\widehat Q(s,a)=\Pr[\mathrm{correct}\mid s,a]-\lambda\cdot\mathrm{tokens}$};
+% ===== C: outcome ========================================================
+\draw[->, tz-mute, line width=0.7pt] (11.25,1.68) -- (11.85,1.68);
+\node[head] at (12.0,3.55) {\textcolor{tz-blue}{\large\textbf{3}}\enspace STOP: ANSWER NOW, CAPPED};
+\fill[card] (12.0,0.15) rectangle (17.2,3.2);
+\node[anchor=north west, font=\sffamily\footnotesize, text=tz-ink] at (12.2,3.0)
+  {Answer\;\textbf{2:30\,P.M.}\;\textcolor{tz-green}{\ding{51}}};
+\node[anchor=west, font=\sffamily\scriptsize, text=tz-mute] at (12.2,2.15) {Generated tokens per question};
+% scale: 773 tokens -> 3.0 cm
+\def\s{0.00388}
+\node[anchor=east, font=\sffamily\scriptsize, text=tz-ink] at (13.55,1.6) {Original};
+\fill[tz-orange] (13.65,1.47) rectangle ++(256*\s,0.26);
+\fill[tz-think]  (13.65+256*\s,1.47) rectangle ++(187*\s,0.26);
+\fill[tz-blue!70](13.65+443*\s,1.47) rectangle ++(330*\s,0.26);
+\node[anchor=west, font=\sffamily\scriptsize, text=tz-mute] at (13.65+773*\s+0.05,1.6) {773};
+\node[anchor=east, font=\sffamily\scriptsize\bfseries, text=tz-blue] at (13.55,1.0) {VoC};
+\fill[tz-orange] (13.65,0.87) rectangle ++(64*\s,0.26);
+\fill[tz-blue]   (13.65+64*\s,0.87) rectangle ++(294*\s,0.26);
+\node[anchor=west, font=\sffamily\scriptsize, text=tz-ink] at (13.65+358*\s+0.05,1.0) {358};
+\node[anchor=west, font=\sffamily\bfseries\scriptsize, text=tz-green] at (15.75,1.0) {$-$54\%};
+\node[anchor=west, font=\sffamily\scriptsize, text=tz-mute] at (12.2,0.42)
+  {\textcolor{tz-orange}{$\blacksquare$}\,prefix\;\;\textcolor{tz-think}{$\blacksquare$}\,thinking\;\;\textcolor{tz-blue}{$\blacksquare$}\,answer};
+\end{tikzpicture}
+\captionof{figure}{\textbf{One decision of the VoC controller.} From an observed reasoning prefix (1), a learned estimator scores each feasible next computation by expected correctness minus token cost (2); here STOP wins, so the model answers immediately under a capped budget (3). Middle-panel values are illustrative; token counts are mean generated tokens per MMLU-Pro development question.}
+\label{fig:teaser}
+\end{center}

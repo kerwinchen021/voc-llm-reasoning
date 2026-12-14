@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MathQA · 原生续写预算回放</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#152d30;background:#f3f6f3}body{max-width:1050px;margin:auto;padding:20px}h1{font-size:clamp(1.55rem,4vw,2.25rem)}h2{font-size:1.14rem;margin:0 0 .5rem}header p{max-width:78ch}nav,.cards{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}label{display:grid;gap:3px}select,button,input{font:inherit}button,select{background:white;border:1px solid #899d96;border-radius:5px;padding:5px 10px}button{cursor:pointer}button:disabled{opacity:.5}section{border-top:1px solid #bccdc4;padding:13px 0}.cards b{background:#e3ece7;padding:8px 12px;border-radius:4px;font-size:.95rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:12px;max-height:340px;overflow:auto;font: .92rem/1.55 ui-monospace,monospace}summary{cursor:pointer}table{border-collapse:collapse}th,td{padding:4px 12px;text-align:right;border-bottom:1px solid #d9e1dc}th:first-child{text-align:left}tr.current{background:#dbece4}[hidden]{display:none!important}
+</style><main><header><h1>MathQA 原生续写预算回放</h1><p>351 道历史开发题。95 道由既有算术程序作答，其余 256 道沿用原版 Q 的动作。每一帧对应一个实际核验的截断位置。总量包含输入、生成和程序费用折算。</p></header>
+<nav><label>种子<select id="seed"></select></label><label>查看范围<select id="filter"><option value="all">全部题</option><option value="gained">448 相比 384 答对了</option><option value="lost">448 相比 384 改错了</option><option value="hard">进入原生续写</option><option value="trusted">算术程序直接作答</option></select></label><label>题目<select id="question"></select></label></nav>
+<section><h2 id="q"></h2><p id="body"></p><p id="route"></p>
+<nav><label>追加 token 上限<select id="cap"><option>384</option><option>416</option><option>448</option></select></label><button id="play" type="button">播放三个位置</button></nav>
+<div class="cards" id="metrics"></div><p id="out"></p>
+<details id="init"><summary>初始推理原文</summary><pre id="initial"></pre></details>
+<div id="native"><h2>该位置已生成的续写与终答前缀</h2><pre id="tail"></pre></div>
+<details><summary>完整 Original70 作答与计费</summary><p id="old"></p><pre id="orig"></pre></details></section>
+<section><h2>同一种子的全组账单</h2><table><thead><tr><th>策略</th><th>正确 / 351</th><th>生成 token</th><th>含输入总 token</th></tr></thead><tbody id="aggregate"></tbody></table><p>各档的生成沿用已存原生轨迹。开放状态的数值选项读出另行实测，整策略墙钟尚未测量。</p></section>
+</main><script type="application/json" id="data">__PAYLOAD__</script><script>
+const data=JSON.parse(document.getElementById('data').textContent),by=id=>document.getElementById(id),seeds=by('seed'),qs=by('question'),cap=by('cap');
+for(const s of data.seeds)seeds.add(new Option(s,s));
+let pool=[],timer=null;const show=(id,t)=>by(id).textContent=t;
+const phase={existing:'既有算式',expanded:'扩展算式',intervention:'从续写读出',answer:'从终答前缀读出',complete:'模型自然终答',boxed:'已写出完整选项'};
+function stop(){clearInterval(timer);timer=null;show('play','播放三个位置')}
+function populate(){stop();const key=by('filter').value;pool=data.items.filter(x=>{const c=x.seeds[seeds.value].caps,delta=c['448'].value[0]-c['384'].value[0];return key==='all'||key==='trusted'&&x.trusted||key==='hard'&&!x.trusted||key==='gained'&&delta>0||key==='lost'&&delta<0});qs.replaceChildren(...pool.map((x,i)=>new Option(x.id,i)));by('play').disabled=!pool.length;render()}
+function render(){const x=pool[Number(qs.value)];if(!x){show('q','该筛选下没有题目');return}const s=x.seeds[seeds.value],v=s.caps[cap.value];show('q',x.id);show('body',x.question);
+show('route','动作 '+s.action+'　参考答案 '+x.answer+'　'+phase[v.phase]);by('metrics').replaceChildren(...[v.value[0]?'答对':'答错','生成 '+v.value[1],'含输入总量 '+v.value[2]].map(t=>{const el=document.createElement('b');el.textContent=t;return el}));show('out','本档作答　'+v.output);by('init').hidden=x.trusted;by('native').hidden=x.trusted;show('initial',s.initial||'');show('tail',[v.intervention,v.answer_prefix].filter(Boolean).join('\n\n'));show('orig',s.output);show('old',(s.original[0]?'答对':'答错')+'，生成 '+s.original[1]+'，总量 '+s.original[2]);
+const j=data.seeds.indexOf(Number(seeds.value));by('aggregate').replaceChildren(...['original','384','416','448'].map(k=>{const tr=document.createElement('tr');tr.classList.toggle('current',k===cap.value);for(const [i,t] of [k==='original'?'Original70':k+' token',...data.totals[k][j]].entries()){const cell=document.createElement(i===0?'th':'td');cell.textContent=t.toLocaleString();tr.append(cell)}return tr}))}
+seeds.onchange=by('filter').onchange=populate;qs.onchange=cap.onchange=()=>{stop();render()};by('play').onclick=()=>{if(timer){stop();return}cap.selectedIndex=0;render();show('play','暂停');timer=setInterval(()=>{if(cap.selectedIndex===2){stop();return}cap.selectedIndex++;render()},1400)};populate();
+</script></html>

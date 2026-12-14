@@ -1,0 +1,48 @@
+#!/bin/zsh
+# VoC signal acquisition: upload, smoke test one batch, start the full run in the background.
+# Called by panfeng_scheduler with $SSH (ssh prefix) and CUDA_VISIBLE_DEVICES=1; cwd = this directory.
+set -u
+ZIP=../panfeng-signal-acquisition.zip
+ZIPSHA=317c3524c162cec16746f767d056f816866ba6b58f553ba9a7807746f964097f
+RUN=/workspace/voc/signal-acquisition
+[ "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" = "$ZIPSHA" ] || { echo "package hash mismatch"; exit 2; }
+MODEL=$(${=SSH} 'bash -s' <<'FIND'
+M=""
+f0=/workspace/voc/qwen3-0.6b/model.safetensors
+[ -f "$f0" ] && [ "$(sha256sum "$f0" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && M=/workspace/voc/qwen3-0.6b
+[ -n "$M" ] || for f in $(find -L /workspace -maxdepth 8 -name model.safetensors 2>/dev/null | sort -u); do
+  [ "$(sha256sum "$f" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && { M=$(dirname "$f"); break; }
+done
+A=$(df -BM --output=avail /workspace | tail -1 | tr -dc 0-9)
+if [ -z "$M" ] && [ "$A" -gt 1900 ]; then
+  /venv/main/bin/python -c "from huggingface_hub import snapshot_download as s; s('Qwen/Qwen3-0.6B', revision='c1899de289a04d12100db370d81485cdf75e47ca', local_dir='/workspace/voc/qwen3-0.6b')" >/dev/null 2>&1
+  f=/workspace/voc/qwen3-0.6b/model.safetensors
+  [ -f "$f" ] && [ "$(sha256sum "$f" | cut -c1-64)" = f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b ] && M=/workspace/voc/qwen3-0.6b
+fi
+echo "$M"
+FIND
+)
+[ -n "$MODEL" ] || { echo "pinned Qwen3-0.6B weights not found"; ${=SSH} 'find -L /workspace -maxdepth 8 -name model.safetensors -exec ls -laL {} \; 2>/dev/null | head; df -h /workspace | tail -1'; exit 3; }
+echo "model $MODEL"
+${=SSH} "mkdir -p $RUN && cat > $RUN/pkg.zip" < "$ZIP" || exit 4
+${=SSH} "cd $RUN && rm -rf pkg && mkdir pkg && cd pkg && python3 -m zipfile -e ../pkg.zip . && chmod +x run.sh" || exit 4
+echo "import check"
+${=SSH} "cd $RUN/pkg && PYTHONPATH=\$PWD:\$PWD/base HF_HUB_OFFLINE=1 /venv/main/bin/python -c 'import run_signal_acquisition' 2>&1 | tail -3" > import.log
+if grep -q "ModuleNotFoundError" import.log; then
+  MISSING=$(grep -o "No module named '[^']*'" import.log | sed "s/No module named '//; s/'//" | cut -d. -f1 | sort -u | tr '\n' ' ')
+  echo "installing missing: $MISSING"
+  A=$(${=SSH} "df -BM --output=avail /workspace | tail -1 | tr -dc 0-9")
+  [ "${A:-0}" -gt 300 ] || { echo "disk too small for pip: ${A}M"; exit 6; }
+  for i in 1 2 3 4 5; do
+    ${=SSH} "/venv/main/bin/python -m pip install -q --no-cache-dir $MISSING scikit-learn 2>&1 | tail -2"
+    ${=SSH} "cd $RUN/pkg && PYTHONPATH=\$PWD:\$PWD/base HF_HUB_OFFLINE=1 /venv/main/bin/python -c 'import run_signal_acquisition' 2>&1 | tail -3" > import.log
+    grep -q "ModuleNotFoundError" import.log || break
+    MISSING=$(grep -o "No module named '[^']*'" import.log | sed "s/No module named '//; s/'//" | cut -d. -f1 | sort -u | tr '\n' ' ')
+    echo "still missing: $MISSING"
+  done
+fi
+grep -q "Error" import.log && { cat import.log; echo "import check failed"; exit 7; }
+echo "smoke"
+${=SSH} "cd $RUN/pkg && timeout 1500 ./run.sh $MODEL $RUN/smoke --smoke > $RUN/smoke.log 2>&1" || { ${=SSH} "tail -30 $RUN/smoke.log"; echo "smoke failed"; exit 5; }
+${=SSH} "cd $RUN/pkg && setsid nohup ./run.sh $MODEL $RUN/out < /dev/null > $RUN/full.log 2>&1 & echo \$! > $RUN/pid" < /dev/null
+echo "started full run"

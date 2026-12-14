@@ -1,0 +1,74 @@
+{
+  "questions": 477,
+  "sources": {
+    "mmlupro-budget-frontier-live/AUDIT.json": "82ba190a92f1d357acb7a8075880788c93dea99c4b54f36d7023165ac75805e9",
+    "mmlupro-cap512-continuation-development/AUDIT.json": "1c1e7e1f4bd4823f6a66028ac96c4d408c47cec1590bf7d4b4d9ba26cee7c690",
+    "mmlupro-477-route-confirmation/AUDIT.json": "2a0f169e89032155ffed84b4b01954d56d262ba3e62fa25a5475addcdb986675",
+    "mmlupro-bounded-correction-development/AUDIT.json": "f075b21e8f779450658d2fde951cd4adc82288ce083f6690b00c2b4b649b9ec7",
+    "mmlupro-blind-restart-development/ACQUISITION.json": "602b4b686f2d06dfafe87fc8fe2b63c83b2866543f5cb02e4ed9c9f9e29c015d",
+    "mmlupro-cap512-complete-retry-panel-development/ACQUISITION.json": "afe5b87d1d1024d4e15bfa54255fd9590a6c8536ce2bfd952adec0853d594b5f",
+    "mmlupro-cap512-long-resume-development/ACQUISITION.json": "319c3b315cfeb3f590773c87f0410a4e17e138518d7c5a411c0959f021027420",
+    "mmlupro-cap512-raw-readout-development/ACQUISITION.json": "4fcc185509f25d6e5d47af3cd624d2e14c3dccf763d600764c8c70379f9c3a02",
+    "mmlupro-477-full-batch-development/AUDIT.json": "456957aabb0563c12b74fa713374549da0ddef0a8c669c7dba570e5afcb478b7",
+    "mmlupro-cap384-raw-readout-477-development/AUDIT.json": "d13384b0063cb8a8a7ee81bdcf50a73268c6f071cac1fdebf80662f7b7cad3e5",
+    "mmlupro-cap512-mid-resume-routing-development/AUDIT.json": "4963c5df7b23260a60e65004c7423ad47c59eb80c8ddec21e9a29e952bbaa7bd",
+    "mmlupro-cap320-raw-readout-477-development/AUDIT.json": "7c3b845fd272a4df1d93def5d5206de29743ef5675bf79e6c4c599be6b211a71"
+  },
+  "results": {
+    "384_only": {
+      "by_seed": {
+        "103303": {
+          "correct": 189,
+          "original_correct": 185,
+          "generated_saving_pct": 56.06213872832371,
+          "generated": 164187,
+          "total_saving_pct": 38.604935339074984,
+          "submitted": 337240,
+          "extra_headroom_relative_to_late_policy": 19719
+        },
+        "103307": {
+          "correct": 189,
+          "original_correct": 188,
+          "generated_saving_pct": 57.213328032958685,
+          "generated": 165753,
+          "total_saving_pct": 39.73921975359773,
+          "submitted": 346410,
+          "extra_headroom_relative_to_late_policy": 18269
+        }
+      },
+      "chosen_for_both_seeds": {
+        "stop_384": 156,
+        "late_512": 321
+      }
+    },
+    "320_and_384": {
+      "by_seed": {
+        "103303": {
+          "correct": 186,
+          "original_correct": 185,
+          "generated_saving_pct": 58.70450652965105,
+          "generated": 154313,
+          "total_saving_pct": 38.03362710934688,
+          "submitted": 351780,
+          "extra_headroom_relative_to_late_policy": 29593
+        },
+        "103307": {
+          "correct": 189,
+          "original_correct": 188,
+          "generated_saving_pct": 59.75053821174308,
+          "generated": 155924,
+          "total_saving_pct": 39.79816710220246,
+          "submitted": 355738,
+          "extra_headroom_relative_to_late_policy": 28098
+        }
+      },
+      "chosen_for_both_seeds": {
+        "stop_320": 435,
+        "late_512": 33,
+        "stop_384": 9
+      }
+    }
+  },
+  "runner": "4f18d19b0b9e46db98b03c19000a54268ec89a5709edd3874e1e8bb2f005a95b",
+  "scope": "Hindsight on exposed 477 states only. For every question, use the same cap choice in both seeds, starting from the exact held late policy. Minimize generation subject to each seed meeting the existing accuracy and budget thresholds. Outcomes, which a real selector does not observe before choosing, are required here. No new inference or policy fitting."
+}

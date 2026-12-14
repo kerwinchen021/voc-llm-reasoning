@@ -1,0 +1,462 @@
+{
+  "stage": "Post-hoc scoring sensitivity, after unblinding; not the primary endpoint",
+  "definition": "Post-hoc scoring sensitivity; never changes frozen labels or controller choices.\n\nAccept a leading currency symbol and a complete, true arithmetic equality in an\nexplicit answer. Do not strip units, select numbers from prose or convert units.\nThe original numeric grader and primary study remain unchanged.\n",
+  "questions": 30,
+  "rollouts": 196,
+  "gold_source": "https://huggingface.co/datasets/openai/gsm8k/tree/740312add88f781978c0658806c59bc2815b9866/main",
+  "gold_parquet_sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+  "original_grades_reproduced": true,
+  "changed_rows": [
+    {
+      "problem_id": "gsm8k:test:563",
+      "action": "CONTINUE",
+      "repeat": 1,
+      "gold": "12",
+      "original": {
+        "correct": false,
+        "status": "invalid_answer",
+        "prediction": "\\$3"
+      },
+      "surface_audit": {
+        "correct": false,
+        "status": "ok",
+        "prediction": "\\$3"
+      }
+    },
+    {
+      "problem_id": "gsm8k:test:986",
+      "action": "STOP",
+      "repeat": 1,
+      "gold": "70",
+      "original": {
+        "correct": false,
+        "status": "invalid_answer",
+        "prediction": "\\$70.00"
+      },
+      "surface_audit": {
+        "correct": true,
+        "status": "ok",
+        "prediction": "\\$70.00"
+      }
+    },
+    {
+      "problem_id": "gsm8k:test:986",
+      "action": "RESTART",
+      "repeat": 1,
+      "gold": "70",
+      "original": {
+        "correct": false,
+        "status": "invalid_answer",
+        "prediction": "\\$70"
+      },
+      "surface_audit": {
+        "correct": true,
+        "status": "ok",
+        "prediction": "\\$70"
+      }
+    },
+    {
+      "problem_id": "gsm8k:test:401",
+      "action": "CONTINUE",
+      "repeat": 0,
+      "gold": "14400",
+      "original": {
+        "correct": false,
+        "status": "invalid_answer",
+        "prediction": "\\$14,400"
+      },
+      "surface_audit": {
+        "correct": true,
+        "status": "ok",
+        "prediction": "\\$14,400"
+      }
+    },
+    {
+      "problem_id": "gsm8k:test:382",
+      "action": "STOP",
+      "repeat": 0,
+      "gold": "350",
+      "original": {
+        "correct": false,
+        "status": "invalid_answer",
+        "prediction": "130 + 220 = 350"
+      },
+      "surface_audit": {
+        "correct": true,
+        "status": "ok",
+        "prediction": "130 + 220 = 350"
+      }
+    }
+  ],
+  "unchanged_controller_choices": true,
+  "budget_matched_gap_vs_fixed_mixtures": {
+    "VoC_lambda_0": {
+      "mean_accuracy_gap": 0.012855537404562467,
+      "bootstrap_95": {
+        "low": -0.04123630371553987,
+        "high": 0.04481092010548154,
+        "degenerate": false
+      },
+      "feasible_resample_fraction": 1.0
+    },
+    "VoC_lambda_0.1": {
+      "mean_accuracy_gap": 8.57344780044178e-05,
+      "bootstrap_95": {
+        "low": -0.047010635395370426,
+        "high": 0.025487868706456782,
+        "degenerate": false
+      },
+      "feasible_resample_fraction": 1.0
+    },
+    "VoC_lambda_0.8": {
+      "mean_accuracy_gap": 0.0,
+      "bootstrap_95": {
+        "low": 0.0,
+        "high": 0.0,
+        "degenerate": true
+      },
+      "feasible_resample_fraction": 1.0
+    },
+    "VoC_r4_lambda_0.1": {
+      "mean_accuracy_gap": 0.01603871954398528,
+      "bootstrap_95": {
+        "low": -0.02950343664131643,
+        "high": 0.04484239444753325,
+        "degenerate": false
+      },
+      "feasible_resample_fraction": 1.0
+    }
+  },
+  "bootstrap": {
+    "unit": "question",
+    "samples": 20000,
+    "seed": 42,
+    "note": "Post-hoc, pointwise exploratory intervals, not simultaneous confidence."
+  },
+  "policy_points": [
+    {
+      "name": "STOP",
+      "questions": 30,
+      "accuracy": 0.65,
+      "mean_full_generated_tokens": 593.0166666666667,
+      "mean_full_input_tokens_submitted": 441.46666666666664,
+      "mean_full_solver_s": 26.061580649966654,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "mean_controller_s_cpu": 0.0,
+      "action_counts_questions": {
+        "STOP": 30
+      }
+    },
+    {
+      "name": "CONTINUE_ELSE_STOP",
+      "questions": 30,
+      "accuracy": 0.7333333333333333,
+      "mean_full_generated_tokens": 939.55,
+      "mean_full_input_tokens_submitted": 1184.95,
+      "mean_full_solver_s": 41.25679109215004,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "mean_controller_s_cpu": 0.0,
+      "action_counts_questions": {
+        "CONTINUE": 30
+      }
+    },
+    {
+      "name": "VERIFY_ELSE_STOP",
+      "questions": 30,
+      "accuracy": 0.6666666666666666,
+      "mean_full_generated_tokens": 716.7666666666667,
+      "mean_full_input_tokens_submitted": 657.0,
+      "mean_full_solver_s": 31.445364410783288,
+      "mean_tool_calls": 0.26666666666666666,
+      "mean_tool_s": 5.449850000900369e-05,
+      "mean_controller_s_cpu": 0.0,
+      "action_counts_questions": {
+        "STOP": 22,
+        "VERIFY": 8
+      }
+    },
+    {
+      "name": "RESTART_ELSE_STOP",
+      "questions": 30,
+      "accuracy": 0.7666666666666667,
+      "mean_full_generated_tokens": 1072.5333333333333,
+      "mean_full_input_tokens_submitted": 806.9833333333333,
+      "mean_full_solver_s": 46.75551325950001,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "mean_controller_s_cpu": 0.0,
+      "action_counts_questions": {
+        "RESTART": 30
+      }
+    },
+    {
+      "name": "VoC_lambda_0",
+      "questions": 30,
+      "accuracy": 0.6833333333333333,
+      "mean_full_generated_tokens": 677.1833333333333,
+      "mean_full_input_tokens_submitted": 584.3333333333334,
+      "mean_full_solver_s": 29.90148683109997,
+      "mean_tool_calls": 0.03333333333333333,
+      "mean_tool_s": 6.0051166675142065e-06,
+      "mean_controller_s_cpu": 0.000371133233302127,
+      "action_counts_questions": {
+        "CONTINUE": 4,
+        "STOP": 25,
+        "VERIFY": 1
+      }
+    },
+    {
+      "name": "VoC_lambda_0.1",
+      "questions": 30,
+      "accuracy": 0.6666666666666666,
+      "mean_full_generated_tokens": 661.1666666666666,
+      "mean_full_input_tokens_submitted": 555.7333333333333,
+      "mean_full_solver_s": 29.203618146633282,
+      "mean_tool_calls": 0.03333333333333333,
+      "mean_tool_s": 6.0051166675142065e-06,
+      "mean_controller_s_cpu": 0.0003202512666106827,
+      "action_counts_questions": {
+        "CONTINUE": 3,
+        "STOP": 26,
+        "VERIFY": 1
+      }
+    },
+    {
+      "name": "VoC_lambda_0.8",
+      "questions": 30,
+      "accuracy": 0.65,
+      "mean_full_generated_tokens": 593.0166666666667,
+      "mean_full_input_tokens_submitted": 441.46666666666664,
+      "mean_full_solver_s": 26.061891766633323,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "mean_controller_s_cpu": 0.00031111666666703284,
+      "action_counts_questions": {
+        "STOP": 30
+      }
+    },
+    {
+      "name": "VoC_r4_lambda_0.1",
+      "questions": 30,
+      "accuracy": 0.6833333333333333,
+      "mean_full_generated_tokens": 664.1,
+      "mean_full_input_tokens_submitted": 557.1333333333333,
+      "mean_full_solver_s": 29.326457991266693,
+      "mean_tool_calls": 0.0,
+      "mean_tool_s": 0.0,
+      "mean_controller_s_cpu": 0.0003608551000221875,
+      "action_counts_questions": {
+        "CONTINUE": 4,
+        "STOP": 26
+      }
+    }
+  ],
+  "paired_vs_continue": {
+    "STOP": {
+      "accuracy": {
+        "mean_difference": -0.08333333333333333,
+        "bootstrap_95": {
+          "low": -0.15,
+          "high": -0.016666666666666666,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -346.53333333333336,
+        "bootstrap_95": {
+          "low": -458.8675,
+          "high": -167.84833333333347,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -15.195210442183383,
+        "bootstrap_95": {
+          "low": -20.221670224805877,
+          "high": -7.233371998441298,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "VERIFY_ELSE_STOP": {
+      "accuracy": {
+        "mean_difference": -0.06666666666666667,
+        "bootstrap_95": {
+          "low": -0.13333333333333333,
+          "high": -0.016666666666666666,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -222.78333333333333,
+        "bootstrap_95": {
+          "low": -366.6175,
+          "high": -35.19958333333337,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -9.81142668136675,
+        "bootstrap_95": {
+          "low": -16.189528804406738,
+          "high": -1.4713325817676375,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "RESTART_ELSE_STOP": {
+      "accuracy": {
+        "mean_difference": 0.03333333333333333,
+        "bootstrap_95": {
+          "low": -0.05,
+          "high": 0.11666666666666667,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": 132.98333333333332,
+        "bootstrap_95": {
+          "low": -40.15416666666666,
+          "high": 312.38458333333324,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": 5.498722167349973,
+        "bootstrap_95": {
+          "low": -2.9790978381450284,
+          "high": 13.942473073871666,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "VoC_lambda_0": {
+      "accuracy": {
+        "mean_difference": -0.05,
+        "bootstrap_95": {
+          "low": -0.1,
+          "high": 0.0,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -262.3666666666667,
+        "bootstrap_95": {
+          "low": -387.85,
+          "high": -79.43291666666671,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -11.355304261050067,
+        "bootstrap_95": {
+          "low": -16.872390961312114,
+          "high": -3.2594063262318502,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "VoC_lambda_0.1": {
+      "accuracy": {
+        "mean_difference": -0.06666666666666667,
+        "bootstrap_95": {
+          "low": -0.13333333333333333,
+          "high": -0.016666666666666666,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -278.3833333333333,
+        "bootstrap_95": {
+          "low": -402.4004166666667,
+          "high": -98.3116666666671,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -12.053172945516755,
+        "bootstrap_95": {
+          "low": -17.519219501610884,
+          "high": -4.099671810277693,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "VoC_lambda_0.8": {
+      "accuracy": {
+        "mean_difference": -0.08333333333333333,
+        "bootstrap_95": {
+          "low": -0.15,
+          "high": -0.016666666666666666,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -346.53333333333336,
+        "bootstrap_95": {
+          "low": -458.8675,
+          "high": -167.84833333333347,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -15.194899325516714,
+        "bootstrap_95": {
+          "low": -20.22136588873499,
+          "high": -7.233060684526308,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    },
+    "VoC_r4_lambda_0.1": {
+      "accuracy": {
+        "mean_difference": -0.05,
+        "bootstrap_95": {
+          "low": -0.11666666666666667,
+          "high": 0.0,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_generated_tokens": {
+        "mean_difference": -275.45,
+        "bootstrap_95": {
+          "low": -400.98333333333335,
+          "high": -95.44625000000033,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      },
+      "full_solver_s": {
+        "mean_difference": -11.930333100883344,
+        "bootstrap_95": {
+          "low": -17.447007641004124,
+          "high": -3.964019746111274,
+          "degenerate": false,
+          "note": "Exploratory paired question-bootstrap percentile interval."
+        }
+      }
+    }
+  },
+  "source_sha256": "a5ca1f7cbc65ed1fcd8ef79cae1004ab9f128f9133fcc0545dcf69ea6d6be24a"
+}

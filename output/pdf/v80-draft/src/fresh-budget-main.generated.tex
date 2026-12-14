@@ -1,0 +1,23 @@
+
+\subsection{Frozen Policies on Fresh GSM8K Questions}
+\label{sec:fresh-budget}
+We evaluate 48 new GSM8K questions at budgets 4,000 and 4,608 using three prefix seeds per question, frozen controllers, and paired action outcomes. Table~\ref{tab:fresh-budget-key} gives the operating points. The deterministic mode reduces output tokens and component time by 18.67\% and 18.86\% relative to same-fit greedy. Its accuracy difference is $-1.62$ percentage points with a 95\% interval of $[-5.32,2.08]$ points. The independent expected-cost WAPE is 10.14\%. Against ordinary Softmax, the reference sampler saves 11.43\% of generated tokens.
+
+\begin{table}[t]
+\centering\small
+\caption{Fresh GSM8K operating points. Tokens and seconds are per question. The fixed mixture is an expected outcome using predetermined weights.}
+\label{tab:fresh-budget-key}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Acc. (\%) & Tokens & Sec.\\
+\midrule
+Original greedy & 75.00 & 575.47 & 15.897\\
+Same-fit greedy & 75.00 & 666.82 & 17.424\\
+Deterministic mode & 73.38 & 542.33 & 14.138\\
+Reference sampler & 76.62 & 683.27 & 17.903\\
+Fixed STOP at 4608 & 74.31 & 473.84 & 13.013\\
+Fixed mixture & 74.77 & 519.03 & 14.132\\
+\bottomrule
+\end{tabular}
+\end{table}
+Independent reference continuations separate the predicted sacrifice of spreading probability from the value recovered by correcting a ranking error. The net gain relative to greedy is 0.0268 with a 95\% interval $[-0.0056,0.0659]$. Appendix~\ref{app:fresh-budget} gives the protocol, prior-only comparison, and independent cost forecasts.

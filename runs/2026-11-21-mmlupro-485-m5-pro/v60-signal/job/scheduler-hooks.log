@@ -1,0 +1,86 @@
+
+== 2026-11-23T11:58:26-05:00 start.sh
+model /workspace/voc/qwen3-0.6b
+import check
+smoke
+smoke failed
+bash: line 1: /workspace/voc/v60-signal/smoke.log: No space left on device
+tail: cannot open '/workspace/voc/v60-signal/smoke.log' for reading: No such file or directory
+
+== 2026-11-23T12:58:00-05:00 start.sh
+free MB: 16285M
+model /workspace/voc/qwen3-0.6b
+import check
+installing missing: tokenizers 
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+still missing: pyarrow 
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+smoke
+Traceback (most recent call last):
+  File "/workspace/voc/v60-signal/pkg/base/voc_baseline/inference.py", line 53, in __init__
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+ModuleNotFoundError: No module named 'transformers'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/voc/v60-signal/pkg/run_v60_signal.py", line 143, in <module>
+    run(args.model.resolve(), args.output.resolve(), args.smoke)
+  File "/workspace/voc/v60-signal/pkg/run_v60_signal.py", line 93, in run
+    backend = SignalBackend(ModelConfig(id=str(model), revision=portable_voc.REVISION, device="cuda",
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/voc/v60-signal/pkg/signal_backend.py", line 24, in __init__
+    super().__init__(config, sampling)
+  File "/workspace/voc/v60-signal/pkg/base/torch_voc_backend.py", line 12, in __init__
+    super().__init__(config,sampling)
+  File "/workspace/voc/v60-signal/pkg/base/voc_baseline/inference.py", line 55, in __init__
+    raise RuntimeError("Install real inference dependencies: pip install -e '.[hf]'") from exc
+RuntimeError: Install real inference dependencies: pip install -e '.[hf]'
+smoke failed
+
+== 2026-11-23T13:01:36-05:00 start.sh
+free MB: 14456M
+1.5G	/workspace/voc/qwen3-0.6b
+model /workspace/voc/qwen3-0.6b
+import check
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+transformers 5.24.0
+smoke
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:  76%|███████▌  | 237/311 [00:00<00:00, 2352.47it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 2587.60it/s]
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+Traceback (most recent call last):
+  File "/workspace/voc/v60-signal/pkg/run_v60_signal.py", line 143, in <module>
+    run(args.model.resolve(), args.output.resolve(), args.smoke)
+  File "/workspace/voc/v60-signal/pkg/run_v60_signal.py", line 118, in run
+    arm, signals, reads, rsec = measure(backend, q, v60, scorer, [(p, seed) for p in batch], questions)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/voc/v60-signal/pkg/run_v60_signal.py", line 54, in measure
+    add_in, add_out = late_choice(backend, v60.short, pairs, state, rows, scorer)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/voc/v60-signal/pkg/base/mmlupro_route_confirmation.py", line 131, in late_choice
+    for i,case,(value,margin,selected_cost) in zip(slots,queue,scorer(backend,queue),strict=True):
+                                                               ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/voc/v60-signal/pkg/study/numeric_checkpoint_development.py", line 40, in score_letter_batch
+    import mlx.core as mx
+ModuleNotFoundError: No module named 'mlx'
+smoke failed
+
+== 2026-11-23T13:06:53-05:00 start.sh
+free MB: 14279M
+1.5G	/workspace/voc/qwen3-0.6b
+model /workspace/voc/qwen3-0.6b
+import check
+transformers 5.24.0
+smoke
+started full run
+
+== 2026-11-23T13:50:07-05:00 status.sh
+complete
+
+== 2026-11-23T13:50:10-05:00 fetch.sh
+complete 276 / 276 receipt mismatches: 0

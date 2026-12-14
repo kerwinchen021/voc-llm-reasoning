@@ -1,0 +1,84 @@
+{
+  "train_questions": 13,
+  "advantage_calibration": {
+    "CONTINUE": 0.741135597206249,
+    "VERIFY": 0.5848971999874517,
+    "RESTART": 0.5693551409496285
+  },
+  "train_states": 13,
+  "validation_states": 7,
+  "calibration": {
+    "STOP": {
+      "states": 7,
+      "mae": 0.41311916420092093,
+      "rmse": 0.4943491393358128,
+      "absolute_residual_q90": 0.8295982414535527
+    },
+    "CONTINUE": {
+      "states": 7,
+      "mae": 0.206015097649797,
+      "rmse": 0.24186481778395774,
+      "absolute_residual_q90": 0.41749564462166555
+    },
+    "VERIFY": {
+      "states": 2,
+      "mae": 0.4970990573145651,
+      "rmse": 0.6806326585089248,
+      "absolute_residual_q90": 0.9620220004415928
+    },
+    "RESTART": {
+      "states": 7,
+      "mae": 0.3238294097910022,
+      "rmse": 0.3662403887050286,
+      "absolute_residual_q90": 0.521015890040615
+    }
+  },
+  "note": "Validation diagnostics; use independent test problems for final claims",
+  "label_diagnostics": {
+    "states": 20,
+    "questions": 20,
+    "eligible_action_states": {
+      "STOP": 20,
+      "CONTINUE": 20,
+      "VERIFY": 5,
+      "RESTART": 20
+    },
+    "remaining_budgets": [
+      4608
+    ],
+    "paired_advantages": {
+      "CONTINUE": {
+        "states": 20,
+        "positive_mean_fraction": 0.3,
+        "mean_advantage": 0.07966796875,
+        "mean_paired_standard_error": 0.11697540984460397
+      },
+      "VERIFY": {
+        "states": 5,
+        "positive_mean_fraction": 0.2,
+        "mean_advantage": 0.058188476562499994,
+        "mean_paired_standard_error": 0.14108408877958994
+      },
+      "RESTART": {
+        "states": 20,
+        "positive_mean_fraction": 0.15,
+        "mean_advantage": -0.039753417968749996,
+        "mean_paired_standard_error": 0.14772954175805614
+      }
+    },
+    "warnings": [
+      "A single remaining budget cannot validate budget-awareness benefits"
+    ],
+    "note": "Positive sampled advantage is a noisy label diagnostic, not a policy improvement claim"
+  },
+  "offline_policy": {
+    "validation_states": 7,
+    "mean_empirical_oracle_regret": 0.12937709263392858,
+    "value_rmse": 0.41627767798803894,
+    "empirical_interval_coverage": 1.0,
+    "action_counts": {
+      "STOP": 7
+    },
+    "note": "Calibration-set diagnostics versus a noisy sampled one-step oracle; not independent test results or online accuracy"
+  }
+}

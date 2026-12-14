@@ -1,0 +1,42 @@
+\subsection{Explicit-unit MathQA transfer}
+\label{app:mathqa-unit-transfer}
+The study uses 816 distinct MathQA questions with an explicit answer unit and two new
+inference seeds. The unchanged cascade uses a 640-token finalization cap. It calls VERIFY
+when the capped answer lacks a legal option and uses RESTART after an invalid VERIFY result. A separate percent-template
+arm admits 33 additional questions. Each affected hardware batch executes
+both variants. Identical batches share one measured execution.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Accuracy (pp) & 95\% interval & Seeds (pp) & Output saved (\%) & Time saved (\%) \\
+\midrule
+640-token cascade & +0.55 & [-0.98, +2.08] & +0.25, +0.86 & 34.62 & 41.37 \\
+Cascade + percent route & +2.02 & [+0.31, +3.80] & +1.35, +2.70 & 37.96 & 42.50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On the 66 draws affected by the percent route, Original70 answers
+38 correctly, the unchanged cascade answers
+36 correctly, and the percent route answers
+62 correctly. The separately run arm yields two fewer correct answers elsewhere in the affected
+hardware groups. The prespecified wording sensitivity contains
+155 lower-overlap questions and
+661 higher-overlap questions. The unchanged cascade's
+accuracy effects are +0.97 and
++0.45 points in those two subgroups.
+
+Pooling the unchanged cascade across the two prospective cohorts gives
++0.58 points in accuracy with a 95\% interval of
+[-0.91, +2.10], and 41.28\% fewer generated tokens
+over 1,712 questions. The four seed effects are +1.45, -0.22, +0.25, +0.86 points.
+The paired intervals resample complete eight-question groups within each cohort.
+In the pooled wording sensitivity, the unchanged cascade gains 2.53 points
+on 415 lower-overlap questions and saves 45.46\% of generated tokens.
+The 95\% accuracy interval is [-0.85, +5.91] points.
+On the explicit-unit cohort, the unchanged cascade and the percent arm save
+17.11\% and 21.56\% of submitted plus generated tokens, respectively.
+These percentages accommodate the two feasible lengths of the restart suffix.
+

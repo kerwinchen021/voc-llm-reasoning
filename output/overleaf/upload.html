@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Open VoC paper in Overleaf</title>
+<p id="s">Preparing…</p>
+<form id="f" method="POST" action="https://www.overleaf.com/docs">
+<input type="hidden" name="snip_uri" id="u"><input type="hidden" name="snip_name" value="compute-optimal-stochastic-reasoning.zip">
+<input type="hidden" name="engine" value="pdflatex"><button id="b" disabled>Open in Overleaf</button></form>
+<script>
+fetch('voc-paper-overleaf.zip').then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).then(d=>{
+ document.getElementById('u').value=d.replace(/^data:[^;]*;/,'data:application/zip;');
+ document.getElementById('s').textContent='Ready: '+d.length+' chars';document.getElementById('b').disabled=false;});
+</script>

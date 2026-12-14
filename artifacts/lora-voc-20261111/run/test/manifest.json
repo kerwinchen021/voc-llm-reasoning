@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "purpose": "lora_voc_evaluation",
+  "graders": [
+    "numeric_v2"
+  ],
+  "verification_protocol": 2,
+  "fixture_only": false,
+  "model": {
+    "backend": "vllm",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "requested_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "resolved_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "device": "cuda",
+    "dtype": "float16",
+    "versions": {
+      "vllm": "0.11.2",
+      "torch": "2.9.0",
+      "transformers": "4.57.6"
+    },
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "context_limit": 8192,
+    "prefix_caching": false,
+    "enforce_eager": true,
+    "max_num_seqs": 16
+  },
+  "run_config": {
+    "name": "lora-voc-test128",
+    "backend": "vllm",
+    "purpose": "evaluation",
+    "model": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "device": "cuda",
+      "dtype": "float16",
+      "local_files_only": true
+    },
+    "data": {
+      "source": "jsonl",
+      "split": "train",
+      "partition": "all",
+      "revision": "main",
+      "limit": null,
+      "seed": 42,
+      "path": "/opt/voc-pilot/lora-study-run-20261111-followup/examples/cohorts/lora-voc-20261111/test128.jsonl"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "reasoning_budgets": [
+      256
+    ],
+    "answer_budget": 4096,
+    "seeds": [
+      42
+    ]
+  },
+  "settings": {
+    "run_config": "lora_voc_test128_data.json",
+    "checkpoints": [
+      256
+    ],
+    "remaining_tokens": 5632,
+    "step_tokens": 1536,
+    "repeats": 1,
+    "actions": [
+      "STOP",
+      "CONTINUE",
+      "VERIFY",
+      "RESTART"
+    ],
+    "remaining_budgets": [
+      5632
+    ]
+  },
+  "dataset": {
+    "source": "/opt/voc-pilot/lora-study-run-20261111-followup/examples/cohorts/lora-voc-20261111/test128.jsonl",
+    "sha256": "b28f4687feddb051f198b1127bc6758db69204ee0b631ac84da5511dc0a09f7f",
+    "split": "train",
+    "partition": "all",
+    "selection_seed": 42,
+    "ids": [
+      "gsm8k:train:5718",
+      "gsm8k:train:3678",
+      "gsm8k:train:567",
+      "gsm8k:train:3747",
+      "gsm8k:train:1006",
+      "gsm8k:train:2274",
+      "gsm8k:train:60",
+      "gsm8k:train:3951",
+      "gsm8k:train:3541",
+      "gsm8k:train:2399",
+      "gsm8k:train:2202",
+      "gsm8k:train:847",
+      "gsm8k:train:3762",
+      "gsm8k:train:4696",
+      "gsm8k:train:6435",
+      "gsm8k:train:4552",
+      "gsm8k:train:6307",
+      "gsm8k:train:6274",
+      "gsm8k:train:731",
+      "gsm8k:train:6337",
+      "gsm8k:train:5849",
+      "gsm8k:train:6848",
+      "gsm8k:train:1406",
+      "gsm8k:train:1524",
+      "gsm8k:train:6209",
+      "gsm8k:train:122",
+      "gsm8k:train:2295",
+      "gsm8k:train:2006",
+      "gsm8k:train:3913",
+      "gsm8k:train:3150",
+      "gsm8k:train:1595",
+      "gsm8k:train:3954",
+      "gsm8k:train:3475",
+      "gsm8k:train:3135",
+      "gsm8k:train:3603",
+      "gsm8k:train:2944",
+      "gsm8k:train:1927",
+      "gsm8k:train:3306",
+      "gsm8k:train:326",
+      "gsm8k:train:3634",
+      "gsm8k:train:4229",
+      "gsm8k:train:2212",
+      "gsm8k:train:2298",
+      "gsm8k:train:5825",
+      "gsm8k:train:3829",
+      "gsm8k:train:3908",
+      "gsm8k:train:1567",
+      "gsm8k:train:2662",
+      "gsm8k:train:5972",
+      "gsm8k:train:5364",
+      "gsm8k:train:4314",
+      "gsm8k:train:170",
+      "gsm8k:train:2911",
+      "gsm8k:train:3155",
+      "gsm8k:train:7400",
+      "gsm8k:train:2880",
+      "gsm8k:train:1234",
+      "gsm8k:train:2332",
+      "gsm8k:train:3743",
+      "gsm8k:train:4613",
+      "gsm8k:train:6699",
+      "gsm8k:train:1918",
+      "gsm8k:train:6927",
+      "gsm8k:train:6297",
+      "gsm8k:train:99",
+      "gsm8k:train:4499",
+      "gsm8k:train:6548",
+      "gsm8k:train:2983",
+      "gsm8k:train:4987",
+      "gsm8k:train:5518",
+      "gsm8k:train:2650",
+      "gsm8k:train:4299",
+      "gsm8k:train:7332",
+      "gsm8k:train:2795",
+      "gsm8k:train:4441",
+      "gsm8k:train:163",
+      "gsm8k:train:6472",
+      "gsm8k:train:7165",
+      "gsm8k:train:3283",
+      "gsm8k:train:2801",
+      "gsm8k:train:4550",
+      "gsm8k:train:6766",
+      "gsm8k:train:4187",
+      "gsm8k:train:4424",
+      "gsm8k:train:4719",
+      "gsm8k:train:2771",
+      "gsm8k:train:6899",
+      "gsm8k:train:5506",
+      "gsm8k:train:3891",
+      "gsm8k:train:725",
+      "gsm8k:train:2148",
+      "gsm8k:train:5168",
+      "gsm8k:train:4701",
+      "gsm8k:train:3960",
+      "gsm8k:train:285",
+      "gsm8k:train:7093",
+      "gsm8k:train:2091",
+      "gsm8k:train:2813",
+      "gsm8k:train:6046",
+      "gsm8k:train:6377",
+      "gsm8k:train:3240",
+      "gsm8k:train:6863",
+      "gsm8k:train:2489",
+      "gsm8k:train:614",
+      "gsm8k:train:2048",
+      "gsm8k:train:5982",
+      "gsm8k:train:4972",
+      "gsm8k:train:1059",
+      "gsm8k:train:4200",
+      "gsm8k:train:5582",
+      "gsm8k:train:3435",
+      "gsm8k:train:4202",
+      "gsm8k:train:6463",
+      "gsm8k:train:2554",
+      "gsm8k:train:1637",
+      "gsm8k:train:546",
+      "gsm8k:train:5241",
+      "gsm8k:train:606",
+      "gsm8k:train:266",
+      "gsm8k:train:7277",
+      "gsm8k:train:244",
+      "gsm8k:train:2064",
+      "gsm8k:train:4504",
+      "gsm8k:train:4120",
+      "gsm8k:train:2844",
+      "gsm8k:train:3449",
+      "gsm8k:train:5916",
+      "gsm8k:train:1789"
+    ]
+  },
+  "git_commit": "90f7a09701c52cce6ddc5d3ebe40ba5c0cf8c3cb",
+  "source_sha256": "6942cb5a2ed975e819e4248862a4373b5b727017eaee0f283d173a10a508dfe7",
+  "python": "3.10.12",
+  "features": [
+    "reasoning_tokens",
+    "remaining_tokens",
+    "question_chars",
+    "reasoning_chars",
+    "digit_count",
+    "equal_count",
+    "newline_count",
+    "uncertainty_count",
+    "ended",
+    "verification_available"
+  ],
+  "downstream_policy": "one action, then forced finalization; one decision per problem at evaluation",
+  "cost_convention": "incremental generated tokens / 1024 + tool/controller seconds * seconds_weight; full raw costs retained",
+  "configurations": [
+    {
+      "name": "Fixed_0_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_0_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 0
+    },
+    {
+      "name": "Fixed_1024_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1024_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1024
+    },
+    {
+      "name": "Fixed_128_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_128_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 128
+    },
+    {
+      "name": "Fixed_1536_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 1536
+    },
+    {
+      "name": "Fixed_256_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_256_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 256
+    },
+    {
+      "name": "Fixed_512_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 512
+    },
+    {
+      "name": "Fixed_768_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_768_batch_8",
+      "family": "fixed",
+      "batch_size": 8,
+      "budget": 768
+    },
+    {
+      "name": "JointVoC_v2_guarded_cost_1_latency_1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_guarded_cost_1_latency_1_batch_8",
+      "family": "joint_v2",
+      "batch_size": 8,
+      "mode": "guarded"
+    },
+    {
+      "name": "LoRAVoC_accuracy_only_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::LoRAVoC_accuracy_only_batch_8",
+      "family": "lora",
+      "batch_size": 8,
+      "mode": "accuracy_only"
+    },
+    {
+      "name": "LoRAVoC_budgeted_cost_0.75_latency_0.75_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::LoRAVoC_budgeted_cost_0.75_latency_0.75_batch_8",
+      "family": "lora",
+      "batch_size": 8,
+      "mode": "budgeted",
+      "cost_ratio": 0.75,
+      "latency_ratio": 0.75
+    },
+    {
+      "name": "LoRAVoC_budgeted_cost_1.25_latency_1.25_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::LoRAVoC_budgeted_cost_1.25_latency_1.25_batch_8",
+      "family": "lora",
+      "batch_size": 8,
+      "mode": "budgeted",
+      "cost_ratio": 1.25,
+      "latency_ratio": 1.25
+    },
+    {
+      "name": "LoRAVoC_budgeted_cost_1_latency_1_batch_8",
+      "configuration_id": "Qwen/Qwen3-0.6B::LoRAVoC_budgeted_cost_1_latency_1_batch_8",
+      "family": "lora",
+      "batch_size": 8,
+      "mode": "budgeted",
+      "cost_ratio": 1.0,
+      "latency_ratio": 1.0
+    }
+  ],
+  "counts": {
+    "queries": 1536,
+    "batches": 192,
+    "errors": 0
+  },
+  "service_mode": "continuous",
+  "source_script_sha256": "ea59067259c576209ad5c2439ef4d05d08a0e4647caa99b9c59499ac3faa7796",
+  "supporting_source_sha256": {
+    "collect_joint_v2.py": "fc2bd995b3d073c48b2c4191e0ab696b85c39c1c0e1e590f07a29329d4ab15ba",
+    "joint_actions_v2.py": "9e91ec817551f4846ca62c991f1756c65279dca0df1001db0881568385a23892",
+    "joint_value_v2.py": "4b3ab0352eb9d20ce93028028270da73183ea150fa360fecd29eac9909450337",
+    "continuous_backend.py": "482b1bc7a340cdbd44966e0bc16924014b3f4a1f5c709c9d2948f5c04a46ba05",
+    "semantic_features.py": "04b37ef516e6d7616f7ebbedd025bbbb7901075d3435ac5135a1303572621559",
+    "lora_features.py": "00b404141207900b9de07715c88bde6ba31c7d52521d68c428c44f93714686fa",
+    "lora_value_controller.py": "91274844d5ec789fb8e0943cd35420a1ce5a2a09c45b7d4f56e53c37f180808e",
+    "lora_value_math.py": "a71ee353d3fd83a2e07084d7905d442e6a5286d8892bbb4f27f4ed61121f9731",
+    "joint_budgeted_v3.py": "80d8f993459b68d66d840733763c61017ab78c2246935c9e6648a6889e5230be",
+    "joint_confidence_value_v3.py": "4e558bc6501c0225008a806e8d1a3c263f635c0318159cc9181582fcba0eb814",
+    "lora_study_design.py": "ed7974694450bc5d8e059438a02b555597e5b7038cac2f37f76716f16c4773a6"
+  },
+  "model_sha256": {
+    "joint_v2": "08adc80a27220395bd26b826d84c821178f52de67f14c1e61e0ebe17b521d5c9",
+    "lora": "8048fbe42ee01e6008b538ec9347b9b771d2bba4b2dbdd0647857e122c742f83"
+  },
+  "controller_feature_models": {
+    "frozen": {
+      "model_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "dtype": "float16",
+      "device": "cuda",
+      "pooling": "last exact prompt+reasoning token, no truncation, one state per forward",
+      "width": 1024,
+      "frozen_parameters": true,
+      "feature_cache_used_at_evaluation": false,
+      "versions": {
+        "torch": "2.9.0",
+        "transformers": "4.57.6"
+      }
+    },
+    "learned": {
+      "model_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "dtype": "bfloat16",
+      "width": 1024,
+      "rank": 8,
+      "adapter_and_head_sha256": "907c0750e76fac28c3cad296d5aa8362e7098c565aa90f2206901777ebac38d4",
+      "parameters_frozen_at_evaluation": true,
+      "acting_reasoner_modified": false,
+      "feature_cache_used_at_evaluation": false
+    }
+  },
+  "started_at_utc": "2026-11-11T16:11:21.165593+00:00",
+  "accuracy_used_for_runtime_planning": false,
+  "wall_s": 6030.757234209,
+  "current_block": 15,
+  "current_configuration": "Fixed_768_batch_8",
+  "finished_at_utc": "2026-11-11T17:51:51.923481+00:00"
+}

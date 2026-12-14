@@ -1,0 +1,31 @@
+\subsection{Primary Online Contrast}
+
+Greedy obtains 63.89\% accuracy at 713.87 full output tokens per problem. Reference-weighted Softmax obtains 65.28\% at 728.37 tokens. The paired accuracy difference is 1.39 percentage points (95\% CI [-1.39, 4.17]); the token difference is 14.50 (CI [-31.61, 58.31]).
+
+The sum of prefix execution, selected-action execution, eligibility and controller time changes from 8.868 to 9.046 seconds per problem. The corresponding saving is -2.00\% (CI [-8.59, 4.58]\%). All policy points and timing components are reported in the appendix.
+
+\begin{figure*}[t]\centering
+
+\includegraphics[width=\textwidth]{figures/online_accuracy_compute.pdf}
+
+\caption{Fresh paired online policy points on the prespecified 48-question mixture. Left: the sum of freshly measured prefix, selected-action, eligibility and controller execution components, including tool and executor overhead. Right: full output tokens. Greedy and the preselected reference policy receive absolute problem-bootstrap intervals. Other selectors are controls, not distinct base models. The left axis measures time on the fixed runtime, not hardware-independent FLOPs or production request latency.}\label{fig:main}\end{figure*}
+
+\subsection{Dataset Variation}
+
+The primary accuracy contrast is 1.04 points on GSM8K (CI [-2.08,4.17]) and 2.08 on MATH-500 (CI [0.00,6.25]); token savings are -0.05\% and -4.21\%, respectively. Dataset-specific absolute results appear in the appendix.
+
+\subsection{Independent Reference}
+
+Greedy's selected-value prediction bias is 0.2221 (95\% CI [0.0404, 0.4122]). The finite-reference greedy rank-error fraction is 0.375; mean split-reference top-action stability is 0.896.
+
+The primary expected-policy difference on independent continuations is 0.04 accuracy points (CI [-0.76, 0.99]), 56.09 full tokens (CI [10.88, 89.87]), and -0.0051 utility (CI [-0.0139, 0.0047]). These expectations differ from the realized online action sample and are reported separately.
+
+
+
+\subsection{Prior and Error-Correction Diagnostics}
+
+The decomposition in Equation~\ref{eq:decomp} gives relative error correction 0.0356 (CI [0.0040, 0.0891]) and estimated-value sacrifice 0.0407 (CI [0.0156, 0.0886]).
+
+The primary's independent expected-utility differences are 0.0014 versus the training action prior, -0.0087 versus STOP and its deterministic probability mode, and 0.0036 versus bootstrap Thompson sampling. All corresponding pointwise intervals include zero (appendix).
+
+\input{interpretation.generated.tex}

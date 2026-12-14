@@ -1,0 +1,90 @@
+{
+  "selection_scope": "Exploratory highest observed accuracy among the eight registered v2 settings, with lower GPU cost breaking the observed tie. This is not the preregistered primary; no post-selection significance claim.",
+  "selected_configuration": "Qwen/Qwen3-0.6B::JointVoC_v2_utility_batch_8",
+  "rows": [
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "correct": 99,
+      "questions": 128,
+      "accuracy_percent": 77.34375,
+      "full_tokens": 881.8125,
+      "gpu_usd_per_1000": 0.7151341540561837,
+      "response_seconds": 23.43090880761713,
+      "mean_batch_max_generated_tokens": 1135.75,
+      "actions": {
+        "CONTINUE512": 128
+      }
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::JointVoC_v2_utility_batch_8",
+      "correct": 103,
+      "questions": 128,
+      "accuracy_percent": 80.46875,
+      "full_tokens": 857.6015625,
+      "gpu_usd_per_1000": 0.807426556510802,
+      "response_seconds": 23.11912711867936,
+      "mean_batch_max_generated_tokens": 1285.8125,
+      "actions": {
+        "STOP": 21,
+        "CONTINUE512": 64,
+        "RESTART512": 15,
+        "CONTINUE1536": 23,
+        "VERIFY512": 5
+      }
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "correct": 104,
+      "questions": 128,
+      "accuracy_percent": 81.25,
+      "full_tokens": 1239.3203125,
+      "gpu_usd_per_1000": 1.290880080667455,
+      "response_seconds": 32.69030840763307,
+      "mean_batch_max_generated_tokens": 2081.875,
+      "actions": {
+        "CONTINUE1536": 128
+      }
+    },
+    {
+      "configuration_id": "Qwen/Qwen3-0.6B::FixedAction_VERIFY512_batch_8",
+      "correct": 103,
+      "questions": 128,
+      "accuracy_percent": 80.46875,
+      "full_tokens": 889.515625,
+      "gpu_usd_per_1000": 0.7265524433708853,
+      "response_seconds": 23.62059943257114,
+      "mean_batch_max_generated_tokens": 1153.875,
+      "actions": {
+        "CONTINUE512": 100,
+        "VERIFY512": 28
+      }
+    }
+  ],
+  "point_comparisons": [
+    {
+      "reference": "Qwen/Qwen3-0.6B::Fixed_512_batch_8",
+      "accuracy_delta_pp": 3.125,
+      "gpu_saving_percent": -12.905606861473906,
+      "time_saving_percent": 1.330642748421329
+    },
+    {
+      "reference": "Qwen/Qwen3-0.6B::JointVoC_v2_utility_batch_8",
+      "accuracy_delta_pp": 0.0,
+      "gpu_saving_percent": 0.0,
+      "time_saving_percent": 0.0
+    },
+    {
+      "reference": "Qwen/Qwen3-0.6B::Fixed_1536_batch_8",
+      "accuracy_delta_pp": -0.78125,
+      "gpu_saving_percent": 37.451466747142106,
+      "time_saving_percent": 29.27834503610518
+    },
+    {
+      "reference": "Qwen/Qwen3-0.6B::FixedAction_VERIFY512_batch_8",
+      "accuracy_delta_pp": 0.0,
+      "gpu_saving_percent": -11.131214804632151,
+      "time_saving_percent": 2.1230295840853453
+    }
+  ],
+  "fresh_lora_outcomes_used": false
+}

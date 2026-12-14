@@ -1,0 +1,73 @@
+{
+  "registered_at_utc": "2026-11-12T10:03:32.528288+00:00",
+  "role": "training_only_prospective_sensitivity",
+  "active_gpu_model_modified": false,
+  "active_official_test_outcomes_inspected": false,
+  "new_gpu_started": false,
+  "cumulative_limit_usd": 70.0,
+  "base_study": "artifacts/advantage-voc-20261112",
+  "base_selection_freeze_sha256": "8d97b82f47d97010428863980dad5a29b872941275e626541f56bbf670ce65de",
+  "candidate_grid": [
+    {
+      "alpha": 100.0,
+      "old_weight": 0.0,
+      "coherent": true
+    },
+    {
+      "alpha": 100.0,
+      "old_weight": 0.1,
+      "coherent": true
+    },
+    {
+      "alpha": 100.0,
+      "old_weight": 0.25,
+      "coherent": true
+    },
+    {
+      "alpha": 100.0,
+      "old_weight": 1.0,
+      "coherent": true
+    },
+    {
+      "alpha": 1000.0,
+      "old_weight": 0.0,
+      "coherent": true
+    },
+    {
+      "alpha": 1000.0,
+      "old_weight": 0.1,
+      "coherent": true
+    },
+    {
+      "alpha": 1000.0,
+      "old_weight": 0.25,
+      "coherent": true
+    },
+    {
+      "alpha": 1000.0,
+      "old_weight": 1.0,
+      "coherent": true
+    }
+  ],
+  "prices": [
+    0.0,
+    0.025,
+    0.05,
+    0.075,
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "new_question_folds": 4,
+  "old_question_count": 640,
+  "new_question_count": 256,
+  "scope": "Read training/model artifacts only after opaque archive. Cost fields frozen; only correctness-gain estimator varies. Complete candidate diagnostics retained. Gate is descriptive training evidence, not a new official test or physical serving-cost result.",
+  "source_sha256": {
+    "scripts/reweighted_advantage_head.py": "fac2310c85af889187901db2c14b123aa102a7d38dd2991a221301515b42ce08",
+    "scripts/probe_gain_reweighting.py": "af95c184727890e07b9127dbed0ec586ac78f7cb984be31bafef279a6833f480",
+    "docs/ADVANTAGE_GAIN_SENSITIVITY_PROTOCOL.md": "2aed0a79974cedb5a0ac3213b61bf999fdc2f2fd56ae770819293b7541d29ef0"
+  },
+  "engineering_gate": "Selected head: any positive-price actual MC point at least Fixed512 accuracy and >=5% token saving over all observable control mixtures, OR >=2pp frontier gain at Fixed512 tokens. Separate fresh confirmation requires reconciled remaining cumulative USD70 cap."
+}

@@ -1,0 +1,1606 @@
+{
+  "batch": "growth256-completed-20261117",
+  "updated": "2026-11-22T06:41:45+00:00",
+  "criteria": [
+    {
+      "key": "clarity",
+      "title": "1. Clarity · 清晰性",
+      "standard": "5–10 秒理解主旨；不依赖正文也能看懂主要内容。"
+    },
+    {
+      "key": "informativeness",
+      "title": "2. Informativeness · 信息量",
+      "standard": "每个元素都有作用，传达有价值的信息，无冗余装饰。"
+    },
+    {
+      "key": "logical_flow",
+      "title": "3. Logical Flow · 逻辑性",
+      "standard": "输入、处理、输出或比较关系明确，视觉阅读顺序自然。"
+    },
+    {
+      "key": "visual_hierarchy",
+      "title": "4. Visual Hierarchy · 视觉层级",
+      "standard": "核心贡献或主要发现最突出，辅助信息有清晰层次。"
+    },
+    {
+      "key": "scientific_rigor",
+      "title": "5. Scientific Rigor · 科学严谨性",
+      "standard": "不夸大效果，坐标、单位、实验条件完整，避免误导。"
+    },
+    {
+      "key": "aesthetics_consistency",
+      "title": "6. Aesthetics & Consistency · 美观一致性",
+      "standard": "配色、字体、间距与全篇一致；排版精致，信息清楚不拥挤。"
+    }
+  ],
+  "figures": [
+    {
+      "id": "figure-01",
+      "number": 1,
+      "title": "推理计划优化流程",
+      "short": "方法流程",
+      "purpose": "从共享前缀出发，沿 STOP、CAP 256、CAP 384 三条支路看训练监督，再看冻结后如何只执行一个方案。",
+      "evidence": "这是第 2 轮配对学习与冻结评估方法的示意。动作菜单为 STOP、CAP 256、CAP 384，同一前缀下每个候选四次续写。Y 表示正确性，T 表示完整生成 token。新版沿用同一图法和实验口径。",
+      "version": "第 4 轮候选 · 配对学习流程 · 未入稿",
+      "image": "assets/figure-01-paired-r4.png",
+      "sha256": "ef5a42c0dfd46f5275bb3d8023a53fd4a91a11c6afd9e4454f4eb11215822f96",
+      "pdf_sha256": "8876997b06731f3cf742c7ef9df3d4d6c8c7de4a6c187c7b5f17c7358b387f5a",
+      "pdf_source": "assets/figure-01-paired-r4.pdf",
+      "approval_required": true,
+      "revision": "回到第 2 轮的配对学习图。保留输入、共享 token、四格对错、校准和冻结图示，只澄清净收益、完整输出成本及决策边界三个标签。",
+      "previous": "assets/figure-01.png",
+      "previous_sha256": "a8e994cbbd8f5f2c20ac1cd25cdee7c480f5da4c0ce89a1d34f2390105356823",
+      "previous_pdf_sha256": "0c6320cf9d92e82942a69798ee7aba3ece4cbc7068ff30a58d9dd88a03162bf6",
+      "feedback": {
+        "scores": {
+          "clarity": 5,
+          "informativeness": 10,
+          "logical_flow": 7,
+          "visual_hierarchy": 7,
+          "scientific_rigor": 10,
+          "aesthetics_consistency": 7
+        },
+        "comment": "模型架构最好有更多的图片，更丰富的图片效果，然后不同的板块使用的颜色都需要有理由，不能没理由，然后要让人家可能不看文章，看你这个图片就知道怎么回事了，现在很不错了，但是可以再修改一下，精进一点",
+        "reviewed_at": "2026-11-15T21:16:11.934Z",
+        "perfect": false
+      },
+      "candidate_pdf": "assets/figure-01-paired-r4.pdf",
+      "source_data": "assets/figure-01-paired-r4-data.json",
+      "previous_version": "第 2 轮候选 · 未入稿",
+      "versions": [
+        {
+          "version": "第 1 轮",
+          "image": "assets/figure-01-previous.png",
+          "sha256": "76444e8f7532d187e6c83c50046dceb54bbe921a65ceddbebd6e56aecd1a9a48",
+          "pdf_sha256": "80611e4286d164da7bc13eecd29fc37f7a79467c56f9c422441fdd043f9f30cc"
+        },
+        {
+          "version": "第 2 轮候选 · 未入稿",
+          "image": "assets/figure-01.png",
+          "sha256": "a8e994cbbd8f5f2c20ac1cd25cdee7c480f5da4c0ce89a1d34f2390105356823",
+          "pdf_sha256": "0c6320cf9d92e82942a69798ee7aba3ece4cbc7068ff30a58d9dd88a03162bf6",
+          "pdf_source": "artifacts/figure-review-r2-20261115/00-repeated-workflow.pdf"
+        },
+        {
+          "version": "第 3 轮候选 · 方法流程 · 未入稿",
+          "image": "assets/figure-01-workflow.png",
+          "sha256": "caa9e1d5aff58984a821c4dac99f392fb0420ae9441717a3afdcb0699df68b9a",
+          "pdf_sha256": "0e952f35f9c5f914e6526289f551ffb94bbf1a9740e55fc6c8466b67de304ce5",
+          "pdf_source": "assets/figure-01-workflow.pdf"
+        }
+      ],
+      "reading_guide": [
+        "上方从同一个不超过 128 token 的前缀出发。对停止和两个继续预算分别测四次，记录正确性 Y 和完整生成 token T。",
+        "四格是与 STOP 配对的结果。Rescue 表示 STOP 错而继续答对；Spoil 表示 STOP 对而继续答错。净收益是两者的预计概率差。",
+        "紫色条表示在留出的验证数据上定预算后冻结。下方在看到最终答案之前，只用当前前缀选择一个动作，把选择与哈希存档，再由冻结模型执行。",
+        "蓝色表示共享状态，琥珀色表示追加推理和生成开销，青绿与珊瑚分别表示挽回和把对题改错，紫色表示校准与冻结。对照按钮可查看第 2 轮原图，第 3 轮仍在本图历史记录里。"
+      ],
+      "candidate_published_at": "2026-11-22T06:09:15.211417+00:00"
+    },
+    {
+      "id": "figure-02",
+      "number": 2,
+      "title": "五个实测固定对照的准确率与完整成本",
+      "short": "五条实测对照与包络",
+      "purpose": "比较同一批题、两个种子下，四档固定首答预算与 Original70 的准确率和完整成本。",
+      "evidence": "每种子 477 道开发题。追加 224、320、512 三档共 2,862 个实测策略结果，0 个运行错误。Original70 与 384 为早前同题同种子的实测。注册策略为实测，开发路由另标为回放。",
+      "version": "第 4 轮候选 · 新增三档同题固定预算实测 · 未入稿",
+      "image": "assets/figure-02-measured-r4.png",
+      "sha256": "51625ac36d6f8c37f5166939432baf63e38ae65b85a76044d94fc4c041da3e91",
+      "pdf_sha256": "ed300c07967e7cb8a03ae30078133d7454e74a7c2bb3e44a140b49c8b81b238a",
+      "pdf_source": "assets/figure-02-measured-r4.pdf",
+      "approval_required": true,
+      "previous": "assets/figure-02-frontier.png",
+      "revision": "同一批题和两个种子补测首答上限 224、320、512；每面板蓝色实测对照增至五个，虚线混合与后验回放分开。",
+      "previous_sha256": "3ad5aa0eef595a0d8af3bec294f2f0e075cb48ac26f60196aecd8394e3e86b71",
+      "previous_pdf_sha256": "b98f874d94494c2cf989b58fbb65944ad77cd59a0ef5140ad2f8135d16cfeb70",
+      "feedback": {
+        "scores": {
+          "clarity": 7,
+          "informativeness": 10,
+          "logical_flow": 5,
+          "visual_hierarchy": 5,
+          "scientific_rigor": 10,
+          "aesthetics_consistency": 5
+        },
+        "comment": "我觉得这个理想的区域应该是斜的，就是正常来说，就应该是token越多，准确率越高，但是在相同的准确率下，你可以说我们的模型在不同的setting情况下，都能在理想的区域，然而其他的模型，不能在这个区域",
+        "reviewed_at": "2026-11-15T21:17:51.205Z",
+        "perfect": false
+      },
+      "candidate_pdf": "assets/figure-02-measured-r4.pdf",
+      "source_data": "assets/figure-02-measured-r4-data.json",
+      "previous_version": "第 3 轮候选 · 477 题复核 · 未入稿",
+      "versions": [
+        {
+          "version": "第 1 轮",
+          "image": "assets/figure-02-previous.png",
+          "sha256": "7620a4d8fa02f43c9a4c4bfa321fbff5aa0c72efb2f668c875fb86de94abe6ff",
+          "pdf_sha256": "e4b21c91ff053539c5c0c26789c14e2e40acfb586721cf79ad9bb704b2e2fca9"
+        },
+        {
+          "version": "第 2 轮候选 · 未入稿",
+          "image": "assets/figure-02.png",
+          "sha256": "b41ebf312fb9fe6d9fff8793bc2381bce9bc0017903c02f2e1b92de9105b85f8",
+          "pdf_sha256": "91c29a6f5d56b2298e7b20cffd54e12b09c6da22abd17596e1c074f0bfef4baa",
+          "pdf_source": "artifacts/figure-review-r2-20261115/01-joint-target.pdf"
+        },
+        {
+          "version": "第 3 轮候选 · 477 题复核 · 未入稿",
+          "image": "assets/figure-02-frontier.png",
+          "sha256": "3ad5aa0eef595a0d8af3bec294f2f0e075cb48ac26f60196aecd8394e3e86b71",
+          "pdf_sha256": "b98f874d94494c2cf989b58fbb65944ad77cd59a0ef5140ad2f8135d16cfeb70",
+          "pdf_source": "assets/figure-02-frontier.pdf",
+          "candidate_pdf": "assets/figure-02-frontier.pdf",
+          "source_data": "assets/figure-02-frontier-data.json",
+          "reading_guide": [
+            "Baseline envelope（基线包络）是图中固定对照能达到的准确率与成本边界。蓝点是固定 v60 和 Original70 的真实测量。",
+            "蓝虚线表示在两种固定策略之间随机分配题目时，平均准确率与平均成本的期望组合。虚线上的中间位置没有另外跑一次实验。",
+            "右图示例：绿色菱形的准确率是 36.06%。沿水平虚线向右找到蓝色边界：相同准确率下，固定对照的混合约需 1,472 完整 token／题，绿色开发回放约需 1,350。",
+            "绿色结果来自开发回放。右图这个种子仍低于 Original70 的实测准确率，未达到研究要求。左图的绿点超出了两条固定对照覆盖的准确率范围，所以没有延长蓝线，也没有给出该点的同准确率节省。",
+            "点击「对照第 2 轮」可回到你曾留言的 96 题原图。该版的暂准只记录在旧版本上，新候选需要独立审阅。"
+          ]
+        }
+      ],
+      "reading_guide": [
+        "左右两图是同一批 477 道开发题的两个种子。纵轴是答对率，横轴包含实际提交的输入和生成计费。达到相同准确率时，更靠左表示花费更少。",
+        "每个面板的五个蓝点都是完整实测：Original70，以及同一个 v60 策略的四档首答上限 224、320、384、512。数字是首次终答允许生成的上限，后续恢复、续写和读出也照实计费。",
+        "基线包络是所画固定对照的外边界。蓝虚线的端点来自实测；虚线中间表示把题随机分给两端固定策略时，平均准确率和成本的期望。线上的中间位置没有另外跑实验。",
+        "右图绿菱形是 36.06%、1,350 完整 token／题。蓝线的最左端是 512 档，实测 37.32%、1,210 完整 token／题。这档对照更准、也更省。蓝线的实测端点未覆盖绿菱形的准确率，不能延长虚线做同准确率比较。",
+        "橙色空方块是登记策略的实测。绿色菱形是开发集上按批组留折的回放。合并成本更省与否要在同一个种子、同口径比较；这个研究另外要求两个种子各至少省 50% 生成 token 并提高准确率。",
+        "第 3 轮仍可用「对照」打开；更早的 96 题图和旧版本意见保留在提交记录中。所有这一版的新点都可在绘图数据中查到。"
+      ],
+      "source_data_sha256": "be437ef4bdfb0d1eb977bb40fc3bc742393debab18719c11a491f783a510e6c4",
+      "candidate_published_at": "2026-11-22T06:44:04.822559+00:00"
+    },
+    {
+      "id": "figure-03",
+      "number": 3,
+      "title": "四种真实设置的准确率与输出成本",
+      "short": "实测质量和成本",
+      "purpose": "直接比较同一批题、同一骨干下四个已记录设置的平均准确率和每题完整生成 token。",
+      "evidence": "Qwen3-0.6B，96 道相同 GSM8K 评测题，每题两个重复。四点均来自封存策略或对照的已审计轨迹。成本包含实际生成的工作及适用的丢弃试探，不含输入提交。",
+      "version": "第 4 轮候选 · 同题四个真实设置 · 未入稿",
+      "image": "assets/figure-03-matched-r4.png",
+      "sha256": "891f74ccb512937dfae916be77d6a24663108116f564ef88ac4daeecca47d5fb",
+      "pdf_sha256": "2cff7a533b270f9ba10626eca777a165b28bd15c15db897070ec86d8fafc4fb9",
+      "pdf_source": "assets/figure-03-matched-r4.pdf",
+      "approval_required": true,
+      "previous": "assets/figure-03-r3.png",
+      "revision": "把旧参数图的两处标记换成同题、同骨干四个可核验设置的真实运行结果。旧等高线保留在对照与历史。",
+      "previous_sha256": "095c888c3b250bb775941c480aa55a2d426efc91523f84801fa17c53d83375c2",
+      "previous_pdf_sha256": "a14241444ed665722ad201fe0868a64cd4f34c454c623fd0b70f409b12483b94",
+      "feedback": {
+        "scores": {
+          "clarity": 5,
+          "informativeness": 10,
+          "logical_flow": 10,
+          "visual_hierarchy": 10,
+          "scientific_rigor": 7,
+          "aesthetics_consistency": 10
+        },
+        "comment": "所有的图片都一样，上下不要加文字，文字交给paper本身就可以了，然后我没看懂这个红色的虚线是什么意思",
+        "reviewed_at": "2026-11-15T21:19:07.839Z",
+        "perfect": false
+      },
+      "versions": [
+        {
+          "version": "第1轮",
+          "image": "assets/history/figure-03-5e73a6ecabbb36de.png",
+          "sha256": "5e73a6ecabbb36de3735159c381e9c7c970554f8ad0776f1d7edd2833de06b4d",
+          "pdf_sha256": "0f75af36ed09ffca60c118d37b42b24a4e7c1932a75f2d59611701f01f705504"
+        },
+        {
+          "version": "第2轮",
+          "image": "assets/history/figure-03-8dedc541616359a2.png",
+          "sha256": "8dedc541616359a231282f24da453f012399456aba1ed2845176d6f0c8107c15",
+          "pdf_sha256": "515531d8b9fb79d269f500f7e1a9e7c2d90eec02cbf6b93d99531fb78c03b2e6"
+        },
+        {
+          "version": "第3轮候选 · 未入稿",
+          "image": "assets/figure-03-r3.png",
+          "sha256": "095c888c3b250bb775941c480aa55a2d426efc91523f84801fa17c53d83375c2",
+          "pdf_sha256": "a14241444ed665722ad201fe0868a64cd4f34c454c623fd0b70f409b12483b94",
+          "pdf_source": "artifacts/figure-review-r3-20261115/02-paired-contours.pdf",
+          "reading_guide": [
+            "先在左右两图找同一个坐标。横轴是每多生成 1,024 个 token 要扣除的预计正确率收益，单位是百分点；横轴越往右，额外推理越贵。",
+            "纵轴是继续所需的额外净收益门槛，单位也是百分点。门槛越高，越容易停止。例：横轴为 15 时，多用 256 个 token 的扣分是 3.75 个百分点；若纵轴为 0，还需估计收益抵消这笔扣分后为正，才继续。",
+            "左图看准确率。标为 76% 的白线连接达到约 76% 准确率的设置。右图看平均每题完整生成 token，标为 500 的白线连接约 500 token／题的设置。两个面板的颜色不能互相替代。",
+            "例如想比较两个设置是否能用差不多的准确率省 token，先在左图沿 76% 线找两个位置，再到右图读取同样的两个坐标；靠低成本等高线的一点更省。",
+            "红菱形和金色星号是冻结设置。色块和等高线来自同一组归档轨迹的参数重放，共 3,721 格。线条用来读图，格与格之间没有新增实测。"
+          ]
+        }
+      ],
+      "previous_version": "第3轮候选 · 未入稿",
+      "reading_guide": [
+        "怎样算更好取决于目标。横轴是每题完整生成 token，越左越省。纵轴是答对率，越高越准。若准确率要求固定，先保留达到要求的设置，再挑最靠左的点。若预算固定，则看预算线左侧的最高点。",
+        "例：把准确率门槛定为约 77.08%，冻结 VoC 与 Fixed 384 都为 148／192；VoC 每题生成 535.30 token，Fixed 384 为 603.99，相差 68.69 token。两者准确率差的 95% 配对区间为 −3.13 至 +3.13 个百分点。",
+        "只看这批题的准确率，收益对照的 149／192（77.60%）最高，每题生成 591.72 token。DEER 是同模型外部停止对照，146／192（76.04%），562.23 token。冻结 VoC 对 DEER 的准确率差和 token 节省区间均跨零。",
+        "四点是同一个模型的不同策略。能在同一口径独立核验的是这四个设置；未把不同测试集或不同预算定义拼到一张图。上一版等高线的坐标是控制器参数，在「对照」中仍能查看。"
+      ],
+      "candidate_pdf": "/assets/figure-03-matched-r4.pdf",
+      "source_data": "/assets/figure-03-matched-r4-data.json",
+      "source_data_sha256": "aff9f29bb4ee487fc40a52226cde7e9bc696e6197d55b42e8dd075c05b6c5acf",
+      "candidate_published_at": "2026-11-22T06:32:12.881786+00:00"
+    },
+    {
+      "id": "figure-04",
+      "number": 4,
+      "title": "逐题成本、答案转移与成本来源",
+      "short": "成本与对错",
+      "purpose": "a：每个点是一题，两轴比较完整token，灰色对角线表示同成本；b：192对答案的四种变化；c：各生成阶段带来的平均成本差。",
+      "evidence": "a保留96题（每题2重复）的全部成本与极端值，双轴为对数刻度；低于对角线表示VoC更省token。颜色按逐题正确率差分类，91题持平、2题提高、3题降低。b气泡面积按配对答案数编码：146双方正确、41双方错误、2次恢复、3次退步。c完整成本变化=共享前缀0、额外推理−64.1198、最终答案+7.7031，总计−56.4167 tokens。这里只解释冻结主对照的结果，不证明超过完整对照网格。",
+      "version": "第3轮候选 · 未入稿",
+      "image": "assets/figure-04-r3.png",
+      "sha256": "ed9416cb0b674e00ad5121a29c40da211311313a7adcc217b35c868f9a6425bc",
+      "pdf_sha256": "5dbf6d5043b4369a24cc08472766af48afc39073fb35b7e2c480f98df04d075b",
+      "pdf_source": "artifacts/figure-review-mechanisms-r3-20261115/03-decision-consequences.pdf",
+      "approval_required": true,
+      "previous": "assets/history/figure-04-9c8d7ceb567fd0e9.png",
+      "revision": "按整图重构意见加入全部逐题配对成本、可直接读数的答案转移矩阵、生成阶段成本差；保留2次恢复和3次破坏，不通过画图宣称模型更强。",
+      "previous_sha256": "9c8d7ceb567fd0e95f27fe775bb226aa5accaee71c17382171866902e061387a",
+      "previous_pdf_sha256": "91075f41536078d9c924a128577a77d88e192eb322949a7d88b5485fd762432d",
+      "feedback": {
+        "scores": {
+          "clarity": 0,
+          "informativeness": 0,
+          "logical_flow": 0,
+          "visual_hierarchy": 0,
+          "scientific_rigor": 0,
+          "aesthetics_consistency": 0
+        },
+        "comment": "这张图我就没看懂",
+        "reviewed_at": "2026-11-15T21:19:55.950Z",
+        "perfect": false
+      },
+      "versions": [
+        {
+          "version": "第1轮",
+          "image": "assets/history/figure-04-06e3766516bf4579.png",
+          "sha256": "06e3766516bf45798469e9dde2614ce26e4e205edd760a202af9dafb50d9a4d6",
+          "pdf_sha256": "c43d2c0b34f33486370e6d6704520dfb02c95d00b4fb887dda3a97f417ff1860"
+        },
+        {
+          "version": "第2轮",
+          "image": "assets/history/figure-04-9c8d7ceb567fd0e9.png",
+          "sha256": "9c8d7ceb567fd0e95f27fe775bb226aa5accaee71c17382171866902e061387a",
+          "pdf_sha256": "91075f41536078d9c924a128577a77d88e192eb322949a7d88b5485fd762432d"
+        }
+      ],
+      "previous_version": "第2轮"
+    },
+    {
+      "id": "figure-05",
+      "number": 5,
+      "title": "继续推理的恢复、退步与排序",
+      "short": "收益诊断",
+      "purpose": "看预测较高的题是否真正有更高净收益，以及排序能捕获多少新增正确答案。",
+      "evidence": "固定 numeric head，cap 384 对 STOP；每组 24 题、每题 2 次重复。右图为重复平均后的累计净正确答案变化，Hindsight 使用已知答案，仅作诊断上界。结果不支持稳定的预测排序优势。",
+      "version": "第 2 轮候选 · 未入稿",
+      "image": "assets/figure-05.png",
+      "sha256": "d06399d8debc4ec247910aabf5f6992c2b7618043666c8981c94b80546971635",
+      "pdf_sha256": "750c70252ec62957f81040ca4ee3e3f04e3f0c90b70d538ebabc78c7991aba5d",
+      "pdf_source": "artifacts/figure-review-r2-20261115/04-controller-diagnostics.pdf",
+      "approval_required": true,
+      "previous": "assets/figure-05-previous.png",
+      "revision": "左图改为预测分位组的恢复率、退步率和净变化；删除上下说明，保留右侧实际排序收益。",
+      "previous_sha256": "8e622e72f3d8fdd5e920e2fbf6d359eee8337c3e1f2ccaed7f2c0ca2cc604179",
+      "previous_pdf_sha256": "5abd1c4382a4eb89730fbf5d548e42486739cb2781dda62c472c492702cc7a4a",
+      "feedback": {
+        "scores": {
+          "clarity": null,
+          "informativeness": null,
+          "logical_flow": null,
+          "visual_hierarchy": null,
+          "scientific_rigor": null,
+          "aesthetics_consistency": null
+        },
+        "comment": "第一张图的效果不显著，然后上下不要有文字",
+        "reviewed_at": "2026-11-15T21:20:30.910Z",
+        "perfect": false
+      }
+    },
+    {
+      "id": "figure-06",
+      "number": 6,
+      "title": "前瞻验证的逐题质量与成本",
+      "short": "逐题验证",
+      "purpose": "每个方块表示一题的正确率变化；散点直接展示该变化对应的完整 token 节省。",
+      "evidence": "128 题开发验证；selected 相对 fixed384。模型与常数策略均选择 STOP；准确率下降 3.125 个百分点。每题 2 次重复，颜色与横轴按每题正确率差定义；散点水平微小抖动仅用于避免重叠。菱形=中位数，粗线=四分位区间。",
+      "version": "第 2 轮候选 · 未入稿",
+      "image": "assets/figure-06.png",
+      "sha256": "0594a9da958db8adc81b78fb27e43fed4b00eda70c9c5f5435d667b02dfe4daf",
+      "pdf_sha256": "6a86af8455f865692ce8057787ae02502c237ce81eac80cb408311330b555c2a",
+      "pdf_source": "artifacts/figure-review-r2-20261115/signal-scale-screen.pdf",
+      "approval_required": true,
+      "revision": "右侧文字表格改成真实逐题散点，保留全部极端值，用中位数和四分位线辅助阅读。左侧统一为百分点单位。",
+      "previous": "assets/figure-06-previous.png",
+      "previous_sha256": "6f1d24a6cad85699e947d05a2a2673c3cc455871c06c5a96633ecb59038a9347",
+      "previous_pdf_sha256": "03903ba4ae18258eb134a822aabd83425caabbfafa337e2b5a8718608563d6c8",
+      "feedback": {
+        "scores": {
+          "clarity": null,
+          "informativeness": null,
+          "logical_flow": null,
+          "visual_hierarchy": null,
+          "scientific_rigor": null,
+          "aesthetics_consistency": null
+        },
+        "comment": "右边没有任何意义，这种属于表格数据，文中就可以提现，或者你画图来体现。你在图里面用文字干什么",
+        "reviewed_at": "2026-11-15T21:21:05.171Z",
+        "perfect": false
+      }
+    },
+    {
+      "id": "figure-07",
+      "number": 7,
+      "title": "逐题预测误差与不确定性",
+      "short": "预测误差",
+      "purpose": "左侧保留每题误差，右侧检查平均差异是否可靠地低于零。",
+      "evidence": "96 题诊断。负值表示比常数预测更好。左侧短条是四分位范围，右侧横线是原报告的题级配对 95% 区间；密度用固定种子 2,000 次重采样辅助显示。所有方法的平均差异区间均跨零。",
+      "version": "第 2 轮候选 · 未入稿",
+      "image": "assets/figure-07.png",
+      "sha256": "5d1a9b00c48f1ab3c7cf555edc71b975873941ff93a4fcae0ff9e13db545d083",
+      "pdf_sha256": "6dc655bd71eb47aed65a2a8b7d71cbdfcb880d7dad0ee2257095d7371d23f1e1",
+      "pdf_source": "artifacts/figure-review-r2-20261115/noise-and-paired-risk.pdf",
+      "approval_required": true,
+      "revision": "改为逐题点分布和配对 bootstrap 密度，不再用几根柱子重复表格。",
+      "previous": "assets/figure-07-previous.png",
+      "previous_sha256": "0911666098ba8fdbc45aca7885a054ac3aae97e90819d2c5f21eb962848cc8a0",
+      "previous_pdf_sha256": "a87654fb735844400c0bcedeea4e651f22eb1184e9e24b7bd8f3fa2b62f5b260",
+      "feedback": {
+        "scores": {
+          "clarity": null,
+          "informativeness": null,
+          "logical_flow": null,
+          "visual_hierarchy": null,
+          "scientific_rigor": null,
+          "aesthetics_consistency": null
+        },
+        "comment": "数据没问题，图太low了",
+        "reviewed_at": "2026-11-15T21:21:13.664Z",
+        "perfect": false
+      }
+    },
+    {
+      "id": "figure-08",
+      "number": 8,
+      "title": "不同预算下的质量与成本联合变化",
+      "short": "预算比较",
+      "purpose": "把450–800八个验证预算目标叠在同一个准确率变化／token节省坐标系。",
+      "evidence": "每点是一组验证期冻结的混合方案，数字是验证预算目标，不是评测实耗。误差线为分别计算的95%配对区间，并非联合置信域；准确率区间仍跨0。右上角只表示双指标目标，不能据点估计宣称显著胜出。",
+      "version": "第3轮候选 · 未入稿",
+      "image": "assets/figure-08-r3.png",
+      "sha256": "60ea408723383d789a6eb801c7a1f96ec26f47be7661eb853df4ddf1e216c7f6",
+      "pdf_sha256": "f323503f23f57851600a7a1078c4fa5549f63582686c825670403919061051eb",
+      "pdf_source": "artifacts/figure-review-r3-20261115/matched.pdf",
+      "approval_required": true,
+      "revision": "按意见合并八个小图；保留全部八组均值和各自95%区间，避免只展示有利预算。",
+      "previous": "assets/history/figure-08-e4326bf848192b16.png",
+      "previous_sha256": "e4326bf848192b16e969e12352cc1975ece935a8994b420bb0b71e9048b9324f",
+      "previous_pdf_sha256": "2091a8b4d2b7ee6b94dfeef25843d49d427df61efa4cbad5779bbfce97af5a97",
+      "feedback": {
+        "scores": {
+          "clarity": null,
+          "informativeness": null,
+          "logical_flow": null,
+          "visual_hierarchy": null,
+          "scientific_rigor": null,
+          "aesthetics_consistency": null
+        },
+        "comment": "数据结果不显著，图也很low",
+        "reviewed_at": "2026-11-15T21:21:24.116Z",
+        "perfect": false
+      },
+      "versions": [
+        {
+          "version": "第1轮",
+          "image": "assets/history/figure-08-39cc465b28f0824b.png",
+          "sha256": "39cc465b28f0824bb9da81f4cb8cadbb78ca9861ce87d87787cf8b930fb7feb5",
+          "pdf_sha256": "143e7a0cf1f8678940ffc772ccc0a1b514abd3584c00af25dfa032f8cb42752e"
+        },
+        {
+          "version": "第2轮",
+          "image": "assets/history/figure-08-e4326bf848192b16.png",
+          "sha256": "e4326bf848192b16e969e12352cc1975ece935a8994b420bb0b71e9048b9324f",
+          "pdf_sha256": "2091a8b4d2b7ee6b94dfeef25843d49d427df61efa4cbad5779bbfce97af5a97"
+        }
+      ],
+      "previous_version": "第2轮"
+    },
+    {
+      "id": "figure-09",
+      "number": 9,
+      "title": "历史实验的完整对照前沿",
+      "short": "历史前沿",
+      "purpose": "同时查看预选对照、VoC 与完整对照网格，避免只挑较弱基线展示。",
+      "evidence": "历史 512 题，与当前 96 题数据分开。完整对照上包络是事后压力参考；所有前沿线段均为期望混合，不是新实验。VoC 高于预选子集的部分区间，但未击败完整对照前沿。",
+      "version": "第 2 轮候选 · 未入稿",
+      "image": "assets/figure-09.png",
+      "sha256": "777ee9dd0bf54a2cb7d24408cd5fc6ead7cee83c832b761a28445a5378eb6c13",
+      "pdf_sha256": "87aa81b5be8a12ff4ca7100bdc46957cb9888fba4d2eda88eff90ce558cc75f3",
+      "pdf_source": "artifacts/figure-review-r2-20261115/frontiers.pdf",
+      "approval_required": true,
+      "revision": "去掉意义不明的右侧匹配面板，三条实测期望混合前沿放在同一坐标下。",
+      "previous": "assets/figure-09-previous.png",
+      "previous_sha256": "94f56e40b16bd652b82a414fb0b8338726f35d91cad1da89c8ab17fd81e00d93",
+      "previous_pdf_sha256": "35d37bd55f031dc0e2a936ddd757648b183ba6c4499e8c29328b9ed49a5249e4",
+      "feedback": {
+        "scores": {
+          "clarity": null,
+          "informativeness": null,
+          "logical_flow": null,
+          "visual_hierarchy": null,
+          "scientific_rigor": null,
+          "aesthetics_consistency": null
+        },
+        "comment": "左图没发体现我们的模型效果好，右图意义不明",
+        "reviewed_at": "2026-11-15T21:21:53.609Z",
+        "perfect": false
+      }
+    },
+    {
+      "id": "figure-10",
+      "number": 10,
+      "title": "继续决策分配与答案转移",
+      "short": "纠错机制",
+      "purpose": "左侧每个方格是一题，每块512格，黄色STOP、蓝色CONTINUE；右侧把485个继续决策按“如果立即停止时答案对错”分为两行，再显示继续后的结果。",
+      "evidence": "历史512题：旧策略STOP/继续=455/57，配对VoC=27/485。方格按计数排列，并非题目顺序。右侧全部485个继续决策均保留：原错146题中恢复60、仍错86；原对339题中破坏28、仍对311。两个分母不同，柱长是题数而非条件百分比。该选择子集的净32次恢复不等于全样本或相对强对照的准确率提升。",
+      "version": "第3轮候选 · 未入稿",
+      "image": "assets/figure-10-r3.png",
+      "sha256": "c44085faec9497d397158f94f7b5bc60ae746d511b6049c38dc2972d6e75c0a6",
+      "pdf_sha256": "53f445524e0f46fc172adb19fc5aecc42b1406c58889c7b3a444ed37f162db07",
+      "pdf_source": "artifacts/figure-review-mechanisms-r3-20261115/first-checkpoint.pdf",
+      "approval_required": true,
+      "revision": "保留左侧等面积方格，直接标出STOP/CONTINUE数量；右侧改为有明确146/339分母的两条结果分解条，包含全部485个继续决策。",
+      "previous": "assets/history/figure-10-26e1ab1a89169878.png",
+      "previous_sha256": "26e1ab1a891698784e65a5ad86058772621d0618e66101d58f4fea512e32d4a1",
+      "previous_pdf_sha256": "e8ae483a42867f259197f7155aecb40b81be741c0f760f3d770cbd13030534eb",
+      "feedback": {
+        "scores": {
+          "clarity": null,
+          "informativeness": null,
+          "logical_flow": null,
+          "visual_hierarchy": null,
+          "scientific_rigor": null,
+          "aesthetics_consistency": null
+        },
+        "comment": "c属于是文章中就能体现的，a和b的图都很low",
+        "reviewed_at": "2026-11-15T21:22:14.062Z",
+        "perfect": false
+      },
+      "versions": [
+        {
+          "version": "第1轮",
+          "image": "assets/history/figure-10-938e867b8fc6edcc.png",
+          "sha256": "938e867b8fc6edcccb4670ccfc488f86abc88323d4600c367ec41767bf1a42b1",
+          "pdf_sha256": "6511528b1e74e7a51abcb0e99ee7d6426c3b225908e8c626e8c91f7280d25ff1"
+        },
+        {
+          "version": "第2轮",
+          "image": "assets/history/figure-10-26e1ab1a89169878.png",
+          "sha256": "26e1ab1a891698784e65a5ad86058772621d0618e66101d58f4fea512e32d4a1",
+          "pdf_sha256": "e8ae483a42867f259197f7155aecb40b81be741c0f760f3d770cbd13030534eb"
+        }
+      ],
+      "previous_version": "第2轮"
+    },
+    {
+      "id": "figure-11",
+      "number": 11,
+      "title": "早决策：完整质量与成本对照",
+      "short": "早决策结果",
+      "purpose": "左右使用相同坐标。空心蓝方块是固定策略，青绿色是三个预先声明划分的主方案；重合点明确标注STOP32 = S1。",
+      "evidence": "同一64道已暴露开发题，每动作4次重复；新32-token前缀重新采样，S1/S2/S3分别为20261120/20261123/20261129。不是三个独立实验。早32固定STOP32为83.984375%／384.6836完整tokens；主方案强联合门槛0/3。图中为描述性均值，不是置信区域；不能把检查点与轨迹同时变化解释为纯粹因果效应。",
+      "version": "早决策第1轮候选 · 未入稿",
+      "image": "assets/figure-11-r1.png",
+      "sha256": "2430eee62cd1e4f178b3b842d358d98aa550385e288179ea173f974870f43e7d",
+      "pdf_sha256": "6bbdb044ac241e26a7c04f767ed869f503b94799c748a0809fd338656b7f8c4b",
+      "pdf_source": "artifacts/early-checkpoint-review-20261116/11-checkpoint-quality-cost.pdf",
+      "approval_required": true,
+      "revision": "新增已审计的早检查点实验图。既有10张图和逐版本意见保持原样；此新图尚未获得作者批准。"
+    },
+    {
+      "id": "figure-12",
+      "number": 12,
+      "title": "早决策：token花在了哪里",
+      "short": "成本来源",
+      "purpose": "每条柱子按已观测前缀、额外推理、最终答案堆叠，右端数字是审计后的完整总成本。",
+      "evidence": "同一64道开发题×4重复，两个检查点的所有固定动作均保留。32-token前缀占蓝色小段；STOP32最终答案平均352.6836 tokens，占总量91.68%。较早停止推理不等于同比缩短最终答案。完整成本包含全部阶段，未测量部署延迟或特征提取开销。",
+      "version": "早决策第1轮候选 · 未入稿",
+      "image": "assets/figure-12-r1.png",
+      "sha256": "74b79d486a9535fc3ef6c9c00952215a17cac441905d970207fb66bb4a1a6a6e",
+      "pdf_sha256": "62a56419be6adf5ef1ac10b2f7104670ceb640df0664971f42685014291bf233",
+      "pdf_source": "artifacts/early-checkpoint-review-20261116/12-checkpoint-cost-sources.pdf",
+      "approval_required": true,
+      "revision": "新增已审计的早检查点实验图。既有10张图和逐版本意见保持原样；此新图尚未获得作者批准。"
+    },
+    {
+      "id": "figure-13",
+      "number": 13,
+      "title": "双提示词：质量与完整成本",
+      "short": "双提示词全对照",
+      "purpose": "相同坐标轴并列两组提示词，显示全部固定动作和三个主控制器划分；引导线对应各点。",
+      "evidence": "同一256道开发题，每动作4次重复，三次划分重复使用这批题。原提示与精简提示的学习型强门槛均为0/3；两组观察动作表的成本下限均已高于其5%节省预算。图中均值是开发描述，不能作为独立复现或总体不可能性证明。",
+      "version": "双提示词第1轮候选 · 未入稿",
+      "image": "assets/figure-13-r1.png",
+      "sha256": "74ce2180344d90bc6c3bd91fd81df476f0dd9cfc84cf5b7d0fc75efeebc05e87",
+      "pdf_sha256": "ae7798eac137ebc4e2d66b7c5e45c04efea0711632c264a717ea43784094a543",
+      "pdf_source": "artifacts/prompt-checkpoint-review-20261116/13-prompt-quality-cost.pdf",
+      "approval_required": true,
+      "revision": "新增完整审计后的双提示词结果图。保留全部旧版图和逐版本意见；今晚不发送审核请求，候选图未纳入论文。"
+    },
+    {
+      "id": "figure-14",
+      "number": 14,
+      "title": "精简提示：成本来源与配对差异",
+      "short": "提示效果与区间",
+      "purpose": "上方拆分完整生成成本，下方报告每个固定动作的题级配对差异和95%描述区间。",
+      "evidence": "主要对比STOP32：准确率+0.1953pp，95%区间[-1.9531,+2.3438]；完整tokens节省24.9472%，区间[22.9752%,26.9180%]。原提示374.6426 tokens，精简281.1797；最终答案分别342.6426和249.1797。准确率未过+0.5pp门槛，512题确认方案依协议未激活；Cap128、Cap384为次要对比。区间未校正开发搜索，不证明准确率提高或保持，也不代表延迟/FLOP收益。",
+      "version": "双提示词第1轮候选 · 未入稿",
+      "image": "assets/figure-14-r1.png",
+      "sha256": "103117550f65bda7ded6ff8dbceb4020f3c812f595b9439230e2435d10ec2c7a",
+      "pdf_sha256": "f99611c380ff724a2a7e8f23d8b19d3ec02a1c3183b3d1f2b6394fe5da4fa41e",
+      "pdf_source": "artifacts/prompt-checkpoint-review-20261116/14-prompt-cost-and-paired-effects.pdf",
+      "approval_required": true,
+      "revision": "新增完整审计后的双提示词结果图。保留全部旧版图和逐版本意见；今晚不发送审核请求，候选图未纳入论文。"
+    },
+    {
+      "id": "figure-15",
+      "number": 15,
+      "title": "最终输出压缩：四组完整对照",
+      "short": "四组质量与成本",
+      "purpose": "同一坐标轴显示四组提示的全部固定动作与三个主控制器划分，保留质量和成本的权衡。",
+      "evidence": "同一256道已暴露开发题、每动作4重复。新采集boxed与checked_boxed，原提示与精简提示复用历史封存记录。新两组学习型强门槛分别通过0/3和0/3。所有划分重复使用同批题，不是独立复现；提示从推理前生效，不能归因于孤立的最终格式变化。",
+      "version": "最终输出压缩第1轮候选 · 未入稿",
+      "image": "assets/figure-15-r1.png",
+      "sha256": "923a2ec2bfdf5f675f6dbe4b54e2cdaa2803f713340365e06b416b3807c5bccf",
+      "pdf_sha256": "0c7e85e9c91dde42793aff4ab292e5635e831f16ca275e22c1784d5deed21eb6",
+      "pdf_source": "artifacts/compact-checkpoint-review-20261116/15-compact-quality-cost.pdf",
+      "approval_required": true,
+      "revision": "完整采样及审计后新增的候选图，旧14图和逐版本意见全部保留。今晚不发审核请求；新图尚未纳入论文。"
+    },
+    {
+      "id": "figure-16",
+      "number": 16,
+      "title": "最终输出压缩：成本拆分与主要对比",
+      "short": "压缩成本与区间",
+      "purpose": "上方列出12项固定配置的完整生成成本，下方只报告预先指定的两项主要比较及其描述区间。",
+      "evidence": "对原提示384：准确率-0.9766pp（95%描述区间[-3.0273, +0.8813]），完整token节省25.5341%（[24.3721%, 26.6741%]）。对精简提示384：准确率+0.4883pp（95%描述区间[-1.7578, +2.8320]），完整token节省14.5137%（[13.3214%, 15.6935%]）。 预先指定checked_boxed384对两种旧提示384均须准确率至少+0.5pp、完整token至少节省5%，联合点估计开发筛选未通过。全部36项新旧跨动作比较均存档；不得替换主要比较。区间未校正多轮开发搜索，token节省不等于延迟收益。旧512题验证仍未激活。",
+      "version": "最终输出压缩第1轮候选 · 未入稿",
+      "image": "assets/figure-16-r1.png",
+      "sha256": "0b3265137fa86bcbcd4085689a20696910f8339c8887bc08d78f95bab4d2b1d3",
+      "pdf_sha256": "e9aeb41885217be82f17c8ad0ce6d7e220e320c85652c0464b7f933287fe9460",
+      "pdf_source": "artifacts/compact-checkpoint-review-20261116/16-compact-cost-and-primary-effects.pdf",
+      "approval_required": true,
+      "revision": "完整采样及审计后新增的候选图，旧14图和逐版本意见全部保留。今晚不发审核请求；新图尚未纳入论文。"
+    },
+    {
+      "id": "figure-17",
+      "number": 17,
+      "title": "准确率优先：12项筛选均未通过",
+      "short": "质量先过关，再看token",
+      "purpose": "先查看每组准确率是否达到全部声明对照+1pp，再查看完整生成成本；全部失败也保留。",
+      "evidence": "四组提示×三个划分，48个内层折均没有合格候选，12项均为失败回退方案。最高准确率88.28125%，仅打平原最强固定对照；基础目标89.28125%，原提示两项因更强嵌套对照提高到89.37890625%。取消旧一标准误准确率宽容，不设节省5%的预筛选。所有token成本仅供诊断，不算达标节省。复用同256题，三个划分不独立，无新GPU或验证数据。",
+      "version": "准确率优先第1轮候选 · 未入稿",
+      "image": "assets/figure-17-r1.png",
+      "sha256": "d1638cda958e3727c31d4e6f8186d78d54ca18aa12ab4c13a73b51eb8c4427e0",
+      "pdf_sha256": "b743e4f803f7b788f268713b3d203f7a275d74bf4ab67fa624346ecf965d88f7",
+      "pdf_source": "artifacts/quality-first-review-20261116/17-quality-first-screens.pdf",
+      "approval_required": true,
+      "revision": "用户提出新质量目标后单独注册重分析；旧16图和逐版本意见全部保留。新图为私有候选，未纳入论文，也不发审核请求。"
+    },
+    {
+      "id": "figure-18",
+      "number": 18,
+      "title": "投票提升准确率，低成本配方选择仍不稳定",
+      "short": "投票质量与完整成本",
+      "purpose": "同时展示18项固定投票和3项嵌套选择结果，区分相对完整投票的节省与相对单次回答的增量成本。",
+      "evidence": "次要原提示×4/384候选：91.11%准确率、1485.53完整token；同完整四票2684.48token相比节省44.66%，仍比88.28%/695.12token的单次基线多113.71%。预设主要四提示×1/384为89.16%，未达89.28125%平均门槛；三个嵌套选择器均失败。18432/18432提前停止赢家与完整投票一致，仅保证有限票选一致，不保证正确。所有256题已用于开发，轮换不独立；无新GPU或验证数据。",
+      "version": "投票回放第1轮候选 · 未入稿",
+      "image": "assets/figure-18-r1.png",
+      "sha256": "d318bd2562731dac21e5cbec81efbb7bb9fa41a24ae81dc516f4b3ea863fd98b",
+      "pdf_sha256": "774790eb038f2a554c355d2445fa7d5c020d667601fc55c332560a393ecf2f74",
+      "pdf_source": "artifacts/consensus-review-20261116/18-consensus-quality-cost.pdf",
+      "approval_required": true,
+      "revision": "新增全菜单候选图；旧17图、意见及论文13份原图完整保留。无作者入稿批准，未插入论文，不发审核请求。"
+    },
+    {
+      "id": "figure-19",
+      "number": 19,
+      "title": "浮点修复后：预测改善，决策仍未过关",
+      "short": "成本、决策与最终效果",
+      "purpose": "分别判断成本预测是否准确、学习型决策是否合格，以及固定规则能否更准且更省。",
+      "evidence": "收益预测数组的整数截断错误已修复，三种特征按原协议重跑：收益MSE较常数下降2.70–5.63%，追加token预测WAPE13.15–13.54%；各特征均0/12可行训练折、0/3优化器通过。按决策收益选择7头×32配置也仍0/12可行。原成本指标和推理轨迹哈希完全一致；旧结果保留、更正后的结果替代旧收益诊断。最佳固定规则89.36%/584token，相对88.28%/695token高1.07pp、省15.99%，仅3/4轮达质量门槛；仍是256题已暴露回放，非独立确认。",
+      "version": "查询优化器第2轮候选 · 未入稿",
+      "image": "assets/figure-19-r2.png",
+      "sha256": "8bd6192659af272cd44dc62d6cf29ed2476549505085dec196401546664788a3",
+      "pdf_sha256": "f0f7e2386caf94bddb652e1dd383a2598d0d225d3053138649f59e1fa3ec0927",
+      "pdf_source": "artifacts/query-optimizer-review-r4-20261116/19-corrected-optimizer-evidence.pdf",
+      "approval_required": true,
+      "revision": "保留第1轮图片、哈希与逐版本意见；增加数值修复及三种特征的正确收益诊断。2048份状态已取回，额外736597输入token、88.05秒GPU前向单独记录。GPU60985993已Inactive。新候选仍未入稿，不发审核请求。",
+      "versions": [
+        {
+          "version": "查询优化器第1轮候选 · 未入稿",
+          "image": "assets/figure-19-r1.png",
+          "sha256": "f01da717e3d2a4c7ac6ab5f8484354601bd5470491ed6d063b0cff08b03395c2",
+          "pdf_sha256": "18c3d161a11b5fff469995903d7581f17daac02e0807057f8eeadcc9802e4bcf",
+          "pdf_source": "artifacts/query-optimizer-review-r2-20261116/19-query-optimizer-evidence.pdf"
+        }
+      ],
+      "previous": "assets/figure-19-r1.png",
+      "previous_version": "查询优化器第1轮候选 · 未入稿",
+      "previous_sha256": "f01da717e3d2a4c7ac6ab5f8484354601bd5470491ed6d063b0cff08b03395c2",
+      "previous_pdf_sha256": "18c3d161a11b5fff469995903d7581f17daac02e0807057f8eeadcc9802e4bcf"
+    },
+    {
+      "id": "figure-20",
+      "number": 20,
+      "title": "新目标散点：省30%–40%且准确率+0.1pp",
+      "short": "新目标与真实散点",
+      "purpose": "横轴越左越省，纵轴越高越准；绿色区域表示新目标。查看所有固定配置及学习失败后的回退位置。",
+      "evidence": "158个固定配置均保留，0/158满足精确均值目标。9类学习方案×3分区：仅平均未来标签的一分区达到+0.4883pp、token−33.32%，另两分区−0.3906/0pp；完整学习门槛0/27通过。条件计划逐项成本WAPE达48%–59%，完整成本审计不能被总体平均掩盖。固定10%混合空心菱形仍只是事后期望，非新测量或独立确认。全部旧256题开发回放。",
+      "version": "新目标第4轮候选 · 开发结果",
+      "image": "assets/figure-20-r4.png",
+      "sha256": "89ae79a6147ef98794ae293038a0aa28d3054a447c62439f7ebb70bd4f9cd602",
+      "pdf_sha256": "7ba01b7a80925b581d417e1e49bf4a826a82e6e444923e32892bdab350d6cb74",
+      "pdf_source": "artifacts/minimum-cost-review-r4-20261117/single-model-target-scatter.pdf",
+      "approval_required": true,
+      "revision": "补全三类收益概率、双方案、分支成本、平均未来标签四轮实验；显示唯一目标内学习均值点及所有失败分区。更正完整成本门槛，保留前三版和原评审。",
+      "previous": "assets/figure-20-r3.png",
+      "previous_version": "新目标第3轮候选 · 开发结果",
+      "previous_sha256": "03a508570132b59f67aa75cf3559490c5b6b24b1422604f78eb9c21179fe6101",
+      "previous_pdf_sha256": "c678c75a59ea9322d90e3ecf5676b65fdb0cb2756b19043ae96230f831460b9a",
+      "versions": [
+        {
+          "version": "新目标第1轮候选 · 未入稿",
+          "image": "assets/figure-20-r1.png",
+          "sha256": "29d8df0c43bd80bd70989de8eee10b7f38aa5422727f124f623bfecbcb8a5227",
+          "pdf_sha256": "d37d7b25b317f5c2345c5a7cc69ef41d8c5ed548887c181c43fb0d5bfc1d83c1",
+          "pdf_source": "artifacts/minimum-cost-review-20261117/single-model-target-scatter.pdf"
+        },
+        {
+          "version": "新目标第2轮候选 · 未入稿",
+          "image": "assets/figure-20-r2.png",
+          "sha256": "b17ecdd2de7882e13281c07223c58393fa94c8c659819809131acfea951e8893",
+          "pdf_sha256": "f42bd96f5261722a9402b5f44d973bd21b4bf48c2524ebfba2363bf4c5f564bb",
+          "pdf_source": "artifacts/minimum-cost-review-r2-20261117/single-model-target-scatter.pdf"
+        },
+        {
+          "version": "新目标第3轮候选 · 开发结果",
+          "image": "assets/figure-20-r3.png",
+          "sha256": "03a508570132b59f67aa75cf3559490c5b6b24b1422604f78eb9c21179fe6101",
+          "pdf_sha256": "c678c75a59ea9322d90e3ecf5676b65fdb0cb2756b19043ae96230f831460b9a",
+          "pdf_source": "artifacts/minimum-cost-review-r3-20261117/single-model-target-scatter.pdf"
+        }
+      ],
+      "reading_guide": [
+        "先看黑色星号：这是最强的固定单次规则，准确率 88.28%，每题平均生成 695 token。横轴越左越省，纵轴越高越准；绿色交集表示相对该基线至少提高 0.10 个百分点，同时至少省 30% 生成 token。所有结果来自 Qwen3-1.7B 在 256 道已暴露开发题上的归档轨迹，每题四次续写。",
+        "灰色圆点（12）是固定单次规则，每题执行一个固定设置。蓝色圆点（120）是一致性级联，先尝试低成本答案，按答案是否一致决定要不要升级。",
+        "紫色实心菱形（12）是复用级联，升级时保留此前已经做的推理。青色上三角（2）是按条件决定是否升级的级联。橙色下三角（12）是先核验、再决定是否复用的规则。",
+        "这五类实心点都是用已实际生成的答案和 token 记录重放固定规则。158 个固定配置中没有一个达精确均值门槛。标成 +0.0977 个百分点、节省 31.72% 的核验复用规则只差一点，仍低于 +0.10 的要求。",
+        "橙色空心方框是学习型方案的分区结果。27 个分区结果中只有一个进绿色目标区（+0.49 个百分点、节省 33.32%），但完整筛选 0／27 通过。多个符号接近或重叠时要结合标注读。",
+        "洋红色空心菱形是把两条固定规则按 90%／10% 混用后的事后期望（+0.1074 个百分点，节省 31.83%）。它来自已记录结果的加权计算。四轮轮换只有一轮通过质量门槛，三组混合均未通过完整检查。"
+      ],
+      "guide_published_at": "2026-11-22T06:32:12.881786+00:00"
+    },
+    {
+      "id": "figure-21",
+      "number": 21,
+      "title": "新64题复现：更短的基线更准、更省",
+      "short": "冻结规则的新题复现",
+      "purpose": "旧256题与新64题分别显示所有对照。星形是固定主规则，圆环是最强单次；检查效果是否延续。",
+      "evidence": "新64题主规则94.14%/452.79token，standard128为94.92%/433.63token，主规则同时更差且更贵。相对长基线虽省34.14%，不能据此宣称达标。12个仲裁配置均未在四轮全部达到质量门槛。题目曾用于0.6B开发，非独立确认。",
+      "version": "Google新64题 · 开发复现",
+      "image": "assets/figure-21-r1.png",
+      "sha256": "991f5e4df929075cd0fe6ad6a32ae75f97e0ed7f3d7382208e21f883ef1bfadb",
+      "pdf_sha256": "9395af1c0aa04bba0c7c91290a79533e8c27f8022f26296fc4ef0e827a159e47",
+      "pdf_source": "artifacts/google64-replication-figure-r2-20261117/new64-frozen-rule.pdf",
+      "approval_required": true,
+      "revision": "预先选定主规则保持；为每批标出真实最强单次及与其相比的准确率、完整token变化。"
+    },
+    {
+      "id": "figure-22",
+      "number": 22,
+      "title": "为何仍不稳定：分歧收益、已付预算和训练约束",
+      "short": "决策失败的三层原因",
+      "purpose": "解释何时值得追加计算，以及为什么均值有希望仍未通过稳定性检查。",
+      "evidence": "320道已暴露开发题，89.84%的观测答案一致，接受91.74%正确、追加standard384为91.39%；10.16%分歧状态由33.85%升至69.23%。双短答已花378.28token，占目标预算77.91%。12个训练折有5个出现均值可行候选、0个通过一标准误约束。仅描述已完成结果，不是新128题成绩。",
+      "version": "320题 · 事后原因诊断",
+      "image": "assets/figure-22-r1.png",
+      "sha256": "f6a43a461d54e6b338d837053132296b2b711c8a422dc5a7880232dd6e4674f2",
+      "pdf_sha256": "d53b2b0ffeb048a57ba10e5fa17d2ddb8e1fa590efa0f8c451a91cecf8fefdef",
+      "pdf_source": "artifacts/google320-decision-figure-r2-20261117/decision-diagnosis.pdf",
+      "approval_required": true,
+      "revision": "按实际一致/分歧状态、完整成本和全部12训练折展示；没有新增拟合或挑选策略。"
+    },
+    {
+      "id": "figure-23",
+      "number": 23,
+      "title": "预测更准仍未选对：七组训练方案的完整门槛",
+      "short": "预测与决策分开验收",
+      "purpose": "同图报告全部种子的收益预测、token预测及可行决策；看清成本准确并不自动形成好策略。",
+      "evidence": "320题七组对照全部0/3完整通过、各0/12训练折可行。五项成本门槛全通过；双短答收益MSE较常数低约5.4%–8.4%，单短答新增头没有优于常数。所有决策仍回退，双短答仅1/4轮质量达标、单短答0/4。没有使用新128题结果，划分相关，非独立确认。",
+      "version": "320题 · 七组完整训练对照",
+      "image": "assets/figure-23-r1.png",
+      "sha256": "c5bff9821965f6eaf9bd3ada1721c4a34bdda5cbbd868977925af04159cdeb19",
+      "pdf_sha256": "560f80b993380c02382cf925e4324d1478138377100ec0b274bff325167d7e59",
+      "pdf_source": "artifacts/google320-training-audit-figure-r2-20261117/training-audit.pdf",
+      "approval_required": true,
+      "revision": "全部候选、模型、负结果与训练方法留档；没有选择性只展示成功点。"
+    },
+    {
+      "id": "figure-24",
+      "number": 24,
+      "title": "观察成本下界：有些目标在选策前已经无法达到",
+      "short": "先观察也要付费",
+      "purpose": "实心柱是已经付费的观察，轮廓是假设知道全部未来与真值时达到质量门槛的最低费用；70%线对应省30%。",
+      "evidence": "旧320题：双checked两轮即使完美信息也最多省26.42%/27.45%；混合双答三轮不足30%。单短答四轮仍有菜单空间，但新增共享正确性21头依然0/3完整通过、0/12训练折可行。oracle不可部署，不能算方法成绩；所有种子、失败和成本保留。",
+      "version": "观察成本下界 · 非模型成绩",
+      "image": "assets/figure-24-r1.png",
+      "sha256": "0b6aacf27e7940f9b7ecbd474a29f4a3da9dcb0768b3597dc27179ac604aa57f",
+      "pdf_sha256": "ddb5519664ccd2f3ac10b38beb12114a55f067a9cbc32b7b3512de785b8d825b",
+      "pdf_source": "artifacts/paid-menu-floor-figure-r4-20261117/paid-menu-floor.pdf",
+      "approval_required": false,
+      "revision": "按已有评审意见移除重复总标题和长脚注，说明放在页面证据与论文图注。用户已授权自动更新；不表示人工评审通过。"
+    },
+    {
+      "id": "figure-25",
+      "number": 25,
+      "title": "新128题与448题：冻结规则和全部训练划分",
+      "short": "扩充开发集后的完整结果",
+      "purpose": "左右分别展示新128题和合并448题；与同一个最强固定单次同时比较准确率和完整生成token。",
+      "evidence": "新128题固定规则91.4062%／540.68token；相对standard/cap384，准确率+0.0000pp、节省22.75%。新128四次轮换同时达质量/成本目标0/4；448题全部三种子完整匹配门槛通过0/3。每个面板保留12个固定单次与全部主策略；重合点不抖动。全部为开发题，不是跨模型或独立确认。",
+      "version": "新128／448题 · 完整开发结果",
+      "image": "assets/figure-25-r1.png",
+      "sha256": "7f7554e9af663e45d2030105ca6ffd16951746adc25cbe70e37de221725e2250",
+      "pdf_sha256": "d0978875026dfa0eea2dae8e0a22c0dc9fefe15a0bc8935d80921970be0a5f5e",
+      "pdf_source": "artifacts/google448-tradeoff-figure-20261117/google448-tradeoff.pdf",
+      "approval_required": false,
+      "revision": "按用户授权随实验自动更新图表与论文；无额外图片上下说明，解释放入证据区和论文图注。不代表人工评审通过。"
+    },
+    {
+      "id": "figure-26",
+      "number": 26,
+      "title": "单答案核验：信号与最终选策分开检查",
+      "short": "核验特征的配对消融",
+      "purpose": "左图报告有/无核验特征的全部六个划分；右图检查未经校准的Yes分数与实际正确率。",
+      "evidence": "旧320题核验特征完整通过0/3，同约束基础特征通过0/3。原始概率AUROC=0.6568，logit差AUROC=0.7763，Brier=0.1414；原始概率几乎全部饱和，不能直接当作校准后的正确率。核验另需382,944个输入token、57.88秒实测前向与传输时间；零新增生成token不等于免费推理。十个固定等宽区间只画非空区间，点面积反映样本数；未拟合校准器，未改门槛或选择最好种子。 后续一维核验分数校准保留全部三种子，完整通过0/3；新增收益头4/12折被选择，但决策仍未改变。其完整训练方法与档案另见Notion记录；本图散点为原配对实验。",
+      "version": "旧320题 · 核验特征对照",
+      "image": "assets/figure-26-r1.png",
+      "sha256": "650945a46ca712d8def95029d7fe7ca1e21601be329d4e0721c1f069779ae0ef",
+      "pdf_sha256": "79bc2b8725b7e85d064a5ce1a5a918dc5391b2e69ccd8ec80706ee99e81669d2",
+      "pdf_source": "artifacts/verifier-tradeoff-figure-20261117/verifier-tradeoff.pdf",
+      "approval_required": false,
+      "revision": "按用户授权随实验自动更新图表与论文；无额外图片上下说明，解释放入证据区和论文图注。不代表人工评审通过。"
+    },
+    {
+      "id": "figure-27",
+      "number": 27,
+      "title": "更便宜的直接短答：成本下降与策略效果分别报告",
+      "short": "非思考短答观察的完整开发结果",
+      "purpose": "左图保留13固定对照和全部三种子主策略；右图比较旧观察与新短答的完整生成成本分布。",
+      "evidence": "旧320题新采1280条直接答案；短答本身32.1094%／118.06token。种子20261120：32.1094%／118.06token，-57.0312pp／节省82.98%，重复同时达标0/4。种子20261123：32.1094%／118.06token，-57.0312pp／节省82.98%，重复同时达标0/4。种子20261129：32.1094%／118.06token，-57.0312pp／节省82.98%，重复同时达标0/4。完整匹配门槛0/3；五项成本预测检查3/3。接受答案和所有重试均计完整生成token；额外特征回放prefill与时间另报。各次重复相关，全部为开发，独立确认0/3、最终0/16。",
+      "version": "旧320题 · 直接短答与13固定对照",
+      "image": "assets/figure-27-r1.png",
+      "sha256": "04f7888cdb099ba8caf1de9bdc13f430d5d68fe67641066e09a9be0be7daaaf8",
+      "pdf_sha256": "e0fa3e98f0acd3a4cc0026f7cdf06e21fe5ce6cab65622ec8b0b5464a63c1126",
+      "pdf_source": "artifacts/direct-probe-tradeoff-figure-20261117/direct-probe-tradeoff.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动随实验更新；保留旧图、历史意见和精确版本审批，不代表新图经过人工审核。"
+    },
+    {
+      "id": "figure-28",
+      "number": 28,
+      "title": "严格数字短答：14固定对照与完整策略结果",
+      "short": "输出约束下的完整开发结果",
+      "purpose": "左图保留14固定对照和全部三种子主策略；右图比较无约束与受约束短答的完整生成成本分布。",
+      "evidence": "旧320题新采1280条受约束数字答案；短答本身18.5938%／7.47token。种子20261120：18.5938%／7.47token，-70.5469pp／节省98.92%，重复同时达标0/4。种子20261123：18.5938%／7.47token，-70.5469pp／节省98.92%，重复同时达标0/4。种子20261129：18.5938%／7.47token，-70.5469pp／节省98.92%，重复同时达标0/4。完整匹配门槛0/3；五项成本预测检查0/3。接受答案和所有重试均计完整生成token；额外特征回放prefill与时间另报。各次重复相关，全部为开发，独立确认0/3、最终0/16。",
+      "version": "旧320题 · 直接短答与14固定对照",
+      "image": "assets/figure-28-r1.png",
+      "sha256": "6505abd99fe84e64e2ee168fefb4a6bd5283a7b873c821169205ae81a36c60c8",
+      "pdf_sha256": "960ce62dfc1cf7730689dd1e57490d771b4c147ed541c7529c2b86c0516238f6",
+      "pdf_source": "artifacts/grammar-probe-tradeoff-figure-20261117/grammar-probe-tradeoff.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动随实验更新；保留旧图、历史意见和精确版本审批，不代表新图经过人工审核。"
+    },
+    {
+      "id": "figure-29",
+      "number": 29,
+      "title": "双数字短答：一致性与完整付费决策",
+      "short": "复用同批输出的双试答完整结果",
+      "purpose": "左图保留14固定对照和全部三种子主策略；右图比较一次与两次受约束短答的完整生成成本分布。",
+      "evidence": "旧320题复用1280条受约束数字答案；短答本身18.5938%／7.47token。种子20261120：43.6719%／227.65token，-45.4688pp／节省67.18%，重复同时达标0/4。种子20261123：43.6719%／227.65token，-45.4688pp／节省67.18%，重复同时达标0/4。种子20261129：43.6719%／227.65token，-45.4688pp／节省67.18%，重复同时达标0/4。完整匹配门槛0/3；五项成本预测检查0/3。接受答案和所有重试均计完整生成token；额外特征回放prefill与时间另报。各次重复相关，全部为开发，独立确认0/3、最终0/16。",
+      "version": "旧320题 · 直接短答与14固定对照",
+      "image": "assets/figure-29-r1.png",
+      "sha256": "937cab31f7a161050e797aa4a971033040b143fe89d96b6d3c6eac6bf344ecbc",
+      "pdf_sha256": "d9e6c8c2aa29a3abdb091d33ee877af5fc209e88b43fb8f0c1ad0ad8c52bb735",
+      "pdf_source": "artifacts/grammar-pair-tradeoff-figure-20261117/grammar-pair-tradeoff.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动随实验更新；保留旧图、历史意见和精确版本审批，不代表新图经过人工审核。"
+    },
+    {
+      "id": "figure-30",
+      "number": 30,
+      "title": "保留推理、压缩答案：六动作与20固定对照",
+      "short": "15动作主实验",
+      "purpose": "左图保留全部20固定单次与三种子策略；右图比较原始checked32与压缩答案的完整初始观察成本。",
+      "evidence": "旧320题，精确保留推理并重生成7680个最终答案。种子20261120：15.5469%／39.50token，-73.5938pp／节省94.30%，重复同时达标0/4。种子20261123：15.5469%／39.50token，-73.5938pp／节省94.30%，重复同时达标0/4。种子20261129：15.5469%／39.50token，-73.5938pp／节省94.30%，重复同时达标0/4。完整匹配检查0/3；五项成本预测检查0/3。六个新压缩动作同样作为固定基线；旧推理、最终回答和全部重试完整计费，只有精确相同的32token前缀复用。输入回放、语法约束和模型控制开销另计。全部为开发，独立确认0/3、最终0/16。",
+      "version": "旧320题 · 保留推理与20固定对照",
+      "image": "assets/figure-30-r1.png",
+      "sha256": "57e681262f5bfe3f597d3b3baea6295ae8e80bb8e817e3a61cfce7a475867401",
+      "pdf_sha256": "d30e8edd3a79f12e69c42524a2f8d1fcb5bcf5304d2b50532d1162e68a5eda0b",
+      "pdf_source": "artifacts/final-compression-tradeoff-figure-20261117/final-compression-tradeoff.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动随实验更新；保留历史图、评分和版本审批，不表示新图经过人工审核。"
+    },
+    {
+      "id": "figure-31",
+      "number": 31,
+      "title": "完整菜单：旧推理与压缩答案共同选策",
+      "short": "22动作完整菜单对照",
+      "purpose": "左图保留全部20固定单次与三种子策略；右图比较原始checked32与压缩答案的完整初始观察成本。",
+      "evidence": "旧320题，精确保留推理并重生成7680个最终答案。种子20261120：15.5469%／39.50token，-73.5938pp／节省94.30%，重复同时达标0/4。种子20261123：15.5469%／39.50token，-73.5938pp／节省94.30%，重复同时达标0/4。种子20261129：15.5469%／39.50token，-73.5938pp／节省94.30%，重复同时达标0/4。完整匹配检查0/3；五项成本预测检查0/3。六个新压缩动作同样作为固定基线；旧推理、最终回答和全部重试完整计费，只有精确相同的32token前缀复用。输入回放、语法约束和模型控制开销另计。全部为开发，独立确认0/3、最终0/16。",
+      "version": "旧320题 · 保留推理与20固定对照",
+      "image": "assets/figure-31-r1.png",
+      "sha256": "5250304c71d88838ad41692c1d16780165ade5b24a0f3150b6c90f912a17f01c",
+      "pdf_sha256": "288c5d3f6bf34c9a6a1e52c4414ff5a530cd1ef521dfdef68b75170af09bb21b",
+      "pdf_source": "artifacts/final-compression-full-menu-tradeoff-figure-20261117/final-compression-full-menu-tradeoff.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动随实验更新；保留历史图、评分和版本审批，不表示新图经过人工审核。"
+    },
+    {
+      "id": "figure-32",
+      "number": 32,
+      "title": "短算式程序：固定动作与学习选策",
+      "short": "程序计算与22固定对照",
+      "purpose": "左图展示全部22固定对照和三种子策略；右图比较完整程序与原checked32的付费观察成本。",
+      "evidence": "旧320题，1280份程序。种子20261120：37.5000%／29.88token，-51.6406pp／节省95.69%，重复同时达标0/4。种子20261123：37.5000%／29.88token，-51.6406pp／节省95.69%，重复同时达标0/4。种子20261129：37.5000%／29.88token，-51.6406pp／节省95.69%，重复同时达标0/4。完整匹配检查0/3；成本五项检查0/3。程序单次和四票自身均作为固定对照，区分动作收益与学习选策收益。全部代码、EOS和原推理重试计费；受限解释器、prefill与特征回放开销另计。所有重复相关，属于单模型开发，独立确认0/3、最终0/16。",
+      "version": "旧320题 · 17动作与22固定对照",
+      "image": "assets/figure-32-r1.png",
+      "sha256": "3c9cff3007920daf297c3569606e3239a03237673e1f4e43d10b5bf6ac3193be",
+      "pdf_sha256": "f5d0c595f1cecc516979a56063ee258c5ffc17bea6738f9fa9ae28d58d627972",
+      "pdf_source": "artifacts/program-probe-tradeoff-figure-20261117/program-probe-tradeoff.pdf",
+      "approval_required": false,
+      "revision": "按用户授权随实验自动更新；旧图、反馈与版本审批保留，不声称新图已人工审核。"
+    },
+    {
+      "id": "figure-33",
+      "number": 33,
+      "title": "非线性收益预测：六组结果无改善",
+      "short": "25候选与19候选同条件对照",
+      "purpose": "左图保留12固定单次与六组种子；右图比较每个外折中新旧候选的最佳训练内OOF收益误差。",
+      "evidence": "448道开发题，全部六组均90.0112%／482.03token；相对同一最强单次89.7879%／695.41token，+0.2232pp、−30.68%。六组完整门槛均失败，仅1/4相关重复同时达标，均退回固定规则。原7成本模型门槛全部通过。12折均未选择新增RBF，最佳新增头的训练内误差均高于最佳旧头。新旧对应种子的全部预测及决策完全一致；24份折模型重载决策一致，成本数值最大差0.003328token。没有新GPU生成，不能算独立确认；0/3、0/16。",
+      "version": "448题 · 25与19收益候选 · 各3种子",
+      "image": "assets/figure-33-r1.png",
+      "sha256": "db1f2f2f981cc5d5b74e362c134f78341973db97cde931fe723a13cb28a7850a",
+      "pdf_sha256": "9dca00cb41353738f7486fa2dc11ecef66ff08c071846f5e007b1a84f7114dca",
+      "pdf_source": "artifacts/kernel-gain-figure-20261117/kernel-action-gains.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动更新；保留全部旧图、反馈和审批，不声称人工审核。"
+    },
+    {
+      "id": "figure-34",
+      "number": 34,
+      "title": "答案完成即停：只有小幅尾部节省",
+      "short": "24固定对照与精确停止",
+      "purpose": "左图保留全部24固定单次和两种固定回退，右图逐项展示停止后省去的真实token。绿色区域仅表示对完整24对照的均值目标。",
+      "evidence": "旧448开发题、四次相关重复、21504条旧轨迹CPU回放。首个完整有效数值boxed答案触发停止，使用原始token边界、不看gold；所有原评分和token逐项复现。固定回退从482.03降至477.41token，准确率保持90.0112%；同样优化后的最强单次89.7879%／689.28token，对其+0.2232pp、−30.74%，仍仅1/4轮同时达标。按题配对准确率增益95%bootstrap区间−1.3407至+1.8415pp。standard32丢5个原正确答案，concise32和concise384各丢1个，均保留；没有新增正确答案。没有重新训练控制器或复用未来隐藏状态，无新GPU费用，不是独立确认。",
+      "version": "448题 · 21504旧动作 · CPU精确回放",
+      "image": "assets/figure-34-r1.png",
+      "sha256": "e6eafb7b15b8ba36d05e0f27265b7ae4004d49b4720cb36fad689567e01c0fbe",
+      "pdf_sha256": "1458f0cd78855d8865504a3b1e886aa7212c19ba48aca56c544242569aba77d9",
+      "pdf_source": "artifacts/first-box-stop-figure-20261117/first-box-stop.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动更新；图中均为固定规则，未人工审批。所有原图及反馈保留。"
+    },
+    {
+      "id": "figure-35",
+      "number": 35,
+      "title": "32-token前缀选策：分类和回归均未通过",
+      "short": "前缀选策的完整失败对照",
+      "purpose": "比较直接学习训练最优动作与收益回归。左侧为12个训练OOF折的全部5376种候选配方，右侧为三个种子的实际完成成本误差。点是一个模型的策略配方，不是多个骨干模型。",
+      "evidence": "旧448开发题；相同32-token前缀、12个计划、3种子、4外折/3内折，完整8组学习/常数消融。均无可行训练折，最终全部回退standard384：89.7879%／695.41token，准确率和token均无提升，完整各0/3。成本WAPE16.33%–16.67%，但RMSE较常数只改善3.22%–4.24%，未过10%门槛。12个保存模型全部重载，12288条候选分数与每个决策逐项核验，预测与决策完全一致。5项防泄漏/计费测试通过。只有CPU，无新GPU费用，未使用正在采集的256题，不是独立确认。",
+      "version": "448旧题 · 8组×3种子 · 全量CPU对照",
+      "image": "assets/figure-35-r1.png",
+      "sha256": "506e9894130fe441fe5562fd63a4c734db0cceee1e898cf64befd0d5dcfd7440",
+      "pdf_sha256": "070ed5f5db488ce8add9ff43d640ab2a1a7a3b30de7a830d384f9d1afdc7bfae",
+      "pdf_source": "artifacts/prefix-oracle-figure-20261117/prefix-oracle-policy.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动更新；全部负结果保留，未声称人工审批。原34图和反馈不变。"
+    },
+    {
+      "id": "figure-36",
+      "number": 36,
+      "title": "冲突后仲裁：更高均值仍未稳定达标",
+      "short": "28条规则与全部相关轮次",
+      "purpose": "左图保留全部12固定单次和28条固定计划，右图展示原回退、换采样回退及standard128第三答仲裁的四轮结果。最高均值候选是描述性展示，不是训练选择。",
+      "evidence": "旧448题、1792相关观测。standard128仲裁90.1228%/483.03token，相对同一强基准+0.3348pp/−30.54%，但主映射0/4轮同时达标，另一映射1/4；增益95%区间−1.3951至+2.0647pp。相对原规则救回18次、损失16次，每题多0.99token；205个初始冲突/无效中137被第三答匹配解决，68回退长推理。全部28规则稳定性0/28。独立重算50176条决策与成本及56份基准报告，21504原动作评分与成本精确复现。没有新训练、GPU生成或独立确认，新增256题实验不变。",
+      "version": "448旧题 · 28固定规则 · 全量CPU回放",
+      "image": "assets/figure-36-r1.png",
+      "sha256": "fe546f21bfff1c0b07c888eae8d90ccb9e50c5801d90078f3d3cd319ae5a68ca",
+      "pdf_sha256": "4a294f61d8f998a08599eb35b5c4d2bf965876af305c1878ef6869127e0e8c53",
+      "pdf_source": "artifacts/conflict-resolution-figure-20261117/conflict-resolution.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动更新；保留全部失败、重复控制、35张旧图及反馈，没有声称人工审批。"
+    },
+    {
+      "id": "figure-37",
+      "number": 37,
+      "title": "双短答起步成本：两轮无法节省40%",
+      "short": "付费成本下限与共同错答",
+      "purpose": "左图按每轮同一最强基准画30%/40%预算、已付费成本、知道gold和未来的不可部署最小成本及真实固定cascade。右图只在两答都错的观测里显示完整菜单可纠正/不可纠正数。",
+      "evidence": "旧448题1792观测。r1两答已397.55token，40%预算353.15；r3已384.85，40%预算362.27。30%仍有理论空间，r1最优不可部署成本401.57，预算412.00；只在冲突行动则403.27。1587一致中120一起错，完整菜单可纠正80；61冲突且两答皆错中53可纠正。三场景×两映射×平均/四轮全保留，15完整前沿经动态规划核验。Oracle不是模型成绩或独立确认。",
+      "version": "旧448题 · 完整结果与失败保留",
+      "image": "assets/figure-37-r1.png",
+      "sha256": "e325c59b8040306a763266664a7731044f8e160632f19df181741a0353fc3847",
+      "pdf_sha256": "33758e1e30ab954ac82e8cf740c5ecf5d266855b47c5347e225e6488143b9cf7",
+      "pdf_source": "artifacts/first-answer-diagnosis-figures-20261117/matched-menu-floor.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动更新；保留全部36张旧图、反馈与版本，不声称人工审批。"
+    },
+    {
+      "id": "figure-38",
+      "number": 38,
+      "title": "首答门控：成本预测与稳定性仍未通过",
+      "short": "三种子与四组消融全部报告",
+      "purpose": "左图保留3种子×4消融均值，不抖动重合点；右图报告全部3种子的剩余/完整条件成本WAPE与20%门槛。均值绿区只表示平均质量/成本，不表示完整成功。",
+      "evidence": "旧448题首答因果特征、二动作条件回退，11收益/7成本候选、440主配方，3种子4外/3内折。主方案完整0/3；前两种子均90.0112%/482.03，第三89.9554%/476.47、+0.1674pp/−31.48%，只有1/4折可行及1/4轮达标。73次提前停救0损1。剩余WAPE57.65–58.52%，完整32.34–32.83%；四组均0/3。12模型、11520配方、21504决策重载；PCA浮点最大误差0.002386token和3.854e−6收益，离散决策全相同，审计修订与原失败日志保留。无新GPU、新256题或独立确认。",
+      "version": "旧448题 · 完整结果与失败保留",
+      "image": "assets/figure-38-r1.png",
+      "sha256": "38e243630d99c83c5b02b277df98531635dfe2a9411640e5916f6a593fb704a0",
+      "pdf_sha256": "c1281193e8d1daefd1dba5016e9ebeae1c20500c75ac46edce6107b5056d7746",
+      "pdf_source": "artifacts/first-answer-diagnosis-figures-20261117/first-answer-gate.pdf",
+      "approval_required": false,
+      "revision": "按用户授权自动更新；保留全部36张旧图、反馈与版本，不声称人工审批。"
+    },
+    {
+      "id": "figure-39",
+      "number": 39,
+      "title": "分支成本：预测改善，策略未改善",
+      "short": "十二训练折与三种子全量对照",
+      "purpose": "左图显示4个分支头与7个直接成本头各自最优OOF MSE之比，12折全部保留；右图显示全部3种子的剩余/完整成本WAPE和20%门槛。",
+      "evidence": "旧448题二动作首答门控，新增numeric/PCA×C0.1/1共4分支成本头；所有收益头、菜单和门槛不变。8/12折选中分支头。完整WAPE降至30.54/31.44/30.94%，但仍未过20%，RMSE改善略差。第三种子改变65决策、早停73→12；准确率89.9554%不变，token476.47→479.79，全部四组完整0/3。12模型、11520配方、21504决策重载通过；原类名序列化失败及只导入同一类的兼容包装保留。无新GPU、新256数据或独立确认。",
+      "version": "旧448题 · 四成本头扩展的完整结果",
+      "image": "assets/figure-39-r1.png",
+      "sha256": "ea27669b9afd800351542857ffd1f1b407455c2274b0217aadb70d03b9d0eeb1",
+      "pdf_sha256": "cc88071b19685dae263d94356d1a0f44c538b72ecda01d1a872c23426cf259a1",
+      "pdf_source": "artifacts/first-answer-branch-cost-figures-20261117/first-answer-branch-cost.pdf",
+      "approval_required": false,
+      "revision": "用户授权自动更新；保留全部38张旧图、版本与反馈，不声称人工审批。"
+    },
+    {
+      "id": "figure-40",
+      "number": 40,
+      "title": "扩充256题：成本更准，决策未改善",
+      "short": "保持原448评估折的完整对照",
+      "purpose": "展示全部真实数据及重复稳定性",
+      "evidence": "新增256题仅训练；12模型重载及全策略逐题审计通过。成本WAPE14.13%–14.39%，3/3通过；四类策略均0/3完整通过，12折无可行策略。所有旧448决策与扩样前相同：90.0112%/482.03token，+0.2232pp、省30.68%，仅1/4依赖重复通过。全部12均值重合，图中明确标注并保留4个重复点。",
+      "version": "已完成的256题训练扩充；同一主干开发结果",
+      "image": "assets/figure-40-r1.png",
+      "sha256": "84dd5ba12e8d7586d653461748976ee5726ccb3d98f54ccdb90d418c7eaed1a6",
+      "pdf_sha256": "8f59bf472662e92d5fbb28478c34b5a0b668b19e888634f1bee4fed2aebe928e",
+      "pdf_source": "artifacts/growth256-figures-20261117/growth256-matched-training.pdf",
+      "approval_required": false,
+      "revision": "用户授权自动更新；保留39张旧图及原反馈，不声称人工批准。"
+    },
+    {
+      "id": "figure-41",
+      "number": 41,
+      "title": "同一模型两批题：准确率与完整token",
+      "short": "12种固定策略、级联均值与全部重复",
+      "purpose": "展示全部真实数据及重复稳定性",
+      "evidence": "Qwen3-1.7B同一主干，旧448与新增256分别展示；保留12种固定单次策略与4个缓存重复。新256已用于训练，不是独立确认：固定级联86.9141%/504.50token，最强boxed384为89.1602%/588.64，−2.2461pp，仅省14.30%，0/4通过。没有人为移动点或虚构线性分隔。",
+      "version": "已完成的256题训练扩充；同一主干开发结果",
+      "image": "assets/figure-41-r1.png",
+      "sha256": "f2abe0ba09dffac4ae171625ceb98a190f1992e3977ae14431233fd6a1b67061",
+      "pdf_sha256": "2631c9de444ac69c0353929c149a8e3da07302785af8fee4db10e9c59fc801da",
+      "pdf_source": "artifacts/growth256-figures-20261117/growth256-quality-token-scatter.pdf",
+      "approval_required": false,
+      "revision": "用户授权自动更新；保留39张旧图及原反馈，不声称人工批准。"
+    },
+    {
+      "id": "figure-42",
+      "number": 42,
+      "title": "在线准确率与实测执行时间",
+      "short": "同一冻结0.6B模型的策略比较",
+      "purpose": "冻结四动作VoC的真实在线比较，保留不利结果和完整成本",
+      "evidence": "预选主策略准确率65.28%，greedy63.89%；时间9.046对8.868秒/题，完整token728.37对713.87。准确率差异CI跨零，成本未下降。横轴为实测分量总和，不是FLOPs或独立服务延迟；Softmax和Top-4决策等价合并显示。",
+      "version": "stochastic-online-v1 / P1与独立P2全部完成",
+      "image": "assets/figure-42-r1.png",
+      "sha256": "1b918cbd722dec74fbfdc714201b66711f1c0a1248a902505ff2ca198830b294",
+      "pdf_sha256": "e8af754976818dfc0cee4cf798f7838e80890c5668b397f91525111981697c41",
+      "pdf_source": "artifacts/stochastic-online-v1/figures/online_accuracy_compute.pdf",
+      "approval_required": false,
+      "revision": "用户授权自动更新与使用未审核新图；不声称人工批准。前41图及全部评价保留。"
+    },
+    {
+      "id": "figure-43",
+      "number": 43,
+      "title": "分数据集的准确率—完整token",
+      "short": "GSM8K、MATH-500与预设混合分别报告",
+      "purpose": "冻结四动作VoC的真实在线比较，保留不利结果和完整成本",
+      "evidence": "32题GSM8K、16题MATH-500，每题3种子。主策略GSM8K +1.04pp且token +0.05%；MATH +2.08pp且token +4.21%。没有跨模型分隔线，没有把不同策略当作不同模型。",
+      "version": "stochastic-online-v1 / P1与独立P2全部完成",
+      "image": "assets/figure-43-r1.png",
+      "sha256": "6873e70ed9931f4b74e7e762760f1ac2e300ecc36e649885d91528c67c8b9b2b",
+      "pdf_sha256": "a5973d83f9595163dde644c5b44af58b0fcef624bfd65aa933ad06303a685d3e",
+      "pdf_source": "artifacts/stochastic-online-v1/figures/online_accuracy_tokens.pdf",
+      "approval_required": false,
+      "revision": "用户授权自动更新与使用未审核新图；不声称人工批准。前41图及全部评价保留。"
+    },
+    {
+      "id": "figure-44",
+      "number": 44,
+      "title": "全部冻结策略对greedy的配对差异",
+      "short": "同时展示准确率、成本及不确定性",
+      "purpose": "冻结四动作VoC的真实在线比较，保留不利结果和完整成本",
+      "evidence": "按题聚类bootstrap保留3个种子，95%点态区间。预选主策略+1.39pp（CI -1.39～+4.17），token差+14.50（CI -31.61～+58.31）。全部策略保留，未按测试结果换主策略。",
+      "version": "stochastic-online-v1 / P1与独立P2全部完成",
+      "image": "assets/figure-44-r1.png",
+      "sha256": "af8a51e61ed8abd40ed4f1dd549400a59fd1c77dadb1e53c2de90d4846f98775",
+      "pdf_sha256": "de586c7e7ef8ab8fd414622cdf60497e7564420c2df06ff22f9c775d85d70dc9",
+      "pdf_source": "artifacts/stochastic-online-v1/figures/online_paired_differences.pdf",
+      "approval_required": false,
+      "revision": "用户授权自动更新与使用未审核新图；不声称人工批准。前41图及全部评价保留。"
+    },
+    {
+      "id": "figure-45",
+      "number": 45,
+      "title": "Q值高估并不意味着随机策略有效",
+      "short": "独立反事实检验可靠性与随机收益",
+      "purpose": "独立反事实分析，判断随机性何时有效并保留负结果",
+      "evidence": "24个前缀，每动作4次新续写。Greedy选中Q偏差+0.2221（95% CI 0.0404～0.4122）；主策略期望效用差-0.0051（CI -0.0139～+0.0047）。非单题可靠性分组均无正的点估计；高分歧组反而为负，属于探索性未校正比较。",
+      "version": "stochastic-online-v1 / P1与独立P2全部完成",
+      "image": "assets/figure-45-r1.png",
+      "sha256": "0ec89fb9064a3d901546fd9346f296ed9a0c8a08f106df41f30de56a1c3b94ec",
+      "pdf_sha256": "49c6b238b7445a2de0aef0663204a2c566f90e6e6c071715a18d7ceb848cf791",
+      "pdf_source": "artifacts/stochastic-online-v1/figures/independent_reliability.pdf",
+      "approval_required": false,
+      "revision": "已完成自动视觉检查；用户授权使用未审核新图，不声称人工批准。保留前44图和原评价。"
+    },
+    {
+      "id": "figure-46",
+      "number": 46,
+      "title": "预测Q与独立结果的实际差距",
+      "short": "所有可行动作与被greedy选中动作同时保留",
+      "purpose": "独立反事实分析，判断随机性何时有效并保留负结果",
+      "evidence": "296条独立续写，四次结果均值不是无噪声真值；观察到9/24个有限参考排序错误。坐标保留所有离群点，颜色标出greedy选择，形状区分GSM8K与MATH。不能由高估直接推断随机化有利。",
+      "version": "stochastic-online-v1 / P1与独立P2全部完成",
+      "image": "assets/figure-46-r1.png",
+      "sha256": "1719464578270ade1886d02d0ab28a4713bfd371fc96bd0fc18b4d5a5c79a254",
+      "pdf_sha256": "0a9e7d7980590a44852532f6408a65354cef61052e8bdce2a375da49ed051ada",
+      "pdf_source": "artifacts/stochastic-online-v1/figures/independent_q_values.pdf",
+      "approval_required": false,
+      "revision": "已完成自动视觉检查；用户授权使用未审核新图，不声称人工批准。保留前44图和原评价。"
+    },
+    {
+      "id": "figure-47",
+      "number": 47,
+      "title": "训练规模增加，决策仍未超过 STOP 对照",
+      "short": "15 次同架构拟合：Q 误差下降不等于推理效率改善",
+      "purpose": "区分预测质量和决策效果，完整保留未达标结果",
+      "evidence": "原 70/30 开发划分，3 个子集/训练种子、5 个嵌套规模；30 题各动作 4 次采样。匹配原 greedy 的 72.50% 时，全部网格选择 STOP：428.61 vs 601.87 token。仅开发结果；15 个点不是 15 个预训练模型。",
+      "version": "stochastic-development-v2 / 历史训练侧开发；非独立确认",
+      "image": "assets/figure-47-r1.png",
+      "sha256": "4015aa58d3645fe7fe9c357ce0ae677d1765e179909bcc6e3774076100cba943",
+      "pdf_sha256": "586b021034eda9b2cea1afe60fd15e852eca940d976d9a7307206c577f9e24f1",
+      "pdf_source": "artifacts/stochastic-development-v2/figures/training_scale_development.pdf",
+      "approval_required": false,
+      "revision": "已完成自动视觉检查；用户授权使用未审核新图，不声称人工批准。保留前46图和全部评价。"
+    },
+    {
+      "id": "figure-48",
+      "number": 48,
+      "title": "预测更准，联合节省目标仍未通过",
+      "short": "token 预测与动作优势校准的实测开发结果",
+      "purpose": "区分预测质量和决策效果，完整保留未达标结果",
+      "evidence": "成本模型仅在训练 OOF 选择：原验证集平均成本 WAPE 11.83%→10.83%；优势 RMSE 0.341→0.251。新校准/分配网格的最省 token 准确率提升候选 +1.69 pp，却增加8.95% token。原随机选择网格另有开发集正向点，但此前独立P1/P2未确认收益。不能把预测误差下降当作效率达标。",
+      "version": "stochastic-development-v2 / 历史训练侧开发；非独立确认",
+      "image": "assets/figure-48-r1.png",
+      "sha256": "6819cf6b6379848da894c67450e4b8bd90d7d9b83c9b459abf8c15a0fc7e1db3",
+      "pdf_sha256": "b42cf2ccfd5ba50365dcab18cdbf312117f648a76f9b28130d4148a62fa31efc",
+      "pdf_source": "artifacts/stochastic-development-v2/figures/cost_advantage_development.pdf",
+      "approval_required": false,
+      "revision": "已完成自动视觉检查；用户授权使用未审核新图，不声称人工批准。保留前46图和全部评价。"
+    },
+    {
+      "id": "figure-49",
+      "number": 49,
+      "title": "新64题：准确率提高，但成本更高",
+      "short": "扩充训练后的准确率—完整 token 散点",
+      "purpose": "检验新策略能否超过原greedy及简单混合前沿",
+      "evidence": "320题、4184条轨迹审计通过；15次同架构拟合。所选配方75.94%/818.49token，对照75.39%/612.24：+0.55pp但token+33.69%。138/150随机配方被简单确定性策略混合弱支配。所有点均为同一Qwen3-0.6B，非多模型或独立确认。",
+      "version": "stochastic-development-v3 / 新64题开发；非独立确认",
+      "image": "assets/figure-49-r1.png",
+      "sha256": "c9e90c2ac0a4fb7bc9ff8eb41f8edec778c85c17a1e1089c466127f1d6822ff6",
+      "pdf_sha256": "840468a594b8d22831a5fecece958469f1b0684221b0698089cb355476e09f9e",
+      "pdf_source": "artifacts/stochastic-development-v3/figures/development_accuracy_tokens.pdf",
+      "approval_required": false,
+      "revision": "已完成自动视觉检查；用户授权使用未审核新图，不声称人工批准。原48图与评价保持。"
+    },
+    {
+      "id": "figure-50",
+      "number": 50,
+      "title": "成本预测更准，不等于决策更好",
+      "short": "Q预测、token成本、动作优势的分开验证",
+      "purpose": "检查预测改善是否转化为联合收益",
+      "evidence": "新64题开发验证：训练OOF选出的成本模型平均WAPE10.43%、单次11.60%；优势RMSE约0.251降至0.240。三次拟合与不同训练量复用同一验证集，不构成三模型验证。",
+      "version": "stochastic-development-v3 / 新64题开发；非独立确认",
+      "image": "assets/figure-50-r1.png",
+      "sha256": "af01763825df55f1e2957e07b978710f8e0563a70d67512b19270f05dd762a1f",
+      "pdf_sha256": "fef6dfab5e4d0a86b596cde380e1c8903bb2e155f75a1dffd49f103a8cfb6e0d",
+      "pdf_source": "artifacts/stochastic-development-v3/figures/development_prediction_quality.pdf",
+      "approval_required": false,
+      "revision": "已完成自动视觉检查；用户授权使用未审核新图，不声称人工批准。原48图与评价保持。"
+    },
+    {
+      "id": "figure-51",
+      "number": 51,
+      "title": "未参与拟合的规模：预测规则尚未胜出",
+      "short": "冻结配置推荐与简单默认值对照",
+      "purpose": "检验可预测规律是否能跨训练规模",
+      "evidence": "在D=26/128/256拟合规则，排除D=64/192的六个配置。预测平均utility遗憾0.00456，高于总选greedy的0.00319和最佳常数0.00431。一个解码预算、共享开发题、噪声最优参考，尚无scaling law。",
+      "version": "stochastic-development-v3 / 新64题开发；非独立确认",
+      "image": "assets/figure-51-r1.png",
+      "sha256": "889ffc21dd764254ac72500f07a5dfaec821a37be5c766acac327a82c1b7457f",
+      "pdf_sha256": "5b68f8322171dc3cf13142f02ba4fca0fb8f5733bc82124effce6c74f56becab",
+      "pdf_source": "artifacts/stochastic-development-v3/figures/development_configuration_prediction.pdf",
+      "approval_required": false,
+      "revision": "已完成自动视觉检查；用户授权使用未审核新图，不声称人工批准。原48图与评价保持。"
+    },
+    {
+      "id": "figure-52",
+      "number": 52,
+      "title": "估计误差修正能否弥补决策损失",
+      "short": "四种策略的有限反事实分解",
+      "purpose": "定位策略变化何时改善效用，避免把Q高估直接当作随机收益",
+      "evidence": "每点为问题/拟合对；对角线仅为效用差为零的代数边界。所选配方同时改变校准、成本权重与随机性，不能单独归因于随机性。四次续写参考有噪声；仍未确认可靠的正收益子群。",
+      "version": "stochastic-development-v3 / 新64题开发；非独立确认",
+      "image": "assets/figure-52-r1.png",
+      "sha256": "adbb28ea3f9f724b207f96bc9e2e36ba988e03b503ecab547a5cd4ed522302b5",
+      "pdf_sha256": "690f42be99d6d6bfcf705b1ef213d3e4426742388edaa91a89200669bdf0f31d",
+      "pdf_source": "artifacts/stochastic-development-v3/figures/development_randomization_mechanism.pdf",
+      "approval_required": false,
+      "revision": "已完成自动视觉检查；用户授权使用未审核新图，不声称人工批准。原48图与评价保持。"
+    },
+    {
+      "id": "figure-53",
+      "number": 53,
+      "title": "反事实采样分配学习曲线",
+      "short": "五种方法 × 三个重复顺序",
+      "purpose": "固定采样预算是否改善下游效率",
+      "evidence": "遮蔽回放：256训练前缀、64开发题。所有数据已采集，横轴仅为揭示成本，不能当作前瞻GPU节省。",
+      "version": "v44 / 新64题开发诊断；非独立确认",
+      "image": "assets/figure-53-r1.png",
+      "sha256": "77d481edca7105e848f1c6a3616bf16c49dc915c0e20eeb13050c1a65309585b",
+      "pdf_sha256": "f477c8d33e1387961d47107eaace52d77d02b22f3376a8692dafd827dea54431",
+      "pdf_source": "artifacts/stochastic-allocation-replay-v1/figures/allocation_replay_frontier.pdf",
+      "approval_required": false,
+      "revision": "自动视觉检查通过；用户已授权使用未审核新图，未标记为人工批准。"
+    },
+    {
+      "id": "figure-54",
+      "number": 54,
+      "title": "决策收益采样相对均匀采样",
+      "short": "成对区间仍覆盖零",
+      "purpose": "比较真实收益和不确定性",
+      "evidence": "最大预算时准确率+0.26pp、推理token+5.51；两项95%描述性区间均跨零。三个拟合种子不能计作独立问题样本。",
+      "version": "v44 / 新64题开发诊断；非独立确认",
+      "image": "assets/figure-54-r1.png",
+      "sha256": "c1db46677bcdc55133ecfe3cd35440963e3442fb1876661362ce89df0aa2d493",
+      "pdf_sha256": "a8b87f6407e67fec92f7bdae51cbbae0245b2f65a003eb41f9978baa5d16ff39",
+      "pdf_source": "artifacts/stochastic-allocation-replay-v1/figures/allocation_paired_comparison.pdf",
+      "approval_required": false,
+      "revision": "自动视觉检查通过；用户已授权使用未审核新图，未标记为人工批准。"
+    },
+    {
+      "id": "figure-55",
+      "number": 55,
+      "title": "校准更准，决策仍未达标",
+      "short": "v4和v5完整准确率–token比较",
+      "purpose": "区分预测指标改善与最终效率",
+      "evidence": "v4成本+22.23%；v5节省4.65%却降0.39pp。v5选出确定性策略；复用64题开发数据，非独立确认。",
+      "version": "v44 / 新64题开发诊断；非独立确认",
+      "image": "assets/figure-55-r1.png",
+      "sha256": "18d600911059d603b5fdad01266569ef1d94dc44389241f469d8142abdf034f1",
+      "pdf_sha256": "0cd7e88a8fa41adcf0f71075f29237327a6840261d7623cc75539c16730c4aed",
+      "pdf_source": "artifacts/stochastic-development-v44/figures/calibration_comparison.pdf",
+      "approval_required": false,
+      "revision": "自动视觉检查通过；用户已授权使用未审核新图，未标记为人工批准。"
+    },
+    {
+      "id": "figure-56",
+      "number": 56,
+      "title": "有限参考下的理想空间与选择偏差",
+      "short": "同题不同续写即失去准确率收益",
+      "purpose": "检验事后最优点能否跨续写保持",
+      "evidence": "四次均值上事后最优分配显示+0.1pp/20.86%节省；所有六种两次选策、两次评价拆分均损失准确率。这不是总体上界或可部署结果。",
+      "version": "v44 / 新64题开发诊断；非独立确认",
+      "image": "assets/figure-56-r1.png",
+      "sha256": "95488da8354dc585a3dd8d51e83a05aa6d84281b91f09f61632331eeef7117ba",
+      "pdf_sha256": "178ac41b05d6e519d6bc3fdecc53f7a2b50fd6f98772b69f16d0cae038d603e4",
+      "pdf_source": "artifacts/stochastic-development-v44/figures/finite_reference_headroom.pdf",
+      "approval_required": false,
+      "revision": "自动视觉检查通过；用户已授权使用未审核新图，未标记为人工批准。"
+    },
+    {
+      "id": "figure-57",
+      "number": 57,
+      "title": "最坏情形遗憾与成本约束：24组均未过准确率门槛",
+      "short": "省token仍伴随准确率下降",
+      "purpose": "检验价值头分歧与预测成本共同决定的随机策略是否有效",
+      "evidence": "冻结原70题Q；256题训练侧三种成本交叉拟合分区、24配方，无一通过准确率选择门槛。全部64题开发网格保留，所有非平凡配方降低准确率。20416个决策重算与防标签泄漏检查通过；没有新增GPU实验或独立确认。",
+      "version": "v7 / 冻结Q的CPU开发对照；非独立确认",
+      "image": "assets/figure-57-r1.png",
+      "sha256": "b98ef76e616c115280a3ae9e16dfcf3da49ad0bf5c431ce99a25a20cc1ce5f61",
+      "pdf_sha256": "272b4d5416d30552bb3e56f1875251bdc20ae38e87c44e7e76770dca0a01703f",
+      "pdf_source": "artifacts/stochastic-regret-probe-v7/figures/regret_accuracy_cost.pdf",
+      "approval_required": false,
+      "revision": "按图中不嵌长段标题/说明的意见使用双面板、共享坐标与图内图例；全部24组保留。自动视觉核验通过，未标记人工批准。"
+    },
+    {
+      "id": "figure-58",
+      "number": 58,
+      "title": "误差来自哪里：收益估计与有限续写噪声",
+      "short": "成本更准，价值排序仍不稳",
+      "purpose": "区分token成本误差、正确率收益误差和参考均值采样噪声",
+      "evidence": "原Q冻结；256训练题成本预测交叉拟合，64题开发预测不含本题拟合。726动作差独立重算。按原效用成本权重，开发集token分量MSE仅为总误差的0.208%；参考均值方差估计为观测MSE的47.64%。属于既有数据诊断，非因果归因或新增效果；没有选策略、没有打开确认集。",
+      "version": "误差分解 / 原冻结Q与四次配对续写；非独立确认",
+      "image": "assets/figure-58-r1.png",
+      "sha256": "63a538ef09dcfb9c7871ee9f563af97f13de7ea5cbf282422657465208a16e44",
+      "pdf_sha256": "d03044912e1409507f284df4061505747ef2ab06255aef1d923d00be4786df5c",
+      "pdf_source": "artifacts/stochastic-error-budget-diagnosis/figures/error_components.pdf",
+      "approval_required": false,
+      "revision": "双面板与短图例，完整误差交叉项在证据表中保留；自动视觉核验通过，尚未人工批准。"
+    },
+    {
+      "id": "figure-59",
+      "number": 59,
+      "title": "五预算统一坐标：省成本是否仍保精度",
+      "short": "保留强基线和全部预算",
+      "purpose": "用同一准确率—完整token坐标比较五档预算与原70题Q",
+      "evidence": "1,155个策略三拟合均值；同32道复用开发题、2次续写。B640便宜但准确率严重下降。原70/B4608为70.31%/608.59token；STOP为71.88%/471.39。区间未排除准确率损失，没有随机优势确认。",
+      "version": "五预算v6 / Qwen3-0.6B；开发数据，非独立确认",
+      "image": "assets/figure-59-r1.png",
+      "sha256": "f6058dda2e708f4c66005faf363cc5086b3018514316ac5f2efb15ba5e618b8b",
+      "pdf_sha256": "f47f87bb013d1b2e8603c42c4b83d9a2e62c7fdac9b3216fcecc799cd20c3999",
+      "pdf_source": "artifacts/stochastic-budget-v6-presentation/budget_global_frontier.pdf",
+      "approval_required": false,
+      "revision": "实测数据绘图；文字、图例与边界视觉核验通过，尚未人工批准。"
+    },
+    {
+      "id": "figure-60",
+      "number": 60,
+      "title": "五档真实预算：完整策略与确定性对照",
+      "short": "全部策略，不只展示赢家",
+      "purpose": "比较预算、训练题数和策略的条件性tradeoff",
+      "evidence": "每档128状态844轨迹，共4,220条通过审计。45原架构Q拟合；32开发题重复使用。23配方过相对自身greedy点估计筛选，只有4个随机配方且全部位于低精度B640/D24。",
+      "version": "五预算v6 / Qwen3-0.6B；开发数据，非独立确认",
+      "image": "assets/figure-60-r1.png",
+      "sha256": "87cb679b9469693e115948615d2ee98d6f319d8063adf23c068ac6d54233fd83",
+      "pdf_sha256": "7526d130b8005b42aac39230bbc3d76369ea4cd4bc3a2082e3e3fe899af82d4c",
+      "pdf_source": "artifacts/stochastic-budget-v6-presentation/budget_frontiers.pdf",
+      "approval_required": false,
+      "revision": "实测数据绘图；文字、图例与边界视觉核验通过，尚未人工批准。"
+    },
+    {
+      "id": "figure-61",
+      "number": 61,
+      "title": "温度最优点随预算与拟合变化",
+      "short": "最优网格点不等于预测规律",
+      "purpose": "展示原始温度网格的全部45条件与种子依赖",
+      "evidence": "B1000/4000推荐先封存再打分。颜色代表普通Softmax的观察效用最优c；原42/43/44拟合bootstrap有重叠，共用32题与两次续写。边界最优不说明单调规律。",
+      "version": "五预算v6 / Qwen3-0.6B；开发数据，非独立确认",
+      "image": "assets/figure-61-r1.png",
+      "sha256": "42daa852dae22bfac4b2835f45e2e292963561975c19974de6cb3ca3abffe4cf",
+      "pdf_sha256": "8d557a1c50f705030ef6b3ffe8f9ce669914dfa3ed61ff9859f73e9040ce9332",
+      "pdf_source": "artifacts/stochastic-budget-v6-presentation/temperature_stability.pdf",
+      "approval_required": false,
+      "revision": "实测数据绘图；文字、图例与边界视觉核验通过，尚未人工批准。"
+    },
+    {
+      "id": "figure-62",
+      "number": 62,
+      "title": "排除预算预测：可靠性指标的初步信号",
+      "short": "规则先固定，再看排除配置",
+      "purpose": "比较固定温度、预算规则与加可靠性的规则",
+      "evidence": "主网格平均遗憾：greedy/固定0.023271，规模预算0.016337，加可靠性0.001696。仍为32旧开发题上的配置预测。D96补充网格与主规则拟合支持不同，不能直接视作纯种子复制。",
+      "version": "五预算v6 / Qwen3-0.6B；开发数据，非独立确认",
+      "image": "assets/figure-62-r1.png",
+      "sha256": "40d5aa7d30bb52b0875322df7d2877f44414e6665b5865a4b58ef0522fdecf01",
+      "pdf_sha256": "8508d1f73075e5710ae61892304c5dbd21182d99bfcd93a047eb7774e55e7524",
+      "pdf_source": "artifacts/stochastic-budget-v6-presentation/excluded_budget_rules.pdf",
+      "approval_required": false,
+      "revision": "实测数据绘图；文字、图例与边界视觉核验通过，尚未人工批准。"
+    },
+    {
+      "id": "figure-63",
+      "number": 63,
+      "title": "不重叠种子复核：D96控制器仍不稳定",
+      "short": "三个拟合不是三个模型",
+      "purpose": "同训练数据与反事实结果下比较不同bootstrap流",
+      "evidence": "原45拟合与补充15拟合均审计通过；D96没有任何配方在两组均通过效率筛选。误差棒仅为三个拟合的范围，不是置信区间。此检查不覆盖D24/D48候选，80题确认集仍封存。",
+      "version": "五预算v6 / Qwen3-0.6B；开发数据，非独立确认",
+      "image": "assets/figure-63-r1.png",
+      "sha256": "b4f19378456e2b15b898fffa70da5e7b895119522dce0b70f4cff30e2e3fcfe8",
+      "pdf_sha256": "1b34b3c53792f9e5ef4746e1d6fdae1841149155e32527a6ddecc6754296ee46",
+      "pdf_source": "artifacts/stochastic-budget-v6-presentation/budget_seed_stability.pdf",
+      "approval_required": false,
+      "revision": "实测数据绘图；文字、图例与边界视觉核验通过，尚未人工批准。"
+    },
+    {
+      "id": "figure-64",
+      "number": 64,
+      "title": "误差大不等于随机化有用",
+      "short": "六种指定误差结构",
+      "purpose": "分离误差修正、偏差校正与随机选择",
+      "evidence": "36个指定条件；温度用单独合成样本选择，再用与所有拟合种子不相交的评估面板核验。已知偏差校正仅为诊断，不是可部署基线。",
+      "version": "合成机制诊断 / 指定效用与误差；非模型成绩",
+      "image": "assets/figure-64-r1.png",
+      "sha256": "547cabf70ef42573d0c3f9354a5616698175efaca01ed280ef26b3a40d7e9450",
+      "pdf_sha256": "4e1b5d6ce4aa64ee84190ef7932c7e84ae893178569030fa6fdd83b6bc21d663",
+      "pdf_source": "artifacts/stochastic-noise-mechanism-audit-v1/synthetic_error_structure.pdf",
+      "approval_required": false,
+      "revision": "数学与合成诊断，三张源图与论文版面视觉核验通过；尚未人工批准。"
+    },
+    {
+      "id": "figure-65",
+      "number": 65,
+      "title": "正温度可能有益，也可能损害决策",
+      "short": "完整温度曲线",
+      "purpose": "检验乐观Q值是否足以支持正温度",
+      "evidence": "两动作无偏高斯误差下，任意正温度都降低真实期望效用。另一些指定偏差或多动作结构出现正值；不是LLM准确率、省token或训练规模规律。",
+      "version": "合成机制诊断 / 指定效用与误差；非模型成绩",
+      "image": "assets/figure-65-r1.png",
+      "sha256": "9810c8fa1feb169b7705ad2c919380466ae3c5308fe4fdf85717fc243e7f0fe8",
+      "pdf_sha256": "0c3e056c588d86255732454880971a0f0fb6dd2c891a7e233c5187750f1211ba",
+      "pdf_source": "artifacts/stochastic-noise-mechanism-audit-v1/synthetic_temperature_curves.pdf",
+      "approval_required": false,
+      "revision": "数学与合成诊断，三张源图与论文版面视觉核验通过；尚未人工批准。"
+    },
+    {
+      "id": "figure-66",
+      "number": 66,
+      "title": "相同误差RMSE，相反随机化收益",
+      "short": "匹配误差大小的数学反例",
+      "purpose": "说明相对误差相关结构不能被标量RMSE代替",
+      "evidence": "相同真实效用向量与advantage RMSE；均匀策略收益为−0.0066971或+0.0170740。相关结构和动作边际方差不同；84项独立积分核验通过。此反例在前一合成网格查看后构造。",
+      "version": "合成机制诊断 / 指定效用与误差；非模型成绩",
+      "image": "assets/figure-66-r1.png",
+      "sha256": "87d1b2369944397e7427439827552dcf9b4c91da4e3826626e3dafc84c4d23a0",
+      "pdf_sha256": "223a2faddb2d93d3158c68be19097d66f095b77d1c0959ec0d78fa0e35d27fdb",
+      "pdf_source": "artifacts/stochastic-noise-mechanism-matched-audit-v2/matched_noise_counterexample.pdf",
+      "approval_required": false,
+      "revision": "数学与合成诊断，三张源图与论文版面视觉核验通过；尚未人工批准。"
+    },
+    {
+      "id": "figure-67",
+      "number": 67,
+      "title": "固定动作对照改变部署成本结论",
+      "short": "同准确率：固定混合520，候选547输出 token",
+      "purpose": "比较固定动作与学习策略在同一观测准确率下的完整输出和部署量",
+      "evidence": "Qwen3-0.6B，32道复用开发题和两次续写。三个拟合中只有一个在各自相同观测准确率下更省输出；约8,934题交叉是仅按输出token计算的回顾性投影。",
+      "version": "五预算v6实测数据重算 / 论文v48",
+      "image": "assets/figure-67-r1.png",
+      "sha256": "f8b8484ca7a19bc3ee2fd34cec3305cf79e0c786a26d7187b3decf11a0b18f25",
+      "pdf_sha256": "9d5fbbd423de71952be67a7ccb73cab59af8b5dd2e64b5e2b90636388ece1627",
+      "pdf_source": "artifacts/stochastic-budget-workload-v1/figures/fixed_action_workload.pdf",
+      "approval_required": false,
+      "revision": "数值与图面已核验，等待独立在线验证。"
+    },
+    {
+      "id": "figure-68",
+      "number": 68,
+      "title": "48 道新题的准确率与推理成本",
+      "short": "确定性模式省 18.67% token，准确率差 −1.62 个百分点",
+      "purpose": "在同一真实数据集上比较 VoC 策略、固定动作与实测执行分量。",
+      "evidence": "Qwen3-0.6B，48 道 GSM8K 新题、288 个状态。省 token 和实测时间的比较相对同拟合 greedy。",
+      "version": "冻结新 GSM8K 实测 / 论文 v49",
+      "image": "assets/figure-68-r1.png",
+      "sha256": "5fe1ae357601a6dfff3d5695b3416b28f67a8af62208c6ecf5ce8d4e5b53159c",
+      "pdf_sha256": "9c5b818c2bfb2d26202de5de9823b6532f3ff98031d2a0a94ee9a59904f5e69c",
+      "pdf_source": "artifacts/stochastic-budget-online-v1/figures/fresh_budget_tradeoff.pdf",
+      "approval_required": false,
+      "revision": "真实数据与图面已核验，等待作者评阅。"
+    },
+    {
+      "id": "figure-69",
+      "number": 69,
+      "title": "独立续写衡量随机性收益",
+      "short": "纠偏 0.1283，效用牺牲 0.1016，净效用 +0.0268",
+      "purpose": "在独立续写中估计随机选择的效用，并与确定性模式和训练先验比较。",
+      "evidence": "24 个预选推理状态，每动作四次独立续写。净效用 95% 区间为 −0.0056 至 +0.0659。",
+      "version": "冻结新 GSM8K 实测 / 论文 v49",
+      "image": "assets/figure-69-r1.png",
+      "sha256": "a7d4058e564d1c3ac3ae4b6075e935126f580293f08f58edf3563cd04bb5728f",
+      "pdf_sha256": "611f9cd761025426c5bb23269df8e314269e807c09623f1ff1b1793a6d4eaabe",
+      "pdf_source": "artifacts/stochastic-budget-online-v1/figures/fresh_budget_stochasticity.pdf",
+      "approval_required": false,
+      "revision": "真实数据与图面已核验，等待作者评阅。"
+    }
+  ],
+  "previous_batch": "20261115-r2",
+  "experiment": {
+    "title": "新题在线对比与独立采样已核验",
+    "state": "complete",
+    "updated_utc": "2026-11-19T03:45:19.629243+00:00",
+    "description": "48 道新题、288 个在线状态、312 条独立续写。独立 token WAPE 为 10.14%。",
+    "arms": [
+      {
+        "id": "budget_online_fresh",
+        "label": "新 GSM8K 开发题（核验完成）",
+        "completed": 48,
+        "total": 48,
+        "unit": "题"
+      },
+      {
+        "id": "independent_reference_fresh",
+        "label": "独立反事实状态（核验完成）",
+        "completed": 24,
+        "total": 24,
+        "unit": "状态"
+      },
+      {
+        "id": "budget_v6",
+        "label": "五档预算（全部审计完成）",
+        "completed": 5,
+        "total": 5,
+        "unit": "档"
+      },
+      {
+        "id": "budget_q_fits",
+        "label": "预算控制器主拟合＋种子补充",
+        "completed": 60,
+        "total": 60,
+        "unit": "组"
+      },
+      {
+        "id": "development_v3",
+        "label": "新反事实采集（已审计）",
+        "completed": 320,
+        "total": 320,
+        "unit": "题"
+      },
+      {
+        "id": "allocation_followup",
+        "label": "五种采样分配（审计完成）",
+        "completed": 15,
+        "total": 15,
+        "unit": "组"
+      },
+      {
+        "id": "calibration_followup",
+        "label": "新校准方案（均未达标）",
+        "completed": 2,
+        "total": 2,
+        "unit": "组"
+      },
+      {
+        "id": "regret_probe",
+        "label": "遗憾约束对照（均未通过）",
+        "completed": 24,
+        "total": 24,
+        "unit": "组"
+      },
+      {
+        "id": "error_budget_diagnosis",
+        "label": "误差分解（原始记录重算）",
+        "completed": 726,
+        "total": 726,
+        "unit": "动作差"
+      },
+      {
+        "id": "reserved_confirmation",
+        "label": "预留独立确认（尚未运行）",
+        "completed": 0,
+        "total": 80,
+        "unit": "题"
+      },
+      {
+        "id": "model_confirmation",
+        "label": "稳定效果独立确认",
+        "completed": 0,
+        "total": 3,
+        "unit": "模型"
+      }
+    ],
+    "note": "图 68 对比准确率与成本，图 69 分解随机选择的效用。预留的 80 题确认集封存。",
+    "url": "https://app.notion.com/p/41ddffaee8d881d29769f5da968b6a81"
+  },
+  "history_batches": [
+    "20261115-r2"
+  ],
+  "review_navigation": {
+    "reference": [
+      "figure-42",
+      "figure-67",
+      "figure-68",
+      "figure-69"
+    ],
+    "waiting_for_results": {
+      "figure-09": {
+        "image_sha256": "777ee9dd0bf54a2cb7d24408cd5fc6ead7cee83c832b761a28445a5378eb6c13",
+        "pdf_sha256": "87aa81b5be8a12ff4ca7100bdc46957cb9888fba4d2eda88eff90ce558cc75f3"
+      }
+    },
+    "archive_candidates": {
+      "figure-05": {
+        "image_sha256": "d06399d8debc4ec247910aabf5f6992c2b7618043666c8981c94b80546971635",
+        "pdf_sha256": "750c70252ec62957f81040ca4ee3e3f04e3f0c90b70d538ebabc78c7991aba5d"
+      },
+      "figure-06": {
+        "image_sha256": "0594a9da958db8adc81b78fb27e43fed4b00eda70c9c5f5435d667b02dfe4daf",
+        "pdf_sha256": "6a86af8455f865692ce8057787ae02502c237ce81eac80cb408311330b555c2a"
+      },
+      "figure-07": {
+        "image_sha256": "5d1a9b00c48f1ab3c7cf555edc71b975873941ff93a4fcae0ff9e13db545d083",
+        "pdf_sha256": "6dc655bd71eb47aed65a2a8b7d71cbdfcb880d7dad0ee2257095d7371d23f1e1"
+      },
+      "figure-11": {
+        "image_sha256": "2430eee62cd1e4f178b3b842d358d98aa550385e288179ea173f974870f43e7d",
+        "pdf_sha256": "6bbdb044ac241e26a7c04f767ed869f503b94799c748a0809fd338656b7f8c4b"
+      },
+      "figure-12": {
+        "image_sha256": "74b79d486a9535fc3ef6c9c00952215a17cac441905d970207fb66bb4a1a6a6e",
+        "pdf_sha256": "62a56419be6adf5ef1ac10b2f7104670ceb640df0664971f42685014291bf233"
+      },
+      "figure-13": {
+        "image_sha256": "74ce2180344d90bc6c3bd91fd81df476f0dd9cfc84cf5b7d0fc75efeebc05e87",
+        "pdf_sha256": "ae7798eac137ebc4e2d66b7c5e45c04efea0711632c264a717ea43784094a543"
+      },
+      "figure-14": {
+        "image_sha256": "103117550f65bda7ded6ff8dbceb4020f3c812f595b9439230e2435d10ec2c7a",
+        "pdf_sha256": "f99611c380ff724a2a7e8f23d8b19d3ec02a1c3183b3d1f2b6394fe5da4fa41e"
+      },
+      "figure-15": {
+        "image_sha256": "923a2ec2bfdf5f675f6dbe4b54e2cdaa2803f713340365e06b416b3807c5bccf",
+        "pdf_sha256": "0c7e85e9c91dde42793aff4ab292e5635e831f16ca275e22c1784d5deed21eb6"
+      },
+      "figure-16": {
+        "image_sha256": "0b3265137fa86bcbcd4085689a20696910f8339c8887bc08d78f95bab4d2b1d3",
+        "pdf_sha256": "e9aeb41885217be82f17c8ad0ce6d7e220e320c85652c0464b7f933287fe9460"
+      },
+      "figure-17": {
+        "image_sha256": "d1638cda958e3727c31d4e6f8186d78d54ca18aa12ab4c13a73b51eb8c4427e0",
+        "pdf_sha256": "b743e4f803f7b788f268713b3d203f7a275d74bf4ab67fa624346ecf965d88f7"
+      },
+      "figure-18": {
+        "image_sha256": "d318bd2562731dac21e5cbec81efbb7bb9fa41a24ae81dc516f4b3ea863fd98b",
+        "pdf_sha256": "774790eb038f2a554c355d2445fa7d5c020d667601fc55c332560a393ecf2f74"
+      },
+      "figure-21": {
+        "image_sha256": "991f5e4df929075cd0fe6ad6a32ae75f97e0ed7f3d7382208e21f883ef1bfadb",
+        "pdf_sha256": "9395af1c0aa04bba0c7c91290a79533e8c27f8022f26296fc4ef0e827a159e47"
+      },
+      "figure-22": {
+        "image_sha256": "f6a43a461d54e6b338d837053132296b2b711c8a422dc5a7880232dd6e4674f2",
+        "pdf_sha256": "d53b2b0ffeb048a57ba10e5fa17d2ddb8e1fa590efa0f8c451a91cecf8fefdef"
+      },
+      "figure-23": {
+        "image_sha256": "c5bff9821965f6eaf9bd3ada1721c4a34bdda5cbbd868977925af04159cdeb19",
+        "pdf_sha256": "560f80b993380c02382cf925e4324d1478138377100ec0b274bff325167d7e59"
+      }
+    },
+    "research_archive": "http://127.0.0.1:8187/projects/voc#history"
+  }
+}

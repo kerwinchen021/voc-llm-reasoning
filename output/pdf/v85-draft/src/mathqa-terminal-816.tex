@@ -1,0 +1,39 @@
+
+\subsection{Matched terminal action selection on unit questions}
+\label{app:mathqa-unit-rescue-transfer}
+The base 640-token cascade leaves 211 native states without a legal option.
+Five fixed selectors use the same paid prefixes with two new continuation seeds per selector.
+The fitted controls share Q, the terminal cost and quality heads, and the fitted price.
+We regrade 2,110 outputs. Interpolation with the result available from
+the paid prefix matches 0.0554 added seconds per question.
+The intervals resample eight-question groups with both inference seeds and continuation draws.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Selector & Accuracy (\%) & Added seconds & Added tokens & Matched accuracy (\%) \\
+\midrule
+Fixed VERIFY & 63.79 & 0.0554 & 0.48 & 63.79 \\
+Fixed RESTART & 63.60 & 0.0990 & 8.75 & 62.36 \\
+Fixed 50/50 & 63.51 & 0.0791 & 4.61 & 62.69 \\
+Same-score greedy & 63.79 & 0.0821 & 5.22 & 62.81 \\
+Same-score Softmax & 63.57 & 0.0812 & 4.88 & 62.69 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At the matched time, Softmax changes accuracy by -0.12 points
+[-0.46, +0.20] relative to same-score greedy, by -0.01 points
+[-0.15, +0.14] relative to fixed 50/50, and by -1.10 points
+[-1.68, -0.55] relative to fixed VERIFY. The fresh pure-action pairs estimate conditional
+effects on the activated states. The 155 states near a tie give +0.21 points with interval [-3.00, +3.42]. The 56 states farther from a tie give -2.15 points with interval [-6.22, +1.78].
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=.78\linewidth]{figures/mathqa-terminal-v73.pdf}
+\caption{Terminal selector comparison on 816 explicit-unit questions. Matched whole-question
+accuracy uses the same added wall time for all selectors. The conditional panel estimates
+the expected accuracy difference on its selected terminal states.}
+\end{figure}
+
