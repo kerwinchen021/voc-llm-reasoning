@@ -18,7 +18,7 @@ The [five four-action experiments in Table 13](PAPER_RESULTS.md#four-action-expe
 
 ## Scope of the evidence
 
-- The [historical MATH-500 study](../evaluation/zhuowei/archive/README.md) evaluated a separate GSM8K-trained controller on two sets of 50 questions. Its calibration, oracle regret and budgeted SelfAssess results belong to that earlier system. The [supervision ablation](https://github.com/kerwinchen021/voc-llm-reasoning/blob/3bbf8461524b305e2704b491bb47c8bce9502bcd/docs/ZHUOWEI_COUNTERFACTUAL_ABLATION.md) is exploratory GSM8K evidence.
+- The [historical MATH-500 study](../evaluation/zhuowei/archive/README.md) evaluated a separate GSM8K-trained controller on two sets of 50 questions. Its calibration, oracle regret and budgeted SelfAssess results belong to that earlier system. The [supervision ablation](../evaluation/zhuowei/archive/legacy/docs/ZHUOWEI_COUNTERFACTUAL_ABLATION.md) is exploratory GSM8K evidence.
 - The [additional verification analysis](https://github.com/kerwinchen021/voc-llm-reasoning/tree/3a27eb4e45b75e0211af7fd7fe5bd2ecda593353/v70) is a separate offline study. The deployed controller does not invoke a symbolic verifier, execute tools or restart generation.
 - The [confidence rule](../results/v68-math500-20261203/README.md) and the [17-configuration comparison](../results/v68-remaining-baselines/RESULTS.md) document actual settings. The randomized rule tests whether state information helps at similar mean cost. It makes no self-assessment.
 - Reported wall time includes controller overhead. The [development comparisons](PAPER_RESULTS.md#development-results) quantify both the effect of early exit within the short-thinking protocol and the total change relative to Original70.

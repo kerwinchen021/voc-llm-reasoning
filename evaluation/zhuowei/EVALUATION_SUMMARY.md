@@ -28,7 +28,7 @@ Panfeng's original development comparison used MMLU-Pro and TabMWP. On those sam
 
 ## Evidence
 
-- [Legacy MATH-500 cohorts](archive/README.md) and [GSM8K supervision ablation](https://github.com/kerwinchen021/voc-llm-reasoning/blob/3bbf8461524b305e2704b491bb47c8bce9502bcd/docs/ZHUOWEI_COUNTERFACTUAL_ABLATION.md)
+- [Legacy MATH-500 cohorts](archive/README.md) and [GSM8K supervision ablation](archive/legacy/docs/ZHUOWEI_COUNTERFACTUAL_ABLATION.md)
 - [v68 six-method evaluation](../../results/v68-math500-20261203/holdout/RESULTS.md)
 - [Matched fixed-cap test](../../results/v68-fixed-budget-transfer/test/RESULTS.md) and [accuracy–cost figure and STOP breakdown](../../results/v68-fixed-budget-transfer/test/INTERPRETATION.md)
 - [Randomized-stopping test](../../results/v68-randomized-stopping/test/RESULTS.md) and [independent replication with per-attempt scores](../../results/v68-random-stop-replication/test/RESULTS.md)

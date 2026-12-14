@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voc-baseline"
+version = "0.1.0"
+description = "Fixed-budget reasoning baseline for the VoC course project"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+hf = ["torch>=2.6,<3", "transformers>=4.57.1,<5", "datasets>=4,<5", "jinja2>=3.1,<4"]
+math = ["math-verify[antlr4_13_2]>=0.8,<1"]
+analysis = ["matplotlib>=3.9,<4", "pyarrow>=18,<24"]
+controller = ["numpy>=1.24,<3"]
+
+[project.scripts]
+voc-baseline = "voc_baseline.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["voc_baseline*", "voc_controller*"]
