@@ -39,6 +39,8 @@ In the 123-question replication the learned policy actively stopped 53 times. In
 - **Scope** is frozen transfer from the [MMLU-Pro and TabMWP development tasks](../controller/v68/results/dev_qwen3_0.6b_table.md). We controlled local evaluation exposure. Exposure during pretraining is unknown. Absolute latencies depend on the original Apple GPU, precision and implementation. Some multi-sample baselines spend much more compute. Compare cost alongside accuracy.
 - **Provenance** is preserved in the [evaluation snapshot](https://github.com/kerwinchen021/voc-llm-reasoning/tree/5421692fe7feb8447faae89d98a05ed53e9b4741/results). The [earlier four-action study](../evaluation/zhuowei/archive/README.md) has a separate evaluation history.
 
+The [pilot and validation logs](local-trial-logs/README.md) preserve earlier attempts, including an interrupted experiment. They do not add questions to the four formal test cohorts.
+
 ## Reproduce the analysis
 
 Run `python3.11 scripts/summarize_replication.py` at the repository root for an offline check. The [notebook](../evaluation/replication.ipynb) also reproduces the paired confidence intervals. To grade the saved responses again or run fresh inference, follow the [archive and environment instructions](../evaluation/zhuowei/paper_baselines/REPRODUCE.md).

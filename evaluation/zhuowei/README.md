@@ -22,4 +22,7 @@ Write one JSON object per method, question and seed. Inspect an [actual two-ques
 
 ## Reading the historical material
 
+- [Four-action controller, tests and replay inputs](archive/legacy/README.md) cover the initial 50 and the additional 50 hard questions.
+- [Pilot runs and raw logs](../../results/local-trial-logs/README.md) include partial runs and diagnostics. The [file index](../../results/local-trial-logs/files.tsv) lists sizes and checksums.
+
 The [initial protocol](PROTOCOL.md) is a pre-run record. Its integration notes describe the pending work at that time. The [completed evaluation](../../results/README.md) documents the executed comparisons. Earlier [archived cohorts](archive/README.md) used a different controller. The [800-row export](../../results/v68-token-first-800/README.md) identifies each row's split explicitly.

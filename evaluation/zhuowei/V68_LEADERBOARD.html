@@ -1377,7 +1377,7 @@ function showSource(container, path, label) {
   const remote = path.startsWith('https://'), local = path.startsWith('../../results/') && !path.includes(':');
   if (!remote && !local) { container.textContent='Source · '+path;return; }
   const link=element('a','',label || (remote?'Open source leaderboard':'Open experiment report'));
-  link.href=local && window.location.protocol==='file:' && !window.location.pathname.endsWith('/evaluation/zhuowei/V68_LEADERBOARD.html') ? 'https://github.com/kerwinchen021/voc-llm-reasoning/blob/codex/zc-independent-eval/'+path.slice(6) : path;link.target='_blank';link.rel='noopener noreferrer';container.append(link);
+  link.href=local && window.location.protocol==='file:' && !window.location.pathname.endsWith('/evaluation/zhuowei/V68_LEADERBOARD.html') ? 'https://github.com/kerwinchen021/voc-llm-reasoning/blob/main/'+path.slice(6) : path;link.target='_blank';link.rel='noopener noreferrer';container.append(link);
 }
 function metric(row,key) {
   if (key === 'deltaPP') return isTeam() && hasNumber(row.deltaPP) ? row.deltaPP : row.accuracy-reference.accuracy;
