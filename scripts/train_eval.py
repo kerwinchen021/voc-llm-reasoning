@@ -19,10 +19,55 @@ from sklearn.preprocessing import StandardScaler
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, 'grader')); from voc_baseline.grading import grade_answer
+USAGE = 'usage: PCADIM=64 python train_eval.py RES_DIR REF_JSON|- OUT_JSON   (see the module docstring)'
+
+
+class InputError(SystemExit):
+    """Bad input (missing file, wrong format): exits with status 2 and a one-line explanation instead of a traceback."""
+    def __init__(self, msg):
+        self.msg = f'train_eval.py: error: {msg}'
+        print(self.msg, file=sys.stderr, flush=True)
+        super().__init__(2)
+
+
+def _read_jsonl(path):
+    out = []
+    with open(path) as f:
+        for ln, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError as e:
+                raise InputError(f'{path}:{ln}: not valid JSON ({e.msg})')
+    return out
+
+
+def _load_questions():
+    q = {}
+    for f in COHORTS:
+        p = os.path.join(DATA, f)
+        if not os.path.isfile(p):
+            raise InputError(f'cohort file not found: {p} (set VOC_DATA / VOC_COHORTS)')
+        for r in _read_jsonl(p):
+            missing = [k for k in ('id', 'answer', 'grader') if k not in r]
+            if missing:
+                raise InputError(f'{p}: question {r.get("id", "?")} lacks field(s) {missing}')
+            q[r['id']] = r
+    return q
+
+
+def _env_floats(name, default):
+    try:
+        return [float(x) for x in os.environ.get(name, default).split()]
+    except ValueError:
+        raise InputError(f'environment variable {name} must be space-separated numbers, got {os.environ.get(name)!r}')
+
+
 DATA = os.environ.get('VOC_DATA', os.path.join(REPO, 'data'))
 COHORTS = os.environ.get('VOC_COHORTS', 'cohort477.jsonl cohort623.jsonl').split()
-Q = {json.loads(l)['id']: json.loads(l) for f in COHORTS for l in open(os.path.join(DATA, f))}
-LAMS = [float(x) for x in os.environ.get('LAMS', '0 0.05 0.1 0.2 0.4 0.8').split()]
+Q = _load_questions()
+LAMS = _env_floats('LAMS', '0 0.05 0.1 0.2 0.4 0.8')
 TAUS = [0.01, 0.03]
 MARGIN = float(os.environ.get('MARGIN', 0.5))  # pp, safety margin used when choosing on the training half
 W = 16
@@ -36,12 +81,34 @@ def roll(x, w):
     return (c[i] - c[lo]) / (i - lo)
 
 
+ROW_FIELDS = ('panel', 'id', 'seed', 'n', 'ans', 'an', 'alp', 'lp', 'ent', 'h0', 'prefix', 'v60_correct', 'v60_cost')
+
+
 def load(res):
+    if not os.path.isdir(res):
+        raise InputError(f'RES_DIR not found: {res} (it is the output folder of collect_exits.py)')
+    shards = sorted(glob.glob(os.path.join(res, 'shard_*.jsonl')))
+    if not shards:
+        raise InputError(f'no shard_*.jsonl in {res}; run collect_exits.py first (or check the path)')
+    pdim = int(os.environ.get('PCADIM', 64))
     rows = []; cache = {}
-    for f in sorted(glob.glob(os.path.join(res, 'shard_*.jsonl'))):
+    for f in shards:
+        if not os.path.isfile(f[:-6] + '.npy'):
+            raise InputError(f'{f} has no matching {os.path.basename(f[:-6])}.npy (incomplete copy of RES_DIR?)')
         S = np.load(f[:-6] + '.npy').astype(np.float32)
-        for l in open(f):
-            r = json.loads(l); n = r['n']
+        if S.ndim != 3 or S.shape[2] < pdim:
+            raise InputError(f'{f[:-6]}.npy has shape {S.shape}; expected (positions, layers, >= PCADIM={pdim})')
+        for ln, r in enumerate(_read_jsonl(f), 1):
+            miss = [k for k in ROW_FIELDS if k not in r]
+            if miss:
+                raise InputError(f'{f}:{ln}: missing field(s) {miss}')
+            if r['id'] not in Q:
+                raise InputError(f'{f}:{ln}: question {r["id"]!r} is not in the cohort files {COHORTS} under {DATA}')
+            n = r['n']
+            if not (len(r['ans']) == len(r['an']) == len(r['alp']) == len(r['lp']) == len(r['ent']) == n):
+                raise InputError(f'{f}:{ln}: per-token lists must all have length n={n}')
+            if r['h0'] + n > len(S):
+                raise InputError(f'{f}:{ln}: hidden-state rows {r["h0"]}..{r["h0"] + n} exceed {f[:-6]}.npy ({len(S)} rows)')
             ok = np.zeros(n + 1); cost = np.zeros(n + 1)
             for t, a in enumerate(r['ans']):
                 if a is not None:
@@ -195,16 +262,29 @@ def grid_eval(train_rows, test_rows):
     return res
 
 
-def main():
-    res_dir, lbp, outp = sys.argv[1:4]
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 3:
+        raise InputError(USAGE)
+    res_dir, lbp, outp = argv
+    if lbp != '-' and not os.path.isfile(lbp):
+        raise InputError(f'REF_JSON not found: {lbp} (use - to compare against the base trajectory)')
+    if os.path.dirname(os.path.abspath(outp)) and not os.path.isdir(os.path.dirname(os.path.abspath(outp))):
+        raise InputError(f'output folder does not exist: {os.path.dirname(os.path.abspath(outp))}')
     t0 = time.time(); rows = load(res_dir); print('rows', len(rows), round(time.time() - t0), flush=True)
     V60 = {r['key']: (r['ok'][-1], r['cost'][-1]) for r in rows}
     if lbp == '-':  # no Original70 run for this model yet: the base trajectory itself is the reference
         O70 = dict(V60)
     else:
         L = json.load(open(lbp)); mid = os.environ.get('VOC_REF', 'base_o70_5090')
+        if mid not in L or 'res' not in L[mid]:
+            raise InputError(f'{lbp} has no entry {mid!r} with per-row results "res"; available: {sorted(L)[:10]} (set VOC_REF)')
         O70 = {tuple(k.split('|')[:2]) + (int(k.split('|')[2]),): v for k, v in L[mid]['res'].items()}
     rows = [r for r in rows if r['key'] in O70]
+    if not rows:
+        raise InputError('no row of RES_DIR appears in REF_JSON (keys are "panel|id|seed"); wrong reference file?')
+    if len({r['q'] for r in rows}) < 8:
+        raise InputError(f'only {len({r["q"] for r in rows})} distinct questions: cross-fitting needs at least 8')
     qs = sorted({r['q'] for r in rows}); F = {f: [r for r in rows if fold(r['q']) == f] for f in (0, 1)}
     oof = {}  # config -> per-row (ok, cost) out of fold
     choice = {}

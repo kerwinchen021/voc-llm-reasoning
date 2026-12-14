@@ -14,7 +14,15 @@ RULES = [("No early exit (base CoT)", "v60（不退出）"), ("Fixed cap 128", "
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--model", default="Qwen3-0.6B")
     a = ap.parse_args()
-    S = json.load(open(a.out))["summary"]
+    try:
+        with open(a.out) as f:
+            S = json.load(f)["summary"]
+    except FileNotFoundError:
+        ap.error(f"file not found: {a.out} (the OUT_JSON written by train_eval.py)")
+    except (json.JSONDecodeError, KeyError, TypeError):
+        ap.error(f"{a.out} is not a train_eval.py output (needs a top-level 'summary' object)")
+    if not S:
+        ap.error(f"{a.out}: 'summary' is empty")
     any_ = next(iter(S.values()))
     print(f"### {a.model} — {any_['n']} rows (out-of-fold)\n")
     print("| Method | Accuracy (%) | Avg tokens | Δ acc vs ref (pp) | Token saving vs ref | Cells won |")

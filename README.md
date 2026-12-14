@@ -1,189 +1,297 @@
-# VoC 逐 token 停止控制器（Panfeng-Final）
+# VoC: a token-level stop controller for reasoning LLMs (Panfeng-Final)
 
-冻结的 LLM 先短暂思考，然后逐 token 写推理（CoT）。在每个 token 处，控制器读取前向计算已经算出的内部信号，决定“现在停下交卷”还是“继续写”。目标是准确率不低于原方法，同时 token 少很多。
+A frozen reasoning model (Qwen3-0.6B) thinks briefly, then writes its solution one token at a time. Before every token, a
+small controller reads signals the forward pass has already computed (two hidden layers, token confidence, position)
+and decides **STOP** (write the final answer now) or **CONTINUE**. The decision costs no extra tokens. The controller
+has 136 policy weights per operating mode and is trained on CPU with an exact gradient over "banked" exits: answers the
+model would give if forced to stop at every token.
 
-![方法流程图](figures/voc_pipeline_figure1.png)
+![Pipeline](figures/voc_pipeline_figure1.png)
 
-本分支只放**一个版本**：两动作（STOP / CONTINUE）的 v68 控制器，Qwen3-0.6B，fp16。下面依次是**运行**、**评测**、**训练**和**如何优化**。
+**Headline (development set, out-of-fold):** on 4,400 runs (1,100 questions × 4 seeds), the balanced controller reaches
+**42.89 % accuracy with 286 tokens per question**. The reference method (Original70) gets 39.25 % with 725 tokens on the
+same runs: **+3.6 points with 61 % fewer tokens**.
+
+中文说明见 [docs/README_zh.md](docs/README_zh.md)（本分支原来的说明）。
 
 ---
 
-## 0. 环境
+## Contents
+1. [Results](#1-results)
+2. [Repository layout](#2-repository-layout)
+3. [Installation](#3-installation)
+4. [Environment setup](#4-environment-setup)
+5. [Usage examples](#5-usage-examples)
+6. [Reproducing the experiments](#6-reproducing-the-experiments)
+7. [Analysis scripts and notebook](#7-analysis-scripts-and-notebook)
+8. [Testing](#8-testing)
+9. [Error handling](#9-error-handling)
+10. [Performance](#10-performance)
+11. [Improving the controller](#11-improving-the-controller)
+12. [Troubleshooting](#12-troubleshooting)
+13. [Branches of this repository](#13-branches-of-this-repository)
+
+---
+
+## 1. Results
+
+Qwen3-0.6B, fp16, MMLU-Pro (477 numeric questions) + TabMWP (623 questions), seeds 103303/103307/103311/103313.
+Every number is out-of-fold: questions are split in two halves, every configuration is fitted on one half and scored on
+the other, in both directions. Source: [`results/dev_qwen3_0.6b.json`](results/dev_qwen3_0.6b.json) (`make table`).
+
+| Method | Accuracy (%) | Avg tokens | Δ acc vs reference (points) | Token saving | Cells won |
+|---|---:|---:|---:|---:|---:|
+| Reference (Original70) | 39.25 | 725 | 0.00 | 0.0 % | — |
+| No early exit (base chain of thought) | 43.32 | 334 | +4.07 | 54.0 % | 8/8 |
+| Fixed answer cap 256 | 37.91 | 273 | −1.34 | 62.4 % | 4/8 |
+| Fixed answer cap 320 | 39.14 | 297 | −0.11 | 59.1 % | 4/8 |
+| **VoC · accuracy-first (λ = 0.05)** | 43.11 | 318 | +3.86 | 56.2 % | 7/8 |
+| **VoC · balanced (λ = 0.2)** | **42.89** | **286** | **+3.64** | **60.6 %** | 6/8 |
+| **VoC · token-first (λ = 0.4)** | 40.82 | 232 | +1.57 | 68.0 % | 4/8 |
+
+*Cells won:* dataset × seed cells where accuracy is ≥ 0.1 points above the reference **and** tokens are ≥ 50 % lower.
+
+![Accuracy–token trade-off](figures/dev_tradeoff.png)
+
+At equal tokens the three controller settings sit 2–7 points above the fixed-cap line (`notebooks/dev_results_analysis.ipynb`, §3).
+These are development-set numbers; the sealed test questions are not in this repository.
+
+## 2. Repository layout
+
+The v68 deliverable is self-contained in the folders below. Everything else at the top level comes from the two merged
+branches (see [§13](#13-branches-of-this-repository)) and is kept for provenance.
+
+```
+README.md                  this file            docs/README_zh.md   the original Chinese README of this branch
+Makefile                   one-line entry points (make help)
+requirements.txt           full stack (GPU)     requirements-cpu.txt  CPU-only stack     environment.yml  conda env
+pytest.ini                 default test suite = tests/v68
+
+model/                     deployable controller: voc_v68_controller.{npz,json} (3 modes), pca.pt
+data/                      rows.jsonl (4,400 base trajectories, token ids), cohort477/623.jsonl (dev questions + answers),
+                           original70_5090.json (reference method, per run)
+grader/voc_baseline/       answer grader used by every method
+scripts/
+  generate_rows.py         ① base trajectories (GPU)
+  collect_exits.py         ② forced exit at every token + hidden states + PCA (GPU)
+  train_eval.py            ③ cross-fitted training and evaluation of all controllers (CPU)
+  export_policy.py         ④ export deployable weights (CPU)
+  voc_controller.py        ⑤ online inference with the controller (GPU, CPU works for smoke tests)
+  voc_policy.py            torch-free decision rule shared by ⑤ and the tests
+  make_table.py            Markdown table of a ③ output
+  plot_results.py          accuracy-token figure of a ③ output
+  make_synthetic_bank.py   tiny synthetic ② output for demos and integration tests
+  benchmark_policy.py      CPU cost of the decision rule
+results/                   committed development results (see results/README.md)
+figures/                   Figure 1 and the trade-off plot
+notebooks/                 dev_results_analysis.ipynb
+tests/v68/                 unit + integration tests of the deliverable
+v70/                       optional sampled-VERIFY experiment (see docs/README_zh.md §4.5)
+```
+
+## 3. Installation
 
 ```bash
-pip install -r requirements.txt          # torch、transformers==5.24.0、numpy、scikit-learn
+git clone -b Panfeng-Final https://github.com/kerwinchen021/voc-llm-reasoning.git
+cd voc-llm-reasoning
+python -m venv .venv && source .venv/bin/activate      # Python 3.10–3.12
+
+pip install -r requirements-cpu.txt   # CPU only: train/evaluate the controller, tests, figures, notebook
+pip install -r requirements.txt       # + torch and transformers==5.24.0 for online inference and data collection
+# or: conda env create -f environment.yml && conda activate voc
 ```
-- 运行和数据采集要用 NVIDIA GPU（0.6B 需 ≥16 GB 显存；8B 需 ≥40 GB）。
-- 训练和评测只用 CPU，内存约 8 GB。
 
----
+Check the install: `make test` (29 tests, about 10 s on CPU) and `make demo` (full CPU pipeline on synthetic data).
 
-## 1. 运行（直接用训练好的控制器）
-
+The repository is large (merged history and archived runs). To fetch only the deliverable:
 ```bash
-cd scripts
-# 单题
-python voc_controller.py --model Qwen/Qwen3-0.6B --weights ../model --mode balanced \
-    --question "A store sells 3 pens for $2. How much do 12 pens cost?"
-
-# 批量：每行 {"id": ..., "question": ...}
-python voc_controller.py --model Qwen/Qwen3-0.6B --weights ../model --mode balanced \
-    --jsonl questions.jsonl --out preds.jsonl
+git clone --filter=blob:none --no-checkout -b Panfeng-Final https://github.com/kerwinchen021/voc-llm-reasoning.git
+cd voc-llm-reasoning && git sparse-checkout set README.md Makefile requirements.txt requirements-cpu.txt environment.yml \
+    pytest.ini model data grader scripts results figures notebooks tests/v68 docs/README_zh.md && git checkout
 ```
 
-| `--mode` | λ | 含义 | 开发集（4,400 行，样本外） |
-|---|---|---|---|
-| `accuracy_first` | 0.05 | 准确率优先 | 43.11%，318 token |
-| `balanced` | 0.2 | 平衡（主结果） | 42.89%，286 token |
-| `token_first` | 0.4 | 省 token 优先 | 40.82%，232 token |
+## 4. Environment setup
 
-同一批题、同一张卡上，原方法 Original70 是 39.25%、725 token。
-
-每题输出的字段：
-- `answer`：方框里的答案；
-- `action`：`stop`（控制器主动停下）或 `natural_end`（模型自己写完）；
-- `stop_at`：在第几个推理 token 停下；
-- `tokens`：思考 + 推理 + 交卷的总 token 数；
-- `seconds`：耗时。
-
-生成设置固定如下（换模型时也照此执行）：
-- 提示：`Solve the following mathematics problem. ... End with the final answer in \boxed{}.\n\nProblem:\n{question}`，聊天模板，`enable_thinking=True`，以 `<think>\n` 开头；
-- 思考：≤64 个 token，采样（temperature 0.6，top-p 0.95，top-k 20）；
-- 推理：贪心，≤512 个 token；
-- 交卷：追加 `\n\nFinal numerical answer: \boxed{`，再贪心写 ≤16 个 token。
-
-首次在新机器上运行，先用 `--jsonl` 跑 5 道题，确认答案能正常解析。
-
----
-
-## 2. 评测
-
-### 2.1 一条命令得到评测表
-```bash
-cd scripts
-PCADIM=64 python train_eval.py RES_DIR ../data/original70_5090.json OUT.json   # 交叉拟合训练 + 评测（CPU，约 1 小时）
-python make_table.py OUT.json --model "Qwen3-0.6B"                              # 输出 Markdown 表
-```
-- `RES_DIR` 是第 3 节 `collect_exits.py` 的输出。
-- 当前 0.6B 的结果已经放在 `results/dev_qwen3_0.6b.json`，表格见 `results/dev_qwen3_0.6b_table.md`。
-
-### 2.2 评测协议（所有方法都必须遵守）
-1. **同一批行**：所有方法用同一个模型、同一批题、同一批种子、同一张卡、同一精度。参照方法（Original70）的逐行结果格式和 `data/original70_5090.json` 相同，即 `"panel|id|seed": [是否答对, token 数]`。
-2. **token 计数**：思考 + 推理 + 交卷，以及任何检查、重来用掉的 token 都要算进去。
-3. **判分**：一律用 `grader/voc_baseline/grading.py` 的 `grade_answer("\\boxed{答案}", 标准答案, grader)`。
-4. **按题目交叉拟合**：题目按 sha256(`v68-fold/` + 题目 id) 分成两半，同一题的所有种子都在同一边。一半训练和选参，另一半打分，两个方向各做一次，最后合并。**不能在打分的那一半上挑参数。**
-5. **三档报告**（都只在训练那一半上选）：
-   - 省 token 优先：准确率 ≥ 参照时 token 最少的配置；
-   - 平衡：准确率 ≥ 参照 + 0.5 个百分点时 token 最少的配置；
-   - 准确率优先：token ≤ 参照时准确率最高的配置。
-
-   `train_eval.py` 已经内置“平衡”档（表中的 `selected` 行）和固定 λ 的三档。
-6. **表中的指标**：
-   - 准确率（%）、平均 token；
-   - 相对参照的准确率差（百分点）、节省比例；
-   - 胜出格数：在“数据集 × 种子”的每一格里，准确率高 ≥ 0.1 个百分点且 token 少 ≥ 50% 的格数。
-   - 正式报告时，准确率差再用按题目配对的 bootstrap 给 95% 置信区间。
-
-### 2.3 最终论文表格的格式
-- **主表**：行是各方法 × 三档；列是每个模型的准确率、token、Δ准确率、节省比例。方法包括：不早停、Original70、固定预算、s1、Dynasor、DEER、EAT、BELT、TERMINATOR、我们。
-- **曲线图**：每个模型一张。横轴平均 token（对数刻度），纵轴准确率。每个方法扫自己的参数（我们扫 λ），画成一条线，三档用不同形状的点标出。
-- **消融表**：特征、头、策略、交卷位置各改一项，报平衡档的结果。
-- 主表用正式测试集，开发集结果放附录。正式测试集只在所有配置冻结后跑一次。
-
----
-
-## 3. 训练（新模型或新数据，从零开始）
-
-| 步骤 | 命令 | 设备 | 输出 |
-|---|---|---|---|
-| ① 生成基础轨迹 | `python generate_rows.py --model MODEL --cohort ../data/cohort477.jsonl:mmlupro477 --cohort ../data/cohort623.jsonl:tabmwp623 --out rows.jsonl` | GPU | `rows.jsonl`：每个题目 × 种子一行 |
-| ② 每 token 强制交卷 + 采状态 | `python collect_exits.py MODEL rows.jsonl RES_DIR --sub 128` | GPU | `RES_DIR/shard_*.jsonl`、`shard_*.npy`、`pca.pt` |
-| ③ 交叉拟合训练 + 评测 | `PCADIM=64 python train_eval.py RES_DIR REF.json OUT.json` | CPU | `OUT.json`（全部配置的样本外结果） |
-| ④ 导出部署权重 | `PCADIM=64 python export_policy.py RES_DIR OUT.json ../model/voc_v68_controller.npz`，再把 `RES_DIR/pca.pt` 拷到 `../model/` | CPU | `model/` |
-| ⑤ 运行 | 见第 1 节 | GPU | |
-
-说明：
-- **Qwen3-0.6B 不用跑 ①**：`data/rows.jsonl` 就是论文用的 4,400 行（4 个种子），直接从 ② 开始。
-- **换模型**：① 和 ② 的 `--dtype` 必须一致。没有思考模式的模型，① 加 `--think 0`。② 会自动读第 L/2 和 3L/4 层。
-- **REF.json**：新模型上 Original70 的逐行结果。还没有的话，先写 `-`，这时以基础轨迹本身作参照。
-- **先冒烟测试**：① 加 `--limit 5`，② 加 `--smoke`。
-- **大约耗时（0.6B）**：① 约 3 小时，② 约 5 小时（4090）。8B 大约是 10 倍。
-- **数据**：`data/cohort*.jsonl` 是开发题（含标准答案和判分方式）。正式测试题不在本仓库里，也不能用于训练或选参。
-
----
-
-## 4. 如何优化（改哪里）
-
-控制器只有三部分，都在 `scripts/train_eval.py`：
-
-| 想改什么 | 位置 | 说明 |
+| Step | Hardware | Software |
 |---|---|---|
-| 状态特征 | `load()` 里的 `X = np.hstack([...])` | 现在是两层 PCA 各 64 维 + 位置 + 对数概率和熵的滑动平均 + 思考长度，共 134 维。改层数在 `collect_exits.py` 的 `layers`，改维数用环境变量 `PCADIM`。 |
-| 停止头 | `class Model` | 逻辑回归，估计 p(现在停下会答对)；在最近 16 个位置上取滑动平均。 |
-| 策略 | `policies()` 里的 PG 段 | 逐 token 退出概率 σ(θ·[z, p̄, 1])，用精确梯度训练（Adam，300 步）；部署时取 > 0.5。 |
-| 效用和 λ | 环境变量 `LAMS`（默认 `0 0.05 0.1 0.2 0.4 0.8`） | 效用 = 𝟙[答对] − λ·token/1024，λ 越大越省 token。 |
-| 选配置规则 | `MARGIN`（默认 0.5 个百分点） | 平衡档要求高出参照的幅度。 |
-| 交卷位置和提示 | `collect_exits.py` 的 `NUDGE`、退出点 | 例如只在行末交卷、写完当前数字再交卷。 |
+| ① ② data collection, ⑤ online runs | NVIDIA GPU: ≥ 16 GB for 0.6B (RTX 4090 / 5090 used), ≥ 40 GB for 8B | CUDA build of torch ≥ 2.4, `transformers==5.24.0` |
+| ③ ④ training and evaluation, tests, figures | CPU, ~8 GB RAM | numpy, scikit-learn ≥ 1.5, matplotlib |
 
-改完后重跑 ③，再用 `make_table.py` 看新表。期望准确率和 token 是在每个 token 的交卷结果上**精确算出**的（`Batch.evaluate`），不需要重新生成，所以每次修改几分钟到一小时就能看到结果。
+- **Model:** `Qwen/Qwen3-0.6B`, revision `c1899de289a04d12100db370d81485cdf75e47ca`, fp16. Download once with
+  `huggingface-cli download Qwen/Qwen3-0.6B --revision c1899de289a04d12100db370d81485cdf75e47ca --local-dir models/qwen3-0.6b`
+  and pass the folder to `--model`. Set `HF_HUB_OFFLINE=1` afterwards to make runs independent of the network.
+- **Generation settings (fixed):** chat template with `enable_thinking=True`, prompt starts with `<think>\n`; thinking
+  ≤ 64 sampled tokens (temperature 0.6, top-p 0.95, top-k 20); reasoning greedy, ≤ 512 tokens; final answer: append
+  `\n\nFinal numerical answer: \boxed{` and greedily write ≤ 16 tokens.
+- **Environment variables** read by `train_eval.py` / `export_policy.py`:
 
-## 4.5 v70：采样式 VERIFY 实验（可选，检验“检查”动作有没有用）
+  | Variable | Default | Meaning |
+  |---|---|---|
+  | `PCADIM` | 64 | hidden-state dimensions kept per layer |
+  | `LAMS` | `0 0.05 0.1 0.2 0.4 0.8` | token prices λ swept |
+  | `MARGIN` | 0.5 | points above the reference required by the "selected" configuration |
+  | `VOC_DATA`, `VOC_COHORTS` | `data/`, `cohort477.jsonl cohort623.jsonl` | where the questions and answers are |
+  | `VOC_REF` | `base_o70_5090` | entry of the reference JSON to compare against |
 
-问题：在某个位置让模型“检查一下”（从同一个前缀随机写几个短答案，看它们是否一致），能不能帮控制器更准地判断“现在交卷对不对”？
+## 5. Usage examples
 
-做法：对 `data/rows.jsonl` 的每一行 v60 轨迹，在答案里每 8 个 token 和每个行末，从同一前缀采样 K=4 个短答案（温度 0.7，≤16 token），记录答案、长度和对数概率。为了快，一行只做一次前向，所有决策点共享 KV 缓存（二维注意力掩码把后面的位置遮掉），比逐点重算快约 100 倍。
+**Run the controller on a question (GPU):**
+```bash
+cd scripts
+python voc_controller.py --model Qwen/Qwen3-0.6B --weights ../model --mode balanced \
+    --question "A store sells 3 pens for \$2. How much do 12 pens cost?"
+```
+It prints one JSON object with the fields `answer`, `action`, `stop_at`, `tokens` and `seconds`. `action` is `stop` (the controller exited) or `natural_end` (the model finished by itself); `stop_at` is the reasoning
+token where it stopped; `tokens` counts thinking + reasoning + final answer.
+
+**A batch:** one `{"id": ..., "question": ...}` per line.
+```bash
+python voc_controller.py --model models/qwen3-0.6b --mode token_first --jsonl questions.jsonl --out preds.jsonl
+```
+A line that fails (bad JSON, missing `question`) is written with an `error` field and the batch continues; the exit
+status is 1 if any line failed.
+
+**Modes:** `accuracy_first` (λ = 0.05), `balanced` (λ = 0.2, main result), `token_first` (λ = 0.4).
+
+**The decision rule from Python, without a GPU** (e.g. to plug the controller into another runtime):
+```python
+import sys; sys.path.insert(0, "scripts")
+import voc_policy as vp
+w = vp.load_weights("model")              # validates files and shapes
+rule = vp.StopRule(w, "balanced")
+for x_t in features:                      # 134 features per token, order in model/voc_v68_controller.json
+    if rule.step(x_t):                    # True -> write the final answer now
+        break
+```
+
+**CPU-only demo of the whole training pipeline (seconds):** `make demo` builds a synthetic bank, trains and scores all
+controllers with cross-fitting, prints the table and exports weights.
+
+## 6. Reproducing the experiments
+
+| Step | Command (from `scripts/`) | Device | Time (0.6B) | Output |
+|---|---|---|---|---|
+| ① base trajectories | `python generate_rows.py --model MODEL --cohort ../data/cohort477.jsonl:mmlupro477 --cohort ../data/cohort623.jsonl:tabmwp623 --seeds 103303 103307 103311 103313 --out rows.jsonl` | GPU | ~3 h | `rows.jsonl` (**skip for Qwen3-0.6B: use `data/rows.jsonl`**) |
+| ② exit at every token | `python collect_exits.py MODEL ../data/rows.jsonl RES_DIR --sub 128` | GPU | ~5 h on an RTX 4090 | `RES_DIR/shard_*.{jsonl,npy}`, `pca.pt` |
+| ③ train + evaluate | `PCADIM=64 python train_eval.py RES_DIR ../data/original70_5090.json OUT.json` (or `make reproduce RES_DIR=...`) | CPU | ~1 h | out-of-fold results of every configuration |
+| ④ export weights | `PCADIM=64 python export_policy.py RES_DIR OUT.json ../model/voc_v68_controller.npz`, then copy `RES_DIR/pca.pt` to `../model/` | CPU | minutes | `model/` |
+| ⑤ run | see [§5](#5-usage-examples) | GPU | — | predictions |
+
+Smoke-test ① with `--limit 5` and ② with `--smoke` before a full run. Expected output of ③ on the committed data:
+the table in [§1](#1-results) (the numbers are deterministic given `data/rows.jsonl` and the bank; fold assignment,
+subsampling and optimiser seeds are fixed in code).
+
+**Evaluation protocol** (every method must follow it):
+1. Same rows: same model, questions, seeds, GPU type and precision for all methods. A reference method's per-run
+   results use the format of `data/original70_5090.json`: `"panel|id|seed": [correct, tokens]`.
+2. Tokens count thinking + reasoning + final answer + any checking or restarting.
+3. Grading: `grade_answer("\\boxed{answer}", gold, grader)` from `grader/voc_baseline/grading.py`.
+4. Cross-fitting by question: `sha256("v68-fold/" + id) mod 2`; all seeds of a question stay on the same side.
+   Never choose a configuration on the half it is scored on.
+5. For a new model without an Original70 run, pass `-` as the reference: the base trajectory becomes the reference.
+
+## 7. Analysis scripts and notebook
+
+| Tool | What it does |
+|---|---|
+| `scripts/make_table.py OUT.json` | Markdown results table (`make table` for the committed results) |
+| `scripts/plot_results.py [OUT.json]` | accuracy–token figure, log-token axis (`make figure`) |
+| `notebooks/dev_results_analysis.ipynb` | main table, trade-off plot, accuracy gained per doubling of tokens along the fixed caps and each controller's distance above that line, inspection of the deployed weights |
+| `scripts/benchmark_policy.py` | CPU cost of the decision rule (`make bench`) |
+| `v70/analyze_v70.py` | AUC of hidden-state vs. sampled-answer signals for the optional VERIFY experiment |
+
+## 8. Testing
 
 ```bash
-# GPU：约 40 分钟（RTX 5090，4,400 行）。先用 20 行贪心解码和 v68 的强制交卷结果核对（应 ≥99% 一致），再跑全量
-cd v70 && ./run_v70.sh /path/to/Qwen3-0.6B /path/to/v70_out
-
-# CPU：分析（需要第 ② 步 collect_exits.py 的输出 RES_DIR）
-cd v70 && python analyze_v70.py RES_DIR /path/to/v70_out/v70 v70_result.json
+make test          # = pytest tests/v68 (CPU, ~10 s, no model download)
+make test-legacy   # the earlier course-project suite under tests/ (needs the full checkout; 3 files need torch)
 ```
 
-分析对每个决策点构造两组特征：控制器同样的 134 维隐藏状态，以及采样信号（多数答案占比、不同答案个数、有效答案比例、样本平均对数概率、多数答案是否等于贪心交卷答案）。按题目交叉拟合逻辑回归，报告 AUC。我们的结果（`v70/v70_result_qwen3_0.6b.json`，201,467 个决策点）：
+`tests/v68` contains:
+- **Unit tests:** the exact objective equals brute-force enumeration of stopping times; the value-to-go recursion; the
+  analytic policy gradient against finite differences; fold assignment; the grader (last box counts, truncated boxes
+  rejected); the rolling mean and feature order; weight loading and its error messages.
+- **Consistency tests:** the token-by-token online rule and the vectorised offline rule pick the same exit token on
+  random trajectories in all three modes; the rolling average used in training equals the one used online; the
+  committed results JSON, Markdown table and weight metadata agree.
+- **Integration tests:** synthetic bank → `train_eval.py` → `make_table.py` → `export_policy.py` → deployed rule, run
+  as subprocesses exactly as a user would; bad inputs exit with status 2 and a one-line message.
 
-| 预测目标 | 只用隐藏状态 | 只用采样信号 | 两者合并 |
-|---|---|---|---|
-| 现在贪心交卷会答对 | 0.615 | 0.623 | 0.638 |
-| 4 个样本的多数答案会答对 | 0.617 | 0.627 | 0.644 |
+## 9. Error handling
 
-- 多数投票准确率 22.06%，贪心交卷 22.24%，几乎一样；每个点的 4 个样本平均多花 19.9 token。
-- 结论：从同一前缀采样带来的新信息很少，所以四动作版本里的 VERIFY 只能用更多 token 换准确率，省不了 token。要让“检查”有用，样本需要来自不同的推理路径（独立重新求解），离线诊断里那样能把 AUC 提到约 0.70。
+- `train_eval.py` checks its arguments, the bank (folder exists, every `shard_*.jsonl` has its `.npy`, required fields,
+  per-token list lengths, hidden-state ranges), the cohort files, the reference file and its `VOC_REF` entry, and that
+  at least 8 questions overlap. Each problem exits with status 2 and a message naming the file and line.
+- `voc_policy.load_weights` refuses missing files, missing arrays, inconsistent shapes and unknown modes with a
+  `WeightsError` explaining what to re-run. `StopRule.step` rejects wrong-sized or non-finite features.
+- `voc_controller.py` requires exactly one of `--question` / `--jsonl`, checks that the model has the layers the weights
+  read, falls back to CPU with a warning when CUDA is absent, and keeps going past bad lines in a batch.
+- `make_table.py`, `plot_results.py` and `export_policy.py` report a missing or malformed input in one line.
 
----
+## 10. Performance
 
-## 5. 文件
+- **Decision cost:** about 20 µs per answer token on one CPU core (`make bench`), negligible next to a forward pass,
+  and it reuses hidden states the model already computed, so stopping decisions generate no tokens.
+- **Training:** the expected accuracy, cost and the policy gradient are computed exactly over all 1.17 M banked exit
+  points with vectorised segment sums (`Batch` in `train_eval.py`), with no sampling. The full cross-fitted grid takes
+  about an hour on CPU; the vectorised offline rule scores 4,400 trajectories in about 2 s.
+- **Data collection:** `collect_exits.py` takes one teacher-forced forward pass per trajectory for all hidden states and
+  log-probabilities, and decodes the short forced answers in batches of `--sub` (halved automatically on out-of-memory); grading results are cached per (question, answer).
+- **Online runner:** greedy decoding with a KV cache; the controller adds one small dot product per token.
 
-```
-README.md
-requirements.txt
-figures/                    Figure 1（PNG / PDF）
-model/                      部署权重：voc_v68_controller.npz + .json（三档 θ、标准化、停止头），pca.pt
-data/rows.jsonl             Qwen3-0.6B 的 4,400 行基础轨迹（token id）
-data/cohort477.jsonl        开发题：MMLU-Pro 477
-data/cohort623.jsonl        开发题：TabMWP 623
-data/original70_5090.json   参照方法在同一批行上的逐行结果
-grader/voc_baseline/        判分
-scripts/generate_rows.py    ① 基础轨迹
-scripts/collect_exits.py    ② 每 token 强制交卷 + 状态 + PCA
-scripts/train_eval.py       ③ 交叉拟合训练与评测
-scripts/export_policy.py    ④ 导出部署权重
-scripts/make_table.py       评测表
-scripts/voc_controller.py   ⑤ 在线运行
-results/                    Qwen3-0.6B 开发集结果和表格
-v70/run_v70.sh              v70 采样式 VERIFY 数据（GPU）
-v70/verify_sample_fast.py   共享前缀的快速采样实现
-v70/analyze_v70.py          v70 分析：AUC 与多数投票准确率
-v70/v68_check.jsonl         贪心核对用的 v68 交卷结果（20 行）
-v70/v70_result_qwen3_0.6b.json  我们的 v70 分析结果
-```
+## 11. Improving the controller
 
-## 合并进来的分支（2026-12-13）
+| To change | Where |
+|---|---|
+| State features | `load()` in `train_eval.py` (`X = np.hstack([...])`); layers in `collect_exits.py`; dimensions with `PCADIM` |
+| Stop head | `class Model` (logistic regression, rolling mean over 16 positions) |
+| Policy | the PG block in `policies()`: exit probability σ(θ·[z, p̄, 1]), exact gradient, Adam, 300 steps |
+| Price of a token | `LAMS`; utility = 1[correct] − λ·tokens/1024 |
+| Selection rule | `MARGIN` |
+| Where and how to exit | `NUDGE` and exit points in `collect_exits.py` |
 
-本分支在上面的 v68 交付物之外，合并了与 Panfeng 相关的两条分支的全部历史和文件：
+Re-run ③ and `make_table.py`: expected accuracy and tokens are computed from the banked exits, so a change is scored in
+minutes to an hour without generating anything.
 
-- `panfeng-jiang`：课程项目早期开发记录（Value of Computation，Counterfactual Action-Value Learning）。原 README 见 [README_panfeng-jiang.md](README_panfeng-jiang.md)。
-- `local-handoff-2026-11-23`：VoC 研究交接分支（HANDOFF、AGENTS、实验运行记录、研究站材料）。原 README 见 [README_local-handoff-2026-11-23.md](README_local-handoff-2026-11-23.md)。
+## 12. Troubleshooting
 
-两条分支除 `README.md` 和 `.gitignore` 外没有同名文件：本文件保留 Panfeng-Final 的说明，两份 `.gitignore` 取并集。
+| Symptom | Cause and fix |
+|---|---|
+| `train_eval.py: error: no shard_*.jsonl in …` | `RES_DIR` must be the output folder of `collect_exits.py` (step ②), not `data/`. Try `make demo` to see the expected layout. |
+| `question '…' is not in the cohort files` | The bank was collected on other questions: set `VOC_DATA` and `VOC_COHORTS` to the cohort files used in ①. |
+| `… has no entry 'base_o70_5090'` | Your reference JSON uses another key: set `VOC_REF`, or pass `-` to compare with the base trajectory. |
+| `only N distinct questions: cross-fitting needs at least 8` | Use more questions; with a smoke-sized bank use `make demo` instead. |
+| `missing controller weight file(s)` / `missing …/pca.pt` | Point `--weights` at the repository's `model/` folder, or run ④ and copy `RES_DIR/pca.pt`. |
+| `the weights read layers (14, 21) but … has only N layers` | The weights belong to Qwen3-0.6B. For another model run ② ③ ④ for that model. |
+| `CUDA is not available: running on CPU` | Install a CUDA build of torch; CPU is fine for a one-question smoke test only. |
+| `CUDA out of memory` in ② | `collect_exits.py` already halves its batch on OOM (down to 8); if it still fails, start lower with `--sub 64`, close other GPU jobs, or use a larger card for 8B models. |
+| Answers do not parse (`answer: null`) | Check the prompt and chat template match §4; run 5 questions with `--jsonl` first. A different `transformers` version can change the template: pin `transformers==5.24.0`. |
+| Online accuracy differs slightly from the table | The table is computed offline on banked trajectories; the online runner omits the archived repair cascade of the base trajectories (see the note at the top of `voc_controller.py`). |
+| `ModuleNotFoundError: torch` | Only steps ①, ② and ⑤ need torch: `pip install -r requirements.txt`. |
+| `make test-legacy` fails with `FileNotFoundError` | The legacy suite reads `artifacts/`, `configs/` and `examples/`; use a full checkout, not the sparse one. |
+| `git clone` is slow or large | Use the sparse clone in [§3](#3-installation). |
+
+## 13. Branches of this repository
+
+Each branch is either one person's line of work or has one clear purpose:
+
+| Branch | Who / what | Contents |
+|---|---|---|
+| `main` (default) | Team integration branch, maintained by kerwinchen021 with wenhema and Kendall Ma | Final course-project code and demo, MATH-500 results and paired analysis, runner and controller fixes used for the final runs, and Zhuowei's independent MATH-500 evaluation (merged from `codex/zc-evaluation` and `codex/zc-independent-eval` on 2026-12-13). |
+| `Panfeng-Final` (this branch) | Panfeng Jiang (jiangpf2022 / Gavin-mac) | The v68 token-level stop controller deliverable described in this README, plus the full history of Panfeng's two earlier branches. |
+
+Earlier branches are kept as tags, so nothing is lost and any of them can be restored with
+`git checkout -b <name> archive/<name>`:
+
+| Tag | Former branch | Now contained in |
+|---|---|---|
+| `archive/panfeng-jiang` | `panfeng-jiang`: early course-project code (Value of Computation, counterfactual action-value learning), package `voc_baseline/` + `voc_controller/`, tests under `tests/`, archived artifacts. Original README: [README_panfeng-jiang.md](README_panfeng-jiang.md) | `Panfeng-Final` |
+| `archive/local-handoff-2026-11-23` | `local-handoff-2026-11-23`: research hand-off (HANDOFF, AGENTS, run records under `runs/`, research-site material). Original README: [README_local-handoff-2026-11-23.md](README_local-handoff-2026-11-23.md) | `Panfeng-Final` |
+| `archive/codex-zc-evaluation` | `codex/zc-evaluation`: Zhuowei's first MATH-500 evaluation (50 + 50 hard questions) | `main` |
+| `archive/codex-zc-independent-eval` | `codex/zc-independent-eval`: Zhuowei's independent MATH-500 evaluation and pilot logs | `main` |
+| `archive/integrate-v68-math500` | `integrate-v68-math500`: runner and controller fixes for the final runs | `main` |
+| `archive/Panfeng-Final` | this branch before the 2026-12-13 merge (v68 deliverable only) | `Panfeng-Final` |
+
+How the two Panfeng branches were merged (merge commit `065f457c`, 2026-12-13): they shared no files except
+`README.md` and `.gitignore`; this README replaces both READMEs (kept under the names above) and `.gitignore` is their
+union, with the deliverable's folders explicitly tracked.

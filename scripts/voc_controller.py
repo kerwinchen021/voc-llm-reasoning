@@ -22,11 +22,19 @@ Usage:
   python voc_controller.py --model /path/qwen3-0.6b --weights ../model --jsonl questions.jsonl --out preds.jsonl
     (questions.jsonl: one {"id": ..., "question": ...} per line)
 """
-import argparse, json, math, re, time
+import argparse, json, logging, sys, time
 from pathlib import Path
 import numpy as np
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from voc_policy import MODES, StopRule, WeightsError, load_weights, tail_features
+
+log = logging.getLogger("voc_controller")
+try:  # torch / transformers are only needed for online inference; give a clear message if they are missing
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+except ImportError as e:  # pragma: no cover - exercised only without the GPU extras
+    torch = None
+    _IMPORT_ERROR = e
 
 PROMPT = ("Solve the following mathematics problem. Reason carefully and explain your complete "
           "solution. End with the final answer in \\boxed{{}}.\n\nProblem:\n{question}")
@@ -51,19 +59,31 @@ def last_boxed(text):
 
 
 class Controller:
-    def __init__(self, model_dir, weights_dir, mode="balanced", device="cuda"):
+    def __init__(self, model_dir, weights_dir, mode="balanced", device="auto"):
+        if torch is None:
+            raise RuntimeError(f"online inference needs torch and transformers (pip install -r requirements.txt): {_IMPORT_ERROR}")
         w = Path(weights_dir)
-        self.meta = json.loads((w / "voc_v68_controller.json").read_text())
-        z = np.load(w / "voc_v68_controller.npz")
-        self.mean, self.scale = z["scaler_mean"], z["scaler_scale"]
-        self.coef, self.icpt = z["stop_coef"], float(z["stop_intercept"][0])
-        self.theta = z[f"pg_theta_{mode}"]
+        self.weights = load_weights(w)            # validates files, shapes and mode names (WeightsError)
+        self.meta = self.weights.meta
+        self.mode = mode
+        self.weights.theta(mode)
+        if not (w / "pca.pt").is_file():
+            raise WeightsError(f"missing {w / 'pca.pt'} (copy RES_DIR/pca.pt from collect_exits.py into the weights folder)")
         pca = torch.load(w / "pca.pt", map_location="cpu")
         self.mu = [m.float().numpy() for m in pca["mu"]]
         self.V = [v.float().numpy()[:, :self.meta["pca_dim"]] for v in pca["V"]]
         self.layers = tuple(pca.get("layers", self.meta["layers"]))
+        if device == "auto":
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            if device == "cpu":
+                log.warning("CUDA is not available: running on CPU (slow; fine for a smoke test, not for evaluation)")
         self.tok = AutoTokenizer.from_pretrained(model_dir)
-        self.model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.float16).to(device).eval()
+        dtype = torch.float16 if device != "cpu" else torch.float32
+        self.model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=dtype).to(device).eval()
+        n_layers = self.model.config.num_hidden_layers
+        if max(self.layers) > n_layers:
+            raise WeightsError(f"the weights read layers {self.layers} but {model_dir} has only {n_layers} layers; "
+                               "re-run collect_exits.py and export_policy.py for this model")
         self.device = device
         self.eos = {self.tok.eos_token_id}
         if "<|im_end|>" in self.tok.get_vocab():
@@ -77,12 +97,7 @@ class Controller:
         for li, l in enumerate(self.layers):
             h = hs[l][0, -1].float().cpu().numpy()
             parts.append(((h - self.mu[li]) @ self.V[li]).astype(np.float16).astype(np.float32))
-        def roll(x, w):
-            seg = x[max(0, len(x) - w):]
-            return float(np.mean(seg))
-        lp, en = np.array(lp_prev), np.array(ent_prev)
-        tail = [t / 512, roll(lp, 16), roll(en, 16), roll(lp, 64), roll(en, 64), think_len / 64]
-        return np.concatenate(parts + [np.array(tail, np.float32)])
+        return np.concatenate(parts + [tail_features(t, lp_prev, ent_prev, think_len)])
 
     def _exit_answer(self, seq):
         ids = torch.tensor([seq + self.enc(NUDGE)], device=self.device)
@@ -114,15 +129,13 @@ class Controller:
         think = g[0, len(prefix):].tolist()
         ended = bool(think) and think[-1] == self.think_end
         ctx = prefix + think + self.enc("\n\n" if ended else "\n</think>\n\n")
-        ans, lp_prev, ent_prev, p_hist = [], [0.0], [0.0], []
+        ans, lp_prev, ent_prev = [], [0.0], [0.0]
+        rule = StopRule(self.weights, self.mode)
         with torch.inference_mode():
             o = self.model(input_ids=torch.tensor([ctx], device=self.device), use_cache=True, output_hidden_states=True)
             for t in range(cap):
                 x = self._features(o.hidden_states, lp_prev, ent_prev, t, len(think))
-                z = (x - self.mean) / self.scale
-                p_hist.append(1 / (1 + math.exp(-(float(z @ self.coef) + self.icpt))))
-                proll = float(np.mean(p_hist[-16:]))
-                if float(np.r_[z, proll, 1.0] @ self.theta) > 0:   # STOP
+                if rule.step(x):                                     # STOP
                     a, n_exit = self._exit_answer(ctx + ans)
                     r = dict(answer=a, action="stop", stop_at=t, tokens=len(think) + t + n_exit, seconds=time.perf_counter() - t0)
                     if debug: r.update(prompt_ids=prefix, think_ids=think, answer_ids=ans)
@@ -145,21 +158,50 @@ class Controller:
         return r
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="Qwen/Qwen3-0.6B"); ap.add_argument("--weights", default=str(Path(__file__).resolve().parent.parent / "model"))
-    ap.add_argument("--mode", default="balanced", choices=["accuracy_first", "balanced", "token_first"])
-    ap.add_argument("--question"); ap.add_argument("--jsonl"); ap.add_argument("--out"); ap.add_argument("--seed", type=int, default=103303)
-    a = ap.parse_args()
-    c = Controller(a.model, a.weights, a.mode)
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Run Qwen3 with the VoC v68 token-level STOP/CONTINUE controller.")
+    ap.add_argument("--model", default="Qwen/Qwen3-0.6B", help="HF model id or local folder (default: Qwen/Qwen3-0.6B)")
+    ap.add_argument("--weights", default=str(Path(__file__).resolve().parent.parent / "model"), help="folder with voc_v68_controller.{json,npz} and pca.pt")
+    ap.add_argument("--mode", default="balanced", choices=list(MODES))
+    ap.add_argument("--device", default="auto", help="auto | cuda | cuda:N | cpu")
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--question", help="a single question")
+    src.add_argument("--jsonl", help='file with one {"id": ..., "question": ...} per line')
+    ap.add_argument("--out", help="write one JSON result per line here (with --jsonl)")
+    ap.add_argument("--seed", type=int, default=103303)
+    a = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if a.jsonl and not Path(a.jsonl).is_file():
+        ap.error(f"--jsonl file not found: {a.jsonl}")
+    try:
+        c = Controller(a.model, a.weights, a.mode, a.device)
+    except (WeightsError, RuntimeError, OSError) as e:
+        log.error("%s", e); return 2
     if a.question:
-        print(json.dumps(c.solve(a.question, a.seed), ensure_ascii=False, indent=1)); return
+        print(json.dumps(c.solve(a.question, a.seed), ensure_ascii=False, indent=1)); return 0
     out = open(a.out, "w") if a.out else None
-    for line in open(a.jsonl):
-        q = json.loads(line); r = dict(id=q.get("id"), **c.solve(q["question"], a.seed))
-        s = json.dumps(r, ensure_ascii=False); print(s, flush=True)
-        if out: out.write(s + "\n")
+    n_err = 0
+    with open(a.jsonl) as f:
+        for ln, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            q = None
+            try:
+                q = json.loads(line)
+                if "question" not in q:
+                    raise KeyError("missing field 'question'")
+                r = dict(id=q.get("id", ln), **c.solve(q["question"], a.seed))
+            except Exception as e:  # keep going: one bad line must not lose a long batch
+                n_err += 1
+                log.error("line %d: %s: %s", ln, type(e).__name__, e)
+                r = dict(id=q.get("id", ln) if isinstance(q, dict) else ln, error=f"{type(e).__name__}: {e}")
+            s = json.dumps(r, ensure_ascii=False); print(s, flush=True)
+            if out: out.write(s + "\n"); out.flush()
+    if out: out.close()
+    if n_err:
+        log.warning("%d line(s) failed; see the 'error' field in the output", n_err)
+    return 1 if n_err else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

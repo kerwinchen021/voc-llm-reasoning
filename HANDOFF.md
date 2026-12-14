@@ -1,5 +1,7 @@
 # VoC 接手说明
 
+> **Panfeng-Final 合并与课程评分整理（2026-12-13，纽约时间）**：按用户要求，把 `panfeng-jiang` 与 `local-handoff-2026-11-23` 两条分支连同全部历史合并进 `Panfeng-Final`（合并提交 `065f457c`，合并前状态见标签 `archive/Panfeng-Final`）。两条分支只有 `README.md`、`.gitignore` 同名：README 保留 Panfeng-Final 版本，原两份另存为 `README_panfeng-jiang.md`、`README_local-handoff-2026-11-23.md`，`.gitignore` 取并集。随后按课程评分表整理 v68 交付物：英文 README（安装、环境、用法、复现、结果、测试、错误处理、性能、排错）、`Makefile`、`requirements-cpu.txt` / `environment.yml`、`scripts/voc_policy.py`（无 torch 的决策规则，在线与离线共用）、输入校验与清晰报错、`tests/v68`（29 个单元／一致性／集成测试，CPU 约 10 秒）、`scripts/make_synthetic_bank.py`（无 GPU 的端到端演示）、`scripts/plot_results.py` 与 `notebooks/dev_results_analysis.ipynb`、`scripts/benchmark_policy.py`。开发集数字未变（平衡档 42.89%、286 token）。原中文说明移到 `docs/README_zh.md`。本机仓库 `local-handoff-2026-11-23` 上还有 3 个未推送的提交（2026-12-03 文档与 v70 驱动脚本），未并入。**分支整理（同日）：远端只保留 `main`（团队）和 `Panfeng-Final`（Panfeng 全部工作）。`panfeng-jiang`、`local-handoff-2026-11-23` 已并入 Panfeng-Final，`codex/zc-evaluation`、`codex/zc-independent-eval` 已由 kerwinchen021 并入 main，四条分支删除前都留了 `archive/…` 标签。以后本项目推送一律推到 `Panfeng-Final`，下文「GPU 与 GitHub 调度说明」里写的 `local-handoff-2026-11-23` 作废。**
+
 > **终端窗口用完即关（2026-12-02）**：控制电脑跑完 Terminal 脚本后，确认结束即关闭该窗口；运行中的调度器等不要关。详见 AGENTS 同名一节。
 
 > **总调度通知（2026-11-23 13:05 ET）· v60-signal 需要先改成能在 CUDA 上跑** 用户新租了 Panfeng 实例 **62213873**：1 张 RTX 5090、32 GB 显存、磁盘 16 GB；SSH 为 `ssh -i ~/.ssh/panfeng_ra3_ed25519 -p 41551 root@180.189.55.38`，备用 `ssh -p 34707 root@ssh9.vast.ai`；**只有 GPU0**，调度程序已改为 `CUDA_VISIBLE_DEVICES=0`。v60-signal 已两次由调度程序开工，GPU 健康检查约 215 TFLOPS：
