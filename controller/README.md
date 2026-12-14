@@ -24,7 +24,7 @@ The frozen model samples up to 64 thinking tokens, then generates its answer gre
 
 These are out-of-fold development results across 4,400 question and seed pairs. See [the transfer experiment](../results/v68-math500-20261203/holdout/RESULTS.md) for performance on MATH-500. The [training pipeline](../rollouts/README.md) requires CUDA for trajectory and exit collection. The demo uses the exported weights and runs on CPU, CUDA or Apple MPS.
 
-The [development trajectories](https://github.com/kerwinchen021/voc-llm-reasoning/blob/3a27eb4e45b75e0211af7fd7fe5bd2ecda593353/data/rows.jsonl) are only needed to repeat training. Use a clean clone and run the following from the repository root. For a single-branch clone, fetch `Panfeng-Final` before the export.
+The [development trajectories](https://github.com/kerwinchen021/voc-llm-reasoning/blob/3a27eb4e45b75e0211af7fd7fe5bd2ecda593353/data/rows.jsonl) are only needed to repeat training. The commit that holds them is part of `main`'s history, so any full (non-shallow) clone can export them. Run the following from the repository root.
 
 ```bash
 git show 3a27eb4e45b75e0211af7fd7fe5bd2ecda593353:data/rows.jsonl > controller/v68/data/rows.jsonl

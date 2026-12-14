@@ -22,9 +22,10 @@ The [v68 environment](../inference/requirements.txt) pins Transformers 5.24.0. K
 unset VOC_E2E
 python -m unittest discover -s tests
 (cd evaluation/zhuowei && python -m unittest discover -s tests)
+python -m pytest controller/v68/tests -q
 ```
 
-Look for `OK` in both suites. The [pipeline test](../tests/test_e2e.py) uses a simulated controller and numeric grading. A skip for the real-model test is expected. For a shorter **real** check, the following command runs one question on CPU with one seed, three methods and Math-Verify. It uses a 64-token fixed cap and temporary files. Skip it if you are running the full walkthrough below.
+Look for `OK` in the first two suites and `29 passed` in the controller suite, which needs `pytest` from [the controller's CPU requirements](../controller/v68/requirements-cpu.txt). The [pipeline test](../tests/test_e2e.py) uses a simulated controller and numeric grading. A skip for the real-model test is expected. For a shorter **real** check, the following command runs one question on CPU with one seed, three methods and Math-Verify. It uses a 64-token fixed cap and temporary files. Skip it if you are running the full walkthrough below.
 
 ```bash
 VOC_E2E=1 python -m unittest discover -s tests -p 'test_e2e.py' -v

@@ -37,12 +37,14 @@ Usage:
   python voc_controller.py --model /path/qwen3-0.6b --weights ../model --jsonl questions.jsonl --out preds.jsonl
     (questions.jsonl: one {"id": ..., "question": ...} per line)
 """
-import argparse, hashlib, json, math, time
+import argparse, hashlib, json, math, sys, time
 from pathlib import Path
 import numpy as np
 import torch
 import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from voc_policy import WeightsError, load_weights  # torch-free checks of the exported weights
 
 PROMPT = ("Solve the following mathematics problem. Reason carefully and explain your complete "
           "solution. End with the final answer in \\boxed{{}}.\n\nProblem:\n{question}")
@@ -94,6 +96,9 @@ def pick_device(device="auto"):
 class Controller:
     def __init__(self, model_dir, weights_dir, mode="balanced", device="auto", revision=None, dtype="auto"):
         w = Path(weights_dir)
+        load_weights(w).theta(mode)  # clear WeightsError for missing files, wrong shapes or an unknown mode
+        if not (w / "pca.pt").is_file():
+            raise WeightsError(f"missing {w / 'pca.pt'} (copy RES_DIR/pca.pt from collect_exits.py into the weights folder)")
         self.meta = json.loads((w / "voc_v68_controller.json").read_text())
         z = np.load(w / "voc_v68_controller.npz")
         self.mean, self.scale = z["scaler_mean"], z["scaler_scale"]
@@ -109,6 +114,10 @@ class Controller:
         self.device = pick_device(device)
         self.dtype = pick_dtype(dtype, self.device)
         self.model = AutoModelForCausalLM.from_pretrained(model_dir, revision=revision, dtype=self.dtype).to(self.device).eval()
+        n_layers = getattr(getattr(self.model, "config", None), "num_hidden_layers", None)
+        if n_layers is not None and max(self.layers) > n_layers:
+            raise WeightsError(f"the weights read layers {self.layers} but {model_dir} has only {n_layers} layers; "
+                               "re-run collect_exits.py and export_policy.py for this model")
         self.eos = {self.tok.eos_token_id}
         if "<|im_end|>" in self.tok.get_vocab():
             self.eos.add(self.tok.convert_tokens_to_ids("<|im_end|>"))
@@ -248,8 +257,8 @@ class Controller:
         return finish(a, action, len(ans), n_exit, True)
 
 
-def main():
-    ap = argparse.ArgumentParser()
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Run Qwen3 with the v68 stop controller on one question or a JSONL file.")
     ap.add_argument("--model", default="Qwen/Qwen3-0.6B"); ap.add_argument("--weights", default=str(Path(__file__).resolve().parent.parent / "model"))
     ap.add_argument("--mode", default="balanced", choices=list(MODES))
     ap.add_argument("--device", default="auto", help="auto (cuda > mps > cpu), cuda, mps or cpu")
@@ -257,21 +266,43 @@ def main():
     ap.add_argument("--revision", default=None, help="Hugging Face model revision (default: the one in the weights json)")
     ap.add_argument("--cap", type=int, default=512, help="maximum answer (CoT) tokens")
     ap.add_argument("--no-controller", action="store_true", help="disable early exit (baseline)")
-    ap.add_argument("--question"); ap.add_argument("--jsonl"); ap.add_argument("--out"); ap.add_argument("--seed", type=int, default=103303)
-    a = ap.parse_args()
-    rev = a.revision or json.loads((Path(a.weights) / "voc_v68_controller.json").read_text())["revision"]
-    c = Controller(a.model, a.weights, a.mode, a.device, revision=rev, dtype=a.dtype)
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--question"); src.add_argument("--jsonl")
+    ap.add_argument("--out"); ap.add_argument("--seed", type=int, default=103303)
+    a = ap.parse_args(argv)
+    if a.cap < 1:
+        ap.error("--cap must be at least 1")
+    if a.jsonl and not Path(a.jsonl).is_file():
+        ap.error(f"--jsonl file not found: {a.jsonl}")
+    try:
+        weights = load_weights(a.weights)
+        rev = a.revision or weights.meta.get("revision")
+        c = Controller(a.model, a.weights, a.mode, a.device, revision=rev, dtype=a.dtype)
+    except WeightsError as e:
+        ap.error(str(e))
     run = lambda q: c.solve(q, a.seed, cap=a.cap, controller=not a.no_controller)
     if a.question:
-        print(json.dumps(run(a.question), ensure_ascii=False, indent=1)); return
+        print(json.dumps(run(a.question), ensure_ascii=False, indent=1)); return 0
+    failed = 0
     out = open(a.out, "w") if a.out else None
     with open(a.jsonl) as questions:
-        for line in questions:
-            q = json.loads(line); r = dict(id=q.get("id"), **run(q["question"]))
+        for n, line in enumerate(questions, 1):
+            if not line.strip():
+                continue
+            try:  # a bad line is reported and skipped; the rest of the batch still runs
+                q = json.loads(line)
+                r = dict(id=q.get("id"), **run(q["question"]))
+            except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as e:
+                failed += 1
+                r = dict(id=None, line=n, error=f"{type(e).__name__}: {e}")
+                print(f"voc_controller.py: line {n}: {r['error']}", file=sys.stderr)
             s = json.dumps(r, ensure_ascii=False); print(s, flush=True)
             if out: out.write(s + "\n")
     if out: out.close()
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    rc = main()
+    if rc:  # non-zero only when some --jsonl lines failed
+        sys.exit(rc)

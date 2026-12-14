@@ -79,3 +79,5 @@ The [paper guide](docs/PAPER_RESULTS.md) maps experiments to source files and ex
 | Inference and integration | [Question preparation and runner](inference/), [fixed-budget harness](voc_baseline/), [integration tests](tests/test_e2e.py) | Wenhe Ma |
 | Controller | [Training and deployment](controller/), [parameters](controller/v68/model/), [development results](controller/v68/results/) | Panfeng Jiang |
 | Baselines and evaluation | [Methods](baselines/), [scoring and protocols](evaluation/), [analysis](results/) | Zhuowei Chen |
+
+`main` is the submitted version of the project. The `Panfeng-Final` branch is merged into it: its controller code, tests and notebook live under [controller/v68](controller/v68/), and its full research history (experiment logs, intermediate runs and paper drafts, about 4 GB) stays in the commit history and under the tag `archive/Panfeng-Final-full`, outside the working tree.

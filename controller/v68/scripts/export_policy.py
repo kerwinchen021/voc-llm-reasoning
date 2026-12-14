@@ -6,7 +6,17 @@ import os, sys, json, importlib.util, numpy as np
 os.environ.setdefault('PCADIM', '64')
 here = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location('p', os.path.join(here, 'train_eval.py')); P0 = importlib.util.module_from_spec(spec); spec.loader.exec_module(P0)
+if len(sys.argv) != 4:
+    sys.exit('usage: PCADIM=64 python export_policy.py RES_DIR TRAIN_EVAL_OUT.json OUT.npz')
 res, summ, outp = sys.argv[1:4]
+if not outp.endswith('.npz'):
+    sys.exit(f'export_policy.py: error: OUT must end with .npz (the .json metadata is written next to it), got {outp}')
+if not os.path.isfile(summ):
+    sys.exit(f'export_policy.py: error: {summ} not found (run train_eval.py first)')
+_S = json.load(open(summ)).get('summary', {})
+_missing = [f'PG-greedy|{l}' for l in (0.05, 0.2, 0.4) if f'PG-greedy|{l}' not in _S]
+if _missing:
+    sys.exit(f'export_policy.py: error: {summ} lacks {_missing}; run train_eval.py with LAMS containing 0.05 0.2 0.4')
 rows = P0.load(res); print('rows', len(rows), flush=True)
 model = P0.Model(rows); B, Z = model.B, model.Z
 Pr = B.rollseg(model.ps.predict_proba(Z)[:, 1])

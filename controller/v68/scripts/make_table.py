@@ -14,7 +14,15 @@ RULES = [("No early exit (base CoT)", "v60-no-early-exit"), ("Fixed cap 128", "f
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--model", default="Qwen3-0.6B")
     a = ap.parse_args()
-    S = json.load(open(a.out))["summary"]
+    try:
+        with open(a.out) as f:
+            S = json.load(f)["summary"]
+    except FileNotFoundError:
+        ap.error(f"file not found: {a.out} (the OUT_JSON written by train_eval.py)")
+    except (json.JSONDecodeError, KeyError, TypeError):
+        ap.error(f"{a.out} is not a train_eval.py output (needs a top-level 'summary' object)")
+    if not S:
+        ap.error(f"{a.out}: 'summary' is empty")
     # Older evaluation exports also recorded the full trajectory under v60-ref.
     if "v60-no-early-exit" not in S and "v60-ref" in S:
         S["v60-no-early-exit"] = S["v60-ref"]

@@ -17,7 +17,7 @@ cd controller/v68
 python -m pip install -r requirements.txt
 ```
 
-The [requirements](requirements.txt) include PyTorch, Transformers 5.24.0, NumPy, scikit-learn and Safetensors. Inference supports CPU, Apple MPS and CUDA. The [precision selector](scripts/voc_controller.py) defaults to FP16 on all three devices. Use `--dtype float32` to request FP32 explicitly.
+The [requirements](requirements.txt) include PyTorch, Transformers 5.24.0, NumPy, scikit-learn and Safetensors. Training, evaluation, the tests, the figure and the notebook need no PyTorch: `python -m pip install -r requirements-cpu.txt` (or `make install-cpu`) is enough for them. `make help` lists shortcuts for every command in this guide. Inference supports CPU, Apple MPS and CUDA. The [precision selector](scripts/voc_controller.py) defaults to FP16 on all three devices. Use `--dtype float32` to request FP32 explicitly.
 
 Generating trajectories and collecting hidden states require an NVIDIA GPU. The team's estimates are at least 16 GB of GPU memory for 0.6B and 40 GB for 8B. Controller fitting and evaluation use the CPU and about 8 GB of RAM.
 
@@ -171,15 +171,52 @@ Repeat section 1 with `--weights work/model` and the corresponding checkpoint. U
 
 For policy changes that use the saved features and exits, `Batch.evaluate` computes expected accuracy and token cost directly from the recorded outcomes. Repeat step 3 and regenerate the table. This takes minutes to roughly one hour. Changes to the recorded layers, readout or candidate exits require a new collection run.
 
-## 5. File guide
+## 5. Tests, error handling and troubleshooting
+
+### Tests
+
+```bash
+python -m pytest tests -q        # or: make test
+```
+
+The 29 tests run on CPU in about 10 seconds and need no model download. They cover the torch-free decision rule in [voc_policy.py](scripts/voc_policy.py), the exact gradient in `Batch`, the grader, input validation, and an end-to-end run of `train_eval.py`, `make_table.py` and `export_policy.py` on a small synthetic bank built by [make_synthetic_bank.py](scripts/make_synthetic_bank.py). One test checks that the committed [results](results/dev_qwen3_0.6b.json), the development table and the exported weights still agree. The [online runner tests](../../tests/test_voc_controller.py) use a fake model and run with `python -m unittest discover -s tests` from the repository root when PyTorch is installed.
+
+`make demo` runs the whole training pipeline on the synthetic bank in under a minute. `make figure` redraws [the accuracy–token plot](figures/dev_tradeoff.png), and the [analysis notebook](notebooks/dev_results_analysis.ipynb) reads the committed results from the repository root, `controller/v68/` or `controller/v68/notebooks/`. `make bench` reports the cost of the decision rule, about 20 µs per answer token on one CPU core.
+
+### Error handling
+
+Each script checks its inputs before doing heavy work and exits with a one-line message and status 2 instead of a traceback.
+
+| Script | Checks |
+|---|---|
+| `voc_controller.py` | Weight files present with consistent shapes and all three modes; `pca.pt` present; the model has the layers the weights read; exactly one of `--question` or `--jsonl`; `--cap` positive. In a batch, a malformed JSONL line is reported on stderr and in the output as `{"line": n, "error": ...}`, the rest of the batch continues, and the exit status is 1. |
+| `train_eval.py` | Argument count, the exit folder and its shards, required row fields, at least eight questions, the reference file and its keys, and numeric `LAMS` or `MARGIN` values. |
+| `make_table.py` · `export_policy.py` | Missing or malformed result files and empty summaries. |
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `missing controller weight file(s)` | Pass `--weights model` from `controller/v68/`, or the folder written by `export_policy.py`. |
+| `missing .../pca.pt` | Copy `pca.pt` from the `collect_exits.py` output folder next to the exported `.npz`. |
+| `the weights read layers ... but ... has only N layers` | The weights belong to another model. Collect exits and export again for this checkpoint. |
+| `ModuleNotFoundError: torch` | Online inference needs `requirements.txt`. Training, tests and tables only need `requirements-cpu.txt`. |
+| `features in the weights but the metadata implies ...` | `PCADIM` at export time differs from `pca_dim` in the JSON. Export again with the same value. |
+| Slow on CPU | Expected for online inference. Use `--device mps` on Apple silicon or CUDA. Training and evaluation are CPU-only by design. |
+
+## 6. File guide
 
 | Path | Contents |
 |---|---|
-| `figures/` | Pipeline diagram in PNG and PDF |
+| `figures/` | Pipeline diagram in PNG and PDF, and the development trade-off plot |
 | `model/` | Exported `voc_v68_controller.npz`, `voc_v68_controller.json` and `pca.pt` |
 | `data/` | Development cohorts, reference scores and optional downloaded trajectories |
 | `grader/voc_baseline/` | Development scoring code |
 | [generate_rows.py](scripts/generate_rows.py) · [collect_exits.py](scripts/collect_exits.py) | Base trajectories, exit outcomes and state projections |
 | [train_eval.py](scripts/train_eval.py) · [make_table.py](scripts/make_table.py) | Cross-fitting and development tables |
 | [export_policy.py](scripts/export_policy.py) · [voc_controller.py](scripts/voc_controller.py) | Deployment export and online inference |
+| [voc_policy.py](scripts/voc_policy.py) | Torch-free weight loading, validation and the per-token stop rule |
+| [make_synthetic_bank.py](scripts/make_synthetic_bank.py) · [plot_results.py](scripts/plot_results.py) · [benchmark_policy.py](scripts/benchmark_policy.py) | Synthetic test data, the trade-off figure and the speed benchmark |
+| `tests/` · `notebooks/` | Unit and integration tests, and the results notebook |
+| `Makefile` · `requirements-cpu.txt` | Command shortcuts and the torch-free environment |
 | `results/` | Qwen3-0.6B development results and table |
