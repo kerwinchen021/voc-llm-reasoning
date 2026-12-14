@@ -1520,3 +1520,9 @@ Hardware alone moves Original70 by +0.6 to +2.3 pp (fp16 kernels change sampled 
 
 ## 2026-11-26 09:50 voc-batch-5 + o70-4090-c (new seeds 103317/103319, RTX 4090)
 - New seeds: c512 3/4 (MMLU-Pro 103317 −0.21 pp), c448 4/4. Six seeds on 4090: c512 11/12 (+2.73 [+1.09, +4.17] pp, 54.6 %), c448 10/12. See voc-batch-5/BATCH5_RESULTS.md.
+
+## 2026-12-14 Panfeng-Final merged into main (repository layout, no new experiment)
+- What: merge commit on `main` with parents main (671abcdd) and Panfeng-Final. main keeps its course layout; the rubric work from Panfeng-Final went into `controller/v68/` (tests/, notebooks/, Makefile, requirements-cpu.txt, scripts/voc_policy.py, make_synthetic_bank.py, plot_results.py, benchmark_policy.py; input checks in train_eval / make_table / export_policy merged three-way; the team's newer voc_controller.py kept, with weight, pca.pt, layer-count and CLI checks added).
+- Why: user asked to merge main and Panfeng-Final with attention to file structure. Panfeng-Final's 4 GB research archive stays in history and in tag `archive/Panfeng-Final-full`, not in main's tree.
+- Verified: controller/v68 tests 29 passed; main's root suite 53 passed / 25 skipped (torch-dependent tests run separately with torch); `make_table` reproduces the committed development table byte-for-byte; notebook runs from three working directories. Development numbers unchanged (balanced 42.89 %, 286 tokens).
+- Limits: no GPU, no new data. Panfeng-Final keeps its own layout as the research workspace; future research commits still go there and can be merged into main again.
